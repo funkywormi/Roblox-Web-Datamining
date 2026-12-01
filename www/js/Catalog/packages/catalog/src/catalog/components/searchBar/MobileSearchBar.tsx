@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import classNames from "classnames";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import translationConfig from "../../translation.config";
 import TopicsCarousel, { TopicCarouselProps } from "../itemsContainer/components/TopicsCarousel";
 

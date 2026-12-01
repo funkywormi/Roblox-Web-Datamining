@@ -41,20 +41,23 @@ const ServerDetailsCard = ({
           className="radius-medium shrink-0 [object-fit:cover] width-[256px] height-[256px]"
         />
       )}
-      <div className="flex flex-col gap-small grow self-stretch">
+      <div className="flex flex-col gap-small grow self-stretch min-width-0">
         {/* Server Name */}
         <div className="flex items-center">
           <span className="text-body-large content-default min-width-[160px] shrink-0">
             {language.labelServerName}
           </span>
-          <div className="flex items-center gap-xsmall">
-            <span className="text-body-large content-emphasis">{server.name}</span>
+          <div className="flex items-center gap-xsmall min-width-0">
+            <span className="text-body-large content-emphasis min-width-0 [overflow-wrap:break-word]">
+              {server.name}
+            </span>
             <IconButton
               id="edit-name-button"
               icon="icon-filled-pencil-square"
               variant="Utility"
               size="Small"
               ariaLabel="Edit server name"
+              className="shrink-0"
               onClick={onOpenChangeNameDialog}
             />
           </div>
@@ -67,7 +70,7 @@ const ServerDetailsCard = ({
           <span className="text-body-large content-default min-width-[160px] shrink-0">
             {language.labelGame}
           </span>
-          <a className="text-body-large" href={gameLink}>
+          <a className="text-body-large min-width-0 [overflow-wrap:break-word]" href={gameLink}>
             {server.game.name}
           </a>
         </div>

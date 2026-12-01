@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import classNames from "classnames";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import ShoppingCartButton from "../../../shoppingCart/components/ShoppingCartButton";
 import { AutocompleteSuggestions, Category, Library, Subcategory } from "../../constants/types";
 import translationConfig from "../../translation.config";

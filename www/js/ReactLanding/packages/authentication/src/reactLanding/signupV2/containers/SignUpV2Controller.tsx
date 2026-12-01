@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   useDebounce,
   useTranslation,
-  WithTranslationsProps,
+  type WithTranslationsProps,
 } from "@rbx/core-scripts/legacy/react-utilities";
 import { AccountIntegrityChallengeService, AccountSwitcherService } from "Roblox";
 import { SilentPasskeyUpgradeVariant } from "../../../shared/silentPasskeyUpgradeCore";
@@ -86,6 +86,7 @@ import {
 } from "../../constants/signupConstants";
 import {
   authFlow,
+  authLayout,
   authSource,
   authVariant,
   AuthVariant,
@@ -206,6 +207,7 @@ const SignUpV2Controller = ({
   const debouncedUsername = useDebounce(username, validationDebounceMs);
   const debouncedPassword = useDebounce(password, validationDebounceMs);
   const experiments = useExperiments(experimentLayer);
+  const usesMobileWebLayout = isMobileWebSignup();
   const telemetry = useMemo(
     () =>
       createAuthFlowTelemetry({
@@ -214,8 +216,9 @@ const SignUpV2Controller = ({
         variant: authUiVariant
           ? signupVariantByAuthUiVariant[authUiVariant]
           : signupVariantByTreatment[treatment],
+        layout: usesMobileWebLayout ? authLayout.mobileWeb : authLayout.web,
       }),
-    [authUiVariant, treatment],
+    [authUiVariant, treatment, usesMobileWebLayout],
   );
   // Not the container: this component owns every path that can complete signup,
   // including the post-captcha retry.
@@ -262,7 +265,6 @@ const SignUpV2Controller = ({
     ),
   });
   const authUiPolicy = useAuthUiPolicy();
-  const usesMobileWebLayout = isMobileWebSignup();
   // SSO is not supported on mobile web yet, so the mobile-web form never offers it.
   const isSsoOffered =
     !usesMobileWebLayout &&

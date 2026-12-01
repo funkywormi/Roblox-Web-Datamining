@@ -58,7 +58,7 @@ const VerificationFooter: React.FC<Props> = ({ positiveButton, children }: Props
     return <div className="inline-challenge-footer">{footer}</div>;
   }
 
-  return <DialogFooter className="challenge-dialog-footer">{footer}</DialogFooter>;
+  return <DialogFooter className="account-security-dialog-footer">{footer}</DialogFooter>;
 };
 
 export default VerificationFooter;

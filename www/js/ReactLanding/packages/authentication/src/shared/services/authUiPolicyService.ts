@@ -5,7 +5,18 @@ export const appPolicyBundle = "app-policy";
 export type TAppPolicyResponse = {
   ExcludeExternalIdentityLogin?: boolean;
   ExcludeExternalIdentityOtherSignInOptions?: boolean;
+  IsSsoLinkCandidateEnabled?: boolean;
 };
 
-export const getAppPolicy = (): Promise<TAppPolicyResponse> =>
-  callBehaviour<TAppPolicyResponse>(appPolicyBundle);
+let pendingPolicy: Promise<TAppPolicyResponse> | undefined;
+
+// The login and signup controls read this bundle once per page; share their resolved policy.
+export const getAppPolicy = (): Promise<TAppPolicyResponse> => {
+  if (!pendingPolicy) {
+    pendingPolicy = callBehaviour<TAppPolicyResponse>(appPolicyBundle).catch(error => {
+      pendingPolicy = undefined;
+      throw error;
+    });
+  }
+  return pendingPolicy;
+};

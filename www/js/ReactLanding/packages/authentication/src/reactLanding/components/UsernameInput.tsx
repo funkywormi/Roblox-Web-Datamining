@@ -1,7 +1,7 @@
 import React from "react";
 import {
   useTranslation,
-  WithTranslationsProps,
+  type WithTranslationsProps,
   useDebounce,
 } from "@rbx/core-scripts/legacy/react-utilities";
 import { FormFieldStatus } from "@rbx/authentication-common/types/signupTypes";

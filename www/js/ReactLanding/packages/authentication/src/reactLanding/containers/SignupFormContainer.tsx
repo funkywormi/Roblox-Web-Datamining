@@ -1,7 +1,7 @@
 import React, { createRef, useState, useEffect, useMemo, useRef } from "react";
 import {
   useTranslation,
-  WithTranslationsProps,
+  type WithTranslationsProps,
   useDebounce,
 } from "@rbx/core-scripts/legacy/react-utilities";
 import { Loading } from "@rbx/core-ui/legacy/react-style-guide";

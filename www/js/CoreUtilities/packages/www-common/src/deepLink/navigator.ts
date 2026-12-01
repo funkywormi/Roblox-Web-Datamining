@@ -355,9 +355,9 @@ const deepLinkNavigate = (host: DeepLinkHost, target: DeepLink): Promise<boolean
               resolveMomentsEvent.params,
             );
 
+            // No fallback after this launch: in Safari a second navigation cancels it, so the app
+            // would never get the share link. The app handles expired links itself.
             window.location.href = target.url;
-            // Fall back to the platform Moments tab if the specific post cannot be opened.
-            window.location.href = "roblox://navigation/moments";
           } else if (response.data.linkType === "SchoolInvite") {
             const resolveSchoolInviteEvent = buildResolveLinkEvent(
               response.data.status,

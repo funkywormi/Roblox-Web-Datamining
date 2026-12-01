@@ -160,6 +160,10 @@ const useAdvancedBodyColorsController = ({
     (e: React.KeyboardEvent, bodyColor: BodyColor) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
+        // Holding the key auto-repeats keydown; select (and save) once per press.
+        if (e.repeat) {
+          return;
+        }
         onColorDotClicked(bodyColor, selectedBodyPart);
       }
     },

@@ -1,6 +1,9 @@
 /* eslint-disable react/jsx-no-literals */
 import React, { useEffect, useState, useRef } from "react";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { signupTranslationConfig } from "../translation.config";
 import UsernameSuggestionPill from "./UsernameSuggestionPill";
 import { postUsernameSuggestions } from "../services/signupService";

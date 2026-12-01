@@ -1,6 +1,5 @@
-import { AxiosError, get, patch, post } from "@rbx/core-scripts/http";
+import { get, patch, post } from "@rbx/core-scripts/http";
 import type { AccoutrementAsset } from "@rbx/avatar-common";
-import { callBehaviour } from "@rbx/core-scripts/guac";
 import { generateAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import environmentUrls from "@rbx/environment-urls";
 import { getCurrentUserId } from "../utils/currentUser";
@@ -52,10 +51,6 @@ type InventoryAsset = {
   name: string;
   assetType: string;
   created: string; // ISO date as string
-};
-
-export type ErrorData = {
-  errors: AxiosError[]; // An array of ApiError objects
 };
 
 export type PostItemDetailsResponse = {
@@ -644,7 +639,10 @@ export class AvatarAPIService {
   }
 
   static getAppPolicyBehavior(): Promise<AvatarAppPolicy> {
-    return callBehaviour<AvatarAppPolicy>(avatarUrlConstants.policyEndpoints.appPolicyName);
+    // eslint-disable-next-line no-restricted-syntax
+    const guacPath = `/guac-v2/v1/bundles/${avatarUrlConstants.policyEndpoints.appPolicyName}`;
+    const config = { url: `${environmentUrls.apiGatewayUrl}${guacPath}`, withCredentials: true };
+    return get<AvatarAppPolicy>(config).then(unwrapData);
   }
 
   static getUserCurrency(userId: string): Promise<GetUserCurrencyResponse> {

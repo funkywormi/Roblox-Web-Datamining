@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import {
   Button,
   Dialog,

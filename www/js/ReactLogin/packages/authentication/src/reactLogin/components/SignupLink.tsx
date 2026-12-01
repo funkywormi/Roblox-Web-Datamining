@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { authenticatedUser } from "@rbx/core-scripts/legacy/header-scripts";
 import { AccountSwitcherService, NavigationService } from "Roblox";
 import { loginTranslationConfig } from "../translation.config";

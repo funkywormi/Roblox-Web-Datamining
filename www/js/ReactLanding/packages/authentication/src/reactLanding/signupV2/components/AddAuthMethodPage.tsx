@@ -1,6 +1,6 @@
 import React, { FormEvent, Ref, useState } from "react";
 import { Button, Divider, IconButton, TextInput } from "@rbx/foundation-ui";
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import { signupFormStrings } from "../../constants/signupConstants";
 import useSignupAuditContent from "../../hooks/useSignupAuditContent";
 import signupV2CardClassName from "../constants/signupV2Styles";

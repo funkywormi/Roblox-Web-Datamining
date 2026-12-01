@@ -619,6 +619,18 @@ const wearableAssetTypes = [
       groupCatalogNameKey: "",
     },
   },
+  // Avatar Spawn Effect (Plus) is worn and saved with avatars and outfits, but has no editor tab
+  // on web yet, so it has no `category`. Listing it keeps the wear and outfit flows from
+  // dereferencing an unknown type. It has no `catalogNameKey` or `slot`, so item pages keep
+  // showing no type label or placement for it.
+  {
+    maxNumber: 1,
+    id: 97,
+    name: "Avatar Spawn Effect",
+    type: "AvatarSpawnEffect",
+    blockUnequip: false,
+    assetTypesToUnequip: [],
+  },
 ];
 
 const maxAccessories = 10;

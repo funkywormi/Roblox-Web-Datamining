@@ -13,8 +13,12 @@ import {
   TSwitchResponse,
 } from "@rbx/authentication-common/types/accountSwitcherTypes";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
-import { sendAuthClientErrorEvent } from "../services/eventService";
-import { getLoggedInUsersMetadata } from "../services/accountSwitcherService";
+import {
+  sendAccountSwitchEvent,
+  sendAccountSwitcherSwitchResultEvent,
+  sendAuthClientErrorEvent,
+} from "../services/eventService";
+import { getLoggedInUsersMetadata, switchAccount } from "../services/accountSwitcherService";
 import {
   accountSwitchServiceErrorCodes,
   accountSwitcherMaxAccounts,
@@ -181,5 +185,80 @@ export const loadLoggedInUsers = async (
     usersAvailableForSwitching,
     isAccountLimitReached,
     loggedOutUser,
+  };
+};
+
+export type SwitchFailureReason = "invalidSession" | "switchError" | "requestFailed";
+
+export type SwitchFailure = {
+  readonly reason: SwitchFailureReason;
+};
+
+export type AccountSwitchOutcome =
+  | { readonly kind: "switched" }
+  | { readonly kind: "signInRequired"; readonly failure: SwitchFailure }
+  | { readonly kind: "noBlob" };
+
+type SwitchEventContext = Parameters<typeof sendAccountSwitchEvent>[0];
+type SwitchEventParams = NonNullable<Parameters<typeof sendAccountSwitchEvent>[2]>;
+
+export type SwitchToAccountOptions = {
+  readonly context: SwitchEventContext;
+  readonly eventParams: SwitchEventParams;
+};
+
+type SwitchClassification = "switched" | SwitchFailureReason;
+
+const classifySwitchResponse = (
+  response: TSwitchResponse,
+): Exclude<SwitchClassification, "requestFailed"> => {
+  if (hasAccountSwitcherInvalidSessionError(response)) {
+    return "invalidSession";
+  }
+  if (response.errors != null && response.errors.length > 0) {
+    return "switchError";
+  }
+  return "switched";
+};
+
+export const switchToAccount = async (
+  target: Pick<TUserData, "id">,
+  options: SwitchToAccountOptions,
+): Promise<AccountSwitchOutcome> => {
+  const blob = getStoredAccountSwitcherBlob();
+  if (!blob) {
+    return { kind: "noBlob" };
+  }
+
+  const startedAt = Date.now();
+  sendAccountSwitchEvent(options.context, String(target.id), options.eventParams);
+
+  let classified: SwitchClassification;
+  try {
+    const response = await switchAccount({
+      switched_from_user_id: getCurrentUser()?.id,
+      switched_to_user_id: String(target.id),
+      encrypted_users_data_blob: blob,
+    });
+    storeAccountSwitcherBlob(response.encrypted_users_data_blob);
+    classified = classifySwitchResponse(response);
+  } catch {
+    classified = "requestFailed";
+  }
+
+  const elapsed = Date.now() - startedAt;
+  const sendResult = (state: Parameters<typeof sendAccountSwitcherSwitchResultEvent>[1]): void => {
+    sendAccountSwitcherSwitchResultEvent(options.context, state, elapsed, options.eventParams);
+  };
+
+  if (classified === "switched") {
+    sendResult(EVENT_CONSTANTS.state.accountSwitcher.switchSuccess);
+    return { kind: "switched" };
+  }
+
+  sendResult(classified);
+  return {
+    kind: "signInRequired",
+    failure: { reason: classified },
   };
 };

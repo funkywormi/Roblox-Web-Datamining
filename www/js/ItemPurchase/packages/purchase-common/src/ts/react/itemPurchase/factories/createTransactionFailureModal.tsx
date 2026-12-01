@@ -24,7 +24,7 @@ export default function createTransactionFailureModal(): [React.ComponentType<Tr
       return () => { if (setOpenFn === setOpen) setOpenFn = null; };
     }, []);
 
-    const body = <div className='modal-message'>{message}</div>;
+    const body = <div>{message}</div>;
     return (
       <FoundationPurchaseModal
         open={open}

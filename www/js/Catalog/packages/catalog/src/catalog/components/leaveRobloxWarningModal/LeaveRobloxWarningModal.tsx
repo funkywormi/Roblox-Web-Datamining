@@ -1,6 +1,6 @@
 import React from "react";
 import { SimpleModal } from "react-style-guide";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { leaveRobloxWarningModalTranslationConfig } from "../../translation.config";
 
 type LeaveRobloxWarningModalProps = {

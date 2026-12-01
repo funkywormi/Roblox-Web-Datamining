@@ -2,7 +2,7 @@ import { AccountSwitcherService, CaptchaConstants } from "Roblox";
 import { fido2Util } from "@rbx/core-scripts/legacy/core-roblox-utilities";
 import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import {
   confirmationModalOrigins,
   logoutAllAccountsPlaceholderStrings,

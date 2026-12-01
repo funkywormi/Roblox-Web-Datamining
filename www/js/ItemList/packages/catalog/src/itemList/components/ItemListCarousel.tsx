@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { BatchBuyPriceContainer } from "roblox-item-purchase";
 import { numberFormat } from "core-utilities";
 import {

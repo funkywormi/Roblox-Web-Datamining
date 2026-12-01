@@ -1,8 +1,10 @@
 import { HttpError } from "@rbx/core-lib/http";
+import { deserializeUntyped } from "@rbx/core-lib/json";
 
-interface AvatarApiError {
-  code: number;
-  message: string;
+export interface AvatarApiError {
+  // The API can return the code as a number or a string.
+  code: number | string;
+  message?: string;
 }
 
 interface AvatarApiErrorResponse {
@@ -22,9 +24,43 @@ type LegacyHttpErrorShape = {
 
 const AVATAR_EDITING_DISABLED_MESSAGE = "Not allowed to update avatar";
 
-function getErrorsArray(error: unknown): AvatarApiError[] | undefined {
+const isAvatarApiError = (item: unknown): item is AvatarApiError =>
+  item != null &&
+  typeof item === "object" &&
+  "code" in item &&
+  (typeof item.code === "number" || typeof item.code === "string");
+
+// On Next.js, HttpError keeps the error body as text when the request sets `includeBodyOnError`.
+function getHttpErrorBodyErrors(error: HttpError): AvatarApiError[] | undefined {
+  const { body } = error.response;
+  if (!body) {
+    return undefined;
+  }
+  const parsed = deserializeUntyped(body);
+  if (parsed.isErr()) {
+    return undefined;
+  }
+  const { value } = parsed;
+  if (
+    value != null &&
+    typeof value === "object" &&
+    "errors" in value &&
+    Array.isArray(value.errors)
+  ) {
+    const errors: readonly unknown[] = value.errors;
+    return errors.filter(isAvatarApiError);
+  }
+  return undefined;
+}
+
+/** The `errors` array from a failed avatar API call, on either transport. */
+export function getAvatarApiErrors(error: unknown): AvatarApiError[] | undefined {
   if (!error || typeof error !== "object") {
     return undefined;
+  }
+
+  if (error instanceof HttpError) {
+    return getHttpErrorBodyErrors(error);
   }
 
   const errorObj = error as Record<string, unknown>;
@@ -87,16 +123,15 @@ export function isAvatarEditingDisabledError(error: unknown): boolean {
     return false;
   }
 
-  const errors = getErrorsArray(error);
+  const errors = getAvatarApiErrors(error);
   if (errors && Array.isArray(errors)) {
-    // Axios / .NET path: the response body is available, so require the specific message.
+    // The response body is available, so require the specific message.
     return errors.some(err => err.message === AVATAR_EDITING_DISABLED_MESSAGE);
   }
 
-  // Next.js path: core-lib HttpError discards the response body (ResponseInfo omits Body), so the
-  // "Not allowed to update avatar" message can't be read. A 403 from an avatar-edit endpoint is
-  // overwhelmingly editing-disabled, so degrade to status-only detection here.
-  // Follow-up: expose error bodies in @rbx/core-lib/http to restore message-level detection.
+  // Next.js path without a body (the request did not set `includeBodyOnError`): the message can't
+  // be read. A 403 from an avatar-edit endpoint is overwhelmingly editing-disabled, so degrade to
+  // status-only detection here.
   if (error instanceof HttpError) {
     return true;
   }

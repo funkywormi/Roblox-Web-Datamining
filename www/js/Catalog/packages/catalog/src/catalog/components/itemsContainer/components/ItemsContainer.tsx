@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import {
   Category,
   Creator,

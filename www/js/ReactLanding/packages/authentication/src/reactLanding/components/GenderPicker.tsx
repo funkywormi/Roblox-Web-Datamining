@@ -1,5 +1,8 @@
 import React from "react";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { signupTranslationConfig } from "../translation.config";
 import { Gender as GenderType } from "@rbx/authentication-common/types/signupTypes";
 import {

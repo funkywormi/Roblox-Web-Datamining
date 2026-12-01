@@ -1,4 +1,4 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise, httpService } from "core-utilities";
 import { callBehaviour } from "@rbx/core-scripts/guac";
 import catalogConstants from "../constants/catalogConstants";
 

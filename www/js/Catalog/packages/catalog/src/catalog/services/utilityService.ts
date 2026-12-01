@@ -1,5 +1,5 @@
 import { concatTexts } from "core-utilities";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { ItemCardUtils } from "react-style-guide";
 import { AxiosError } from "axios";
 import { EnvironmentUrls } from "@rbx/environment-urls";

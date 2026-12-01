@@ -12,7 +12,7 @@ import { useAvatarTranslate } from "../../../utils/translate";
 import reportAXError from "@rbx/catalog/analytics/reportAXError";
 import avatarConstants from "../../../constants/avatarConstants";
 import AvatarAPIService from "../../../services/avatarAPIService";
-import hasInvalidOutfitName from "../../../utils/outfitsMenu.utils";
+import hasInvalidOutfitName, { hasOutfitErrorCode } from "../../../utils/outfitsMenu.utils";
 import { useSystemFeedback } from "../../../contexts/SystemFeedbackContext";
 import { useAssetManagerContext } from "../../../contexts/AssetManagerContext";
 import parseError from "../../../utils/parseErrorUtil";
@@ -41,23 +41,18 @@ function CreateOutfitDialog({
   }, [newName]);
 
   const handleCreateOutfitError = useCallback(
-    (e: any) => {
+    (e: unknown) => {
       console.error(e);
       const outfitCostumeMessage = avatarConstants.outfits.characterMessages;
 
-      // Structural type (only `.code` is read) so this dialog does not depend on
-      // `@rbx/core-scripts/http` on the Next.js path.
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-      const errorResponse: { code?: string | number } = e?.errors?.[0] || e;
-      // The API can return the code as a number or a string.
-      const hasMaxOutfits =
-        String(errorResponse.code) ===
-        avatarConstants.outfits.outfitErrorCodes.maxOutfits.toString();
-      if (hasMaxOutfits) {
+      // Count API rejections as failures too, with the reason.
+      if (hasOutfitErrorCode(e, avatarConstants.outfits.outfitErrorCodes.maxOutfits)) {
+        trackEditFailed("outfitCreate", e, "maxOutfits");
         setError(translate(outfitCostumeMessage.maxNumberOfOutfits));
       } else {
         const invalidOutfitName = hasInvalidOutfitName(e, false);
         if (invalidOutfitName) {
+          trackEditFailed("outfitCreate", e, "invalidName");
           setError(translate(outfitCostumeMessage.invalidOutfitName));
         } else {
           reportAXError({

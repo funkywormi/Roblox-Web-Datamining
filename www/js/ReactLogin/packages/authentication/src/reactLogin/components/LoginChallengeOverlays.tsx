@@ -1,6 +1,6 @@
 import React from "react";
 import { AccountIntegrityChallengeService } from "Roblox";
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import CaptchaComponent from "@rbx/authentication-common/components/CaptchaComponent";
 import AccountSelectorComponent from "@rbx/authentication-common/components/AccountSelectorComponent";
 import { FeatureLoginPage } from "@rbx/authentication-common/constants/translationConstants";

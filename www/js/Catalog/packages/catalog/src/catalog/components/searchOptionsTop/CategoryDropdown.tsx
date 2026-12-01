@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import reportAXError from "../../../analytics/reportAXError";
 import translationConfig from "../../translation.config";
 import { Category, Subcategory } from "../../constants/types";

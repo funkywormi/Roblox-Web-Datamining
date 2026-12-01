@@ -1,7 +1,7 @@
 /* eslint-disable react/require-default-props */
 import React, { useCallback, useEffect, useState } from "react";
 import { Button } from "react-style-guide";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import classNames from "classnames";
 import { TFilterOption, TFiltersData } from "./CatalogFilter";
 import FilterDropdownOption from "./FilterDropdownOption";

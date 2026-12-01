@@ -20,8 +20,11 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import BackdropTexture from "./BackdropTexture";
 import BenefitDetailDialog from "./BenefitDetailDialog";
 import PlusBundleCards from "./PlusBundleCards";
+import PlusDaysEasterEggBanner from "./PlusDaysEasterEggBanner";
+import PlusDaysRestartDialog from "./PlusDaysRestartDialog";
 import Divider from "./ui/Divider";
 import useLocalizedMoney from "../hooks/useLocalizedMoney";
+import { usePlusDaysEasterEgg } from "../hooks/usePlusDaysEasterEgg";
 import { Event } from "../utils/eventsCounter";
 import { GIFT_ITEM, navigateToGiftItemDetails } from "../utils/giftItemNavigation";
 import { publishMetric } from "../utils/publishMetric";
@@ -57,6 +60,8 @@ const PurchaseView: FC<PurchaseViewProps> = ({
 }) => {
   const { translate } = useTranslation();
   const { id: paymentSessionId } = usePaymentSession() ?? {};
+  const plusDaysEasterEgg = usePlusDaysEasterEgg(deviceMeta);
+  const [isRestartPromptDismissed, setIsRestartPromptDismissed] = useState(false);
 
   const landing = useMemo(() => readPlusReferralLanding(window.location.search), []);
   const referrerId = landing.kind === "invite" ? landing.referrerId : undefined;
@@ -398,6 +403,22 @@ const PurchaseView: FC<PurchaseViewProps> = ({
               </div>
             </div>
           </div>
+          {plusDaysEasterEgg.isClaimable && !isEntrypointDisabled && (
+            <div className="width-full min-width-0 padding-x-xxlarge large:padding-x-none">
+              <PlusDaysEasterEggBanner
+                isClaiming={plusDaysEasterEgg.isClaiming}
+                onClaim={plusDaysEasterEgg.claim}
+              />
+            </div>
+          )}
+          {plusDaysEasterEgg.shouldPromptRestart && !isEntrypointDisabled && (
+            <PlusDaysRestartDialog
+              open={!isRestartPromptDismissed}
+              onOpenChange={open => {
+                setIsRestartPromptDismissed(!open);
+              }}
+            />
+          )}
           <div className="width-full min-width-0 gap-y-xxlarge padding-x-xxlarge large:padding-x-none flex flex-col">
             <div className="width-full gap-y-large flex flex-col">
               <span className="text-heading-small">

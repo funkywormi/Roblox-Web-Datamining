@@ -23,15 +23,25 @@ export class AbortError extends Error {
   constructor(readonly cause: AbortErrorCause) {
     super(cause.code === "Reason" ? undefined : cause.message, { cause });
   }
+
+  static fromError(error: unknown): AbortError | null {
+    return error instanceof DOMException &&
+      (error.name === "AbortError" || error.name === "TimeoutError")
+      ? new AbortError({
+          code: error.name === "AbortError" ? "Abort" : "Timeout",
+          message: error.message,
+        })
+      : null;
+  }
+
+  static fromSignal(signal: AbortSignal): AbortError {
+    return (
+      AbortError.fromError(signal.reason) ??
+      new AbortError({ code: "Reason", reason: signal.reason })
+    );
+  }
+
+  static tryFromSignal(signal: AbortSignal): AbortError | null {
+    return signal.aborted ? AbortError.fromSignal(signal) : null;
+  }
 }
-
-export const abortErrorFromError = (error: unknown): AbortError | null =>
-  error instanceof DOMException && (error.name === "AbortError" || error.name === "TimeoutError")
-    ? new AbortError({
-        code: error.name === "AbortError" ? "Abort" : "Timeout",
-        message: error.message,
-      })
-    : null;
-
-export const abortErrorFromSignal = (signal: AbortSignal): AbortError =>
-  abortErrorFromError(signal.reason) ?? new AbortError({ code: "Reason", reason: signal.reason });

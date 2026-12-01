@@ -1,7 +1,10 @@
 import React, { ReactNode, useState, useEffect } from "react";
 import { authenticatedUser } from "@rbx/core-scripts/legacy/header-scripts";
 import { createModal } from "@rbx/core-ui/legacy/react-style-guide";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { dataStores } from "@rbx/core-scripts/legacy/core-roblox-utilities";
 import { AppStoreContainer } from "@rbx/app-store-links";
 import { landingTranslationConfig } from "../translation.config";

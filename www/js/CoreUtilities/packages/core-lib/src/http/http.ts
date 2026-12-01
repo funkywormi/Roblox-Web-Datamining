@@ -1,5 +1,5 @@
 import type { ZodMiniType } from "zod/mini";
-import { abortErrorFromError } from "../abort";
+import { AbortError } from "../abort";
 import { DeserializedJson, JsonDeserializationError, JsonSerializable, serialize } from "../json";
 import { AsyncResult, err, errAsync, ok, okAsync } from "../result";
 import type { Url } from "../url";
@@ -67,7 +67,7 @@ const fetchWithoutInterceptors: FetchFunction = (url, options) =>
   AsyncResult.fromPromise(
     globalThis.fetch(url.href, options),
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    e => abortErrorFromError(e) ?? new UnknownFetchError(e as Error),
+    e => AbortError.fromError(e) ?? new UnknownFetchError(e as Error),
   ).andThen(response => {
     if (response.ok) {
       return ok(response);

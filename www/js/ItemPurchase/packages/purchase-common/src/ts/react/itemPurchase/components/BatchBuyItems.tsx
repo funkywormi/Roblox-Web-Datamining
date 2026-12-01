@@ -3,6 +3,7 @@ import { Button, Icon, ProgressCircle } from '@rbx/foundation-ui';
 import { getUrlWithQueries } from '@rbx/core-scripts/util/url';
 import { formatNumber } from '@rbx/core-scripts/format/number';
 import * as httpService from '@rbx/core-scripts/http';
+import { purchasableTimedOption } from '@rbx/www-common/timed-option-purchases';
 import { isAuthenticated, isPremiumUser } from '../../utils/currentUser';
 import createMultiItemPurchaseModal from '../factories/createMultiItemPurchaseModal';
 import { InsufficientFundsModal } from '../factories/createInsufficientFundsModal';
@@ -166,14 +167,15 @@ export function BatchBuyItems({
       shouldDisplayBuyButton = true;
     }
     const itemPurchaseInfo = items.find(i => i.id === item.id && i.itemType === item.itemType);
+    const rentalTimedOption = purchasableTimedOption(itemPurchaseInfo?.timedOption);
     const marketplaceOfferPrice =
       item.collectibleItemId === undefined
         ? undefined
         : marketplaceOfferPricing?.[item.collectibleItemId]?.priceInRobux;
     if (marketplaceOfferPrice !== undefined) {
       price += marketplaceOfferPrice;
-    } else if (itemPurchaseInfo?.timedOption) {
-      price += itemPurchaseInfo.timedOption.price;
+    } else if (rentalTimedOption) {
+      price += rentalTimedOption.price;
     } else if (item.collectibleItemDetails !== undefined) {
       if (item.collectibleItemDetails.lowestPrice) {
         price += item.collectibleItemDetails.lowestPrice;

@@ -5,6 +5,7 @@ import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analyti
 import * as AccountIntegrityChallengeService from '@rbx/account-security/challenge/runtime';
 import { generateRandomUuid } from '@rbx/core-lib/uuid';
 import { fireEvent } from '@rbx/www-common/event-tracker';
+import { toPurchasableRentalOptionDays } from '@rbx/www-common/timed-option-purchases';
 import { userId, isAuthenticated } from '../../utils/currentUser';
 import { getMetaData } from '../util/itemPurchaseUtil';
 import getSubscriptionProductInfoForModal from '../../utils/getSubscriptionProductInfoForModal';
@@ -357,7 +358,7 @@ export default function createItemPurchase({
     collectibleProductId = null,
     isLimited = false,
     customProps = {},
-    rentalOptionDays = null,
+    rentalOptionDays: requestedRentalOptionDays = null,
     saleLocationId = null,
     requestLocationType,
     surface,
@@ -375,6 +376,7 @@ export default function createItemPurchase({
     priceSuffix = '',
     deepLinkId = null
   }: ItemPurchaseProps & { translate: PurchaseTranslate }) {
+    const rentalOptionDays = toPurchasableRentalOptionDays(requestedRentalOptionDays);
     // Some callers (BuyItem) omit assetType or pass a nullish price; forwarded to children unchanged.
     const assetType = assetTypeProp as string;
     const expectedPrice = expectedPriceProp as number;

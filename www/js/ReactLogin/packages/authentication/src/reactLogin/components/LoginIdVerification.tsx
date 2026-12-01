@@ -1,6 +1,9 @@
 import React, { useEffect } from "react";
 import { createModal } from "@rbx/core-ui/legacy/react-style-guide";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { idVerificationTranslationConfig } from "../translation.config";
 import {
   storeIdentityVerificationLoginTicket,

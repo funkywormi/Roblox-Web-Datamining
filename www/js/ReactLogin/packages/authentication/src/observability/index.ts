@@ -10,34 +10,50 @@ export const observabilityRegistry = {
   features: {
     authFlow: {
       counters: [
-        { name: "PageMounted", dimensions: ["flow", "source", "variant"] },
+        { name: "PageMounted", dimensions: ["flow", "source", "variant", "layout"] },
         {
           name: "FormReady",
-          dimensions: ["flow", "source", "variant", "primaryActionEnabled"],
+          dimensions: ["flow", "source", "variant", "layout", "primaryActionEnabled"],
         },
         {
           name: "PrimaryActionClicked",
-          dimensions: ["flow", "source", "variant", "method"],
+          dimensions: ["flow", "source", "variant", "layout", "method"],
         },
         {
           name: "SubmissionBlocked",
-          dimensions: ["flow", "source", "variant", "method", "reason"],
+          dimensions: ["flow", "source", "variant", "layout", "method", "reason"],
         },
         {
           name: "RequestStarted",
-          dimensions: ["flow", "source", "variant", "method", "isUserInitiated"],
+          dimensions: ["flow", "source", "variant", "layout", "method", "isUserInitiated"],
         },
         {
           name: "RequestSucceeded",
-          dimensions: ["flow", "source", "variant", "method", "nextStep", "isUserInitiated"],
+          dimensions: [
+            "flow",
+            "source",
+            "variant",
+            "layout",
+            "method",
+            "nextStep",
+            "isUserInitiated",
+          ],
         },
         {
           name: "RequestFailed",
-          dimensions: ["flow", "source", "variant", "method", "reason", "isUserInitiated"],
+          dimensions: [
+            "flow",
+            "source",
+            "variant",
+            "layout",
+            "method",
+            "reason",
+            "isUserInitiated",
+          ],
         },
-        { name: "StepReached", dimensions: ["flow", "source", "variant", "stage"] },
-        { name: "FlowCompleted", dimensions: ["flow", "source", "variant", "method"] },
-        { name: "FlowAbandoned", dimensions: ["flow", "source", "variant", "stage"] },
+        { name: "StepReached", dimensions: ["flow", "source", "variant", "layout", "stage"] },
+        { name: "FlowCompleted", dimensions: ["flow", "source", "variant", "layout", "method"] },
+        { name: "FlowAbandoned", dimensions: ["flow", "source", "variant", "layout", "stage"] },
       ],
       flows: [
         {

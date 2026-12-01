@@ -16,8 +16,9 @@ import {
   MenuItem,
   Icon,
 } from "@rbx/foundation-ui";
-import { escapeHtml } from "@rbx/core-scripts/format/string";
+import { escapeHtml } from "@rbx/core-lib/string";
 import { useFormatter } from "@rbx/www-common/intl";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
 import { useAvatarTranslate } from "../../utils/translate";
 import { AXSendTrackingActionType } from "@rbx/catalog/analytics/types";
 import { TDetailEntry } from "@rbx/catalog/itemDetailsHydrationService/constants/itemDetailsHydrationConstants";
@@ -93,10 +94,19 @@ function getTimedOptionsFromDetails(
     return [];
   }
 
-  // Check if any option is already marked as selected
-  const hasSelectedOption = details.timedOptions.some(opt => opt.selected);
+  // Rentals stay in the details payload. Drop them from the choices the dialog
+  // can select or purchase, and keep the permanent price.
+  const offeredOptions = TIMED_OPTION_PURCHASES_ENABLED
+    ? details.timedOptions
+    : details.timedOptions.filter(option => option.days === 0);
+  if (offeredOptions.length === 0) {
+    return [];
+  }
 
-  return details.timedOptions.map((option, index) => ({
+  // Check if any option is already marked as selected
+  const hasSelectedOption = offeredOptions.some(opt => opt.selected);
+
+  return offeredOptions.map((option, index) => ({
     ...option,
     // If no option is selected, select the first one by default
     selected: hasSelectedOption ? option.selected : index === 0,
@@ -112,6 +122,7 @@ function ExpiredItemsDialog({
 }: ExpiredItemsDialogProps): React.ReactElement {
   const tAvatar = useAvatarTranslate("Feature.Avatar");
   const tCatalog = useAvatarTranslate("Feature.Catalog");
+  const tPurchase = useAvatarTranslate("Purchasing.PurchaseDialog");
   const formatter = useFormatter();
   const [itemDetails, setItemDetails] = useState<TDetailEntry[]>([]);
   // Track selected timed options per asset: { [assetId]: TimedOption[] }
@@ -571,7 +582,7 @@ function ExpiredItemsDialog({
                             </button>
                           </div>
                         )}
-                        {timedOptions.length > 0 && !twoButtonTimedOptions && (
+                        {rentalOptions.length > 0 && !twoButtonTimedOptions && (
                           <Dropdown
                             size="Small"
                             className="expired-item-timed-options-dropdown"
@@ -638,6 +649,8 @@ function ExpiredItemsDialog({
                   onBuyButtonClick={onBuyButtonClick}
                   onTransactionComplete={onTransactionComplete}
                   systemFeedbackService={systemFeedbackService}
+                  // Match the Cancel button. The container defaults to Large.
+                  size="Medium"
                 />
               ) : (
                 <Button variant="Emphasis" size="Medium" isDisabled>
@@ -654,8 +667,8 @@ function ExpiredItemsDialog({
                 // eslint-disable-next-line react/no-danger
                 dangerouslySetInnerHTML={{
                   __html:
-                    tCatalog("Label.YourBalanceAfterTransaction", {
-                      remainingBalance: `<span class='icon icon-filled-robux size-[var(--icon-size-small)]'></span><span class='text-robux'>${escapeHtml(formatter.number(remainingBalance))}</span>`,
+                    tPurchase("Message.BalanceAfter", {
+                      robuxBalance: `<span class='icon icon-filled-robux size-[var(--icon-size-small)]'></span><span class='text-robux'>${escapeHtml(formatter.number(remainingBalance))}</span>`,
                     }) ||
                     `Your balance after this transaction will be <span class='icon icon-filled-robux size-[var(--icon-size-small)]'></span><span class='text-robux'>${escapeHtml(formatter.number(remainingBalance))}</span>`,
                 }}

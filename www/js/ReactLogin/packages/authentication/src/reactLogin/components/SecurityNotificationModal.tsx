@@ -1,5 +1,8 @@
 import React from "react";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { Modal } from "@rbx/core-ui/legacy/react-style-guide";
 import { loginTranslationConfig } from "../translation.config";
 import { FeatureLoginPage } from "@rbx/authentication-common/constants/translationConstants";

@@ -60,7 +60,9 @@ export class ChallengeError<P extends ChallengeErrorParameters = ChallengeErrorP
   constructor(parameters: P) {
     super(ChallengeError.getMessage(parameters));
     Object.setPrototypeOf(this, ChallengeError.prototype);
-    this.name = ChallengeError.name;
+    // A literal, not `ChallengeError.name`: minification renames the class (`r`, `s`, `l`, ...),
+    // and each new name opened a new Sentry issue for the same error.
+    this.name = "ChallengeError";
     this._parameters = parameters;
     // TODO: Convert this to a Symbol once we're fully migrated off of IE11.
     this._className = GCS_CLASSNAME;

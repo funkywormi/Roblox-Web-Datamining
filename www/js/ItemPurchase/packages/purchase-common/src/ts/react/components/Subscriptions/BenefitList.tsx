@@ -14,7 +14,7 @@ type BenefitItemProps = {
 };
 
 const BenefitItem: React.FC<BenefitItemProps> = ({ iconName, label }) => (
-  <div className='gap-x-large align-items-center flex flex-row'>
+  <div className='gap-x-large items-center flex flex-row'>
     <Icon name={iconName} size='Large' />
     <span className='text-body-large'>{label}</span>
   </div>

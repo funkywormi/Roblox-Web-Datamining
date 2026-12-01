@@ -1,4 +1,4 @@
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import { AuditContentValue } from "../state/auditContentState";
 
 /**

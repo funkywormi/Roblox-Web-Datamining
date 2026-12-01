@@ -7,12 +7,11 @@ import { TUserData } from "@rbx/authentication-common/types/userTypes";
 import {
   TLoggedInUsers,
   TRenderBaseConfirmationModal,
-  TSwitchParams,
 } from "@rbx/authentication-common/types/accountSwitcherTypes";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
 import AccountSwitcher from "../components/AccountSwitcher";
+import { AccountSwitchSignInDialog } from "../components/AccountSwitchSignInDialog";
 import AccountSwitcherModal from "../components/AccountSwitcherModal";
-import { switchAccount } from "../services/accountSwitcherService";
 import {
   commonUiTranslationKeys,
   confirmationModalOrigins,
@@ -20,12 +19,8 @@ import {
   modalContainerId,
   ModalType,
 } from "../constants/accountSwitcherConstants";
-import {
-  storeAccountSwitcherBlob,
-  getStoredAccountSwitcherBlob,
-  parseLoggedInUsers,
-  hasAccountSwitcherInvalidSessionError,
-} from "../utils/accountSwitcherUtils";
+import { parseLoggedInUsers } from "../utils/accountSwitcherUtils";
+import { switchToAccount, type SwitchFailure } from "../utils/accountSwitcherUsers";
 import {
   getAccountSwitcherListExperiment,
   logAccountSwitcherListExperimentExposure,
@@ -36,8 +31,6 @@ import {
 } from "../components/AccountSwitcherAvatar";
 import type { AccountSwitcherListVariant } from "../components/FoundationAccountSwitcherList";
 import {
-  sendAccountSwitchEvent,
-  sendAccountSwitcherSwitchResultEvent,
   sendDismissAccountSwitcherEvent,
   sendAuthButtonClickEvent,
 } from "../services/eventService";
@@ -90,6 +83,8 @@ const AccountSwitcherContainerContent = ({
   const [isAccountListVariantResolved, setIsAccountListVariantResolved] = useState(false);
   const [isAccountListExperimentEnrolled, setIsAccountListExperimentEnrolled] = useState(false);
   const hasLoggedAccountListExperimentExposure = useRef(false);
+  const isSwitchInFlightRef = useRef(false);
+  const [switchFailure, setSwitchFailure] = useState<SwitchFailure | null>(null);
   const [users, setUsers] = useState<TLoggedInUsers>({
     activeUser: {} as TUserData,
     usersAvailableForSwitching: [],
@@ -98,21 +93,6 @@ const AccountSwitcherContainerContent = ({
 
   // Only allow showing as modal if user is authenticated
   const shouldShowAsModal = getCurrentUser() != null && isModal;
-
-  function renderSwitchAccountErrorConfirmationModal() {
-    const switcherErrorConfirmationModalParameters = {
-      containerId: modalContainerId,
-      origin: confirmationModalOrigins.UnavailableError,
-      localizedTitleText: translate(errorCasePlaceholderStrings.UnavailableHeaderText),
-      localizedBodyText: translate(errorCasePlaceholderStrings.CannotBeSwitchedHelpText),
-      localizedPrimaryButtonText: translateControls(commonUiTranslationKeys.ActionOK),
-      primaryButtonCallback: () => {
-        // positive button takes user to login page
-        handleAddAccount();
-      },
-    };
-    renderBaseConfirmationModal(switcherErrorConfirmationModalParameters);
-  }
 
   const getContextForLogging = () => {
     return shouldShowAsModal
@@ -124,51 +104,34 @@ const AccountSwitcherContainerContent = ({
     shouldShowAsModal ? { accountSwitcherComponentVariant: accountListVariant } : {};
 
   const handleAccountSelection = async (accountSelectorUserId: number) => {
-    const blob = getStoredAccountSwitcherBlob();
-    if (blob) {
-      const switchParam: TSwitchParams = {
-        switched_from_user_id: getCurrentUser()?.id,
-        switched_to_user_id: accountSelectorUserId.toString(),
-        encrypted_users_data_blob: blob,
-      };
-      const accountSwitchStartedAt = Date.now();
-      try {
-        // if the target account is invalid, the call to `switchAccount()` will replace the blob with a new one that does not contain invalid target account
-        sendAccountSwitchEvent(
-          getContextForLogging(),
-          accountSelectorUserId.toString(),
-          getAccountListVariantEventParams(),
-        );
-        const switchResponse = await switchAccount(switchParam);
-        storeAccountSwitcherBlob(switchResponse.encrypted_users_data_blob);
-        if (switchResponse) {
-          if (hasAccountSwitcherInvalidSessionError(switchResponse)) {
-            sendAccountSwitcherSwitchResultEvent(
-              getContextForLogging(),
-              EVENT_CONSTANTS.state.accountSwitcher.invalidSession,
-              Date.now() - accountSwitchStartedAt,
-              getAccountListVariantEventParams(),
-            );
-            renderSwitchAccountErrorConfirmationModal();
-            return;
-          }
-          sendAccountSwitcherSwitchResultEvent(
-            getContextForLogging(),
-            EVENT_CONSTANTS.state.accountSwitcher.switchSuccess,
-            Date.now() - accountSwitchStartedAt,
-            getAccountListVariantEventParams(),
-          );
+    if (isSwitchInFlightRef.current) {
+      return;
+    }
+    isSwitchInFlightRef.current = true;
+    try {
+      const outcome = await switchToAccount(
+        { id: accountSelectorUserId },
+        {
+          context: getContextForLogging(),
+          eventParams: getAccountListVariantEventParams(),
+        },
+      );
+      switch (outcome.kind) {
+        case "switched":
           onAccountSwitched(accountSelectorUserId);
+          return;
+        case "signInRequired":
+          setSwitchFailure(outcome.failure);
+          return;
+        case "noBlob":
+          return;
+        default: {
+          const unreachable: never = outcome;
+          return unreachable;
         }
-      } catch {
-        sendAccountSwitcherSwitchResultEvent(
-          getContextForLogging(),
-          EVENT_CONSTANTS.state.accountSwitcher.requestFailed,
-          Date.now() - accountSwitchStartedAt,
-          getAccountListVariantEventParams(),
-        );
-        renderSwitchAccountErrorConfirmationModal();
       }
+    } finally {
+      isSwitchInFlightRef.current = false;
     }
   };
 
@@ -268,6 +231,23 @@ const AccountSwitcherContainerContent = ({
       getAccountListVariantEventParams(),
     );
     handleAddAccount();
+  }
+
+  if (switchFailure != null) {
+    return (
+      <AccountSwitchSignInDialog
+        failure={switchFailure}
+        onClose={() => {
+          setSwitchFailure(null);
+          // The previous error dialog replaced this switcher in the same container,
+          // so dismissing it left the page underneath. Keep that for the header modal.
+          if (shouldShowAsModal) {
+            setIsModalOpen(false);
+          }
+        }}
+        onSignIn={handleAddAccount}
+      />
+    );
   }
 
   if (

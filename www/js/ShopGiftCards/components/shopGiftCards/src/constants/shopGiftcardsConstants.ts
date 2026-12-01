@@ -208,7 +208,7 @@ export const translationKeys = {
     modifiedTitle: "Description.GetBonusRobux",
     footer: "Description.GetMoreRobuxWithGiftCards",
     promoTitle: "Description.LimitedTimeOffer",
-    promoSubtitle: "Description.November2026Promo",
+    promoSubtitle: "Description.December2026Promo",
   },
 
   form: {

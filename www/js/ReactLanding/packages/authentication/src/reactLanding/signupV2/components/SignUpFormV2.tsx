@@ -8,7 +8,7 @@ import {
   MenuSection,
   TextInput,
 } from "@rbx/foundation-ui";
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import { Gender } from "@rbx/authentication-common/types/signupTypes";
 import GenderChips from "@rbx/authentication-common/components/GenderChips";
 import UsernameRequirementList, {

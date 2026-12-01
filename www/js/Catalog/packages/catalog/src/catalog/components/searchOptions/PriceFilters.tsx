@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import { CurrencyType } from "../../constants/types";
 import translationConfig from "../../translation.config";
 import {

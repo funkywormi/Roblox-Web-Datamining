@@ -1,7 +1,11 @@
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import { createSystemFeedback } from "react-style-guide";
 import * as itemPurchase from "roblox-item-purchase";
-import { TranslateFunction, withTranslations, WithTranslationsProps } from "react-utilities";
+import {
+  type TranslateFunction,
+  withTranslations,
+  type WithTranslationsProps,
+} from "react-utilities";
 import {
   Thumbnail2d,
   ThumbnailTypes,

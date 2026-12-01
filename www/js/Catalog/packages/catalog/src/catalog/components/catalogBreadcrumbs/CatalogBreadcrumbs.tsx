@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import { Category, Creator, CurrencyType, Subcategory } from "../../constants/types";
 import { CatalogQuery } from "../../hooks/catalogQuery/catalogQuery.types";
 import { SearchOptionsData } from "../../hooks/searchOptions/searchOptions.types";

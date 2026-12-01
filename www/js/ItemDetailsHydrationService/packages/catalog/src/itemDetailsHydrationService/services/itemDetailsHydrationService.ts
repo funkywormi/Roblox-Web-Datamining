@@ -1,4 +1,5 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise, httpService } from "core-utilities";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
 import urlConfigs from "../constants/urlConfigs";
 import {
   TItemDetailRequestEntry,
@@ -59,7 +60,7 @@ export const postItemDetailsWithRetries = async (
         ...item,
         purchaseInfo:
           item.collectibleItemId === undefined ? getPurchaseInfo(item, undefined) : undefined,
-        timedOptions: getTimedOptions(item),
+        timedOptions: TIMED_OPTION_PURCHASES_ENABLED ? getTimedOptions(item) : undefined,
       });
     });
     if (resultArray.length === items.length) {

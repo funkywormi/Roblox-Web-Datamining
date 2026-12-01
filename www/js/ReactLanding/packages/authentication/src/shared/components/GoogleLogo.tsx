@@ -9,4 +9,8 @@ const GoogleLogo = (): React.JSX.Element => (
   <img src={assetUrl(googleLogo)} alt="" width={16} height={16} aria-hidden="true" />
 );
 
+// Consumers that cannot render a node in place of the logo (such as a Foundation Snackbar, whose
+// `icon` is a class string) can paint the same asset from CSS with this resolved URL.
+export const googleLogoAssetUrl = assetUrl(googleLogo);
+
 export default GoogleLogo;

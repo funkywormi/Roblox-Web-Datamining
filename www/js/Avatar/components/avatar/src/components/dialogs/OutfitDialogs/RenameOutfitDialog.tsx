@@ -43,6 +43,8 @@ function RenameOutfitDialog({
       const outfitCostumeMessage = avatarConstants.outfits.characterMessages;
       const invalidOutfitName = hasInvalidOutfitName(e, true);
       if (invalidOutfitName) {
+        // Count API rejections as failures too, with the reason.
+        trackEditFailed("outfitRename", e, "invalidName");
         setError(translate(outfitCostumeMessage.invalidOutfitName));
       } else {
         reportAXError({

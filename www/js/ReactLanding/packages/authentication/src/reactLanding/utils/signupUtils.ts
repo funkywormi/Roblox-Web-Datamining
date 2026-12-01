@@ -1,4 +1,4 @@
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import { getPageUrlLocale, supportLocalizedUrls } from "@rbx/core-scripts/endpoints";
 import { AccountSwitcherService } from "Roblox";
 import { httpService } from "@rbx/core-scripts/legacy/core-utilities";

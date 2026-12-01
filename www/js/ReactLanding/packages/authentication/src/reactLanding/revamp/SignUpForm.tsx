@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import {
   useDebounce,
   useTranslation,
-  WithTranslationsProps,
+  type WithTranslationsProps,
 } from "@rbx/core-scripts/legacy/react-utilities";
 import { AccountIntegrityChallengeService, AccountSwitcherService } from "Roblox";
 import { useMutation, useQuery } from "@tanstack/react-query";

@@ -25,4 +25,9 @@ export enum Event {
   SUBSCRIBER_BENEFIT_CLICK = "SubscriberBenefitClick",
   UPGRADE_BANNER_SHOWN = "UpgradeBannerShown",
   UPGRADE_BANNER_CLICK = "UpgradeBannerClick",
+  PLUS_DAYS_ELIGIBILITY_FAILED = "PlusDaysEligibilityFailed",
+  PLUS_DAYS_EASTER_EGG_SHOWN = "PlusDaysEasterEggShown",
+  PLUS_DAYS_EASTER_EGG_CLICK = "PlusDaysEasterEggClick",
+  PLUS_DAYS_EASTER_EGG_CLAIM_FAILED = "PlusDaysEasterEggClaimFailed",
+  PLUS_DAYS_RESTART_PROMPT_SHOWN = "PlusDaysRestartPromptShown",
 }

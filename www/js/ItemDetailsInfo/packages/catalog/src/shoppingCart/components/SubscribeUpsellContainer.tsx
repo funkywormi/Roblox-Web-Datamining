@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { TDetailEntry } from "@rbx/legacy-webapp-types/Roblox";
 import { Icon } from "@rbx/foundation-ui";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
 import {
   TDiscount,
   TDiscountInformation,
@@ -140,7 +141,7 @@ function SubscribeUpsellContainer({
       let discountInfo: TDiscountInformation | undefined = details.discountInformation;
 
       const { timedOptions } = details;
-      if (timedOptions && timedOptions.length > 0) {
+      if (TIMED_OPTION_PURCHASES_ENABLED && timedOptions && timedOptions.length > 0) {
         const selectedTimedOption = item.timedOptions?.find((opt: TTimedOption) => opt.selected);
         const selectedDays = selectedTimedOption?.days ?? timedOptions[0]?.days;
         const matchingTimedOption = timedOptions.find(
@@ -214,7 +215,7 @@ function SubscribeUpsellContainer({
       // Get the item price
       let price = details.price ?? details.lowestPrice ?? 0;
       const { timedOptions } = details;
-      if (timedOptions && timedOptions.length > 0) {
+      if (TIMED_OPTION_PURCHASES_ENABLED && timedOptions && timedOptions.length > 0) {
         const selectedTimedOption = item.timedOptions?.find((opt: TTimedOption) => opt.selected);
         const selectedDays = selectedTimedOption?.days ?? timedOptions[0]?.days;
         const matchingTimedOption = timedOptions.find(

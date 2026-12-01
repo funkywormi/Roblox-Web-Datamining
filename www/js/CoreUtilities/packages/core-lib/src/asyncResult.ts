@@ -1,4 +1,4 @@
-import { AbortError, abortErrorFromSignal } from "./abort";
+import { AbortError } from "./abort";
 import { AsyncResult, err, ok } from "./result";
 import { queue as queuePromise, batch as batchPromise, BatchOptions } from "./promise";
 
@@ -14,7 +14,7 @@ export const abortableTimeout = (
 ): AsyncResult<null, AbortError> =>
   AsyncResult.fromExecutor(resolve => {
     if (signal.aborted) {
-      resolve(err(abortErrorFromSignal(signal)));
+      resolve(err(AbortError.fromSignal(signal)));
       return;
     }
 
@@ -26,7 +26,7 @@ export const abortableTimeout = (
       "abort",
       () => {
         clearTimeout(timeout);
-        resolve(err(abortErrorFromSignal(signal)));
+        resolve(err(AbortError.fromSignal(signal)));
       },
       { once: true },
     );

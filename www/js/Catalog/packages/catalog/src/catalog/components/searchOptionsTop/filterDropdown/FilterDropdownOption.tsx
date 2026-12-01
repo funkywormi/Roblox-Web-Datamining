@@ -1,7 +1,7 @@
 /* eslint-disable react/require-default-props */
 import React, { useEffect } from "react";
 import classNames from "classnames";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { TextField } from "@mui/material";
 import { TFilterOption, TSecondaryFilterProps } from "./CatalogFilter";
 import { FilterOptionTextInputsMap } from "./CatalogFilterDropdown.types";

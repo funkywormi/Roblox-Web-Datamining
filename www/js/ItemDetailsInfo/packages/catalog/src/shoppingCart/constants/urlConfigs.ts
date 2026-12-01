@@ -1,4 +1,4 @@
-import { UrlConfig } from "core-utilities";
+import type { UrlConfig } from "core-utilities";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import { TItemType } from "./types";
 

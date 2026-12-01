@@ -1,7 +1,7 @@
 /* eslint-disable react/require-default-props */
 import React, { useEffect, useState, useCallback } from "react";
 import { Button } from "react-style-guide";
-import { WithTranslationsProps } from "react-utilities";
+import type { WithTranslationsProps } from "react-utilities";
 import CloseIcon from "@mui/icons-material/Close";
 import { IconButton } from "@mui/material";
 import classNames from "classnames";

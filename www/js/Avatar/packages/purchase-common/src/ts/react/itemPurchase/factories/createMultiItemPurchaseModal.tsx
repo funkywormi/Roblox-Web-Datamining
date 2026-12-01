@@ -4,6 +4,7 @@ import React, { Fragment, useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Thumbnail2d } from '@rbx/www-common/components/thumbnail';
+import { purchasableTimedOption } from '@rbx/www-common/timed-option-purchases';
 import { generateRandomUuid } from '@rbx/core-lib/uuid';
 import { Badge } from '@rbx/foundation-ui';
 import { isPremiumUser, userId } from '../../utils/currentUser';
@@ -416,8 +417,9 @@ export default function createMultiItemPurchaseModal() {
           } else {
             itemToPurchase.collectibleProductId = collectibleItemDetails.collectibleProductId;
           }
-          if (itemPurchaseInfo?.timedOption) {
-            itemToPurchase.rentalOption = { durationDays: itemPurchaseInfo.timedOption.days };
+          const rentalTimedOption = purchasableTimedOption(itemPurchaseInfo?.timedOption);
+          if (rentalTimedOption) {
+            itemToPurchase.rentalOption = { durationDays: rentalTimedOption.days };
           }
           const marketplaceOfferPrice = marketplaceOfferPricing[item.collectibleItemId];
           const offerPricedLineItem = withMarketplaceOfferPricing(
@@ -426,8 +428,8 @@ export default function createMultiItemPurchaseModal() {
           );
           if (offerPricedLineItem) {
             itemToPurchase = offerPricedLineItem;
-          } else if (itemPurchaseInfo?.timedOption) {
-            itemToPurchase.agreedPriceRobux = itemPurchaseInfo.timedOption.price;
+          } else if (rentalTimedOption) {
+            itemToPurchase.agreedPriceRobux = rentalTimedOption.price;
           } else {
             itemToPurchase.agreedPriceRobux = collectibleItemDetails.lowestPrice;
           }
@@ -542,7 +544,7 @@ export default function createMultiItemPurchaseModal() {
                   itemsCount={itemDetails.length}
                   item={item}
                   index={i}
-                  timedOption={matchedItem?.timedOption}
+                  timedOption={purchasableTimedOption(matchedItem?.timedOption)}
                   translate={translate}
                 />
               );

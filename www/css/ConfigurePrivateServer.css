@@ -127,6 +127,10 @@
     object-fit: cover
 }
 
+.\[overflow-wrap\:break-word\] {
+    overflow-wrap: break-word
+}
+
 .placeholder\:text-body-large::-webkit-input-placeholder {
     font: var(--typography-body-large-font);
     letter-spacing: var(--typography-body-large-letter-spacing)

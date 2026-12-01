@@ -2,6 +2,7 @@ import type {
   TDetailEntry,
   TTimedOption,
 } from "@rbx/catalog/itemDetailsHydrationService/constants/itemDetailsHydrationConstants";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
 import AvatarAPIService from "./avatarAPIService";
 
 /**
@@ -17,7 +18,8 @@ const withPermanentTimedOption = (item: TDetailEntry): TTimedOption[] | undefine
   if (timedOptions == null || timedOptions.length === 0) {
     return undefined;
   }
-  const hasSelectedTimedOption = timedOptions.some(option => option.selected);
+  const hasSelectedTimedOption =
+    TIMED_OPTION_PURCHASES_ENABLED && timedOptions.some(option => option.selected);
   const permanentOption: TTimedOption = {
     days: 0,
     price: item.price ?? 0,
@@ -25,6 +27,10 @@ const withPermanentTimedOption = (item: TDetailEntry): TTimedOption[] | undefine
   };
   if (discountInformation) {
     permanentOption.discountInformation = discountInformation;
+  }
+  // The permanent option stays so the dialog can price a buy-outright.
+  if (!TIMED_OPTION_PURCHASES_ENABLED) {
+    return [permanentOption];
   }
   return [permanentOption, ...timedOptions];
 };

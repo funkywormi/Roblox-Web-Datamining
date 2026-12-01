@@ -7,7 +7,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@rbx/foundation-ui";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import { FeatureLoginPage } from "@rbx/authentication-common/constants/translationConstants";
 import { isParentalRequestsMagicLink } from "../utils/magicLinkLoginUtils";
 

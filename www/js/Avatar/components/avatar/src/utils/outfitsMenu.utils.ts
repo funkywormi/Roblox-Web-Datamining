@@ -1,22 +1,20 @@
 import avatarConstants from "../constants/avatarConstants";
+import { getAvatarApiErrors } from "./avatarEditingError.utils";
 
-function hasInvalidOutfitName(data: any, isRenameOutfit: boolean): boolean {
-  let invalidOutfitName = false;
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-  const errors = data?.data?.errors || data?.errors;
-  if (errors) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    for (let i = 0; i < errors.length; i++) {
-      const errorCode = isRenameOutfit
-        ? avatarConstants.outfits.outfitErrorCodes.renameOutfitInvalidOutfitName
-        : avatarConstants.outfits.outfitErrorCodes.createOutfitInvalidOutfitName;
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      if (errors[i].code === errorCode) {
-        invalidOutfitName = true;
-      }
-    }
-  }
-  return invalidOutfitName;
+/** Whether a failed outfit request carries the given API error code, on either transport. */
+export function hasOutfitErrorCode(error: unknown, code: number): boolean {
+  // The API can return the code as a number or a string.
+  return getAvatarApiErrors(error)?.some(item => String(item.code) === String(code)) ?? false;
+}
+
+function hasInvalidOutfitName(error: unknown, isRenameOutfit: boolean): boolean {
+  const { outfitErrorCodes } = avatarConstants.outfits;
+  return hasOutfitErrorCode(
+    error,
+    isRenameOutfit
+      ? outfitErrorCodes.renameOutfitInvalidOutfitName
+      : outfitErrorCodes.createOutfitInvalidOutfitName,
+  );
 }
 
 export default hasInvalidOutfitName;

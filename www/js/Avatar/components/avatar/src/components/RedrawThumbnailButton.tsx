@@ -2,10 +2,11 @@ import React, { useCallback, useState } from "react";
 import { useTranslations } from "@rbx/www-common/i18n";
 import { Link } from "@rbx/foundation-ui";
 import reportAXError from "@rbx/catalog/analytics/reportAXError";
-import AvatarAPIService, { ErrorData } from "../services/avatarAPIService";
+import AvatarAPIService from "../services/avatarAPIService";
 import { useSystemFeedback } from "../contexts/SystemFeedbackContext";
 import avatarConstants from "../constants/avatarConstants";
 import parseError from "../utils/parseErrorUtil";
+import { getAvatarApiErrors } from "../utils/avatarEditingError.utils";
 import { trackEditAttempted, trackEditFailed, trackEditSucceeded } from "../observability";
 
 interface RedrawThumbnailButtonProps {
@@ -27,11 +28,8 @@ function RedrawThumbnailButton({
         trackEditSucceeded("redraw");
         forceRefreshThumbnail();
       },
-      response => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        const errorResultData = response?.data as ErrorData;
-
-        const firstError = errorResultData?.errors?.[0];
+      (response: unknown) => {
+        const firstError = getAvatarApiErrors(response)?.[0];
 
         const floodchecked =
           firstError &&
@@ -39,6 +37,8 @@ function RedrawThumbnailButton({
           (String(firstError.code) === "1" ||
             firstError.message?.toLowerCase() === "too many requests");
         if (floodchecked) {
+          // Count rate-limited redraws as failures too, with the reason.
+          trackEditFailed("redraw", response, "floodchecked");
           systemFeedback.error(avatarConstants.thumbnail.redrawFloodchecked);
           setRedrawFloodchecked(true);
 

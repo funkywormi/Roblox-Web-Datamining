@@ -1,6 +1,6 @@
 import environmentUrls from "@rbx/environment-urls";
 import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
-import { formatSeoName } from "@rbx/core-scripts/format/string";
+import { formatSeoName } from "@rbx/core-lib/string";
 import { ThumbnailTypes } from "../constants/thumbnailConstants";
 import recommendationsRequests from "./recommendationsRequests";
 import recommendationsConstants, {

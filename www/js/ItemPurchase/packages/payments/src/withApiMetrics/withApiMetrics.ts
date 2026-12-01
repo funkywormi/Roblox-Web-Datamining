@@ -54,8 +54,27 @@ function statusCodeFromError(error: unknown): string {
   return "UnknownError";
 }
 
-/** Server errors (5xx), network failures, and non-HTTP errors are sent to Sentry. */
+/**
+ * The generic challenge interceptor (2-step verification, captcha) rejects with an abandoned
+ * `ChallengeError` when the user closes the challenge. That's expected, not a failure. Matched by
+ * shape, the same way `ChallengeError.matchAbandoned` does, so payments doesn't import
+ * account-security.
+ */
+function isChallengeAbandoned(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const { _className: className, parameters } = error as {
+    _className?: unknown;
+    parameters?: { kind?: unknown };
+  };
+  return className === "generic-challenge-error" && parameters?.kind === "abandoned";
+}
+
+/**
+ * Server errors (5xx), network failures, and non-HTTP errors are sent to Sentry, except a
+ * challenge the user abandoned.
+ */
 function shouldCaptureException(error: unknown): boolean {
+  if (isChallengeAbandoned(error)) return false;
   if (!isAxiosError(error)) return true;
   const status = error.response?.status;
   if (status === undefined) return true;

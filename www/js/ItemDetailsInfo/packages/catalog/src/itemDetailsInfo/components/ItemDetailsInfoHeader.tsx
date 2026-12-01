@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-no-literals */
 import React, { useCallback } from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { Badge } from "@rbx/foundation-ui";
 import {
   EntrypointExposure,

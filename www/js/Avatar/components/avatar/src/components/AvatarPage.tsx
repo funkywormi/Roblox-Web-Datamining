@@ -125,7 +125,7 @@ function AvatarPage(): React.ReactElement {
     avatarDetails,
   );
 
-  const { bodyColors } = useAvatarBodyColorsContext();
+  const { bodyColors, settledSaveCount } = useAvatarBodyColorsContext();
 
   const { selectedSubcategory } = useAvatarTabsContext();
   const isInHeadsCategory = selectedSubcategory?.name === "DynamicHeads";
@@ -151,7 +151,7 @@ function AvatarPage(): React.ReactElement {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [currentlyWornAssetsList, scales, avatarType, bodyColors]);
+  }, [currentlyWornAssetsList, scales, avatarType, bodyColors, settledSaveCount]);
 
   return (
     <div>

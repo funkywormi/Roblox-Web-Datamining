@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { paymentFlowAnalyticsService } from "@rbx/core-scripts/legacy/core-roblox-utilities";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { CardType, RecipientType } from "../constants/shopGiftcardsConstants";
 
 export type UseGiftCardAnalyticsResponse = {
@@ -36,20 +36,19 @@ const useGiftCardAnalytics = (): UseGiftCardAnalyticsResponse => {
       setRef(refStr);
       setCardBalance(balanceStr);
 
-      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-        WEB_GIFT_CARD_PURCHASE,
-        true,
-        SHOP_GIFT_CARDS,
-        VIEW_SHOWN,
-        undefined,
-        {
+      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+        triggerContext: WEB_GIFT_CARD_PURCHASE,
+        isMidPurchaseStep: true,
+        viewName: SHOP_GIFT_CARDS,
+        purchaseEventType: VIEW_SHOWN,
+        eventMetadata: {
           location: locationStr,
           ref: refStr,
           cardBalance: balanceStr,
           cardType,
           recipientType,
         },
-      );
+      });
     },
     [WEB_GIFT_CARD_PURCHASE, SHOP_GIFT_CARDS, VIEW_SHOWN, cardType, recipientType],
   );
@@ -59,20 +58,20 @@ const useGiftCardAnalytics = (): UseGiftCardAnalyticsResponse => {
       const balanceStr = balance.toString();
       setCardBalance(balanceStr);
 
-      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-        WEB_GIFT_CARD_PURCHASE,
-        false,
-        SHOP_GIFT_CARDS,
-        USER_INPUT,
-        GIFT_CARD_AMOUNT_BUTTON,
-        {
+      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+        triggerContext: WEB_GIFT_CARD_PURCHASE,
+        isMidPurchaseStep: false,
+        viewName: SHOP_GIFT_CARDS,
+        purchaseEventType: USER_INPUT,
+        viewMessage: GIFT_CARD_AMOUNT_BUTTON,
+        eventMetadata: {
           location,
           ref,
           cardBalance: balanceStr,
           cardType,
           recipientType,
         },
-      );
+      });
     },
     [
       WEB_GIFT_CARD_PURCHASE,
@@ -90,20 +89,20 @@ const useGiftCardAnalytics = (): UseGiftCardAnalyticsResponse => {
     (type: CardType) => {
       setCardType(type);
 
-      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-        WEB_GIFT_CARD_PURCHASE,
-        false,
-        SHOP_GIFT_CARDS,
-        USER_INPUT,
-        GIFT_CARD_TYPE_BUTTON,
-        {
+      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+        triggerContext: WEB_GIFT_CARD_PURCHASE,
+        isMidPurchaseStep: false,
+        viewName: SHOP_GIFT_CARDS,
+        purchaseEventType: USER_INPUT,
+        viewMessage: GIFT_CARD_TYPE_BUTTON,
+        eventMetadata: {
           location,
           ref,
           cardBalance,
           cardType: type,
           recipientType,
         },
-      );
+      });
     },
     [
       WEB_GIFT_CARD_PURCHASE,
@@ -121,20 +120,20 @@ const useGiftCardAnalytics = (): UseGiftCardAnalyticsResponse => {
     (type: RecipientType) => {
       setRecipientType(type);
 
-      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-        WEB_GIFT_CARD_PURCHASE,
-        false,
-        SHOP_GIFT_CARDS,
-        USER_INPUT,
-        GIFT_CARD_RECIPIENT_TYPE_BUTTON,
-        {
+      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+        triggerContext: WEB_GIFT_CARD_PURCHASE,
+        isMidPurchaseStep: false,
+        viewName: SHOP_GIFT_CARDS,
+        purchaseEventType: USER_INPUT,
+        viewMessage: GIFT_CARD_RECIPIENT_TYPE_BUTTON,
+        eventMetadata: {
           location,
           ref,
           cardBalance,
           cardType,
           recipientType: type,
         },
-      );
+      });
     },
     [
       WEB_GIFT_CARD_PURCHASE,
@@ -149,20 +148,20 @@ const useGiftCardAnalytics = (): UseGiftCardAnalyticsResponse => {
   );
 
   const trackAddToCart = useCallback(() => {
-    paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-      WEB_GIFT_CARD_PURCHASE,
-      false,
-      SHOP_GIFT_CARDS,
-      USER_INPUT,
-      ADD_TO_CART,
-      {
+    paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+      triggerContext: WEB_GIFT_CARD_PURCHASE,
+      isMidPurchaseStep: false,
+      viewName: SHOP_GIFT_CARDS,
+      purchaseEventType: USER_INPUT,
+      viewMessage: ADD_TO_CART,
+      eventMetadata: {
         location,
         ref,
         cardBalance,
         cardType,
         recipientType,
       },
-    );
+    });
   }, [
     WEB_GIFT_CARD_PURCHASE,
     SHOP_GIFT_CARDS,

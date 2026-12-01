@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import classNames from "classnames";
 import CategoryFilter from "./CategoryFilter";
 import SalesTypeFilters from "./SalesTypeFilters";

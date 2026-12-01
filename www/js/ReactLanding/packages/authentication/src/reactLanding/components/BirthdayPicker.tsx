@@ -1,5 +1,5 @@
 import Intl from "@rbx/core-scripts/intl";
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import { TBirthdaySelect, FormFieldStatus } from "@rbx/authentication-common/types/signupTypes";
 import { signupFormStrings } from "../constants/signupConstants";
 import { isVerifiedParentConsentSignup } from "../utils/signupUtils";

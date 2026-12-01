@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { AccountSwitcherService } from "Roblox";
 import { cryptoUtil, dataStores } from "@rbx/core-scripts/legacy/core-roblox-utilities";
-import { TranslateFunction, useTranslation } from "@rbx/core-scripts/legacy/react-utilities";
+import { type TranslateFunction, useTranslation } from "@rbx/core-scripts/legacy/react-utilities";
 import {
   getExperienceAffiliateReferralUrl,
   getLinkCode,

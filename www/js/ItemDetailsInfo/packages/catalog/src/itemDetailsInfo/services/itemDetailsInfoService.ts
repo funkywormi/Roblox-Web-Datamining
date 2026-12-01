@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { AxiosPromise, AxiosResponse, httpService } from "core-utilities";
+import { type AxiosPromise, type AxiosResponse, httpService } from "core-utilities";
 import { DefaultThumbnailSize, ThumbnailFormat } from "roblox-thumbnails";
 import { userId } from "@rbx/core-scripts/meta/user";
 import urlConfigs from "../constants/urlConfigs";

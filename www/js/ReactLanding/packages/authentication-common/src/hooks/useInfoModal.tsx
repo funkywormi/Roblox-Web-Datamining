@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Button, IModalService, Modal } from "@rbx/core-ui/legacy/react-style-guide";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import ClassNames from "classnames";
 
 type TInfoModal = (props: {

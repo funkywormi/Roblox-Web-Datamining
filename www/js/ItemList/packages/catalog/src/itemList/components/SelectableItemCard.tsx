@@ -1,8 +1,9 @@
 import React from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { ItemCard, ItemCardUtils } from "react-style-guide";
 import { Thumbnail2d, ThumbnailTypes, DefaultThumbnailSize } from "roblox-thumbnails";
 import { TDetailEntry, AvatarAccoutrementService } from "@rbx/legacy-webapp-types/Roblox";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
 // TTimedOption is not part of workspace's Roblox legacy types; the package's own hydration
 // constants are where components/avatar takes it from too.
 import type { TTimedOption } from "../../itemDetailsHydrationService/constants/itemDetailsHydrationConstants";
@@ -65,7 +66,7 @@ export const SelectableItemCard = ({
 
   // Process timed options: if defaultPermanentTimedOption is true, set permanent as selected
   let processedTimedOptions: TTimedOption[] | undefined;
-  if (item.timedOptions && item.timedOptions.length > 0) {
+  if (TIMED_OPTION_PURCHASES_ENABLED && item.timedOptions && item.timedOptions.length > 0) {
     if (defaultPermanentTimedOption) {
       // Override: set permanent as selected, all others as not selected
       processedTimedOptions = item.timedOptions.map((opt: TTimedOption) => ({

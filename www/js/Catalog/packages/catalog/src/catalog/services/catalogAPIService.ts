@@ -1,6 +1,6 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise, httpService } from "core-utilities";
 import { ThumbnailTypes } from "roblox-thumbnails";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { AxiosError } from "axios";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import { generateAbsoluteUrl } from "@rbx/core-scripts/endpoints";

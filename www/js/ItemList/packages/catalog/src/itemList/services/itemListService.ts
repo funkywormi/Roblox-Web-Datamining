@@ -1,4 +1,4 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise, httpService } from "core-utilities";
 import urlConfigs from "../constants/urlConfigs";
 
 const itemListService = {

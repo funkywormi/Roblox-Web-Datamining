@@ -6,6 +6,7 @@ import { sendEvent } from "@rbx/core-scripts/event-stream";
 import { Tooltip } from "react-style-guide";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";
 import International from "@rbx/core-scripts/intl";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
 import sendAXTracking from "../../analytics/sendAXTracking";
 import AXAnalyticsConstants from "../../analytics/AXAnalyticsConstants";
 import { AXSendTrackingActionType } from "../../analytics/types";
@@ -326,6 +327,11 @@ const ItemPriceContainer = (props: TItemPriceContainerProps): JSX.Element | null
   );
 
   const timedOptions = React.useMemo(() => {
+    // An empty list falls through to the permanent purchase button priced at the
+    // item's expected price.
+    if (!TIMED_OPTION_PURCHASES_ENABLED) {
+      return [];
+    }
     const options = itemDetails.timedOptions || [];
     if (options.length === 0) {
       return [];
@@ -658,6 +664,12 @@ const ItemPriceContainer = (props: TItemPriceContainerProps): JSX.Element | null
     !isPurchaseButtonSuppressed &&
     !isUnauthenticatedPurchaser &&
     (!itemDetails.owned || !!itemDetails.expirationTime);
+  // An active rental counts as owned, which hides the regular price row. That
+  // row is the only permanent Buy button while rentals are disabled.
+  const showPermanentPurchaseForActiveRental =
+    !TIMED_OPTION_PURCHASES_ENABLED &&
+    !!itemDetails.expirationTime &&
+    itemPricingInfo.priceDisplayMode === "ITEM_ALREADY_OWNED";
 
   const twoButtonTimedOptions = showTwoButtonTimedOptions ? (
     <div className="shopping-cart-buy-button item-purchase-btns-container timed-options-two-button-container">
@@ -725,7 +737,8 @@ const ItemPriceContainer = (props: TItemPriceContainerProps): JSX.Element | null
           </div>
         )}
         {typeof expectedPrice === "number" &&
-          !nonPurchasableDisplayModes.includes(itemPricingInfo.priceDisplayMode) &&
+          (!nonPurchasableDisplayModes.includes(itemPricingInfo.priceDisplayMode) ||
+            showPermanentPurchaseForActiveRental) &&
           !showTwoButtonTimedOptions && (
             <div className="item-info-row-container">
               <div className="text-label row-label price-label">{priceLabel}</div>

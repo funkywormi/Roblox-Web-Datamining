@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { createSystemFeedback, TSystemFeedbackService } from "react-style-guide";
-import { TranslateFunction, withTranslations, WithTranslationsProps } from "react-utilities";
+import {
+  type TranslateFunction,
+  withTranslations,
+  type WithTranslationsProps,
+} from "react-utilities";
 import { AvatarAccoutrementService } from "@rbx/legacy-webapp-types/Roblox";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";
 import { Icon } from "@rbx/foundation-ui";

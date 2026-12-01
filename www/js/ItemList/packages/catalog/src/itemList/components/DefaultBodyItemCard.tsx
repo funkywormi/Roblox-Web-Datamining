@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { Thumbnail2d, ThumbnailTypes, DefaultThumbnailSize } from "roblox-thumbnails";
 import translationConfig from "../../lookDetails/translation.config";
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
 import { TSignupParams } from "@rbx/authentication-common/types/signupTypes";
 import usePasskeyRegistration, {

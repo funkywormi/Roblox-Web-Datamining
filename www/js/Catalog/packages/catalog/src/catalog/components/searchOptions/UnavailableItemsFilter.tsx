@@ -1,5 +1,5 @@
 import React from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import { translationConfig } from "../../translation.config";
 
 export type UnavailableFilterComponentProps = {

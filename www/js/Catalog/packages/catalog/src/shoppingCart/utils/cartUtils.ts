@@ -3,6 +3,7 @@ import { seoName } from "core-utilities";
 import { TDetailEntry } from "@rbx/legacy-webapp-types/Roblox";
 import { isAuthenticated, isPremiumUser, userId } from "@rbx/core-scripts/meta/user";
 import { EnvironmentUrls } from "@rbx/environment-urls";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
 import { TDiscountInformation } from "../../itemDetailsHydrationService/constants/itemDetailsHydrationConstants";
 import {
   TCartState,
@@ -58,7 +59,14 @@ export function processTimedOptionsForCart(
   itemPrice: number,
   permanentPriceDiscountInformation?: TDiscountInformation,
 ): TTimedOption[] | undefined {
-  if (timedOptions === undefined || timedOptions === null || timedOptions.length === 0) {
+  // While rental purchases are disabled, don't persist or display a duration list.
+  // Permanent buys use the item price instead.
+  if (
+    !TIMED_OPTION_PURCHASES_ENABLED ||
+    timedOptions === undefined ||
+    timedOptions === null ||
+    timedOptions.length === 0
+  ) {
     return undefined;
   }
 
@@ -107,7 +115,12 @@ export function getItemPrice(itemDetail: TItemDetails, timedOptions?: TTimedOpti
   // state. Only honor a persisted selection when the current item details still
   // offer that duration; otherwise fall back to the base price computed above
   // (the permanent/lowest price) instead of trusting the stale persisted price.
-  if (timedOptions && timedOptions.length > 0 && itemDetail.timedOptions?.length) {
+  if (
+    TIMED_OPTION_PURCHASES_ENABLED &&
+    timedOptions &&
+    timedOptions.length > 0 &&
+    itemDetail.timedOptions?.length
+  ) {
     const selectedOption = timedOptions.find(option => option.selected) ?? timedOptions[0];
     const matchingTimedOption = itemDetail.timedOptions.find(
       (opt: TTimedOption) => opt.days === selectedOption?.days,
@@ -235,7 +248,7 @@ export function calculateOriginalPrice(cartState: TCartState, items: TCartItem[]
 
     // When the user has selected a timed option, use that option's discount info (not the base)
     const selectedTimedOption = item.timedOptions?.find(option => option.selected);
-    if (selectedTimedOption && itemDetail.timedOptions) {
+    if (TIMED_OPTION_PURCHASES_ENABLED && selectedTimedOption && itemDetail.timedOptions) {
       const matchingTimedOption = itemDetail.timedOptions.find(
         (opt: TTimedOption) => opt.days === selectedTimedOption.days,
       );

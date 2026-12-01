@@ -1,5 +1,5 @@
 import React from "react";
-import "../../../css/common/challengeText.css";
+import "../../../css/common/accountSecurityText.css";
 
 type Props = {
   titleText: string | null;
@@ -12,7 +12,7 @@ type Props = {
  */
 const InlineChallenge: React.FC<Props> = ({ titleText, children }: Props) => {
   return (
-    <div className="inline-challenge challenge-text-base">
+    <div className="inline-challenge account-security-text-base">
       {titleText && <h4 className="inline-challenge-title">{titleText}</h4>}
       <div className="inline-challenge-content">{children}</div>
     </div>

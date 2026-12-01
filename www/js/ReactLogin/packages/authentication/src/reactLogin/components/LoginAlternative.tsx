@@ -1,5 +1,8 @@
 import React, { useEffect } from "react";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { CrossDeviceLoginDisplayCodeService } from "Roblox";
 import { FeatureLoginPage } from "@rbx/authentication-common/constants/translationConstants";
 import { loginTranslationConfig } from "../translation.config";

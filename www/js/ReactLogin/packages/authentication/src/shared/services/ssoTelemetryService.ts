@@ -9,7 +9,9 @@ import type { SsoProvider } from "../types/ssoTypes";
 import {
   authFailureReason,
   authMethod,
+  authStage,
   type AuthFlowTelemetry,
+  type AuthFailureReason,
   type AuthMethod,
 } from "../telemetry/authFlowTelemetry";
 
@@ -43,6 +45,7 @@ const SSO_ATTEMPT_SUBSCRIBER_NAMESPACE = "ssoTelemetry";
 
 // Module state is enough: the popup flow keeps this page alive, and a same-window redirect
 // leaves it, so there is nothing to resume.
+// A closed popup or failed init sends nothing back, so its attempt stays pending and is never timed.
 let pendingAttempt: SsoAttempt | undefined;
 
 const sendEventWithTraceId = (
@@ -90,16 +93,20 @@ export const watchOtherTabSsoAttempts = (): (() => void) => {
   return () => pubSub.unsubscribe(SSO_ATTEMPT_STARTED_EVENT, SSO_ATTEMPT_SUBSCRIBER_NAMESPACE);
 };
 
-/**
- * A popup the user closes, and an init failure, send nothing back, so those attempts stay pending
- * and are never timed.
- */
-const endSsoAttempt = (
-  outcome: "success" | "failed",
-  now: () => number,
-): SsoAttempt | undefined => {
+export const peekSsoAttempt = (): SsoAttempt | undefined => pendingAttempt;
+
+export const takeSsoAttempt = (): SsoAttempt | undefined => {
   const attempt = pendingAttempt;
   pendingAttempt = undefined;
+  return attempt;
+};
+
+const recordSsoOutcome = (
+  attempt: SsoAttempt | undefined,
+  outcome: "success" | "failed",
+  now: () => number,
+  failureReason: AuthFailureReason = authFailureReason.ssoCallback,
+): void => {
   if (attempt) {
     sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authOperationTiming, attempt.ctx, {
       state: getSsoState(attempt.provider, outcome),
@@ -109,9 +116,17 @@ const endSsoAttempt = (
     if (outcome === "success") {
       attempt.telemetry.requestSucceeded(method);
     } else {
-      attempt.telemetry.requestFailed(method, authFailureReason.ssoCallback);
+      attempt.telemetry.requestFailed(method, failureReason);
     }
   }
+};
+
+const endSsoAttempt = (
+  outcome: "success" | "failed",
+  now: () => number,
+): SsoAttempt | undefined => {
+  const attempt = takeSsoAttempt();
+  recordSsoOutcome(attempt, outcome, now);
   return attempt;
 };
 
@@ -126,6 +141,57 @@ export const sendSsoClientErrorEvent = (
   sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authClientError, ctx, {
     state: getSsoState(provider, reason),
   });
+};
+
+export type LinkCandidateEvent =
+  | "impression"
+  | "selection"
+  | "createNew"
+  | "exit"
+  | "exitConfirmed"
+  | "confirmSuccess"
+  | "signupCompleted"
+  | `confirmFailure.${string}`;
+
+export const sendLinkCandidateEvent = (
+  attempt: SsoAttempt | undefined,
+  event: LinkCandidateEvent,
+  afterFailure = false,
+  deferCompletion = false,
+): void => {
+  const ctx = attempt?.ctx ?? "ssoFullTab";
+  const provider = attempt?.provider ?? "unknown";
+  const state = `externalIdentity.${provider}.linkCandidate.${event}`;
+  try {
+    if (event === "impression") attempt?.telemetry.stepReached(authStage.awaitingChoice);
+    if (event === "exitConfirmed") {
+      if (afterFailure) recordSsoOutcome(attempt, "failed", Date.now, authFailureReason.unknown);
+      attempt?.telemetry.flowAbandoned(authStage.awaitingChoice);
+    }
+    if (event === "confirmSuccess" && attempt && !deferCompletion) {
+      recordSsoOutcome(attempt, "success", Date.now);
+      attempt.telemetry.flowCompleted(ssoTelemetryMethods[attempt.provider]);
+    }
+    if (event === "signupCompleted" && attempt) {
+      recordSsoOutcome(attempt, "success", Date.now);
+      attempt.telemetry.flowCompleted(ssoTelemetryMethods[attempt.provider]);
+    }
+    if (event === "impression") {
+      sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authModalShown, ctx, {
+        field: "ssoLinkCandidate",
+        state,
+      });
+    } else if (event.startsWith("confirmFailure.")) {
+      sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authClientError, ctx, { state });
+    } else if (event !== "confirmSuccess" && event !== "signupCompleted") {
+      sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authButtonClick, ctx, {
+        btn: `ssoLinkCandidate.${event}`,
+        state,
+      });
+    }
+  } catch {
+    // Telemetry must not interrupt authentication.
+  }
 };
 
 /** The callback failed, including a cancel at the provider, and sent the popup to its error page. */

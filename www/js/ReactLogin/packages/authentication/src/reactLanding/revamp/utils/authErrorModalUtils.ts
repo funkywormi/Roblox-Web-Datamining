@@ -1,4 +1,4 @@
-import { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import type { WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
 import { AccountSwitcherService, NavigationService } from "Roblox";
 import {
   accountLimitErrorStrings,

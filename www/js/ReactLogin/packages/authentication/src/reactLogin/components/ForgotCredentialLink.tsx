@@ -1,5 +1,8 @@
 import React from "react";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { loginTranslationConfig } from "../translation.config";
 import { FeatureLoginPage } from "@rbx/authentication-common/constants/translationConstants";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";

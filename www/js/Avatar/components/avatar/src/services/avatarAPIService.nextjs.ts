@@ -85,7 +85,8 @@ const economyBase = () => trimTrailingSlash(environmentUrls.economyApi);
 const apiBase = () => trimTrailingSlash(environmentUrls.apiGatewayUrl);
 
 const GET = { credentials: "include" as const };
-const POST = { credentials: "include" as const };
+// Keep the error body so callers can read the API's error codes, as on .NET.
+const POST = { credentials: "include" as const, includeBodyOnError: true };
 
 // http has no patch helper — use fetch directly with PATCH method
 const patch = async (url: Url, body: unknown): Promise<unknown> => {

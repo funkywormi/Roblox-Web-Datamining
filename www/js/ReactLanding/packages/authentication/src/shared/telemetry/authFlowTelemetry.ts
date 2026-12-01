@@ -26,6 +26,13 @@ export const authVariant = {
 
 export type AuthVariant = (typeof authVariant)[keyof typeof authVariant];
 
+export const authLayout = {
+  web: "web",
+  mobileWeb: "mobileWeb",
+} as const;
+
+export type AuthLayout = (typeof authLayout)[keyof typeof authLayout];
+
 export const authMethod = {
   unspecified: "unspecified",
   password: "password",
@@ -109,6 +116,7 @@ export type AuthFlowTelemetryConfig = {
   source: AuthSource;
   /** A resolver is read on first use, for variants that depend on page state at runtime. */
   variant?: AuthVariant | (() => AuthVariant | undefined);
+  layout?: AuthLayout;
   now?: () => number;
 };
 
@@ -116,6 +124,7 @@ type BaseAttributes = {
   flow: AuthFlow;
   source: AuthSource;
   variant: AuthVariant | "unspecified";
+  layout: AuthLayout;
 };
 
 /* SSO settles in a popup that can outlive other requests on the page, so it stays off the shared
@@ -139,6 +148,7 @@ export const createAuthFlowTelemetry = ({
   flow,
   source,
   variant,
+  layout = authLayout.web,
   now = Date.now,
 }: AuthFlowTelemetryConfig): AuthFlowTelemetry => {
   let attributes: { base: BaseAttributes; histogram: Record<string, string> } | undefined;
@@ -146,7 +156,7 @@ export const createAuthFlowTelemetry = ({
     if (!attributes) {
       const resolvedVariant = typeof variant === "function" ? variant() : variant;
       attributes = {
-        base: { flow, source, variant: resolvedVariant ?? "unspecified" },
+        base: { flow, source, variant: resolvedVariant ?? "unspecified", layout },
         // Histograms are not tracked by the framework; retain their existing labels.
         histogram: { flow, source, ...(resolvedVariant ? { variant: resolvedVariant } : {}) },
       };

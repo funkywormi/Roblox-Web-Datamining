@@ -1,4 +1,4 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise, httpService } from "core-utilities";
 import catalogConstants from "../constants/catalogConstants";
 
 export type GetVngShopUrlResponse = {

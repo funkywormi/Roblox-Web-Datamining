@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import reportAXError from "../../../analytics/reportAXError";
 import CatalogFilter, { TFilterOption } from "./filterDropdown/CatalogFilter";
 import { CurrencyType } from "../../constants/types";

@@ -9,9 +9,13 @@ import * as Thumbnails from "roblox-thumbnails";
 import { numberFormat, escapeHtml } from "core-utilities";
 import { BatchBuyPriceContainer } from "roblox-item-purchase";
 import { Button, ScrollBar } from "react-style-guide";
-import { paymentFlowAnalyticsService } from "core-roblox-utilities";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { sendEvent } from "@rbx/core-scripts/event-stream";
 import { TDetailEntry } from "@rbx/legacy-webapp-types/Roblox";
+import {
+  TIMED_OPTION_PURCHASES_ENABLED,
+  canPurchaseTimedOption,
+} from "@rbx/www-common/timed-option-purchases";
 import sendAXTracking from "../../analytics/sendAXTracking";
 import AXAnalyticsConstants from "../../analytics/AXAnalyticsConstants";
 import { AXSendTrackingActionType } from "../../analytics/types";
@@ -138,7 +142,8 @@ function buildOfferEligibleItems(
     const selectedTimedOption =
       item.timedOptions?.find(option => option.selected) ?? item.timedOptions?.[0];
     if (
-      selectedTimedOption?.days &&
+      canPurchaseTimedOption(selectedTimedOption?.days) &&
+      selectedTimedOption &&
       detail.timedOptions?.some((option: TTimedOption) => option.days === selectedTimedOption.days)
     ) {
       if (selectedTimedOption.price <= 0) {
@@ -183,7 +188,12 @@ function ItemPrice({
   // selection when the latest item details still offer that duration. When the
   // item no longer has timed options, keep the base price computed above rather
   // than displaying the stale persisted timed-option price.
-  if (item.timedOptions && item.timedOptions.length > 0 && itemDetails.timedOptions?.length) {
+  if (
+    TIMED_OPTION_PURCHASES_ENABLED &&
+    item.timedOptions &&
+    item.timedOptions.length > 0 &&
+    itemDetails.timedOptions?.length
+  ) {
     const selectedTimedOption = item.timedOptions.find((opt: TTimedOption) => opt.selected);
     const selectedDays = selectedTimedOption?.days ?? item.timedOptions[0]?.days;
 
@@ -341,7 +351,10 @@ function ShoppingCartModalItem({
   // options. A creator can remove them after the item was added to the cart,
   // leaving stale persisted timedOptions in cart state; in that case the item
   // is treated as a normal permanent item priced at its base price.
-  const showTimedOptions = !!item.timedOptions?.length && !!itemDetails.timedOptions?.length;
+  const showTimedOptions =
+    TIMED_OPTION_PURCHASES_ENABLED &&
+    !!item.timedOptions?.length &&
+    !!itemDetails.timedOptions?.length;
   // Reconcile the persisted timed-option selection against the latest offered
   // options. A creator can shorten the list of timed options after the item was
   // added to the cart; if the previously selected duration is no longer offered,
@@ -595,12 +608,10 @@ function ShoppingCartModalFooter({
         return;
       }
 
-      const selectedTimedOption =
-        item.timedOptions?.find(option => option.selected) ?? item.timedOptions?.[0];
-      const matchingTimedOption = detail.timedOptions?.find(
-        (option: TTimedOption) => option.days === selectedTimedOption?.days,
+      const catalogPrice = getItemPrice(
+        detail,
+        TIMED_OPTION_PURCHASES_ENABLED ? item.timedOptions : undefined,
       );
-      const catalogPrice = matchingTimedOption?.price ?? getItemPrice(detail);
       adjustedTotal += pricedItem.priceInRobux - catalogPrice;
     });
     return adjustedTotal;
@@ -640,7 +651,7 @@ function ShoppingCartModalFooter({
           item.itemId === itemDetail.id &&
           item.itemType.toLowerCase() === itemDetail.itemType.toLowerCase(),
       );
-      if (!cartItem?.timedOptions?.length) {
+      if (!TIMED_OPTION_PURCHASES_ENABLED || !cartItem?.timedOptions?.length) {
         return false;
       }
       const selectedIndex = cartItem.timedOptions.findIndex(option => option.selected);
@@ -682,13 +693,14 @@ function ShoppingCartModalFooter({
         },
         params,
       );
-      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-        paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_CART_ROBUX_UPSELL,
-        true,
-        paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL,
-        paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-        paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX,
-      );
+      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+        triggerContext:
+          paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_CART_ROBUX_UPSELL,
+        isMidPurchaseStep: true,
+        viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL,
+        purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
+        viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX,
+      });
 
       let totalTransactionValue = 0;
       const purchasedItems = [] as Array<TPurchaseEventItem>;
@@ -813,10 +825,9 @@ function ShoppingCartModalFooter({
       // back to a permanent purchase at the base price.
       const itemDetail = itemDetails[item.itemId];
       const itemStillOffersTimedOption =
-        !!selectedTimedOption &&
-        selectedTimedOption.days !== 0 &&
+        canPurchaseTimedOption(selectedTimedOption?.days) &&
         !!itemDetail?.timedOptions?.some(
-          (opt: TTimedOption) => opt.days === selectedTimedOption.days,
+          (opt: TTimedOption) => opt.days === selectedTimedOption?.days,
         );
       const timedOptionToPass = itemStillOffersTimedOption ? selectedTimedOption : undefined;
       selectedItems.push({

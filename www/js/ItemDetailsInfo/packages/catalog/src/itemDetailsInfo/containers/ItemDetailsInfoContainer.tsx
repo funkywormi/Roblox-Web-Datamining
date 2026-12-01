@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { AxiosResponse } from "core-utilities";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import type { AxiosResponse } from "core-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { Loading } from "react-style-guide";
 import { useLocation } from "react-router-dom";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";

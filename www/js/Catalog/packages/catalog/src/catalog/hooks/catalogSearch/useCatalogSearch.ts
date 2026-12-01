@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { ThumbnailTypes } from "roblox-thumbnails";
 import isEqual from "lodash/isEqual";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";

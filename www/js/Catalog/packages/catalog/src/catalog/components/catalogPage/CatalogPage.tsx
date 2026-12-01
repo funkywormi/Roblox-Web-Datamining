@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { paymentFlowAnalyticsService, localStorageService } from "core-roblox-utilities";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { localStorageService } from "core-roblox-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { ScrollBar } from "react-style-guide";
 import classNames from "classnames";
 import { ThemeProvider } from "@emotion/react";
 import { createTheme } from "@mui/material";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";
 import ItemsContainer from "../itemsContainer/components/ItemsContainer";
 import SearchOptions, { SearchOptionsProps } from "../searchOptions/SearchOptions";
@@ -330,13 +331,13 @@ function CatalogPage({
   };
 
   const buyRobuxButtonOnClick = () => {
-    paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-      paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_ROBUX_PURCHASE,
-      false,
-      paymentFlowAnalyticsService.ENUM_VIEW_NAME.CATALOG_LIST_PAGE,
-      paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-      paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX,
-    );
+    paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+      triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_ROBUX_PURCHASE,
+      isMidPurchaseStep: false,
+      viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.CATALOG_LIST_PAGE,
+      purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
+      viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX,
+    });
     if (shouldRedirectToVng) {
       setShowLeaveRobloxWarningModal(true);
     } else {
@@ -349,13 +350,13 @@ function CatalogPage({
   };
 
   const onLeaveRobloxWarningModalContinue = () => {
-    paymentFlowAnalyticsService.sendUserPurchaseFlowEvent(
-      paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_ROBUX_PURCHASE,
-      false,
-      paymentFlowAnalyticsService.ENUM_VIEW_NAME.CATALOG_LIST_PAGE,
-      paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-      paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CONTINUE_TO_VNG,
-    );
+    paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+      triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_ROBUX_PURCHASE,
+      isMidPurchaseStep: false,
+      viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.CATALOG_LIST_PAGE,
+      purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
+      viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CONTINUE_TO_VNG,
+    });
     setShowLeaveRobloxWarningModal(false);
 
     VngPaymentsService.getVngShopSignedUrl().then(

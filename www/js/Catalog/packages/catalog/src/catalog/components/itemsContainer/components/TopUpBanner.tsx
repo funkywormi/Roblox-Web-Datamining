@@ -1,5 +1,5 @@
 import React from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import { TopUp } from "../../../constants/types";
 import TopUpGiftCardBackDec from "../../../../images/topUp/TopUpGiftCardBackDec.png";
 import TopUpGiftCardFrontDec from "../../../../images/topUp/TopUpGiftCardFrontDec.png";

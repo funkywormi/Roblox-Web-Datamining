@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import CatalogFilter, { TFilterOption } from "./filterDropdown/CatalogFilter";
 import translationConfig from "../../translation.config";
 

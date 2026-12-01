@@ -1,5 +1,8 @@
 import type { JSX } from "react";
-import { withTranslations, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  withTranslations,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { urlConstants as signupUrlConstants } from "../../reactLanding/constants/signupConstants";
 import { buildLinkWithLocale } from "../../reactLanding/utils/signupUtils";
 

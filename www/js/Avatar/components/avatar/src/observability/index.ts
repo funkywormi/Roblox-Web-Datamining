@@ -10,6 +10,8 @@ export const observabilityRegistry = {
   team: "Economy > Marketplace",
   // Matches .NET PageNameProvider.Avatar and the Next.js route's pageName.
   internalPageName: "Avatar",
+  // Disabled while EditorLoadFailed's steady-state rate is investigated.
+  defaultAlerts: { health: { exclude: ["EditorLoadFailed"] } },
 
   features: {
     health: {
@@ -29,7 +31,9 @@ export const observabilityRegistry = {
         { name: "ItemsLoaded", dimensions: ["request"] },
       ],
       errors: [
-        // statusCode is "refused" when a 2xx response still lists assets the server would not wear.
+        // statusCode is the HTTP status, or a reason: "refused" when a 2xx response still lists
+        // assets the server would not wear, "floodchecked" for a rate-limited redraw, and
+        // "maxOutfits" / "invalidName" for an outfit the API rejected.
         { name: "EditFailed", dimensions: ["action", "statusCode"] },
         { name: "ItemsLoadFailed", dimensions: ["request", "statusCode"] },
         { name: "ThumbnailLoadFailed", dimensions: ["type"] },

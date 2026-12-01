@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-no-literals */
 import React from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import {
   Thumbnail2d,
   ThumbnailTypes,
@@ -8,6 +8,7 @@ import {
   ThumbnailFormat,
 } from "roblox-thumbnails";
 import { Badge } from "@rbx/foundation-ui";
+import { purchasableTimedOption } from "@rbx/www-common/timed-option-purchases";
 import { TDiscountInformation } from "../../itemDetailsHydrationService/constants/itemDetailsHydrationConstants";
 import {
   TAssetItemDetails,
@@ -101,9 +102,13 @@ function genBasePurchaseParams({
 }: TGenPurchaseParamsArgs): TItemPurchaseParams | null {
   if (!itemDetails) return null;
   const isBundle = itemDetails.itemType === "Bundle";
+  const rentalTimedOption = purchasableTimedOption(timedOption);
+  // A rental that can't be bought falls back to the permanent price and discount.
+  const purchasedTimedOption =
+    (timedOption?.days ?? 0) > 0 ? rentalTimedOption : (timedOption ?? undefined);
   let price = expectedPrice || 0;
-  if (timedOption !== null && timedOption?.price !== undefined) {
-    price = timedOption.price;
+  if (purchasedTimedOption?.price !== undefined) {
+    price = purchasedTimedOption.price;
   }
   return {
     translate: translateCatalogGet,
@@ -112,13 +117,13 @@ function genBasePurchaseParams({
     thumbnail: (
       <div className="marketplace-item-purchase-thumbnail-outer-container">
         <div className="marketplace-item-purchase-thumbnail-container">
-          {timedOption && timedOption.days !== 0 && (
+          {rentalTimedOption && (
             <div className="timed-options-badge-container">
               <Badge
                 variant="Neutral"
                 icon="icon-regular-clock"
                 className="bg-surface-0"
-                label={catalogTranslations.labelTimedOptionDaysAbbreviation(timedOption.days)}
+                label={catalogTranslations.labelTimedOptionDaysAbbreviation(rentalTimedOption.days)}
               />
             </div>
           )}
@@ -144,9 +149,9 @@ function genBasePurchaseParams({
     isPlace: false,
     userAssetId: resellers?.[0]?.userAssetId,
     isLimited: isLimitedItem(itemDetails.itemRestrictions),
-    rentalOptionDays: timedOption !== null ? timedOption?.days : null,
-    discountInformation: timedOption
-      ? timedOption.discountInformation
+    rentalOptionDays: purchasedTimedOption?.days ?? null,
+    discountInformation: purchasedTimedOption
+      ? purchasedTimedOption.discountInformation
       : itemDetails.discountInformation,
     deepLinkId: getDeepLinkId(),
   };

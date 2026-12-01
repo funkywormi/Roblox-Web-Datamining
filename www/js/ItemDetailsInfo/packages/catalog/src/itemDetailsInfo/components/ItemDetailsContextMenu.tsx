@@ -6,7 +6,11 @@ import {
   createSystemFeedback,
   TSystemFeedbackService,
 } from "react-style-guide";
-import { TranslateFunction, withTranslations, WithTranslationsProps } from "react-utilities";
+import {
+  type TranslateFunction,
+  withTranslations,
+  type WithTranslationsProps,
+} from "react-utilities";
 import { Dialog } from "@rbx/legacy-webapp-types/Roblox";
 import { isAuthenticated } from "@rbx/core-scripts/meta/user";
 import { EnvironmentUrls } from "@rbx/environment-urls";

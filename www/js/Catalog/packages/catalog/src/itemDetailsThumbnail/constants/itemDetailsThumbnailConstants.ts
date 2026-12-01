@@ -33,6 +33,9 @@ const mode3DLocalStorage = "RobloxUse3DThumbnailsV2";
 // AvatarAccoutrementService helper would crash the thumbnail).
 const profileBackgroundAssetTypeId = 92;
 
+// Avatar renders skip spawn effects, so trying one on would show the avatar without it.
+const avatarSpawnEffectAssetTypeId = 97;
+
 const makeupAssetTypes = {
   faceMakeup: 88,
   lipMakeup: 89,
@@ -48,6 +51,7 @@ export {
   mode3DAssetTypes,
   mode3DLocalStorage,
   profileBackgroundAssetTypeId,
+  avatarSpawnEffectAssetTypeId,
   makeupAssetTypes,
   makeupTopOrder,
 };

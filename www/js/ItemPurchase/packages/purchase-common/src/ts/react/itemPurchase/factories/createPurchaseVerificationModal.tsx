@@ -90,7 +90,6 @@ export default function createPurchaseVerificationModal(): [React.ComponentType<
 
     const body = (
       <div
-        className='modal-message'
         dangerouslySetInnerHTML={{
           __html: translate(bodyMessageResource, assetInfo)
         }}

@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useTranslation, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  useTranslation,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { Button } from "@rbx/foundation-ui";
 import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
 import { AccountSwitcherService } from "Roblox";

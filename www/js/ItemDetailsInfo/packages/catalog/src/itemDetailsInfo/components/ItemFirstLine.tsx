@@ -1,6 +1,10 @@
 /* eslint-disable react/jsx-no-literals */
 import React, { useMemo } from "react";
-import { TranslateFunction, withTranslations, WithTranslationsProps } from "react-utilities";
+import {
+  type TranslateFunction,
+  withTranslations,
+  type WithTranslationsProps,
+} from "react-utilities";
 import { TItemPricing, TPriceDisplayMode, TOwnedItemInstance } from "../constants/types";
 import { itemModelTranslationConfig } from "../translation.config";
 import { noResellerDisplayModes } from "../constants/pricingConstants";
