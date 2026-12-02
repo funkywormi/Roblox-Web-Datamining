@@ -10,6 +10,7 @@ import { PageNavigationProvider } from "../context/PageNavigationContext";
 import { PageAnalyticsProvider } from "../context/PageAnalyticsContext";
 import { generatePages } from "../pageItemConfigs/generatePages";
 import resolvePolicyEducationContent from "../pageItemConfigs/educationalConfigs/resolvePolicyEducationContent";
+import useWalletViewEligibility from "../services/useWalletViewEligibility";
 
 export interface NotApprovedPageContentSlots {
   header?: React.ReactElement;
@@ -40,6 +41,7 @@ const NotApprovedPageContent = ({
     commutationEligibility,
     isKidsTreatment,
   } = useNotApprovedPagePunishment();
+  const { data: canViewWallet = false } = useWalletViewEligibility();
 
   const untranslatedReasons = violationReasons?.untranslatedReasons;
   const hasEducationalPages = useMemo(
@@ -63,8 +65,16 @@ const NotApprovedPageContent = ({
           commutationEligibility,
           readOnly,
           isKidsTreatment,
+          canViewWallet,
         );
-  }, [punishmentData, untranslatedReasons, commutationEligibility, readOnly, isKidsTreatment]);
+  }, [
+    punishmentData,
+    untranslatedReasons,
+    commutationEligibility,
+    readOnly,
+    isKidsTreatment,
+    canViewWallet,
+  ]);
 
   if (isLoading) {
     return children({

@@ -88,6 +88,11 @@ export const NotApprovedPagePunishmentProvider = ({
         untranslatedReasons.add(key);
       });
     } else {
+      /* Bad utterance translation keys are sourced from both the root labelTranslationKey field and the labelTranslationKey
+       * field within each element in badUtterances. */
+      if (punishmentData?.labelTranslationKey) {
+        untranslatedReasons.add(punishmentData.labelTranslationKey);
+      }
       punishmentData?.badUtterances?.forEach(utterance => {
         untranslatedReasons.add(utterance.labelTranslationKey);
       });

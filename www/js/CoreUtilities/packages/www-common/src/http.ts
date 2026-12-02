@@ -30,6 +30,11 @@ export type LegacyInterceptChallenge = <T>(
 
 export type LegacyRenderChallenge = RenderChallenge;
 
+export type LegacyChallenge = {
+  interceptChallenge: LegacyInterceptChallenge;
+  renderChallenge: LegacyRenderChallenge;
+};
+
 // Challenge interceptors reject when the challenge is abandoned or fails.
 const settleChallenge = (
   challenge: Promise<Result<Response, http.FetchError>>,
@@ -46,6 +51,7 @@ export const setClientInterceptors = ({
   onHbaUnauthorized,
   legacyInterceptChallenge,
   legacyRenderChallenge,
+  getLegacyChallenge,
 }: {
   getUserId: () => UserId | null;
   getLocale: () => Locale;
@@ -54,6 +60,8 @@ export const setClientInterceptors = ({
   onHbaUnauthorized?: () => boolean;
   legacyInterceptChallenge?: LegacyInterceptChallenge;
   legacyRenderChallenge?: LegacyRenderChallenge;
+  // Read on each challenge, for a service that can load after the interceptors are set.
+  getLegacyChallenge?: () => LegacyChallenge | undefined;
 }): void => {
   let csrfToken: string | null = null;
   let hbaUnauthorizedReported = false;
@@ -148,6 +156,12 @@ export const setClientInterceptors = ({
                   return next(url, requestOptions);
                 };
 
+                const legacyChallenge = getLegacyChallenge?.();
+                const interceptLegacyChallenge =
+                  legacyInterceptChallenge ?? legacyChallenge?.interceptChallenge;
+                const renderLegacyChallenge =
+                  legacyRenderChallenge ?? legacyChallenge?.renderChallenge;
+
                 if (Migrate.isSupportedByGrasshopper(challengeTypeRaw)) {
                   return settleChallenge(
                     interceptChallenge({
@@ -157,14 +171,14 @@ export const setClientInterceptors = ({
                       challengeId,
                       challengeTypeRaw,
                       challengeMetadataJsonBase64,
-                      legacyGenericRender: legacyRenderChallenge,
+                      legacyGenericRender: renderLegacyChallenge,
                     }),
                     error,
                   );
                 }
-                if (legacyInterceptChallenge != null) {
+                if (interceptLegacyChallenge != null) {
                   return settleChallenge(
-                    legacyInterceptChallenge({
+                    interceptLegacyChallenge({
                       retryRequest,
                       containerId: challengeContainerId,
                       challengeId,

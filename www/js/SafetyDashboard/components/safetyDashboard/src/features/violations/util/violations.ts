@@ -40,6 +40,8 @@ export class InvalidViolationError extends Error {
  */
 interface HTTPError {
   status: number;
+  data?: unknown;
+  statusText?: unknown;
 }
 export const isHTTPError = (error: unknown): error is HTTPError => {
   return (

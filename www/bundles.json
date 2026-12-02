@@ -1098,7 +1098,7 @@
         },
         {
             "name": "Feature.AccountSettings",
-            "url": "https://js.rbxcdn.com/85f6ea66dcc6584b0ad3de69d30081bbd840326920916aa795d78baa6651a29d.js",
+            "url": "https://js.rbxcdn.com/ae9a3d479ce3cda09010eb07e09922aafd27dc7a6b4739aa6c61a7f345cb1529.js",
             "sources": [
                 "/home",
                 "/",
@@ -1353,7 +1353,55 @@
             "name": "Feature.BuyRobux",
             "url": "https://js.rbxcdn.com/7bcf1c8bb974ef7d3fe8e0919cc567cbf4b8ded8032f1c71bdcf13eee36b4acc.js",
             "sources": [
-                "/upgrades/robux"
+                "/home",
+                "/",
+                "/login",
+                "/CreateAccount",
+                "/charts",
+                "/sitemap",
+                "/gift-robux",
+                "/shopgiftcards",
+                "/plus",
+                "/catalog",
+                "/support",
+                "/trades",
+                "/transactions",
+                "/request-error",
+                "/report-abuse",
+                "/supported-browsers",
+                "/discover/?Keyword=roblox",
+                "/upgrades/robux",
+                "/users/friends",
+                "/users/inventory",
+                "/users/1/profile",
+                "/users/1/inventory",
+                "/users/1/favorites",
+                "/users/1/friends",
+                "/users/profile/edit",
+                "/my/messages",
+                "/my/avatar",
+                "/my/account",
+                "/search/communities",
+                "/search/users",
+                "/communities/1",
+                "/communities/configure",
+                "/games/1818",
+                "/info/roblox-badges",
+                "/crossdevicelogin/ConfirmCode",
+                "/communities/create",
+                "/illegal-content-reporting",
+                "/game-pass/58000",
+                "/badges/176685910",
+                "/catalog/3360689775",
+                "/bundles/591",
+                "/sponsorships/list",
+                "/login/forgot-password-or-username",
+                "/help-safety",
+                "/support-center",
+                "/events/6177598281426797213",
+                "/developer-product/47545/product/45124061",
+                "/private-server/configure/527154577",
+                "/safety-dashboard"
             ]
         },
         {
@@ -1413,7 +1461,7 @@
         },
         {
             "name": "Feature.Catalog",
-            "url": "https://js.rbxcdn.com/a1b4cdd1f1809d543142e40b4b1875051a021bdacf0f4175c57672f648f1106f.js",
+            "url": "https://js.rbxcdn.com/eb6ec487e5133a14c999ea8105a08c4dc29b311a1ce34da8b0def32c89b97314.js",
             "sources": [
                 "/home",
                 "/",
@@ -2541,7 +2589,7 @@
         },
         {
             "name": "Feature.NotApproved",
-            "url": "https://js.rbxcdn.com/2270b6c8af099a3d4c7436c97fd281061d75e77f9ada4423c7a4a6f28ed7671b.js",
+            "url": "https://js.rbxcdn.com/baabbb7d2c79f245485e1896e37f8f9eff3e5671643a7f8f3d227f514955b9f2.js",
             "sources": [
                 "/home",
                 "/",
@@ -3993,7 +4041,7 @@
         },
         {
             "name": "Notifications.NotificationStream",
-            "url": "https://js.rbxcdn.com/50a7c5f3c2e6436a0116dd51025827a1e66c41e69b02641bf836f44812eb26bc.js",
+            "url": "https://js.rbxcdn.com/8f9a6556facbd555914b48f11fb63aa7c47ed0f6df23421a7eecefaddf861fd5.js",
             "sources": [
                 "/home",
                 "/charts",
@@ -4855,7 +4903,7 @@
         },
         {
             "name": "CoreUtilities",
-            "url": "https://js.rbxcdn.com/85e4c0873b1195a31f4d7543715d5c51abe7793059f51cb6025386827af758ed-CoreUtilities.js",
+            "url": "https://js.rbxcdn.com/738822f5d1d090086f7dc7eece2bf84fc18b72217b5fbb142ee7964b58a48ebe-CoreUtilities.js",
             "sources": [
                 "/home",
                 "/",
@@ -5424,7 +5472,7 @@
         },
         {
             "name": "GameStore",
-            "url": "https://js.rbxcdn.com/dfc07c81c64f09a96fd433c88e3a385c20c194f5205842ce99821544cb5761c3-GameStore.js",
+            "url": "https://js.rbxcdn.com/52e527f423825a7c5d8078ac58b8b9646b46e075edac080fa4797109d82c2279-GameStore.js",
             "sources": [
                 "/games/1818"
             ]
@@ -5948,7 +5996,7 @@
         },
         {
             "name": "ItemPurchaseUpsell",
-            "url": "https://js.rbxcdn.com/0c8d6c1249e99152a8b4794cacfe05bea452880a20c7c605c09236ee0f7888f0-ItemPurchaseUpsell.js",
+            "url": "https://js.rbxcdn.com/2e44e308c1b11cd3c6925dc3f472e8667298e132f751ed02d456d355e145c922-ItemPurchaseUpsell.js",
             "sources": [
                 "/home",
                 "/",
@@ -6788,7 +6836,7 @@
         },
         {
             "name": "SafetyDashboard",
-            "url": "https://js.rbxcdn.com/a9792f3f10e6ccc838d8840dbfdb2eea9d03816cf711bafb18a45ba38cd45937-SafetyDashboard.js",
+            "url": "https://js.rbxcdn.com/215c99cae32ade609245da22be7f190e93eb19502211f518bf2cecc6f6034c66-SafetyDashboard.js",
             "sources": [
                 "/safety-dashboard"
             ]
@@ -7428,14 +7476,14 @@
         },
         {
             "name": "UserSettings",
-            "url": "https://js.rbxcdn.com/f4ccd156c70a931b2f52e45593232fa2e568bcdd7d069466859b4aef2adfccd9-UserSettings.js",
+            "url": "https://js.rbxcdn.com/3fe0ccb59848fde4e0d00b23c1f6dc93f28a4cd4ce3821d0362a4853e7afae53-UserSettings.js",
             "sources": [
                 "/my/account"
             ]
         },
         {
             "name": "VerificationUpsell",
-            "url": "https://js.rbxcdn.com/19f3928bf9a30d9337452e9b282460e71a679459e774627bf76ac6fea1c8d4fb-VerificationUpsell.js",
+            "url": "https://js.rbxcdn.com/d99a6aab0c6a40b664c01e91ce65dd8f8fba38fa4381b1a3ac3375febcd75445-VerificationUpsell.js",
             "sources": [
                 "/home",
                 "/",
@@ -8517,7 +8565,7 @@
         },
         {
             "name": "GameStore",
-            "url": "https://css.rbxcdn.com/cda1e349ea7f785caee3d708ad8d7b3bd4aac957363840419629e6940fc5d321-GameStore.css",
+            "url": "https://css.rbxcdn.com/fe02ab7b944022f96296adc71b0be268a435348feed7cdeba354710d844e7f56-GameStore.css",
             "sources": [
                 "/games/1818"
             ]
@@ -8762,7 +8810,7 @@
         },
         {
             "name": "ItemPurchaseUpsell",
-            "url": "https://css.rbxcdn.com/e6a5bb1d3ca43a00fa97058f00fe64b3f335fd9367fa02f50be79e619d85a4a8-ItemPurchaseUpsell.css",
+            "url": "https://css.rbxcdn.com/2b36b77f0145ad69a0bad7fb319e9eb4d3b61491146bf4721719190cb365e3b5-ItemPurchaseUpsell.css",
             "sources": [
                 "/home",
                 "/",
@@ -9639,7 +9687,7 @@
         },
         {
             "name": "VerificationUpsell",
-            "url": "https://css.rbxcdn.com/ed3893592f01a54a652cc3d23eac7211e82c83a159e24cdc1f708c6c9e58eab3-VerificationUpsell.css",
+            "url": "https://css.rbxcdn.com/3d071c4487ef362ca20e1af216316763c80db88e852d2790a3aa7e5dc655e6b5-VerificationUpsell.css",
             "sources": [
                 "/home",
                 "/",

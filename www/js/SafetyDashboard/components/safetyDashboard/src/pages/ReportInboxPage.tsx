@@ -7,10 +7,10 @@ import ReportList from "../features/reportInbox/ReportList";
 import ReportListSkeleton from "../features/reportInbox/ReportListSkeleton";
 import LoadMoreSentinel from "../features/violations/violationDetails/LoadMoreSentinel"; // LoadMoreSentinel in violations has no violations-specific features, so we can reuse it
 import LoadMoreFooter from "../features/reportInbox/util/LoadMoreFooter";
-import { isHTTPError } from "../features/violations/util/violations";
 import { useEffectUntilTrueOnce } from "../hooks/useEffectUntilTrueOnce";
 import { SafetyDashboardEventType } from "../telemetry/eventTypes";
 import { sendSafetyDashboardEvent } from "../telemetry/sendSafetyDashboardEvent";
+import { extractApiErrorDetails } from "../telemetry/extractApiErrorDetails";
 
 const ReportInboxPage = (): ReactElement => {
   const { translate } = useTranslation();
@@ -46,10 +46,10 @@ const ReportInboxPage = (): ReactElement => {
       return false;
     }
 
-    sendSafetyDashboardEvent(SafetyDashboardEventType.ReportInboxError, {
-      statusCode: isHTTPError(error) ? error.status : 0,
-      message: error instanceof Error ? error.message : String(error),
-    });
+    sendSafetyDashboardEvent(
+      SafetyDashboardEventType.ReportInboxError,
+      extractApiErrorDetails(error),
+    );
     return true;
   });
 

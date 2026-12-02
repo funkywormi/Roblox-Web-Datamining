@@ -16,12 +16,12 @@ type Props = {
 
 /**
  * Determines which header to display based on the page of the Not Approved Page.
- * On the first page, the header displays the intervention type as well as a popover holding the
- * logout button.
+ * On the first page, the header displays the intervention type as well as the popover menu
+ * (wallet link and logout).
  *
- * On subsequent pages, the header displays a back button.
+ * On subsequent pages, the header displays a back button and the same popover menu.
  *
- * In read-only mode, the logout popover menu is hidden; the dialog's own close affordance
+ * In read-only mode, the popover menu is hidden; the dialog's own close affordance
  * (Foundation `hasCloseAffordance`) provides the dismiss control.
  *
  * This component now uses the PageNavigationContext to access page state and navigation,
@@ -65,7 +65,10 @@ const NotApprovedDialogHeader = ({ punishmentData }: Props): JSX.Element => {
   return (
     <div data-testid="not-approved-dialog-header">
       <div className="flex flex-col gap-large items-start">
-        <BackButton />
+        <div className="flex justify-between items-center gap-medium self-stretch">
+          <BackButton />
+          {!readOnly && <HeaderPopoverMenu />}
+        </div>
         {totalPages > 2 && <HeaderProgressBar />}
       </div>
     </div>

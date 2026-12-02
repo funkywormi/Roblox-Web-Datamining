@@ -21,6 +21,7 @@ import {
   sendStartAppealEvent,
   sendViolationPageLoadEvent,
 } from "../telemetry/appealsEvents";
+import { extractApiErrorDetails } from "../telemetry/extractApiErrorDetails";
 import { GET_VIOLATION_QUERY_KEY } from "../api/queryKeys";
 import { getAnalyticsViolationType } from "../features/violations/util/eventsUtils";
 import SuccessModal from "../features/violations/violationDetails/SuccessModal";
@@ -93,8 +94,7 @@ const ViolationDetailPage = (): ReactElement => {
     if (!isNotFound) {
       sendApiErrorEvent({
         urlOrKey: GET_VIOLATION_QUERY_KEY,
-        statusCode: isHTTPError(error) ? error.status : 0,
-        message: error instanceof Error ? error.message : String(error),
+        ...extractApiErrorDetails(error),
       });
     }
 

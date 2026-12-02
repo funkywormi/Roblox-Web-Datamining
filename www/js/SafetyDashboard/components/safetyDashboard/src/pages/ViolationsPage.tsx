@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { useViolations } from "../api/useViolations";
-import { isHTTPError } from "../features/violations/util/violations";
 import ViolationList from "../features/violations/ViolationList";
 import LoadMoreSentinel from "../features/violations/violationDetails/LoadMoreSentinel";
 import LoadMoreFooter from "../features/violations/violationDetails/LoadMoreFooter";
@@ -11,6 +10,7 @@ import ViolationsListSkeleton from "../features/violations/ViolationsListSkeleto
 import { useEffectUntilTrueOnce } from "../hooks/useEffectUntilTrueOnce";
 import { useBackNavigation } from "../hooks/useBackNavigation";
 import { sendViolationListPageLoadEvent, sendApiErrorEvent } from "../telemetry/appealsEvents";
+import { extractApiErrorDetails } from "../telemetry/extractApiErrorDetails";
 import PageHeader from "../shared/components/PageHeader";
 import { VIOLATIONS_QUERY_KEY } from "../api/queryKeys";
 
@@ -69,8 +69,7 @@ const ViolationsPage = () => {
     }
     sendApiErrorEvent({
       urlOrKey: VIOLATIONS_QUERY_KEY,
-      statusCode: isHTTPError(error) ? error.status : 0,
-      message: error instanceof Error ? error.message : String(error),
+      ...extractApiErrorDetails(error),
     });
     return true;
   });

@@ -17,6 +17,7 @@ type AppealsProcessPageItemProps = PageItemRenderingProps & {
  * disclosure for moderation decisions where EU DSA messaging is required.
  */
 export const AppealsProcessPageItem = ({
+  punishmentData,
   size = "Medium",
 }: AppealsProcessPageItemProps): React.JSX.Element => {
   const translate = useNotApprovedTranslate();
@@ -26,7 +27,8 @@ export const AppealsProcessPageItem = ({
     <div data-testid="appeals-process">
       <p>
         <Link
-          href={appealsProcessUrl}
+          // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty URL must use the default
+          href={punishmentData.appealsProcessUrl || appealsProcessUrl}
           target="_blank"
           rel="noreferrer noopener"
           size={size}

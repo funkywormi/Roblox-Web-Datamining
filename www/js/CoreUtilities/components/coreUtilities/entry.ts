@@ -51,6 +51,7 @@ import { userIdFromNumber } from "@rbx/www-common/user";
 import { initializeTheme } from "@rbx/core-scripts/theme/internal";
 import { initializeBoundAuthTokensForJQuery } from "./src/boundAuthTokenHeaderInjector";
 import { initializeGamepadNavigation } from "./src/directional-navigation";
+import { getLegacyChallenge } from "./src/legacyChallenge";
 import heartbeatInit from "./src/pageHeartbeat";
 import { initReportingObserver } from "./src/reportingObserver";
 
@@ -71,6 +72,7 @@ try {
     challengeContainerId: "generic-challenge-container",
     onHbaUnauthorized: () =>
       !document.dispatchEvent(new Event(hbaUnauthorizedEventName, { cancelable: true })),
+    getLegacyChallenge,
   });
 } catch {
   // do nothing for now

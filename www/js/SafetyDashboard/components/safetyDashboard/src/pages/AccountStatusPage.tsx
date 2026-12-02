@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { InterventionType } from "../types/api";
 import useAccountStanding from "../api/useAccountStanding";
-import { isHTTPError } from "../features/violations/util/violations";
 import { useEffectUntilTrueOnce } from "../hooks/useEffectUntilTrueOnce";
 import { SafetyDashboardEventType } from "../telemetry/eventTypes";
 import { sendSafetyDashboardEvent } from "../telemetry/sendSafetyDashboardEvent";
+import { extractApiErrorDetails } from "../telemetry/extractApiErrorDetails";
 import { activeRestrictedFeatures } from "../shared/utils/intervention";
 import StatusHero from "../features/accountStatus/StatusHero";
 import TimeoutsSection from "../features/timeouts/TimeoutsSection";
@@ -49,10 +49,10 @@ const AccountStatusPage = () => {
       return false;
     }
 
-    sendSafetyDashboardEvent(SafetyDashboardEventType.AccountStandingError, {
-      statusCode: isHTTPError(error) ? error.status : 0,
-      message: error instanceof Error ? error.message : String(error),
-    });
+    sendSafetyDashboardEvent(
+      SafetyDashboardEventType.AccountStandingError,
+      extractApiErrorDetails(error),
+    );
     return true;
   });
 

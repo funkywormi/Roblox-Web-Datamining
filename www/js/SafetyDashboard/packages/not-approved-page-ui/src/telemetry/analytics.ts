@@ -4,6 +4,7 @@ export enum EventTypes {
   UnmappedViolationKey = "unmappedViolationKey",
   CheckboxChecked = "checkboxChecked",
   LogoutClicked = "logoutClicked",
+  WalletClicked = "walletClicked",
   ReactivateClicked = "reactivateClicked",
   ParentVerificationClicked = "parentVerificationClicked",
   EmailVerificationClicked = "emailVerificationClicked",

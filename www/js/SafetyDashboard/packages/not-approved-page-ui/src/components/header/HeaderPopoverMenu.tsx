@@ -15,18 +15,23 @@ import {
   useNotApprovedUIConfig,
 } from "../../providers/NotApprovedUIProvider";
 import useSendNotApprovedPageEvent from "../../telemetry/useSendNotApprovedPageEvent";
+import useWalletViewEligibility from "../../services/useWalletViewEligibility";
+import { useGetRobloxUrl } from "../../utils/getRobloxUrl";
 
 /**
  * A popover menu that appears when the user clicks on the icon button.
- * The menu currently only contains the logout button and is displayed on the first page in the header
- * of the Not Approved Page.
+ * The menu contains a Roblox Wallet link, shown only when the user may view their wallet, and the
+ * logout button. It is displayed in the header of every page of the Not Approved Page.
  */
 const HeaderPopoverMenu = (): JSX.Element => {
   const translate = useNotApprovedTranslate();
   const { onLogout } = useNotApprovedUIConfig();
+  const getRobloxUrl = useGetRobloxUrl();
   const sendEvent = useSendNotApprovedPageEvent();
 
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLogoutLoading, setIsLogoutLoading] = useState(false);
+  const { data: canViewWallet = false } = useWalletViewEligibility();
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
@@ -48,7 +53,7 @@ const HeaderPopoverMenu = (): JSX.Element => {
   });
 
   return (
-    <Popover>
+    <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <PopoverTrigger asChild>
         <IconButton
           icon="icon-filled-three-dots-vertical"
@@ -60,6 +65,20 @@ const HeaderPopoverMenu = (): JSX.Element => {
 
       <PopoverContent side="bottom" align="end" ariaLabel={translate("Label.MenuContent")}>
         <Menu size="Medium">
+          {canViewWallet && (
+            <MenuItem
+              value="wallet"
+              as="a"
+              href={getRobloxUrl("/wallet")}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={translate("Label.MyWallet")}
+              onSelect={() => {
+                sendEvent(EventTypes.WalletClicked);
+                setIsMenuOpen(false);
+              }}
+            />
+          )}
           <MenuItem
             value="one"
             title={translate("Action.LogOut")}

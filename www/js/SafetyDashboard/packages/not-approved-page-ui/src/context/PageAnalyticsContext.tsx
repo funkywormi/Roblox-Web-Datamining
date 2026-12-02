@@ -51,13 +51,15 @@ export const PageAnalyticsProvider = ({ children }: PageAnalyticsProviderProps) 
     return Date.now() - pageEnterTimeRef.current;
   };
 
-  // Log any unmapped violation keys
+  // Log any unmapped violation keys. Keyed on the keys themselves rather than the array, because
+  // the pages are regenerated (with a new but equal array) when the wallet view check resolves.
+  const unmappedViolationKeysSignature = unmappedViolationKeys.join("\n");
   useEffect(() => {
     unmappedViolationKeys.forEach(unmappedViolationKey => {
       sendEvent(EventTypes.UnmappedViolationKey, { unmappedViolationKey });
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sendEvent identity should not re-trigger
-  }, [unmappedViolationKeys]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the keys change, not on sendEvent or array identity
+  }, [unmappedViolationKeysSignature]);
 
   // Track page changes and send navigation events
   useEffect(() => {

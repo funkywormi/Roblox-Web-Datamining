@@ -48,6 +48,7 @@ export type TPunishment = {
   punishmentId: number;
   punishmentTypeDescription: PUNISHMENT_TYPE;
   showAppealsProcessLink: boolean;
+  appealsProcessUrl?: string;
   verificationCategory: TVerificationCategory;
   showUGCAvatarGuidelinesLink?: boolean;
   violation?: TViolation;

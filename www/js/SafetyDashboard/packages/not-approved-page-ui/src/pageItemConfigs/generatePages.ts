@@ -11,6 +11,7 @@ import ReportMistakePageItemConfig from "./configs/ReportMistakePageItemConfig";
 import ReviewedEvidencePageItemConfig from "./configs/ReviewedEvidencePageItemConfig";
 import SecondChanceConclusionPageItemConfig from "./secondChanceConfigs/SecondChanceConclusionPageItemConfig";
 import SecondChanceIntroPageItemConfig from "./secondChanceConfigs/SecondChanceIntroPageItemConfig";
+import WalletInformationPageItemConfig from "./configs/WalletInformationPageItemConfig";
 import WhatHappenedPageItemConfig from "./configs/WhatHappenedPageItemConfig";
 import createPolicyEducationPageItemConfig from "./educationalConfigs/createPolicyEducationPageItemConfig";
 
@@ -111,6 +112,17 @@ const getEducationalPages = (
   return { educationalPages, unmappedViolationKeys: [...unmappedViolationKeys] };
 };
 
+/**
+ * Users who may view their wallet get a pointer to the header menu's wallet link as the last item
+ * of the flow, whichever page that turns out to be.
+ */
+const appendWalletInformation = (pages: PageConfigType[], canViewWallet: boolean) => {
+  const lastPage = pages.at(-1);
+  if (canViewWallet && lastPage) {
+    lastPage.pageItems.push(WalletInformationPageItemConfig);
+  }
+};
+
 export type GeneratePagesResult = {
   pages: PageConfigType[];
   unmappedViolationKeys: string[];
@@ -129,6 +141,8 @@ export type GeneratePagesResult = {
  * - Second Chance intro page: Added if the user is eligible for a Second Chance pass.
  * - Second Chance conclusion page: Added if the user is eligible for a Second Chance pass.
  *
+ * The wallet information item is appended to whichever page is last.
+ *
  * Also returns violation types that couldn't be mapped to educational content for logging.
  */
 export const generatePages = (
@@ -137,6 +151,7 @@ export const generatePages = (
   commutationEligibility?: CommutationEligibility,
   readOnly?: boolean,
   isKidsTreatment = false,
+  canViewWallet = false,
 ): GeneratePagesResult => {
   const pages: PageConfigType[] = [];
 
@@ -157,6 +172,7 @@ export const generatePages = (
 
   // Deletions only show the first page with the report mistake button so there's no need for additional pages.
   if (isDeletePunishment) {
+    appendWalletInformation(pages, canViewWallet);
     return { pages, unmappedViolationKeys: [] };
   }
 
@@ -207,5 +223,6 @@ export const generatePages = (
     });
   }
 
+  appendWalletInformation(pages, canViewWallet);
   return { pages, unmappedViolationKeys };
 };

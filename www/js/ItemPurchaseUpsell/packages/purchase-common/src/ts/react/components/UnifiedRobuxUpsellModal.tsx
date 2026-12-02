@@ -13,6 +13,7 @@ import UnifiedProductDetails from './UnifiedProductDetails';
 import DiscountPriceDetail from './DiscountPriceDetail';
 import EmbeddableText from './EmbeddableText';
 import OfferExpirationBadge from './OfferExpirationBadge';
+import RobuxUpsellPersonalizedRecommendationsMenu from './RobuxUpsellPersonalizedRecommendationsMenu';
 import RobuxUpsellPackageDetails from '../itemPurchase/components/RobuxUpsellPackageDetails';
 import { LANG_KEYS } from '../../core/services/itemPurchaseUpsellService/constants/upsellConstants';
 import useTermsOfUseText from '../hooks/useTermsOfUseText';
@@ -68,6 +69,7 @@ const UnifiedRobuxUpsellModalInner: React.FC<
   expectedPrice,
   thumbnail,
   assetName,
+  assetType,
   onAction,
   onCancel,
   loading = false,
@@ -178,14 +180,19 @@ const UnifiedRobuxUpsellModalInner: React.FC<
               currentRobuxBalance={currentRobuxBalance}
             />
           </div>
-          <UnifiedProductDetails
-            translate={translate}
-            thumbnail={thumbnail}
-            assetName={assetName}
-            expectedPrice={effectiveExpectedPrice}
-            priceSuffix={priceSuffix}
-            discountInformation={effectiveDiscountInformation}
-          />
+          <div className='flex flex-row items-start gap-small'>
+            <div className='min-w-0 grow-1'>
+              <UnifiedProductDetails
+                translate={translate}
+                thumbnail={thumbnail}
+                assetName={assetName}
+                expectedPrice={effectiveExpectedPrice}
+                priceSuffix={priceSuffix}
+                discountInformation={effectiveDiscountInformation}
+              />
+            </div>
+            <RobuxUpsellPersonalizedRecommendationsMenu translate={translate} assetType={assetType} />
+          </div>
           {offerSelections.map(offer => {
             const offerLabelId = `upsell-offer-label-${offer.offerId}`;
             const offerExpirationId = `upsell-offer-expiration-${offer.offerId}`;

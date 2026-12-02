@@ -1,6 +1,7 @@
 import { EnvironmentUrls } from '@rbx/environment-urls';
 import * as httpService from '@rbx/core-scripts/http';
 import { descriptionWithoutInlineExpiration } from '@rbx/www-common/offer-expiration';
+import { toPurchasableRentalOptionDays } from '@rbx/www-common/timed-option-purchases';
 import type { DiscountInformation } from '../components/discountInformation';
 
 export type CartPricingItemRequest = {
@@ -54,8 +55,9 @@ export function buildCartPricingItem(
   collectibleItemId: string,
   rentalOptionDays?: number | null
 ): CartPricingItemRequest {
-  if (rentalOptionDays != null && rentalOptionDays > 0) {
-    return { collectibleItemId, rentalDays: rentalOptionDays };
+  const rentalDays = toPurchasableRentalOptionDays(rentalOptionDays);
+  if (rentalDays != null && rentalDays > 0) {
+    return { collectibleItemId, rentalDays };
   }
 
   return { collectibleItemId, isPermanent: true };
