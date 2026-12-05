@@ -77,15 +77,24 @@ let firstLoadSettled = false;
 /**
  * Reports `ListLoadedMs`: time from opening the page until the message list is shown.
  * Call once when the first load finishes. Reports only if that load showed the list, so a later
- * tab switch is never timed from page open.
+ * tab switch is never timed from page open. `prefetched` says whether the list request started
+ * while the page code downloaded (Next.js only).
  */
-export const trackFirstLoadSettled = (tab: MessageTab, listShown: boolean): void => {
+export const trackFirstLoadSettled = (
+  tab: MessageTab,
+  listShown: boolean,
+  prefetched = false,
+): void => {
   // Once per page load.
   if (firstLoadSettled || !isInitialPageLoad()) {
     return;
   }
   firstLoadSettled = true;
   if (listShown) {
-    fireTelemetryHistogram("ListLoadedMs", { host, tab, appType: getAppType() }, performance.now());
+    fireTelemetryHistogram(
+      "ListLoadedMs",
+      { host, tab, appType: getAppType(), prefetched: String(prefetched) },
+      performance.now(),
+    );
   }
 };

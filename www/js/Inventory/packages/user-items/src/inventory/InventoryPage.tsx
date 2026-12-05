@@ -6,7 +6,6 @@ import inventoryConstants from "../constants/inventoryConstants";
 import type { AssetItem, Category, CurrentData, PageResponse } from "../constants/types";
 import AssetsExplorer from "../components/AssetsExplorer";
 import useCursorPager, { isPagerNoOp } from "../hooks/useCursorPager";
-import useDefaultCategory from "../hooks/useDefaultCategory";
 import useHashRoute from "../hooks/useHashRoute";
 import { useItemsTranslate } from "../hooks/useItemsTranslate";
 import {
@@ -31,6 +30,7 @@ import {
   type InventoryPagingParameters,
 } from "../services/inventoryService";
 import { buildCatalogUrl } from "../utils/catalogUrl";
+import { DEFAULT_CATEGORY_ROUTE_NAME } from "../utils/categoryRoutes";
 import { resolveSelection } from "../utils/resolveSelection";
 import type { HashRoute } from "../utils/hashRoute";
 import { sendUserItemsPage } from "../utils/sendUserItemsPage";
@@ -142,8 +142,7 @@ const InventoryPage = ({ canViewInventory }: InventoryPageProps) => {
   const recommendationsTypeRef = useRef(inventoryConstants.recommendationTypes.asset);
   const privateServerStatusRef = useRef<string | undefined>(undefined);
   const catalogMetadataRef = useRef<CatalogMetadata | undefined>(undefined);
-  const defaultCategory = useDefaultCategory();
-  const route = useHashRoute(defaultCategory);
+  const route = useHashRoute(DEFAULT_CATEGORY_ROUTE_NAME);
 
   const updateCurrentData = (patch: Partial<CurrentData>) => {
     currentDataRef.current = { ...currentDataRef.current, ...patch };
@@ -259,7 +258,7 @@ const InventoryPage = ({ canViewInventory }: InventoryPageProps) => {
     if (!data || !selectedRoute) {
       return;
     }
-    const selection = resolveSelection(data.categories, selectedRoute, defaultCategory);
+    const selection = resolveSelection(data.categories, selectedRoute);
     if (!selection) {
       return;
     }

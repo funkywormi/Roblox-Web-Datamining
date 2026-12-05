@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { Thumbnail2d } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d } from "@rbx/thumbnail-common";
 
 type TAvatarHeadshotProps = {
   userId: number;

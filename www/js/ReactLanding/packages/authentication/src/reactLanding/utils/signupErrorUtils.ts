@@ -79,11 +79,17 @@ export const classifySignupError = (
         shouldRememberRejectedPassword: true,
       };
     case errorCodes.passwordSameAsUsername:
+      return {
+        type: "field",
+        field: "password",
+        message: validationMessages.passwordContainsUsernameError,
+        shouldRememberRejectedPassword: true,
+      };
     case errorCodes.passwordTooSimple:
       return {
         type: "field",
         field: "password",
-        message: validationMessages.passwordInvalid,
+        message: validationMessages.passwordTooSimple,
         shouldRememberRejectedPassword: true,
       };
     case errorCodes.invalidIdentityVerificationResultToken:

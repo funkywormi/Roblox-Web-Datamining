@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-no-literals */
 import React, { useState, useEffect, useCallback } from "react";
 import { createModal, Button } from "react-style-guide";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { BillingInfoForm, type Address } from "@rbx/payments/billingAddress";
 import { apiErrorStatusCode, trackError } from "../../../observability";

@@ -79,57 +79,94 @@ const GetPlusModal = ({
   preferredPackageId,
 }: TGetPlusModalProps): JSX.Element => {
   const [selectedPackageId, setSelectedPackageId] = useState("");
-  const paymentSession = usePaymentSession();
+  // Use the session Buy Robux passed in the URL, else a new one. The stored session can
+  // belong to an unrelated page.
+  const paymentSession = usePaymentSession(true);
   const paymentSessionId = paymentSession?.id;
+  // Same check as usePaymentSession, which replaces an expired session after the first render.
+  const isPaymentSessionExpired =
+    paymentSession != null && new Date(paymentSession.expiresAt) < new Date();
 
   const sortedProducts = useMemo(
     () => products.toSorted((a, b) => getPrice(a.localizedPrice) - getPrice(b.localizedPrice)),
     [products],
   );
 
-  const autoSelectTrackedRef = useRef(false);
-  const autoSelectPaymentFlowTrackedRef = useRef(false);
-  useEffect(() => {
-    if (!open) {
-      autoSelectTrackedRef.current = false;
-      autoSelectPaymentFlowTrackedRef.current = false;
-      return;
-    }
+  const autoSelectedProduct = useMemo(() => {
     const affordable = sortedProducts.filter(product => canAfford(product, creditBalance));
     const preferredProduct = preferredPackageId
       ? affordable.find(product => product.productKey.id === preferredPackageId)
       : undefined;
-    const defaultProduct = affordable.at(-1);
-    const selectedProduct = preferredProduct ?? defaultProduct;
-    setSelectedPackageId(selectedProduct?.productKey.id ?? "");
-    if (selectedProduct && !autoSelectTrackedRef.current) {
+    return preferredProduct ?? affordable.at(-1);
+  }, [sortedProducts, creditBalance, preferredPackageId]);
+
+  const autoSelectTrackedRef = useRef(false);
+  const hasManualSelectionRef = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      autoSelectTrackedRef.current = false;
+      hasManualSelectionRef.current = false;
+      return;
+    }
+    setSelectedPackageId(currentPackageId => {
+      const manualProduct = hasManualSelectionRef.current
+        ? sortedProducts.find(product => product.productKey.id === currentPackageId)
+        : undefined;
+      return manualProduct && canAfford(manualProduct, creditBalance)
+        ? currentPackageId
+        : (autoSelectedProduct?.productKey.id ?? "");
+    });
+    if (autoSelectedProduct && !autoSelectTrackedRef.current) {
       autoSelectTrackedRef.current = true;
       trackCounter("GetPlus_TierSelected", {
-        tier: getTier(selectedProduct),
+        tier: getTier(autoSelectedProduct),
         source: "auto",
         creditBucket: getCreditBucket(creditBalance),
         currencyCode,
       });
     }
-    if (selectedProduct && !autoSelectPaymentFlowTrackedRef.current) {
-      autoSelectPaymentFlowTrackedRef.current = true;
-      paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-        triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_REDEEM_PAGE,
-        isMidPurchaseStep: true,
-        viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.REDEEM_CREDIT_GET_PLUS_MODAL,
-        purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-        viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.TIER_SELECTED,
-        eventMetadata: redeemFunnelMetadata({
-          paymentSessionId: paymentSessionId ?? "",
-          tier: getTier(selectedProduct),
-          source: "auto",
-          availableCreditBalance: String(creditBalance),
-          currencyCode,
-          subscriptionProductId: selectedProduct.productKey.id,
-        }),
-      });
+  }, [open, autoSelectedProduct, sortedProducts, creditBalance, currencyCode]);
+
+  // The payment session can resolve after the modal opens, so the funnel event waits for its id.
+  const autoSelectPaymentFlowTrackedRef = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      autoSelectPaymentFlowTrackedRef.current = false;
+      return;
     }
-  }, [open, sortedProducts, creditBalance, currencyCode, preferredPackageId, paymentSessionId]);
+    if (
+      !autoSelectedProduct ||
+      !paymentSessionId ||
+      isPaymentSessionExpired ||
+      hasManualSelectionRef.current ||
+      autoSelectPaymentFlowTrackedRef.current
+    ) {
+      return;
+    }
+    autoSelectPaymentFlowTrackedRef.current = true;
+    paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
+      triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_REDEEM_PAGE,
+      isMidPurchaseStep: true,
+      viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.REDEEM_CREDIT_GET_PLUS_MODAL,
+      purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
+      viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.TIER_SELECTED,
+      eventMetadata: redeemFunnelMetadata({
+        paymentSessionId,
+        tier: getTier(autoSelectedProduct),
+        source: "auto",
+        availableCreditBalance: String(creditBalance),
+        currencyCode,
+        subscriptionProductId: autoSelectedProduct.productKey.id,
+      }),
+    });
+  }, [
+    open,
+    autoSelectedProduct,
+    paymentSessionId,
+    isPaymentSessionExpired,
+    creditBalance,
+    currencyCode,
+  ]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (open && !nextOpen) {
@@ -202,6 +239,7 @@ const GetPlusModal = ({
   };
 
   const handleSelectPackage = (packageId: string, tier: string) => {
+    hasManualSelectionRef.current = true;
     setSelectedPackageId(packageId);
     trackCounter("GetPlus_TierSelected", {
       tier,

@@ -1,11 +1,17 @@
 import React from "react";
 import { DialogBody } from "@rbx/foundation-ui";
-import ChallengeDialog from "../../../common/challengeDialog";
+import AccountSecurityDialog from "../../../common/accountSecurityDialog";
 import InlineChallenge from "../../../common/inlineChallenge";
 import InlineChallengeBody from "../../../common/inlineChallengeBody";
 import { InlineChallengeFooter } from "../../../common/inlineChallengeFooter";
-import { FooterButtonConfig, ChallengeDialogFooter } from "../../../common/challengeDialogFooter";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../common/challengeDialogHeader";
+import {
+  FooterButtonConfig,
+  AccountSecurityDialogFooter,
+} from "../../../common/accountSecurityDialogFooter";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../common/accountSecurityDialogHeader";
 import { ACCOUNT_SETTINGS_SECURITY_PATH } from "../app.config";
 import useCloseModal from "../hooks/useCloseModal";
 import useForceActionRedirectContext from "../hooks/useForceActionRedirectContext";
@@ -59,7 +65,7 @@ const ForceActionRedirect: React.FC = () => {
 
   const getPageContent = () => {
     const BodyElement = renderInline ? InlineChallengeBody : DialogBody;
-    const FooterElement = renderInline ? InlineChallengeFooter : ChallengeDialogFooter;
+    const FooterElement = renderInline ? InlineChallengeFooter : AccountSecurityDialogFooter;
     const lockIconClassName = renderInline
       ? "inline-challenge-protection-shield-icon"
       : "modal-protection-shield-icon";
@@ -87,8 +93,8 @@ const ForceActionRedirect: React.FC = () => {
   return renderInline ? (
     <InlineChallenge titleText={resources.Header}>{getPageContent()}</InlineChallenge>
   ) : (
-    <ChallengeDialog open={isModalVisible} onClose={closeModal}>
-      <ChallengeDialogHeader
+    <AccountSecurityDialog open={isModalVisible} onClose={closeModal}>
+      <AccountSecurityDialogHeader
         headerText={resources.Header}
         buttonType={HeaderButtonType.CLOSE}
         buttonAction={closeModal}
@@ -96,7 +102,7 @@ const ForceActionRedirect: React.FC = () => {
         headerInfo={null}
       />
       {getPageContent()}
-    </ChallengeDialog>
+    </AccountSecurityDialog>
   );
 };
 

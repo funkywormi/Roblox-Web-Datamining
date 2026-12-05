@@ -47,6 +47,16 @@ const ChatWindow = ({
     unreadConversationCount > 0 ? <Badge label={String(unreadConversationCount)} /> : null;
   const isListPaneShown = !isSinglePane || !isConversationPaneActive;
   const isConversationPaneShown = !isSinglePane || isConversationPaneActive;
+  const minimizeButton = (
+    <IconButton
+      ariaLabel={translate("Label.MinimizeChat", undefined, "Minimize chat")}
+      icon="icon-regular-chevron-large-down"
+      size="Small"
+      variant="Utility"
+      isCircular
+      onClick={onToggleCollapsed}
+    />
+  );
 
   return (
     <div className="flex flex-col items-end">
@@ -83,35 +93,36 @@ const ChatWindow = ({
                 onClick={onOpenGroupInviteDialog}
               />
             )}
-            {!isSinglePane && (
+            {isSinglePane && minimizeButton}
+          </div>
+          {!isCollapsed && isListPaneShown && list}
+        </div>
+        <div
+          className="react-chat-window-conversation-pane flex min-width-0 grow-1 flex-col"
+          data-testid="react-chat-window-conversation-pane"
+          hidden={!isConversationPaneShown}
+        >
+          {!isSinglePane && (
+            <div className="react-chat-window-controls absolute flex items-center gap-xsmall">
               <IconButton
                 ariaLabel={
                   isExpanded
                     ? translate("Label.ShrinkChat", undefined, "Shrink chat")
                     : translate("Label.ExpandChat", undefined, "Expand chat")
                 }
-                icon={isExpanded ? "icon-regular-frame-collapsed" : "icon-regular-frame-expanded"}
+                icon={
+                  isExpanded
+                    ? "icon-regular-two-arrows-to-center"
+                    : "icon-regular-two-arrows-from-center"
+                }
                 size="Small"
                 variant="Utility"
                 isCircular
                 onClick={onToggleExpanded}
               />
-            )}
-            <IconButton
-              ariaLabel={translate("Label.MinimizeChat", undefined, "Minimize chat")}
-              icon="icon-regular-chevron-large-down"
-              size="Small"
-              variant="Utility"
-              isCircular
-              onClick={onToggleCollapsed}
-            />
-          </div>
-          {!isCollapsed && isListPaneShown && list}
-        </div>
-        <div
-          className="react-chat-window-conversation-pane flex min-width-0 grow-1 flex-col"
-          hidden={!isConversationPaneShown}
-        >
+              {minimizeButton}
+            </div>
+          )}
           {children}
         </div>
       </section>

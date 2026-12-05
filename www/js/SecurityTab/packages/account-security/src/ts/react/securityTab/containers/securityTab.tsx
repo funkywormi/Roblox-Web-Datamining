@@ -35,8 +35,11 @@ import {
   setDisplayParam,
 } from "../utils/displayParam";
 
-// How long to keep the tab hidden while waiting to learn whether an EPP deep link can open.
-export const EPP_DISPLAY_TIMEOUT_MS = 5000;
+// How long to keep the tab hidden, once the settings UI policy has loaded, while waiting to learn
+// whether an EPP deep link can open.
+export const EPP_DISPLAY_TIMEOUT_MS = 8000;
+// Upper bound from mount, in case the settings UI policy request never answers.
+export const EPP_DISPLAY_MAX_WAIT_MS = 15000;
 
 type ModalSchema = {
   innerFragment: React.FC<ModalFragmentProps>;
@@ -109,6 +112,8 @@ const SecurityTabContainer: React.FC = () => {
   const [isTwoStepToggleEnabled, setIsTwoStepToggleEnabled] = useState<boolean>(false);
   const [isEppDetailsVisible, setIsEppDetailsVisible] = useState<boolean>(false);
   const [isEppDisplayPending, setIsEppDisplayPending] = useState<boolean>(isEppDisplayRequested);
+  const [isSettingsUiPolicySettled, setIsSettingsUiPolicySettled] = useState<boolean>(false);
+  const shouldShowTwoStepVerification = displayTwoStepVerification && isTwoStepToggleEnabled;
   const shouldScrollToTwoStepVerificationRef = useRef<boolean>(
     isTwoStepVerificationDisplayRequested(),
   );
@@ -213,9 +218,10 @@ const SecurityTabContainer: React.FC = () => {
       await requestService.universalAppConfiguration.getSettingsUiPolicy();
     if (getSettingsUiPolicyResult.isError) {
       systemFeedbackService.warning(resources.MessageUnknownError);
-      return;
+    } else {
+      setDisplayTwoStepVerification(getSettingsUiPolicyResult.value.displayTwoStepVerification);
     }
-    setDisplayTwoStepVerification(getSettingsUiPolicyResult.value.displayTwoStepVerification);
+    setIsSettingsUiPolicySettled(true);
   };
 
   const getStateProperties = () => {
@@ -279,7 +285,7 @@ const SecurityTabContainer: React.FC = () => {
 
   // Open EPP details when linked with `?display=enhanced-protection-program`. Everything stays hidden
   // while `isEppEligibilityPending` and opens the details once the user is eligible. A settled
-  // ineligible result shows the tab immediately. If eligibility never settles, the timeout below
+  // ineligible result shows the tab immediately. If eligibility never settles, the timeouts below
   // shows the tab anyway.
   useEffect(() => {
     if (!isEppDisplayPending || isEppEligibilityPending) {
@@ -295,9 +301,22 @@ const SecurityTabContainer: React.FC = () => {
     if (!isEppDisplayPending) {
       return undefined;
     }
-    const timeoutId = setTimeout(setIsEppDisplayPending, EPP_DISPLAY_TIMEOUT_MS, false);
+    const timeoutId = setTimeout(setIsEppDisplayPending, EPP_DISPLAY_MAX_WAIT_MS, false);
     return () => clearTimeout(timeoutId);
   }, [isEppDisplayPending]);
+
+  // Eligibility needs the 2SV metadata, which only the 2SV section fetches.
+  useEffect(() => {
+    if (!isEppDisplayPending || !isSettingsUiPolicySettled) {
+      return undefined;
+    }
+    if (!shouldShowTwoStepVerification) {
+      setIsEppDisplayPending(false);
+      return undefined;
+    }
+    const timeoutId = setTimeout(setIsEppDisplayPending, EPP_DISPLAY_TIMEOUT_MS, false);
+    return () => clearTimeout(timeoutId);
+  }, [isEppDisplayPending, isSettingsUiPolicySettled, shouldShowTwoStepVerification]);
 
   // Keep `?display=enhanced-protection-program` in the URL only while EPP details are open, so a
   // refresh or copied link matches what the user sees. Leave a pending EPP deep link alone until it
@@ -365,7 +384,7 @@ const SecurityTabContainer: React.FC = () => {
                 />
               </div>
             )}
-            {displayTwoStepVerification && isTwoStepToggleEnabled && (
+            {shouldShowTwoStepVerification && (
               <TwoStepVerification shouldScrollIntoViewRef={shouldScrollToTwoStepVerificationRef} />
             )}
             {hasConnectedXboxAccount && <ConsoleDisconnect consoleType={ConsoleType.XBOX} />}

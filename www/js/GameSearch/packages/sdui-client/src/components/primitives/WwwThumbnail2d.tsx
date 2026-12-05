@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { clsx } from "clsx";
-import { isThumbnailType, Thumbnail2d } from "@rbx/www-common/components/thumbnail";
+import { isThumbnailType, Thumbnail2d } from "@rbx/thumbnail-common";
 import type { RbxThumbParams } from "@rbx/sdui-core";
 
 type WwwThumbnail2dProps = {

@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 import React, { FC, useCallback, useState, useEffect, useMemo, useRef } from "react";
 import { NativeDropdown, Button } from "react-style-guide";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { Icon } from "@rbx/foundation-ui";
 import { TRIGGERING_CONTEXT } from "../constants/triggeringContext";

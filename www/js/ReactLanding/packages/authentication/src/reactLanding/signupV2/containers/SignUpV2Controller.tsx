@@ -93,6 +93,7 @@ import {
   createAuthFlowTelemetry,
 } from "../../../shared/telemetry/authFlowTelemetry";
 import useSignupAbandonmentBeacon from "../hooks/useSignupAbandonmentBeacon";
+import useSignupSubmitButtonTelemetry from "../../hooks/useSignupSubmitButtonTelemetry";
 import useSignUpV2Compliance from "../hooks/useSignUpV2Compliance";
 import useUsernameSuggestions from "@rbx/authentication-common/hooks/useUsernameSuggestions";
 import { SignUpFormV2BirthdayFieldName } from "../components/SignUpFormV2";
@@ -204,6 +205,13 @@ const SignUpV2Controller = ({
   const yearRef = useRef<HTMLSelectElement>(null);
   const birthdayValuesRef = useRef({ day: "", month: "", year: "" });
   const usernameValidationRequestIdRef = useRef(0);
+  const passwordValidationRequestIdRef = useRef(0);
+  const [passwordCheck, setPasswordCheck] = useState<{
+    requestId: number;
+    username: string;
+    password: string;
+    message: string | null;
+  } | null>(null);
   const debouncedUsername = useDebounce(username, validationDebounceMs);
   const debouncedPassword = useDebounce(password, validationDebounceMs);
   const experiments = useExperiments(experimentLayer);
@@ -277,6 +285,21 @@ const SignUpV2Controller = ({
   // same population whose sessions the signup would otherwise silently extend.
   const isAccountLimitReached =
     isAccountSwitchingEnabledForBrowser && loggedInUsers.isAccountLimitReached;
+  const isBaseFormValid =
+    birthdayStatus === FormFieldStatus.Valid &&
+    usernameStatus === FormFieldStatus.Valid &&
+    compliance.areAgreementsAccepted;
+  const isPasswordValid = passwordStatus === FormFieldStatus.Valid;
+  // The password submit gate: the main button on foundationControl, and the add-password button on
+  // the other arms' auth method step.
+  const { markPasswordFieldReached, markSignupCompleted: markSubmitButtonSessionCompleted } =
+    useSignupSubmitButtonTelemetry({
+      ctx: EVENT_CONSTANTS.context.schematizedSignupForm,
+      isSubmitDisabled: !isBaseFormValid || !isPasswordValid || isAccountLimitReached,
+      passwordErrorKey: passwordStatus === FormFieldStatus.Invalid ? passwordError : null,
+      isPasswordInvalid: passwordStatus === FormFieldStatus.Invalid,
+      hasPasswordInput: password !== "",
+    });
   useRedirectHomeIf(
     authenticatedUser.isAuthenticated &&
       isAccountSwitcherHookCompleted &&
@@ -348,6 +371,8 @@ const SignUpV2Controller = ({
   };
 
   const validatePassword = async (): Promise<boolean> => {
+    const requestId = passwordValidationRequestIdRef.current + 1;
+    passwordValidationRequestIdRef.current = requestId;
     const message = await getPasswordValidationMessage(
       username,
       password,
@@ -355,15 +380,33 @@ const SignUpV2Controller = ({
       "",
       true,
     );
-    const isValid = !message;
-    setPasswordStatus(isValid ? FormFieldStatus.Valid : FormFieldStatus.Invalid);
+    if (requestId !== passwordValidationRequestIdRef.current) {
+      return false;
+    }
+    setPasswordCheck({ requestId, username, password, message });
+    return !message;
+  };
+
+  // Edits land before the next debounced check starts, so a result waits until the field holds
+  // the values it checked. Typing back to them before the debounce fires starts no new check.
+  useEffect(() => {
+    if (
+      !passwordCheck ||
+      passwordCheck.requestId !== passwordValidationRequestIdRef.current ||
+      passwordCheck.username !== username ||
+      passwordCheck.password !== password
+    ) {
+      return;
+    }
+    setPasswordCheck(null);
+    const { message } = passwordCheck;
+    setPasswordStatus(message ? FormFieldStatus.Invalid : FormFieldStatus.Valid);
     setPasswordError(message ?? "");
     setPasswordRequirements(getPasswordRequirements(password, username, message ?? undefined));
     if (message) {
       sendPasswordValidationEvent(translate(message));
     }
-    return isValid;
-  };
+  }, [passwordCheck, username, password, translate]);
 
   useEffect(() => {
     sendSignUpV2FormPageLoadEvent(treatment, authUiVariant, eventContext);
@@ -584,6 +627,7 @@ const SignUpV2Controller = ({
             : UsernameAvailability.Unknown,
         );
       } else {
+        passwordValidationRequestIdRef.current += 1;
         setPasswordStatus(FormFieldStatus.Invalid);
         setPasswordError(outcome.message);
         if (outcome.shouldRememberRejectedPassword) {
@@ -694,12 +738,18 @@ const SignUpV2Controller = ({
                     sendSignupSsoButtonClickEvent(provider);
                     // Signup continues at the provider, so leaving for it isn't abandonment.
                     markSignupCompleted();
-                    redirectToSsoProvider(
-                      provider,
-                      ssoIdentityProviderIds,
-                      EVENT_CONSTANTS.context.schematizedSignupForm,
-                      telemetry,
-                    );
+                    // A popup leaves the form usable, so the button session ends only when the
+                    // page itself leaves, or at the signup the popup completes.
+                    if (
+                      redirectToSsoProvider(
+                        provider,
+                        ssoIdentityProviderIds,
+                        EVENT_CONSTANTS.context.schematizedSignupForm,
+                        telemetry,
+                      )
+                    ) {
+                      markSubmitButtonSessionCompleted();
+                    }
                   },
                 }))}
               />
@@ -748,6 +798,7 @@ const SignUpV2Controller = ({
     onPasswordVisibilityToggle: () => setIsPasswordVisible(current => !current),
     onPasswordFocus: () => {
       sendAuthFormInteractionEvent(formInteractionCtx, signupPassword, focused);
+      markPasswordFieldReached();
     },
     onPasswordBlur: () => {
       sendAuthFormInteractionEvent(formInteractionCtx, signupPassword, unfocused);
@@ -762,12 +813,6 @@ const SignUpV2Controller = ({
       setGender(nextGender);
     },
   };
-
-  const isBaseFormValid =
-    birthdayStatus === FormFieldStatus.Valid &&
-    usernameStatus === FormFieldStatus.Valid &&
-    compliance.areAgreementsAccepted;
-  const isPasswordValid = passwordStatus === FormFieldStatus.Valid;
 
   return (
     <React.Fragment>

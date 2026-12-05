@@ -1,7 +1,7 @@
 import { Checkbox, Icon } from "@rbx/foundation-ui";
 import { PriceTag } from "@rbx/payments/priceTag";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import { useTranslations } from "@rbx/www-common/i18n";
+import { useFormatNumber } from "../hooks/useFormatNumber";
 import { SubscribedRobuxProductOffer } from "../services/paymentsGatewayService";
 
 type Props = {
@@ -19,6 +19,7 @@ export default function SubscribeAndSaveQuickPayOffer({
   onToggle,
   offer: { initialPrice, recurringPrice, robuxAmount },
 }: Props) {
+  const formatNumber = useFormatNumber();
   const translate = useTranslations("Feature.Payment");
 
   return (

@@ -1,11 +1,10 @@
 import React, { Fragment, useEffect } from "react";
 import { Button, DialogBody, DialogFooter, DialogTitle } from "@rbx/foundation-ui";
-
+import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
 import {
   sendAccountSwitcherConfirmationModalButtonClickEvent,
   sendShowAccountSwitcherConfirmationModalShownEvent,
 } from "../services/eventService";
-import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
 
 export type AccountSwitcherBaseConfirmationModalProps = {
   origin: string;

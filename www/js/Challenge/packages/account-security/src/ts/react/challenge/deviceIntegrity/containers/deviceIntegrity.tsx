@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import * as hybridResponseService from "@rbx/core-scripts/auth/hybrid-response";
 import { DialogBody, ProgressCircle } from "@rbx/foundation-ui";
 import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
-import ChallengeDialog from "../../../common/challengeDialog";
+import AccountSecurityDialog from "../../../common/accountSecurityDialog";
 import InlineChallenge from "../../../common/inlineChallenge";
 import InlineChallengeBody from "../../../common/inlineChallengeBody";
 import useDeviceIntegrityContext from "../hooks/useDeviceIntegrityContext";
@@ -100,7 +100,7 @@ const DeviceIntegrity: React.FC = () => {
     </InlineChallenge>
   ) : (
     // Known issue: this modal has never opened (the legacy `Modal` had no `show`); kept as-is.
-    <ChallengeDialog
+    <AccountSecurityDialog
       open={false}
       onClose={() => undefined}
       hiddenTitle={resources.Description.VerifyingYouAreNotBot}
@@ -112,7 +112,7 @@ const DeviceIntegrity: React.FC = () => {
           ariaLabel={resources.Description.VerifyingYouAreNotBot}
         />
       </DialogBody>
-    </ChallengeDialog>
+    </AccountSecurityDialog>
   );
 };
 

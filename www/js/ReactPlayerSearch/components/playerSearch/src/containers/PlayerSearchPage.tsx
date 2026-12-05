@@ -13,6 +13,7 @@ import { getGameLauncher } from "../services/robloxGlobals";
 import { requestFriendship, acceptFriendRequest } from "../services/userRelationshipsService";
 import type { SearchResultUser } from "../types/searchedUser";
 import EmptyStates from "./EmptyStates";
+import PersonalizedRecommendationsMenu from "./PersonalizedRecommendationsMenu";
 import PlayerCard from "./PlayerCard";
 import ResultsGrid from "./ResultsGrid";
 import SearchHeader from "./SearchHeader";
@@ -271,6 +272,8 @@ const PlayerSearchPage = (): React.JSX.Element => {
     <div className="margin-x-auto flex width-full max-width-[970px] flex-col gap-large padding-x-medium padding-bottom-xxlarge md:padding-x-large">
       <SearchHeader
         heading={heading}
+        // The app shows its own search bar and menu
+        headingAction={inApp ? null : <PersonalizedRecommendationsMenu />}
         onChange={setInputValue}
         onSubmit={onSubmitSearch}
         placeholder={translate("Label.Search")}

@@ -132,6 +132,15 @@ export function removeConversationsFromList(
   });
 }
 
+export function findConversationInList(
+  queryClient: Pick<QueryClient, "getQueryData">,
+  conversationId: string,
+): TChatApiConversation | undefined {
+  return queryClient
+    .getQueryData<TChatApiConversation[]>(chatQueryKeys.conversationList())
+    ?.find(conversation => conversation.id === conversationId);
+}
+
 export function patchConversationsInList(
   queryClient: Pick<QueryClient, "setQueryData">,
   conversationIds: string[],

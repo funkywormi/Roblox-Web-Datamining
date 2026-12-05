@@ -1,7 +1,8 @@
 import React from "react";
+import environmentUrls from "@rbx/environment-urls";
 import useTwoStepVerificationContext from "../hooks/useTwoStepVerificationContext";
 
-const SUPPORT_URL = "https://www.roblox.com/info/2sv";
+const SUPPORT_URL = `${environmentUrls.websiteUrl}/info/2sv`;
 
 /**
  * A component that displays a Roblox support URL.

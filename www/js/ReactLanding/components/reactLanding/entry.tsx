@@ -3,6 +3,8 @@ import React from "react";
 import { renderWithErrorBoundary } from "@rbx/core-scripts/react";
 import { TranslationProvider } from "@rbx/core-scripts/legacy/react-utilities";
 import ready from "@rbx/core-scripts/util/ready";
+import type { Namespace } from "@rbx/www-common/i18n";
+import { TranslationProviderSCC } from "@rbx/www-common/i18n/scc";
 import Roblox from "Roblox";
 import { authenticatedUser } from "@rbx/core-scripts/legacy/header-scripts";
 import ReactLandingService from "@rbx/authentication/reactLanding/services/landingService";
@@ -20,6 +22,12 @@ import useLandingBackground from "@rbx/authentication/reactLanding/hooks/useLand
 import { landingPageContainer } from "@rbx/authentication-common/constants/browserConstants";
 import { landingPageProviderConfig } from "@rbx/authentication/reactLanding/translation.config";
 import "@rbx/authentication/reactLanding/css/reactLanding.css";
+import { translations } from "./component.json";
+
+// The SSO link-candidate picker (mounted via LandingPageContainer's SsoCompleteHandler) and the
+// account switcher read strings through @rbx/www-common/i18n, which throws without an SCC provider.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- CI narrows Namespace; component.json is always valid
+const namespaces = translations as unknown as readonly Namespace[];
 
 Object.assign(Roblox, {
   ReactLandingService,
@@ -72,7 +80,9 @@ function renderApp() {
       <SignUpV2ExperimentRouter />
     );
     renderWithErrorBoundary(
-      <TranslationProvider config={landingPageProviderConfig}>{container}</TranslationProvider>,
+      <TranslationProviderSCC namespaces={namespaces}>
+        <TranslationProvider config={landingPageProviderConfig}>{container}</TranslationProvider>
+      </TranslationProviderSCC>,
       entryPoint,
     );
   } else {

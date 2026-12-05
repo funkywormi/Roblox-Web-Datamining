@@ -238,7 +238,7 @@ const ChatDialog = ({
         <React.Fragment>
           <DialogHeader
             conversation={conversation}
-            onClose={onClose}
+            onClose={isEmbedded ? undefined : onClose}
             onToggleCollapsed={isEmbedded ? undefined : onToggleCollapsed}
             onOpenDetails={layoutId => {
               onSetScreen(layoutId, "Details");

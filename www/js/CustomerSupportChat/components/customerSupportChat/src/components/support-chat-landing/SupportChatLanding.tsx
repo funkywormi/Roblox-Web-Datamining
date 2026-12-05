@@ -1,15 +1,32 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Icon } from "@rbx/foundation-ui";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Icon, VisuallyHidden } from "@rbx/foundation-ui";
 import SupportChatSession from "./SupportChatSession";
-import SupportChatComposer from "./SupportChatComposer";
+import SupportChatComposer, { SupportChatComposerControls } from "./SupportChatComposer";
 import { SupportChatThinking, SupportChatUserText } from "./SupportChatText";
 import { COMMON_ISSUES } from "./supportChatLandingContent";
 import "./SupportChatLanding.scss";
 
-const HEADING = "How can we help?";
+const HEADING = "Roblox Support is ready to help";
 const COMMON_ISSUES_LABEL = "Common issues";
 /** The conversation endpoint refuses a longer first message. */
 const MESSAGE_MAX_LENGTH = 1000;
+/**
+ * How long a chosen issue sits in the box before it is sent, so the visitor sees what is going
+ * out and can stop it. With reduced motion the issues don't fade, so the wait is shorter.
+ */
+const ISSUE_SEND_DELAY_MS = 600;
+const ISSUE_SEND_DELAY_REDUCED_MOTION_MS = 250;
+const ISSUE_EDIT_KEPT = "Canceled. Your edit is kept. Send when you’re ready.";
+const ISSUE_CANCELED = "Canceled.";
+const ISSUE_CANCELED_TEXT_BACK = "Canceled. Your earlier text is back.";
+
+const issueSendDelay = () => {
+  // The DOM lib types matchMedia as always present. The test environment does not have it.
+  const media = globalThis as { matchMedia?: (query: string) => MediaQueryList };
+  return media.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ? ISSUE_SEND_DELAY_REDUCED_MOTION_MS
+    : ISSUE_SEND_DELAY_MS;
+};
 
 type SupportChatLandingProps = {
   /**
@@ -24,21 +41,38 @@ type SupportChatLandingProps = {
   articlePrefill?: string;
   /** The visitor edited or cleared that title, so a remount must not fill it again. */
   onPrefillDismiss?: () => void;
+  /** Leaves the common issues out, for a visitor who arrived with an issue already in mind. */
+  hideCommonIssues?: boolean;
 };
 
 /**
- * The new support landing, following the v5 mock: one message box, with the common issues below
- * it. A typed message or a chosen issue starts the conversation, which shows in the chat frame
- * while it is created.
+ * The new support landing, following the v17 mock: one message box, with the common issues below
+ * it. A typed message starts the conversation, which shows in the chat frame while it is created.
+ * A chosen issue is written into the box first, and sent after a short pause.
  */
 const SupportChatLanding = ({
   onSend,
   onDraftChange,
   articlePrefill,
   onPrefillDismiss,
+  hideCommonIssues = false,
 }: SupportChatLandingProps): React.ReactElement => {
-  // `carried` is text already in the box when an issue was chosen, so it stays in the box.
+  // `carried` is the text a chosen issue replaced in the box, which moves to the chat's box.
   const [pending, setPending] = useState<{ text: string; carried: string }>();
+  // The issue written into the box and about to be sent, with the text it replaced there.
+  const [chosen, setChosen] = useState<{ text: string; replaced: string }>();
+  // The same choice, readable at once. Clearing the state alone does not stop the timer in time:
+  // its cleanup runs in a later task than the render, so a timer that is already due still fires.
+  const waiting = useRef<typeof chosen>();
+  const setChoice = (choice: typeof chosen) => {
+    waiting.current = choice;
+    setChosen(choice);
+  };
+  // Text a chosen issue replaced and an edit then left out of the box. It moves to the chat's
+  // box with the next message, like the text a sent issue replaced.
+  const setAside = useRef("");
+  const [issueStatus, setIssueStatus] = useState("");
+  const composer = useRef<SupportChatComposerControls>(null);
   const [homeDraft, setHomeDraft] = useState("");
   // The home composer unmounts while a message is sending, so this has to outlive it. Once the
   // visitor changes the prefilled title, a new composer must not put that title back.
@@ -50,16 +84,19 @@ const SupportChatLanding = ({
   const isMounted = useRef(true);
   const canSend = onSend !== undefined && pending === undefined;
 
-  useEffect(
+  // A layout effect, so that leaving the page stops a waiting issue before its timer can fire.
+  useLayoutEffect(
     () => () => {
       isMounted.current = false;
+      waiting.current = undefined;
     },
     [],
   );
 
   const noteHomeDraft = (draft: string) => {
     homeBox.current = draft;
-    if (prefillDismissed) {
+    // A chosen issue in the box is not the visitor's own text.
+    if (prefillDismissed || chosen !== undefined) {
       return;
     }
     if (articlePrefill && draft === articlePrefill) {
@@ -76,24 +113,91 @@ const SupportChatLanding = ({
     }
   };
 
-  const send = async (text: string, wasTyped: boolean) => {
+  /** `replaced` is the text a chosen issue took the place of; a typed message leaves it out. */
+  const send = async (text: string, replaced?: string) => {
     if (!canSend) {
+      // Nothing can be sent, so a chosen issue stays in the box as plain text.
+      setChoice(undefined);
+      setIssueStatus("");
       return;
     }
+    const wasTyped = replaced === undefined;
     // A typed message was just cleared from the box by sending it.
-    const carried = wasTyped ? "" : homeBox.current;
+    const carried = [replaced, setAside.current].filter(Boolean).join("\n");
+    setAside.current = "";
     followUp.current = carried;
     setPending({ text, carried });
+    setChoice(undefined);
+    setIssueStatus("");
     try {
       await onSend(text);
     } catch {
       if (isMounted.current) {
-        // A chosen issue is a button, so only a typed message goes back in the box.
+        // A chosen issue was never the visitor's own text, so only a typed message goes back in
+        // the box.
         setHomeDraft([wasTyped ? text : "", followUp.current].filter(Boolean).join("\n"));
         setPending(undefined);
       }
     }
   };
+
+  const chooseIssue = (text: string) => {
+    if (!canSend || chosen !== undefined) {
+      return;
+    }
+    const replaced = homeBox.current;
+    setChoice({ text, replaced });
+    setIssueStatus(`${text} filled in. Sending now. Press Escape to cancel.`);
+    composer.current?.replaceDraft(text);
+  };
+
+  const keepIssueEdit = () => {
+    if (waiting.current === undefined) {
+      return;
+    }
+    // The edit stays in the box, so Escape can no longer put the replaced text back there.
+    setAside.current = [waiting.current.replaced, setAside.current].filter(Boolean).join("\n");
+    setChoice(undefined);
+    setIssueStatus(ISSUE_EDIT_KEPT);
+  };
+
+  // The timer below fires in a later render than the one that set it, so it reaches the current
+  // `send` through this. A layout effect keeps it current as soon as a render commits.
+  const latestSend = useRef(send);
+  useLayoutEffect(() => {
+    latestSend.current = send;
+  });
+
+  // While a chosen issue waits in the box, it is sent after the pause, and Escape takes it back
+  // out wherever the focus is. Sending, editing, cancelling and leaving the page all clear the
+  // choice. The timer and the listener can outlive that by a moment, so both check `waiting`.
+  useEffect(() => {
+    if (chosen === undefined) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      if (waiting.current !== chosen) {
+        return;
+      }
+      // `send` handles a failed send itself, so there is nothing to wait for here.
+      // eslint-disable-next-line no-void, @rbx/promises/prefer-query-mutation
+      void latestSend.current(chosen.text, chosen.replaced);
+    }, issueSendDelay());
+    const cancelOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || waiting.current !== chosen) {
+        return;
+      }
+      event.preventDefault();
+      composer.current?.replaceDraft(chosen.replaced);
+      setChoice(undefined);
+      setIssueStatus(chosen.replaced.trim() ? ISSUE_CANCELED_TEXT_BACK : ISSUE_CANCELED);
+    };
+    window.addEventListener("keydown", cancelOnEscape);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", cancelOnEscape);
+    };
+  }, [chosen]);
 
   if (pending !== undefined) {
     return (
@@ -135,29 +239,44 @@ const SupportChatLanding = ({
 
       <SupportChatComposer
         variant="landing"
-        onSubmit={message => send(message, true)}
+        // Enter during the pause sends the chosen issue right away.
+        onSubmit={message => send(message, message === chosen?.text ? chosen.replaced : undefined)}
         isDisabled={!canSend}
         maxLength={MESSAGE_MAX_LENGTH}
         focusOnMount
         initialDraft={homeDraft}
         prefill={prefillDismissed ? undefined : articlePrefill}
         onDraftChange={noteHomeDraft}
+        onEdit={chosen === undefined ? undefined : keepIssueEdit}
+        controlsRef={composer}
       />
 
-      <ul className="support-chat-landing-issues" aria-label={COMMON_ISSUES_LABEL}>
-        {COMMON_ISSUES.map(issue => (
-          <li key={issue.text}>
-            <button
-              type="button"
-              className="support-chat-landing-issue text-label-medium"
-              disabled={!canSend}
-              onClick={() => send(issue.text, false)}
-            >
-              <span className="support-chat-landing-issue-text">{issue.text}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {!hideCommonIssues && (
+        <ul
+          className={`support-chat-landing-issues${chosen === undefined ? "" : " is-fading"}`}
+          aria-label={COMMON_ISSUES_LABEL}
+        >
+          {COMMON_ISSUES.map(issue => (
+            <li key={issue.text}>
+              <button
+                type="button"
+                className="support-chat-landing-issue text-label-medium"
+                disabled={!canSend || chosen !== undefined}
+                onClick={() => {
+                  chooseIssue(issue.text);
+                }}
+              >
+                <span className="support-chat-landing-issue-text">{issue.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <VisuallyHidden>
+        <span role="status" aria-live="polite">
+          {issueStatus}
+        </span>
+      </VisuallyHidden>
     </div>
   );
 };

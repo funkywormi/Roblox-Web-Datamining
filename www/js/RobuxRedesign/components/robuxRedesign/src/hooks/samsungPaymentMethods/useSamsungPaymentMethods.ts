@@ -3,6 +3,7 @@ import { UrlSearchParams } from "@rbx/core-lib/url";
 import { window } from "@rbx/core-lib/browser";
 import { Modals } from "../useModals";
 import { TrackingContext } from "../../contexts/TrackingContext";
+import { BuyRobuxPageContext } from "../../contexts/BuyRobuxPageContext";
 
 export type SamsungPaymentMethods = {
   handleClose: () => void;
@@ -20,6 +21,8 @@ export function useSamsungPaymentMethods({
     trackSamsungPaymentMethodsRedeemCreditClick,
     trackSamsungPaymentMethodsSamsungPayClick,
   } = useContext(TrackingContext);
+  const { paymentSession } = useContext(BuyRobuxPageContext);
+  const paymentSessionId = paymentSession?.id;
 
   const [shouldRedirectToPurchase, setShouldRedirectToPurchase] = useState<boolean>(false);
 
@@ -40,10 +43,12 @@ export function useSamsungPaymentMethods({
     window.location.href = `/upgrades/redeem?${UrlSearchParams.new({
       ap: product?.productId ?? "",
       pm: "redeemCard",
+      // The redeem page keeps this page's session only when it is passed in the URL.
+      ...(paymentSessionId ? { paymentSessionId } : {}),
     }).toString()}`;
 
     closeModal();
-  }, [trackSamsungPaymentMethodsRedeemCreditClick, product, closeModal]);
+  }, [trackSamsungPaymentMethodsRedeemCreditClick, product, paymentSessionId, closeModal]);
 
   const handleClose = useCallback(() => {
     trackSamsungPaymentMethodsCancel();

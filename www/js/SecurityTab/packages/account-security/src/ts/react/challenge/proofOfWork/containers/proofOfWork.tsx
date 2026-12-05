@@ -6,8 +6,11 @@ import {
   TimeLockPuzzleParameters,
   TimeLockPuzzleSolver,
 } from "../../../../common/algorithm/proofOfWork/timeLockPuzzleSolver";
-import ChallengeDialog from "../../../common/challengeDialog";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../common/challengeDialogHeader";
+import AccountSecurityDialog from "../../../common/accountSecurityDialog";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../common/accountSecurityDialogHeader";
 import InlineChallenge from "../../../common/inlineChallenge";
 import InlineChallengeBody from "../../../common/inlineChallengeBody";
 import { mapProofOfWorkErrorToChallengeErrorCode } from "../constants/resources";
@@ -357,8 +360,8 @@ const ProofOfWork: React.FC = () => {
       {getPageContent()}
     </InlineChallenge>
   ) : (
-    <ChallengeDialog open={isModalVisible} onClose={terminateComputationAndCloseModal}>
-      <ChallengeDialogHeader
+    <AccountSecurityDialog open={isModalVisible} onClose={terminateComputationAndCloseModal}>
+      <AccountSecurityDialogHeader
         headerText={resources.Description.VerifyingYouAreNotBot}
         buttonType={HeaderButtonType.CLOSE}
         buttonAction={terminateComputationAndCloseModal}
@@ -366,7 +369,7 @@ const ProofOfWork: React.FC = () => {
         headerInfo={null}
       />
       {getPageContent()}
-    </ChallengeDialog>
+    </AccountSecurityDialog>
   );
 };
 

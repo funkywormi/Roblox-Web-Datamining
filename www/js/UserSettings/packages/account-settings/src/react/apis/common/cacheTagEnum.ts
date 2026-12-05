@@ -32,6 +32,7 @@ enum ApiCacheTag {
   SpendControls = "SpendControls",
   ExperienceSearch = "ExperienceSearch",
   BlockedExperiences = "BlockedExperiences",
+  AccessRequests = "AccessRequests",
 }
 
 export default ApiCacheTag;

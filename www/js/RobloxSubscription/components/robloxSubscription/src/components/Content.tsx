@@ -14,6 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ErrorView from "./ErrorView";
 import FreeTrialConfirmationView from "./FreeTrialConfirmationView";
 import LoadingView from "./LoadingView";
+import PlusDaysSpotlight from "./PlusDaysSpotlight";
 import PlusReferralDashboard from "./PlusReferralDashboard";
 import PurchaseView from "./PurchaseView";
 import SubscriberView from "./SubscriberView";
@@ -21,6 +22,7 @@ import WelcomeView from "./WelcomeView";
 import { robloxPlusApi } from "../clients/robloxSubscriptions";
 import { subscriptionsV2Api } from "../clients/subscriptions";
 import useLatest from "../hooks/useLatest";
+import { PLUS_DAYS_PAGE_QUERY_PARAM } from "../utils/plusDaysEasterEgg";
 import {
   getProductMonths,
   sortProductsByAllowanceAscending,
@@ -47,6 +49,11 @@ const Content = () => {
 
   const [isFreeTrialConfirmation, setIsFreeTrialConfirmation] = useState(() =>
     new URLSearchParams(window.location.search).has("faeFreeTrialConfirmation"),
+  );
+
+  // `/plus?days` is a standalone page and does not depend on membership.
+  const [isPlusDays] = useState(() =>
+    new URLSearchParams(window.location.search).has(PLUS_DAYS_PAGE_QUERY_PARAM),
   );
 
   const [isReferralsDashboard, setIsReferralsDashboard] = useState(
@@ -80,6 +87,8 @@ const Content = () => {
       });
       return subscriptions[0] ?? null;
     },
+    // The spotlight page does not read the membership.
+    enabled: !isPlusDays,
     retry: 3,
     retryDelay: 100,
     refetchInterval: isPollingForMembership ? MEMBERSHIP_POLL_REFETCH_INTERVAL_MS : false,
@@ -155,6 +164,7 @@ const Content = () => {
         });
       return sortProductsByAllowanceAscending(products);
     },
+    enabled: !isPlusDays,
     retry: 3,
     retryDelay: 100,
     refetchInterval: isPollingForMembership ? MEMBERSHIP_POLL_REFETCH_INTERVAL_MS : false,
@@ -303,6 +313,11 @@ const Content = () => {
   const onMobilePurchaseInitiated = useCallback(() => {
     setIsPollingForMembership(true);
   }, []);
+
+  if (isPlusDays) {
+    // Unknown reads as disabled, so the button never shows before the policy says it may.
+    return <PlusDaysSpotlight isEntrypointDisabled={isEntrypointDisabled !== false} />;
+  }
 
   if (
     // A failed refetch keeps the last membership, so only a failed first load is an error.

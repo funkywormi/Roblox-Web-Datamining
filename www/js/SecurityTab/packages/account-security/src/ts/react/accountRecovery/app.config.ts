@@ -1,4 +1,4 @@
-import { TranslationConfig } from "react-utilities";
+import type { TranslationConfig } from "react-utilities";
 
 export const FEATURE_NAME = "Account Recovery" as const;
 export const LOG_PREFIX = "Account Recovery:" as const;
@@ -42,7 +42,6 @@ export const ACCOUNT_RECOVERY_LANGUAGE_RESOURCES = [
   "Action.Delete",
   "Action.DeleteAll",
   "Action.DontDeleteCredentials",
-  "Action.Next",
   "Action.Ok",
   "Action.ResetPassword",
   "Action.Save",
@@ -116,6 +115,7 @@ export const ACCOUNT_RECOVERY_LANGUAGE_RESOURCES = [
   "Label.Authenticator2sv",
   "Label.Authenticator2svCapitalized",
   "Label.BackupCode",
+  "Label.ContactMethodHint",
   "Label.ConfirmNewPasswordV2",
   "Label.DoNotUseOldPassword",
   "Label.Email2sv",

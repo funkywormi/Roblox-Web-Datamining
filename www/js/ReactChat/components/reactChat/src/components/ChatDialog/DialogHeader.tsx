@@ -15,7 +15,7 @@ import AvatarHeadshot from "../AvatarHeadshot";
 
 type TDialogHeaderProps = {
   conversation: TChatConversation;
-  onClose: (layoutId: string) => void;
+  onClose?: (layoutId: string) => void;
   /** Omit to make the header static: not a collapse button, and no unread badge. */
   onToggleCollapsed?: (layoutId: string) => void;
   onOpenDetails: (layoutId: string) => void;
@@ -79,7 +79,7 @@ const DialogHeader = ({
   return (
     <div
       className={classNames(
-        "react-chat-dialog-header react-chat-top-radius flex width-full shrink-0 items-center gap-small overflow-hidden bg-surface-100 padding-x-small padding-y-small",
+        "react-chat-dialog-header react-chat-pane-header react-chat-top-radius flex width-full shrink-0 items-center gap-small overflow-hidden bg-surface-100 padding-x-small padding-y-small",
         { "cursor-pointer": onToggleCollapsed },
       )}
       {...collapseButtonProps}
@@ -190,7 +190,7 @@ const DialogHeader = ({
             }}
           />
         )}
-        {!onBack && (
+        {!onBack && onClose && (
           <IconButton
             ariaLabel={translate("Action.Close")}
             icon="icon-regular-x"

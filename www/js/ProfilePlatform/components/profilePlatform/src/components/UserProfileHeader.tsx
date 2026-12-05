@@ -1,6 +1,4 @@
 import React from "react";
-import { useExperiments } from "@rbx/profile-common/ExperimentsContext";
-import { ExperimentKey } from "@rbx/profile-common/experimentationUtils";
 import UserProfileAssociatedItemsRow from "./UserProfileAssociatedItemsRow";
 import ProfileHeaderDetails from "./ProfileHeaderDetails";
 import AboutContainer from "./About/AboutContainer";
@@ -17,9 +15,7 @@ interface UserProfileHeaderProps {
 const UserProfileHeader = ({ gracefulDegradationEnabled }: UserProfileHeaderProps) => {
   const styleClass = "profile-header-overlay";
   const actionMap = useActionMap();
-  const { isInTreatment } = useExperiments();
   const isTrustedFriendsOnWebLoaded = useIsTrustedFriendsOnWebLoaded();
-  const isIARCProfileRedesignEnabled = isInTreatment(ExperimentKey.IsIARCProfileRedesignEnabled);
   const actionComponents: React.ReactNode[] = [];
   for (const [key, config] of Object.entries(actionMap)) {
     if (config.Component) {
@@ -34,7 +30,7 @@ const UserProfileHeader = ({ gracefulDegradationEnabled }: UserProfileHeaderProp
           <div className="user-profile-header-info flex justify-between items-center">
             <ProfileHeaderDetails />
             <div className="flex flex-col gap-small buttons-show-on-desktop">
-              {isIARCProfileRedesignEnabled && <CurrentlyPlayingCard />}
+              <CurrentlyPlayingCard />
               {isTrustedFriendsOnWebLoaded && (
                 <div className="flex gap-small">
                   <ProfileHeaderButtons actionMap={actionMap} />
@@ -46,7 +42,7 @@ const UserProfileHeader = ({ gracefulDegradationEnabled }: UserProfileHeaderProp
           <UserProfileAssociatedItemsRow />
           {!gracefulDegradationEnabled && <AboutContainer />}
           <div className="flex flex-col gap-small buttons-show-on-mobile">
-            {isIARCProfileRedesignEnabled && <CurrentlyPlayingCard />}
+            <CurrentlyPlayingCard />
             {isTrustedFriendsOnWebLoaded && (
               <div className="flex gap-small">
                 <ProfileHeaderButtons actionMap={actionMap} />

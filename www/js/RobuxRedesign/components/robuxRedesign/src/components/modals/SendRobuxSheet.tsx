@@ -1,7 +1,7 @@
 import { useCallback, useContext } from "react";
 import { useTranslations } from "@rbx/www-common/i18n";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import { SheetContent, SheetTitle, Icon } from "@rbx/foundation-ui";
+import { useFormatNumber } from "../../hooks/useFormatNumber";
 import { BuyRobuxPageContext } from "../../contexts/BuyRobuxPageContext";
 import { SendRobuxSearchContent, type SendRobuxUserSelection } from "../SendRobuxSearchContent";
 import { navigateToSendTransferDeepLink } from "../../utils/robuxTransfersDeepLinks";
@@ -9,6 +9,7 @@ import { TrackingContext } from "../../contexts/TrackingContext";
 import { useMyFriends } from "../../hooks/useMyFriends";
 
 function RobuxBalanceUtility() {
+  const formatNumber = useFormatNumber();
   const { robuxBalance } = useContext(BuyRobuxPageContext);
   if (robuxBalance == null) return null;
 

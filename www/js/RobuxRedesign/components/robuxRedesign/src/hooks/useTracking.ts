@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import {
   paymentFlowAnalyticsService as pfas,
   PurchaseEventType,
@@ -7,9 +7,11 @@ import {
   type PurchaseStatus,
 } from "@rbx/payments/payments-flow-analytics";
 import { BuyRobuxPageContext } from "../contexts/BuyRobuxPageContext";
+import { isNextJsPageViewEventFired } from "../modules/inlinePurchaseEvents/isNextJsPageViewEventFired";
+import { getTrackingContextMetadata } from "../utils/getTrackingContextMetadata";
 import { getTriggerContext } from "../utils/getTriggerContext";
 import { useApplePayAvailabilityTracking } from "./useApplePayAvailabilityTracking";
-import { useScrollTracking } from "./useScrollTracking";
+import { type ImpressionData, useScrollTracking } from "./useScrollTracking";
 
 export type Tracking = {
   trackFlow: (
@@ -28,6 +30,7 @@ export function useTracking(): Tracking {
     bonusItemId,
     paymentSession,
     productIds,
+    purchaseFlowId,
     robuxBalance,
     sectionNames,
     subscriptionProductIds,
@@ -36,7 +39,6 @@ export function useTracking(): Tracking {
   } = useContext(BuyRobuxPageContext);
 
   const applePayAvailability = useApplePayAvailabilityTracking();
-  const { seenProducts, seenSections, seenSubscriptionProducts } = useScrollTracking();
 
   const {
     ENUM_VIEW_NAME: { PREMIUM_PURCHASE, PRODUCT_PURCHASE, PRODUCT_PURCHASE_IMPRESSION },
@@ -44,20 +46,18 @@ export function useTracking(): Tracking {
   } = pfas;
 
   const contextMetadata = useMemo(
-    () => ({
-      applePayAvailability: applePayAvailability?.toString() ?? "",
-      // Entry-point context from the `ctx` URL param (e.g. "redirect");
-      // empty when absent, matching the sibling fields.
-      ctx: urlParams.ctx ?? "",
-      limitedTimeBonusItemIds: limitedTimeBonusItem.ids.toString(),
-      // Unauth: empty string so impression events still fire.
-      paymentSessionId: paymentSession?.id ?? "",
-      personalizedBonusItem: bonusItemId?.toString() ?? "",
-      robuxBalance: robuxBalance?.toString() ?? "",
-      robuxPackageIds: productIds.toString(),
-      sectionNames: sectionNames.toString(),
-      subscriptionProductIds: subscriptionProductIds.toString(),
-    }),
+    () =>
+      getTrackingContextMetadata({
+        applePayAvailability,
+        ctx: urlParams.ctx,
+        limitedTimeBonusItemIds: limitedTimeBonusItem.ids,
+        paymentSessionId: paymentSession?.id,
+        personalizedBonusItem: bonusItemId,
+        robuxBalance,
+        robuxPackageIds: productIds,
+        sectionNames,
+        subscriptionProductIds,
+      }),
     [
       applePayAvailability,
       urlParams,
@@ -93,6 +93,30 @@ export function useTracking(): Tracking {
     [contextMetadata, PREMIUM_PURCHASE, deviceMeta],
   );
 
+  const reportSeen = useCallback(
+    ({ seenProducts, seenSections, seenSubscriptionProducts }: ImpressionData) => {
+      if (
+        seenProducts.length === 0 &&
+        seenSections.length === 0 &&
+        seenSubscriptionProducts.length === 0
+      ) {
+        return;
+      }
+      trackFlow(PRODUCT_PURCHASE_IMPRESSION, USER_INPUT, undefined, {
+        seenProducts: seenProducts.toString(),
+        seenSections: seenSections.toString(),
+        // Subscription products carry both an id and a product type, so a
+        // single JSON-stringified array preserves the pairing without forcing
+        // downstream consumers to align two parallel CSV fields by index.
+        seenSubscriptionProducts: JSON.stringify(seenSubscriptionProducts),
+      });
+    },
+    [trackFlow, PRODUCT_PURCHASE_IMPRESSION, USER_INPUT],
+  );
+
+  // A leave flushes through reportSeen directly. The state below is the debounced path.
+  const { seenProducts, seenSections, seenSubscriptionProducts } = useScrollTracking(reportSeen);
+
   const trackStatus = useCallback(
     (viewName: ViewName, status: PurchaseStatus, viewMessage?: string) => {
       pfas.sendUserPurchaseStatusEventViaFetch({
@@ -105,7 +129,19 @@ export function useTracking(): Tracking {
     [PREMIUM_PURCHASE, deviceMeta],
   );
 
+  // The page view, once per page load
+  const isPageViewEventFiredRef = useRef(false);
   useEffect(() => {
+    if (isPageViewEventFiredRef.current) {
+      return;
+    }
+    isPageViewEventFiredRef.current = true;
+    if (isNextJsPageViewEventFired(purchaseFlowId)) {
+      // The inline page view bypasses the service, which is what used to store this metadata for
+      // events that send with only their own fields, such as hydration timing.
+      pfas.mergeEventMetadata(contextMetadata);
+      return;
+    }
     pfas.sendUserPurchaseFlowEventViaFetch({
       triggerContext: getTriggerContext(deviceMeta, false),
       isMidPurchaseStep: true,
@@ -113,27 +149,11 @@ export function useTracking(): Tracking {
       purchaseEventType: VIEW_SHOWN,
       eventMetadata: contextMetadata,
     });
-  }, [contextMetadata, deviceMeta, PRODUCT_PURCHASE, VIEW_SHOWN]);
+  }, [contextMetadata, deviceMeta, purchaseFlowId, PRODUCT_PURCHASE, VIEW_SHOWN]);
 
   useEffect(() => {
-    if (seenProducts.length > 0 || seenSections.length > 0 || seenSubscriptionProducts.length > 0) {
-      trackFlow(PRODUCT_PURCHASE_IMPRESSION, USER_INPUT, undefined, {
-        seenProducts: seenProducts.toString(),
-        seenSections: seenSections.toString(),
-        // Subscription products carry both an id and a product type, so a
-        // single JSON-stringified array preserves the pairing without forcing
-        // downstream consumers to align two parallel CSV fields by index.
-        seenSubscriptionProducts: JSON.stringify(seenSubscriptionProducts),
-      });
-    }
-  }, [
-    seenProducts,
-    seenSections,
-    seenSubscriptionProducts,
-    trackFlow,
-    PRODUCT_PURCHASE_IMPRESSION,
-    USER_INPUT,
-  ]);
+    reportSeen({ seenProducts, seenSections, seenSubscriptionProducts });
+  }, [seenProducts, seenSections, seenSubscriptionProducts, reportSeen]);
 
   return {
     trackFlow,

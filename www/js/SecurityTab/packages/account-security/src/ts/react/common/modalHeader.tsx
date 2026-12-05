@@ -1,6 +1,6 @@
 import React from "react";
 import { Modal } from "react-style-guide";
-import { HeaderButtonType } from "./challengeDialogHeader";
+import { HeaderButtonType } from "./accountSecurityDialogHeader";
 
 export { HeaderButtonType };
 

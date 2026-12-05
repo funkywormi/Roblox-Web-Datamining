@@ -49,7 +49,8 @@ enum TransactionOriginType {
   CurrencyTransfer = 'CurrencyTransfer',
   RobloxSelectTransfer = 'RobloxSelectTransfer',
   CreatorRewardsPayout = 'CreatorRewardsPayout',
-  SubscriptionReferralPayout = 'Plus Referral Payouts'
+  SubscriptionReferralPayout = 'Plus Referral Payouts',
+  AdRewards = 'Ad Rewards'
 }
 
 export default TransactionOriginType;

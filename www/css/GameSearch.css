@@ -5261,16 +5261,16 @@ button.download-link-underline {
     }
 }
 
-.top-search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 {
+.search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 {
     background-color: var(--color-extended-white-90)
 }
 
-.top-search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 .icon,
-.top-search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 span {
+.search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 .icon,
+.search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 span {
     color: var(--light-mode-content-emphasis)
 }
 
-.top-search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 .icon {
+.search-results-page .sdui-tile-overlay-container .foundation-web-badge.bg-over-media-0 .icon {
     width: var(--icon-size-small);
     height: var(--icon-size-small)
 }

@@ -7,6 +7,11 @@ import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
 import { getUrlWithQueries } from "@rbx/core-scripts/util/url";
 import { generateRandomUuid } from "@rbx/core-lib/uuid";
 import { start, endSuccess } from "@rbx/www-common/event-tracker";
+import {
+  isJoinAttemptIdEnabled,
+  resolveGameLauncher,
+  type PageGameLauncher,
+} from "@rbx/www-common/game-launch";
 
 import attributionUtils, { AttributionType } from "../../../ts/common/utils/attributionUtils";
 import trackerClient, {
@@ -31,6 +36,15 @@ export const getPlaceIdFromUrl = (): number | null => {
   return match?.[1] ? +match[1] : null;
 };
 
+// The Next.js host's launcher or .NET's window.Roblox.GameLauncher; does nothing on a page with neither.
+const launchGame = (join: (launcher: PageGameLauncher) => Promise<void>) => {
+  const launcher = resolveGameLauncher();
+  if (launcher != null) {
+    // eslint-disable-next-line no-void, @rbx/promises/prefer-query-mutation -- imperative launch; the launcher's host reports failures
+    void join(launcher);
+  }
+};
+
 export const shouldUseGameLaunchInterface = () => {
   return (
     (deviceType === "computer" && !isUWPApp && !isChromeOs) ||
@@ -50,18 +64,15 @@ export const getJoinScript = (
 ): (() => void) => {
   const startTime = performance.now();
   start(PrivateServerEventType.PRIVATE_SERVER_JOIN);
-  const joinAttemptId = window.Roblox.GameLauncher?.isJoinAttemptIdEnabled()
-    ? generateRandomUuid()
-    : undefined;
   const gamePlayIntentContext = `${serverListType}ServerListJoin`;
-  const commonEventParams = {
+  const getCommonEventParams = () => ({
     universeId,
     placeId,
     pid: placeId, // We send both placeId and pid since different tables might process either field
-    joinAttemptId,
-  };
+    joinAttemptId: isJoinAttemptIdEnabled() ? generateRandomUuid() : undefined,
+  });
 
-  const sendPlayGameClickedEvent = () => {
+  const sendPlayGameClickedEvent = (commonEventParams: ReturnType<typeof getCommonEventParams>) => {
     const privateServerParams =
       serverListType === serverListTypes.Vip.key
         ? { isPrivateServerJoin: true, isServerOwnedByPlayer: ownedByPlayer }
@@ -89,7 +100,9 @@ export const getJoinScript = (
 
   if (shouldUseGameLaunchInterface()) {
     return () => {
-      sendPlayGameClickedEvent();
+      const commonEventParams = getCommonEventParams();
+      const { joinAttemptId } = commonEventParams;
+      sendPlayGameClickedEvent(commonEventParams);
       sendEventWithTarget(
         "gamePlayIntent",
         gamePlayIntentContext,
@@ -116,10 +129,12 @@ export const getJoinScript = (
         if (!friendPlayer?.id) {
           return;
         }
-        window.Roblox.GameLauncher?.followPlayerIntoGame(
-          friendPlayer.id,
-          joinAttemptId,
-          gamePlayIntentContext,
+        launchGame(launcher =>
+          launcher.followPlayerIntoGame({
+            userId: friendPlayer.id,
+            joinAttemptId,
+            joinAttemptOrigin: gamePlayIntentContext,
+          }),
         );
         return;
       }
@@ -132,12 +147,14 @@ export const getJoinScript = (
           String(performance.now() - startTime),
         );
         endSuccess(PrivateServerEventType.PRIVATE_SERVER_JOIN);
-        window.Roblox.GameLauncher?.joinPrivateGame(
-          placeId,
-          accessCode,
-          "",
-          joinAttemptId,
-          window.Roblox.GameLauncher?.isJoinAttemptIdEnabled() ? gamePlayIntentContext : undefined,
+        launchGame(launcher =>
+          launcher.joinPrivateGame({
+            placeId,
+            accessCode,
+            linkCode: "",
+            joinAttemptId,
+            joinAttemptOrigin: joinAttemptId == null ? undefined : gamePlayIntentContext,
+          }),
         );
         return;
       }
@@ -149,13 +166,14 @@ export const getJoinScript = (
           String(performance.now() - startTime),
         );
         endSuccess(PrivateServerEventType.PRIVATE_SERVER_JOIN);
-        window.Roblox.GameLauncher?.joinGameInstance(
-          placeId,
-          instanceId,
-          false,
-          false,
-          joinAttemptId,
-          window.Roblox.GameLauncher?.isJoinAttemptIdEnabled() ? gamePlayIntentContext : undefined,
+        launchGame(launcher =>
+          launcher.joinGameInstance({
+            placeId,
+            gameId: instanceId,
+            isPlayTogetherGame: false,
+            joinAttemptId,
+            joinAttemptOrigin: joinAttemptId == null ? undefined : gamePlayIntentContext,
+          }),
         );
       }
     };
@@ -174,13 +192,13 @@ export const getJoinScript = (
     url += `&accessCode=${accessCode}`;
   }
 
-  if (window.Roblox.GameLauncher?.isJoinAttemptIdEnabled() && joinAttemptId) {
-    url += `&joinAttemptId=${joinAttemptId}&joinAttemptOrigin=${gamePlayIntentContext}`;
-  }
-
   return () => {
-    sendPlayGameClickedEvent();
-    window.location.href = url;
+    const commonEventParams = getCommonEventParams();
+    const { joinAttemptId } = commonEventParams;
+    sendPlayGameClickedEvent(commonEventParams);
+    window.location.href = joinAttemptId
+      ? `${url}&joinAttemptId=${joinAttemptId}&joinAttemptOrigin=${gamePlayIntentContext}`
+      : url;
   };
 };
 

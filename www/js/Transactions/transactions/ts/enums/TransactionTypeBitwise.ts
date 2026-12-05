@@ -34,7 +34,8 @@ enum TransactionTypeBitwise {
   RobloxSelectTransfer = 1 << 26,
   PrivateServerEngagementPayout = 1 << 27,
   SubscriptionReferralPayout = 1 << 28,
-  CreatorRewardsPayout = 1 << 29
+  CreatorRewardsPayout = 1 << 29,
+  AdRewards = 1 << 30
 }
 
 export default TransactionTypeBitwise;

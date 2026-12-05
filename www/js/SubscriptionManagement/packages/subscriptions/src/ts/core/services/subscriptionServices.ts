@@ -1,5 +1,5 @@
 import { EnvironmentUrls } from "Roblox";
-import { httpService, UrlConfig } from "core-utilities";
+import { httpService, type UrlConfig } from "core-utilities";
 import {
   Configuration,
   SubscriptionsV2Api,

@@ -1,7 +1,7 @@
 import { getItem, setItem } from "@rbx/core-lib/local-storage";
 import React, { useCallback, useEffect, useState } from "react";
 import { DialogBody, ProgressCircle } from "@rbx/foundation-ui";
-import ChallengeDialog from "../../../common/challengeDialog";
+import AccountSecurityDialog from "../../../common/accountSecurityDialog";
 import { HttpStatus } from "../../../../common/request/requestConfig";
 import InlineChallenge from "../../../common/inlineChallenge";
 import InlineChallengeBody from "../../../common/inlineChallengeBody";
@@ -124,7 +124,7 @@ const PrivateAccessToken: React.FC = () => {
     </InlineChallenge>
   ) : (
     // Known issue: this modal has never opened (the legacy `Modal` had no `show`); kept as-is.
-    <ChallengeDialog
+    <AccountSecurityDialog
       open={false}
       onClose={() => undefined}
       hiddenTitle={resources.Description.VerifyingYouAreNotBot}
@@ -136,7 +136,7 @@ const PrivateAccessToken: React.FC = () => {
           ariaLabel={resources.Description.VerifyingYouAreNotBot}
         />
       </DialogBody>
-    </ChallengeDialog>
+    </AccountSecurityDialog>
   );
 };
 

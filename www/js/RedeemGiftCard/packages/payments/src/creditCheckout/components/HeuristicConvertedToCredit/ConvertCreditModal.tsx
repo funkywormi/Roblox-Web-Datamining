@@ -1,7 +1,7 @@
 /* eslint-disable react/no-danger */
 import React, { useState, useEffect, useCallback } from "react";
 import { createModal, Button } from "react-style-guide";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { window } from "@rbx/core-lib/browser";
 import { BillingInfoForm, type Address } from "@rbx/payments/billingAddress";

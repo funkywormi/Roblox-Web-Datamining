@@ -1,6 +1,6 @@
 /* eslint-disable no-void */
 import React, { useEffect, useState } from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { urlService } from "core-utilities";
 import { getRedeemMetadata, getTwentyPercentMoreRobuxStatus } from "@rbx/payments/creditCheckout";
 import { getCurrentUser } from "@rbx/www-common/user";

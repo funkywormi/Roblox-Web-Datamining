@@ -1,7 +1,9 @@
 import React, {
   FormEvent,
   KeyboardEvent,
+  Ref,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -59,6 +61,11 @@ const submitsOnEnter =
     return undefined;
   };
 
+export type SupportChatComposerControls = {
+  /** Replaces what is in the box, such as with a chosen common issue, and moves focus to it. */
+  replaceDraft: (text: string) => void;
+};
+
 type SupportChatComposerProps = {
   /**
    * Sends the trimmed message. The box clears right away; a rejection, such as a closed captcha,
@@ -78,8 +85,12 @@ type SupportChatComposerProps = {
    */
   prefill?: string;
   onDraftChange?: (draft: string) => void;
+  /** The visitor changed the text themselves, rather than the page writing it in. */
+  onEdit?: () => void;
   /** The landing's box is taller and raised, and has no reminders below it. */
   variant?: "chat" | "landing";
+  /** Lets the page write into the box after it is shown. */
+  controlsRef?: Ref<SupportChatComposerControls>;
 };
 
 /** The support message box, with the send button inside it and the AI and privacy reminders below. */
@@ -91,7 +102,9 @@ const SupportChatComposer = ({
   initialDraft = "",
   prefill,
   onDraftChange,
+  onEdit,
   variant = "chat",
+  controlsRef,
 }: SupportChatComposerProps): React.ReactElement => {
   const [draft, setDraft] = useState(initialDraft);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -103,6 +116,17 @@ const SupportChatComposer = ({
     () => () => {
       isMounted.current = false;
     },
+    [],
+  );
+
+  useImperativeHandle(
+    controlsRef,
+    () => ({
+      replaceDraft: (text: string) => {
+        setDraft(text);
+        fieldRef.current?.focus();
+      },
+    }),
     [],
   );
 
@@ -193,6 +217,7 @@ const SupportChatComposer = ({
           value={draft}
           onChange={event => {
             hasTyped.current = true;
+            onEdit?.();
             setDraft(event.target.value);
           }}
           onKeyDown={submitsOnEnter(submit)}

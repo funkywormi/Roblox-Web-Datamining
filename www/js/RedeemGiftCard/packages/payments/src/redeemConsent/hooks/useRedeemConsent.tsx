@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import React, { useState } from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import classnames from "classnames";
 import redeemGiftCardTranslationConfig from "../translation.config";
 import { giftCardTermsURL, privacyPolicyURL, termsOfUseURL } from "../constants";

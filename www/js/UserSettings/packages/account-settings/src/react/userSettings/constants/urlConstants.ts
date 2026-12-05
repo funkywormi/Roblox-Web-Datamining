@@ -106,6 +106,8 @@ export const getForgetUserUrl = (userId: number): string =>
   `${EnvironmentUrls.apiGatewayUrl}/privacy/v1/users/${userId}/forget`;
 export const getRequestDataUrl = (userId: number): string =>
   `${EnvironmentUrls.apiGatewayUrl}/privacy/v1/users/${userId}/request-data`;
+export const getAccessRequestsUrl = (userId: number): string =>
+  `${EnvironmentUrls.apiGatewayUrl}/privacy/v1/users/${userId}/access-requests`;
 
 // Voice and avatar chat
 export const getVoiceSettingsUrl = `${EnvironmentUrls.voiceApi}/v1/settings`;

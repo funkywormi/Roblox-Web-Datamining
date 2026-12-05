@@ -2,6 +2,9 @@ import { create, toJson } from "@bufbuild/protobuf";
 import { Url } from "@rbx/core-lib/url";
 import environmentUrls from "@rbx/environment-urls";
 import {
+  asNonEmptyString,
+  tryGetPathFromData,
+  type SduiApiResponse,
   ClientCapabilitiesSchema,
   GetSearchResultsPageResponseSchema,
   Platform,
@@ -9,12 +12,16 @@ import {
   type ApiRequestConfig,
   type ClientCapabilities,
 } from "@rbx/sdui-core";
+import { SEARCH_RESULTS_FEED_IDENTIFIER } from "../constants/searchConstants";
 
 const { apiGatewayUrl } = environmentUrls;
 
 export const SearchApiVerticalType = {
   BLENDED: "blended",
+  GAME: "game",
 } as const;
+export type SearchApiVerticalType =
+  (typeof SearchApiVerticalType)[keyof typeof SearchApiVerticalType];
 
 const SEARCH_API_RESULTS_PAGE_STREAM_PATH = "/search-api/v1/search-results-page-stream";
 
@@ -23,6 +30,7 @@ const SEARCH_API_PAGE_PROTO_SCHEMA = GetSearchResultsPageResponseSchema;
 const SEARCH_API_RESPONSE_FORMAT = "protobuf" as const;
 
 export type SearchApiRequestParams = {
+  verticalType: SearchApiVerticalType;
   keyword: string;
   omniSearchSessionId: string;
   tabSpecificSessionId: string;
@@ -52,7 +60,32 @@ export type SearchApiRequestConfigParams = SearchApiRequestParams & {
   clientCapabilities?: SearchApiClientCapabilities;
 };
 
+const getSearchFeedNextPageToken = (response: SduiApiResponse): string | undefined => {
+  const feed = response.pageEntries.find(
+    entry => entry.pageEntry.identifier === SEARCH_RESULTS_FEED_IDENTIFIER,
+  );
+  const kind = tryGetPathFromData(feed?.inputData, ["entryMap", "games", "inputData", "kind"]);
+  if (tryGetPathFromData(kind, ["kind"]) !== "experienceCarousel") return undefined;
+  return asNonEmptyString(tryGetPathFromData(kind, ["value", "nextPageToken"]));
+};
+
+function getPaginationPropsForVertical(
+  verticalType: SearchApiVerticalType,
+  buildBody: (pageToken?: string) => string,
+): Pick<ApiRequestConfig, "buildNextPageUrl" | "buildNextPageBody"> {
+  if (verticalType !== SearchApiVerticalType.GAME) return {};
+  return {
+    buildNextPageUrl: response =>
+      getSearchFeedNextPageToken(response) ? buildSearchApiRequestUrl() : undefined,
+    buildNextPageBody: response => {
+      const token = getSearchFeedNextPageToken(response);
+      return token ? buildBody(token) : undefined;
+    },
+  };
+}
+
 export function buildSearchApiRequestConfig({
+  verticalType,
   keyword,
   omniSearchSessionId,
   tabSpecificSessionId,
@@ -60,21 +93,26 @@ export function buildSearchApiRequestConfig({
   configKey,
   clientCapabilities,
 }: SearchApiRequestConfigParams): ApiRequestConfig {
-  const body = JSON.stringify({
-    searchQuery: keyword,
-    globalSessionId: omniSearchSessionId,
-    sessionId: tabSpecificSessionId,
-    verticalType: SearchApiVerticalType.BLENDED,
-    clientCapabilities: toJson(
-      ClientCapabilitiesSchema,
-      create(ClientCapabilitiesSchema, {
-        ...clientCapabilities,
-        platform: Platform.WEB,
-      }),
-    ),
-  });
+  const buildBody = (pageToken?: string): string =>
+    JSON.stringify({
+      searchQuery: keyword,
+      globalSessionId: omniSearchSessionId,
+      sessionId: tabSpecificSessionId,
+      verticalType,
+      ...(pageToken ? { pageToken } : {}),
+      clientCapabilities: toJson(
+        ClientCapabilitiesSchema,
+        create(ClientCapabilitiesSchema, {
+          ...clientCapabilities,
+          platform: Platform.WEB,
+        }),
+      ),
+    });
+
+  const body = buildBody();
 
   return {
+    ...getPaginationPropsForVertical(verticalType, buildBody),
     url: buildSearchApiRequestUrl(),
     surfaceKey,
     configKey,

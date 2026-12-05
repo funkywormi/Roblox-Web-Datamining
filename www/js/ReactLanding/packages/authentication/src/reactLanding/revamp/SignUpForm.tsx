@@ -60,6 +60,7 @@ import {
 } from "../services/eventService";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
 import usePasswordPolicyMsgShownEvent from "@rbx/authentication-common/hooks/usePasswordPolicyMsgShownEvent";
+import useSignupSubmitButtonTelemetry from "../hooks/useSignupSubmitButtonTelemetry";
 import { parseErrorCode } from "@rbx/authentication-common/utils/requestUtils";
 import { navigateToLogin, navigateToPage } from "@rbx/authentication-common/utils/browserUtils";
 import {
@@ -331,7 +332,7 @@ const SignUpForm = (): JSX.Element => {
   const birthdayValidationErrorMessage =
     birthdate === null ? validationMessages.birthdayInvalid : null;
 
-  const { data: usernameValidationErrorMessage } = useQuery({
+  const { data: usernameValidationErrorMessage, isFetching: isUsernameValidating } = useQuery({
     queryKey: ["validate-username", debouncedUsername, birthdate],
     queryFn: async () => {
       const message = await usernameValidationMessage(debouncedUsername, birthdate ?? null);
@@ -346,7 +347,7 @@ const SignUpForm = (): JSX.Element => {
     enabled: debouncedUsername !== "",
   });
 
-  const { data: passwordValidationErrorMessage } = useQuery({
+  const { data: passwordValidationErrorMessage, isFetching: isPasswordValidating } = useQuery({
     queryKey: ["validate-password", debouncedUsername, debouncedPassword, verifiedSignupCountry],
     queryFn: async () => {
       const message = await getPasswordValidationMessage(
@@ -395,6 +396,19 @@ const SignUpForm = (): JSX.Element => {
     password !== "" &&
     !passwordValidationErrorMessage &&
     birthdate != null;
+
+  // Unvalidated fields count as valid above, so the button is briefly enabled until checks return.
+  const { markPasswordFieldReached } = useSignupSubmitButtonTelemetry({
+    ctx: lrSignupForm,
+    isSubmitDisabled: !isFormValid,
+    passwordErrorKey: password !== "" ? passwordError : null,
+    isValidationPending:
+      username !== debouncedUsername ||
+      password !== debouncedPassword ||
+      isUsernameValidating ||
+      isPasswordValidating,
+    hasPasswordInput: password !== "",
+  });
 
   // We want to keep the loading state active even after success (the redirect is still happening)
   const isPendingOrSuccess = signup.isPending || signup.isSuccess;
@@ -524,7 +538,10 @@ const SignUpForm = (): JSX.Element => {
           }}
           error={password !== "" && passwordError ? translate(passwordError) : undefined}
           isDisabled={isPendingOrSuccess}
-          onFocus={() => sendAuthFormInteractionEvent(lrSignupForm, signupPassword, focused)}
+          onFocus={() => {
+            sendAuthFormInteractionEvent(lrSignupForm, signupPassword, focused);
+            markPasswordFieldReached();
+          }}
           onBlur={() => sendAuthFormInteractionEvent(lrSignupForm, signupPassword, unfocused)}
           onShowPassword={() => sendAuthButtonClickEvent(showPassword, "", lrSignupForm)}
           onHidePassword={() => sendAuthButtonClickEvent(hidePassword, "", lrSignupForm)}

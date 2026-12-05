@@ -1,7 +1,7 @@
 import { Fragment, useContext, type ComponentProps } from "react";
 import classNames from "classnames";
 import { Icon } from "@rbx/foundation-ui";
-import { formatNumber } from "@rbx/core-scripts/format/number";
+import { useFormatNumber } from "../hooks/useFormatNumber";
 import { BuyRobuxPageContext } from "../contexts/BuyRobuxPageContext";
 
 export function RobuxBalance({
@@ -11,6 +11,7 @@ export function RobuxBalance({
   iconSize?: ComponentProps<typeof Icon>["size"];
   textClassName?: string;
 }) {
+  const formatNumber = useFormatNumber();
   const { robuxBalance } = useContext(BuyRobuxPageContext);
   if (typeof robuxBalance !== "number") {
     return null;

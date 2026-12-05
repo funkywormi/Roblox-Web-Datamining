@@ -1,6 +1,6 @@
 import React, { Fragment, useMemo } from "react";
 import { SimpleModal } from "react-style-guide";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { Thumbnail } from "@rbx/payments/thumbnails";
 import { PriceTag } from "@rbx/payments/priceTag";
 import { avatarPageUrl, buyRobuxPageUrl, eventTypes } from "../constants/redeemGiftCardConstants";

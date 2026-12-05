@@ -23,6 +23,7 @@ import { isRecord } from "../utils/typeGuards";
  */
 export const SDUI_FOUNDATION_ICON_CLASSES = [
   "icon-regular-star",
+  "icon-regular-gear",
   "icon-regular-facebook",
   "icon-regular-twitter",
   "icon-regular-youtube",

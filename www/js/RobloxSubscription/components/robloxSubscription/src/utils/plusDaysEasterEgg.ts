@@ -6,6 +6,9 @@ import { getDomainInfo } from "./getDomainInfo";
 /** Set to "true" on the landing page url by app versions whose campaign deep link can refresh eligibility. */
 export const PLUS_DAYS_QUERY_PARAM = "plusDays";
 
+/** Opens the standalone Plus Days spotlight page, at `/plus?days`. */
+export const PLUS_DAYS_PAGE_QUERY_PARAM = "days";
+
 export const PLUS_DAYS_EVENT_TYPE = EventType.TurkeyTrot;
 export const PLUS_DAYS_PRODUCT_TYPE = ProductType.Blackbird;
 
@@ -19,7 +22,7 @@ const PLUS_DAYS_PRODUCT_IDS: Partial<Record<string, string>> = {
 };
 
 // Without refresh, the deep link reuses the eligibility the app fetched before the claim and opens Home instead.
-const PLUS_DAYS_TAB_DEEP_LINK = "roblox://navigation/campaign?refresh=true";
+export const PLUS_DAYS_TAB_DEEP_LINK = "roblox://navigation/campaign?refresh=true";
 
 export const getPlusDaysProductId = (hostname: string): string | undefined => {
   try {

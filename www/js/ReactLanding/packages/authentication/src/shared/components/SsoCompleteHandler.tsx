@@ -7,17 +7,36 @@ import BirthdayComplianceModal from "@rbx/authentication-common/components/Birth
 import {
   completeSsoAttempt,
   failSsoAttempt,
+  sendLinkCandidateEvent,
   sendSsoClientErrorEvent,
   ssoClientErrorReasons,
+  takeSsoAttempt,
+  peekSsoAttempt,
   watchOtherTabSsoAttempts,
   type SsoAttempt,
+  type SsoLinkCandidateAttempt,
   type SsoClientErrorReason,
 } from "../services/ssoTelemetryService";
 import { handlePostSignup } from "../../reactLanding/utils/signupUtils";
+import { getAppPolicy } from "../services/authUiPolicyService";
+import { setLinkCandidateHandlerReady } from "../services/ssoRedirectService";
+import { markLinkedProviderMessage } from "../services/ssoLinkUiState";
+import {
+  isSsoRedirectCandidateActive,
+  releaseSsoRedirectCandidate,
+  takeSsoRedirectCandidate,
+} from "../ssoRedirectHandoff";
+import {
+  isSsoMessage,
+  isLiveSsoLinkCandidateMessage,
+  SSO_COMPLETE_EVENT,
+  SSO_FAILED_EVENT,
+  SSO_LINK_CANDIDATE_ACK_EVENT,
+  SSO_LINK_CANDIDATE_EVENT,
+  type SsoLinkCandidateAckMessage,
+} from "../ssoCompleteContract";
+import SsoLinkCandidatePicker from "./SsoLinkCandidatePicker";
 
-/* Must stay in sync with the event names in components/ssoComplete/entry.ts. */
-const SSO_COMPLETE_EVENT = "ssoComplete";
-const SSO_FAILED_EVENT = "ssoFailed";
 const SSO_COMPLETE_SUBSCRIBER_NAMESPACE = "sharedSsoComplete";
 
 /* Source of truth is the useraccess restriction proto enum; 7 is BirthdayCompliance. */
@@ -56,9 +75,6 @@ const fetchAuthenticatedUserId = (): Promise<string> =>
     })
     .then(({ data }) => String(data.id));
 
-const isSsoMessage = (data: unknown, msg: string): boolean =>
-  typeof data === "object" && data !== null && (data as { msg?: unknown }).msg === msg;
-
 /* Missing for login, for auth-api builds before roblox-authentication#1808, and for
  * sso-complete bundles that predate the field. */
 const isSignupMessage = (data: unknown): boolean =>
@@ -93,9 +109,10 @@ const SsoCompleteHandler = ({
 }: SsoCompleteHandlerProps): React.JSX.Element | null => {
   const [showBirthdayCompliance, setShowBirthdayCompliance] = useState(false);
   const [username, setUsername] = useState<string>();
+  const [linkCandidate, setLinkCandidate] = useState<SsoLinkCandidateAttempt>();
   const leaveRef = useRef(navigateToDestination);
 
-  const completeSignup = (attempt: SsoAttempt): void => {
+  const completeSignup = (attempt: SsoLinkCandidateAttempt, candidateSignup = false): void => {
     fetchAuthenticatedUserId()
       .catch(() => {
         sendSsoClientErrorEvent(
@@ -106,13 +123,17 @@ const SsoCompleteHandler = ({
         return undefined;
       })
       .then(userId => handlePostSignup(getSignupReturnUrl(), userId))
+      .then(() => {
+        if (candidateSignup) sendLinkCandidateEvent(attempt, "signupCompleted");
+      })
       .catch(error => {
         console.warn("[SsoCompleteHandler] post-signup failed:", error);
+        if (candidateSignup) sendLinkCandidateEvent(attempt, "signupFailed");
         navigateToDestination();
       });
   };
 
-  const checkNotApproved = (isInitialLoad: boolean, attempt?: SsoAttempt): void => {
+  const checkNotApproved = (isInitialLoad: boolean, attempt?: SsoLinkCandidateAttempt): void => {
     const sendClientError = (reason: SsoClientErrorReason): void => {
       if (attempt) {
         sendSsoClientErrorEvent(attempt.ctx, attempt.provider, reason);
@@ -148,17 +169,25 @@ const SsoCompleteHandler = ({
   };
 
   useEffect(() => {
+    let mounted = true;
+
+    // The initiating page checked the policy before opting in. Resume the server's
+    // callback even if the new page cannot fetch policy for future attempts.
+    const redirectCandidate = takeSsoRedirectCandidate();
+    if (redirectCandidate) {
+      setLinkCandidate(redirectCandidate);
+    }
+
     // An authenticated visitor landing on the host page may carry an uncleared
     // birthday-compliance restriction; check without redirecting on a clean result.
-    if (authenticatedUser?.isAuthenticated) {
+    if (!isSsoRedirectCandidateActive() && authenticatedUser?.isAuthenticated) {
       checkNotApproved(true);
     }
 
     // The OAuth redirect chain (Google/Apple) severs window.opener (their pages set
     // Cross-Origin-Opener-Policy: same-origin), so the popup signals completion over the
     // shared localStorage pubSub (@rbx/www-common cross-tab communication) instead of
-    // opener.postMessage. The event name must stay in sync with
-    // components/ssoComplete/entry.ts. publish() removes the key before setting it, so
+    // opener.postMessage. publish() removes the key before setting it, so
     // the removal also fires a storage event with a null payload — only a parseable
     // ssoComplete message counts.
     pubSub.subscribe(SSO_COMPLETE_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE, newValue => {
@@ -193,15 +222,75 @@ const SsoCompleteHandler = ({
       }
     });
 
+    getAppPolicy().then(
+      policy => {
+        if (!mounted) return;
+        if (policy?.IsSsoLinkCandidateEnabled !== true) return;
+        // Every open tab hears the delivery, but only the tab that started the attempt holds it
+        // (starting one in another tab clears it here). Other tabs neither show the picker nor
+        // acknowledge.
+        const claim = (): void => {
+          const attempt = peekSsoAttempt();
+          if (!isRecentOwnAttempt(attempt)) return;
+          // Acknowledge so the sender closes its popup instead of timing out to the error screen.
+          const ack: SsoLinkCandidateAckMessage = { msg: SSO_LINK_CANDIDATE_ACK_EVENT };
+          pubSub.publish(SSO_LINK_CANDIDATE_ACK_EVENT, JSON.stringify(ack));
+          takeSsoAttempt();
+          setLinkCandidate(attempt);
+        };
+        pubSub.subscribe(SSO_LINK_CANDIDATE_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE, newValue => {
+          if (newValue == null) return;
+          try {
+            if (isLiveSsoLinkCandidateMessage(JSON.parse(newValue))) claim();
+          } catch {
+            // Ignore malformed messages or failed ack writes; keep the attempt available for a retry.
+          }
+        });
+        setLinkCandidateHandlerReady(true);
+      },
+      () => {
+        // Policy is unavailable; candidate delivery stays off and normal SSO remains the path.
+      },
+    );
+
     const stopWatchingOtherTabSsoAttempts = watchOtherTabSsoAttempts();
 
     return () => {
+      mounted = false;
+      setLinkCandidateHandlerReady(false);
+      pubSub.unsubscribe(SSO_LINK_CANDIDATE_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
       pubSub.unsubscribe(SSO_COMPLETE_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
       pubSub.unsubscribe(SSO_FAILED_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
       stopWatchingOtherTabSsoAttempts();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only subscription; the callbacks close over state setters, a ref, and the host's stable navigation props
   }, []);
+
+  if (linkCandidate) {
+    return (
+      <SsoLinkCandidatePicker
+        attempt={linkCandidate}
+        onExit={() => {
+          const wasResumed = isSsoRedirectCandidateActive();
+          setLinkCandidate(undefined);
+          releaseSsoRedirectCandidate();
+          if (wasResumed && authenticatedUser?.isAuthenticated) {
+            checkNotApproved(true);
+          }
+        }}
+        onSuccess={createNew => {
+          setLinkCandidate(undefined);
+          leaveRef.current = createNew
+            ? () => completeSignup(linkCandidate, true)
+            : () => {
+                markLinkedProviderMessage(linkCandidate.provider);
+                navigateToDestination();
+              };
+          checkNotApproved(false, linkCandidate);
+        }}
+      />
+    );
+  }
 
   if (!showBirthdayCompliance) {
     return null;

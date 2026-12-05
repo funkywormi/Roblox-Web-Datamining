@@ -1,19 +1,11 @@
 import type { GetPrivateServersSystemSettingsResponse } from "@rbx/client-private-servers-api-v2/v2";
 import type {
   BenefitCapOutcome,
-  MyPrivateServerRaw,
   MyPrivateServerResponse,
   PrivateServerWithBenefitCap,
 } from "../types/privateServerTypes";
 
 const PRIVATE_SERVER_RENEWAL_PERIOD_MS = 30 * 24 * 60 * 60 * 1000;
-
-export const parsePrivateServerWithDate = (
-  server: MyPrivateServerRaw,
-): MyPrivateServerResponse => ({
-  ...server,
-  expirationDate: new Date(server.expirationDate),
-});
 
 // If the call to fetch settings fails after retries, fallback to the old behavior of not displaying Plus free servers.
 export const FALLBACK_SYSTEM_SETTINGS: GetPrivateServersSystemSettingsResponse = {

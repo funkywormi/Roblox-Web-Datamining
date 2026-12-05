@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
+import { isSsoRedirectCandidateActive } from "../../../shared/ssoRedirectHandoff";
 import { sendSignupAbandonmentEvent } from "../../services/eventService";
 import useSignUpContainerV2State, {
   SignUpV2Operation,
@@ -78,7 +79,7 @@ const useSignupAbandonmentBeacon = (
       return undefined;
     }
     const reportAbandonment = (): void => {
-      if (isCompletedRef.current || hasReportedRef.current) {
+      if (isCompletedRef.current || hasReportedRef.current || isSsoRedirectCandidateActive()) {
         return;
       }
       hasReportedRef.current = true;

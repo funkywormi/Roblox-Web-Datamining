@@ -172,8 +172,7 @@ export const isValidatedPlatformEvidence = (
 
 /**
  * A violation is "limited" when we have no structured content and no valid
- * platform evidence to render. The UI falls back to generic copy and a
- * support-form appeal path instead of the inline appeal modal.
+ * platform evidence to render. The details UI falls back to generic copy.
  */
 export const isLimited = (violation: Violation): boolean =>
   !violation.content && !isValidatedPlatformEvidence(violation.evidence);

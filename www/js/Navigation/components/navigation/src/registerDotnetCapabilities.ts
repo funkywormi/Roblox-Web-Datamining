@@ -11,6 +11,7 @@ import {
   getVngShopSignedRedirectionUrl,
 } from "./services/navigationService";
 import { registerNavCapabilities } from "./util/navCapabilities";
+import { LEFT_NAV_LAYER_NAME } from "./util/leftNavIxpUtil";
 import {
   DOWNLOAD_FUNNEL_LAYER_NAME,
   logTopNavDownloadExposure,
@@ -27,6 +28,10 @@ registerNavCapabilities({
     ixp
       .getAllValuesForLayer(DOWNLOAD_FUNNEL_LAYER_NAME)
       .then(ixpData => ixpData.IsTopNavDownloadEnabled === true),
+  isMyLibraryNavEnabled: () =>
+    ixp
+      .getAllValuesForLayer(LEFT_NAV_LAYER_NAME)
+      .then(ixpData => ixpData.IsMyLibraryEnabled === true),
   logTopNavDownloadExposure,
   useIsAccountSwitcherAvailableForBrowser: () =>
     AccountSwitcherService.useIsAccountSwitcherAvailableForBrowser(),

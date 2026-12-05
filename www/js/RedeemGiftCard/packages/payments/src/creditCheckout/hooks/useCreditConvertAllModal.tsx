@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button, createModal, IModalService, TSystemFeedbackService } from "react-style-guide";
 import { urlService } from "core-utilities";
@@ -60,7 +60,9 @@ const createCreditConvertAllModal = (): [
     systemFeedbackService,
     onSuccess,
   }: CreditConvertAllModalProps) => {
-    const paymentSession = usePaymentSession();
+    // Use the session Buy Robux passed in the URL, else a new one. The stored session can
+    // belong to an unrelated page.
+    const paymentSession = usePaymentSession(true);
     const productId = 0;
     const [isTaxFlowEnabled, setIsTaxFlowEnabled] = useState<boolean>(false);
     const [checkoutSessionId, setCheckoutSessionId] = useState<number | undefined>(undefined);

@@ -1,11 +1,11 @@
 import { EventStatus, EventStatusReason } from "@rbx/client-subscriptions-api/v2";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 
+import { getPlusDaysEligibilityQueryKey, usePlusDaysEligibility } from "./usePlusDaysEligibility";
 import { subscriptionEventsApi } from "../clients/subscriptions";
 import { Event } from "../utils/eventsCounter";
 import {
-  getPlusDaysProductId,
   navigateToPlusDaysTab,
   PLUS_DAYS_EVENT_TYPE,
   PLUS_DAYS_PRODUCT_TYPE,
@@ -31,29 +31,11 @@ export type PlusDaysEasterEgg = {
  */
 export const usePlusDaysEasterEgg = (deviceMeta: DeviceMeta): PlusDaysEasterEgg => {
   const queryClient = useQueryClient();
-  const productId = useMemo(() => getPlusDaysProductId(window.location.hostname), []);
   const canOpenTab = useMemo(() => readPlusDaysSupport(window.location.search), []);
-  const queryKey = ["plus-days-event-eligibility", productId];
-
-  const eligibilityQuery = useQuery({
-    queryKey,
-    queryFn: () =>
-      subscriptionEventsApi.subscriptionEventsGetEventEligibility({
-        eventType: PLUS_DAYS_EVENT_TYPE,
-        subscriptionProductType: PLUS_DAYS_PRODUCT_TYPE,
-        subscriptionProductId: productId ?? "",
-      }),
-    enabled: deviceMeta.isInApp && productId !== undefined,
-    retry: 2,
-    retryDelay: 100,
-    staleTime: Infinity,
+  const { productId, eligibility } = usePlusDaysEligibility({
+    enabled: deviceMeta.isInApp,
+    failureEvent: Event.PLUS_DAYS_ELIGIBILITY_FAILED,
   });
-
-  useEffect(() => {
-    if (eligibilityQuery.isError) {
-      publishMetric(Event.PLUS_DAYS_ELIGIBILITY_FAILED);
-    }
-  }, [eligibilityQuery.isError]);
 
   const claimMutation = useMutation({
     mutationFn: () =>
@@ -64,7 +46,10 @@ export const usePlusDaysEasterEgg = (deviceMeta: DeviceMeta): PlusDaysEasterEgg 
         },
       }),
     onSuccess: async response => {
-      queryClient.setQueryData<GetEventEligibilityResponse>(queryKey, response);
+      queryClient.setQueryData<GetEventEligibilityResponse>(
+        getPlusDaysEligibilityQueryKey(productId),
+        response,
+      );
       if (response.status === EventStatus.Eligible && canOpenTab) {
         await navigateToPlusDaysTab();
       }
@@ -74,7 +59,6 @@ export const usePlusDaysEasterEgg = (deviceMeta: DeviceMeta): PlusDaysEasterEgg 
     },
   });
 
-  const eligibility = eligibilityQuery.data;
   const isHeldBack =
     eligibility?.status === EventStatus.Ineligible &&
     eligibility.reason === EventStatusReason.EasterEggNotClaimed;

@@ -1,6 +1,6 @@
 import React from "react";
 import { Modal } from "react-style-guide";
-import type { FooterButtonConfig } from "./challengeDialogFooter";
+import type { FooterButtonConfig } from "./accountSecurityDialogFooter";
 
 export type { FooterButtonConfig };
 

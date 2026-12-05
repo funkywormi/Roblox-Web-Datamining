@@ -2,6 +2,7 @@ import { AccountIntegrityChallengeService, CurrentUser, DeviceMeta } from 'Roblo
 import { initRobloxBadgesFrameworkAgnostic } from 'roblox-badges';
 import { Component } from '@rbx/profile-platform';
 import { GROUP_MEMBERSHIP_CHANGED_EVENT } from '../../../../ts/react/shared/constants/groupMembershipConstants';
+import isGroupWebViewAppUrl from '../../../../ts/react/shared/utils/groupWebViewAppParam';
 import groupModule from '../groupModule';
 
 function groupController(
@@ -515,6 +516,10 @@ function groupController(
     }
     $scope.layout.activeTab = groupDetailsConstants.tabs[tabKey];
     tryExposeAboutTabExperiment(toState);
+    // Other tabs request only the profile header in the app view. Home needs every component.
+    if ($scope.isProfilePlatformHeaderOnly && tabKey === groupDetailsConstants.tabs.about.key) {
+      $scope.loadProfilePlatform($scope.library.currentGroup.id, tabKey);
+    }
   });
 
   const isPostsStateUnavailable = () =>
@@ -895,6 +900,10 @@ function groupController(
     return !($scope.isHidingEmptyCommunityTabsEnabled && $scope.groupDetailsNumTabs() <= 1);
   };
 
+  // The app's sidebar already lists the community sections.
+  $scope.showCommunityTabs = () =>
+    !$scope.isAppView && $scope.canViewGroupDetails() && $scope.canViewCommunityTabs();
+
   $scope.groupDetailsTabs = () => {
     const tabs = { ...groupDetailsConstants.tabs };
     if (!$scope.canViewEvents()) {
@@ -991,6 +1000,7 @@ function groupController(
 
   $scope.showGroupsList = () => {
     return (
+      !$scope.isAppView &&
       $scope.isAuthenticatedUser &&
       !$scope.library.metadata.isPhone &&
       $scope.layout.isMetadataLoaded &&
@@ -1094,8 +1104,11 @@ function groupController(
           }
 
           $scope.loadGroupEvents(groupId);
-          $scope.loadGroupStore(groupId);
-          $scope.loadGroupAffiliates(groupId);
+          // Only the hidden tab strip uses these availability checks.
+          if (!$scope.isAppView) {
+            $scope.loadGroupStore(groupId);
+            $scope.loadGroupAffiliates(groupId);
+          }
         },
         () => {
           $log.debug('--loadGroupDetailPolicies-error---');
@@ -1190,16 +1203,32 @@ function groupController(
     });
   };
 
-  $scope.loadProfilePlatform = groupId => {
+  // Non-Home tabs need only the header when the app supplies section navigation. If the viewer
+  // later opens Home, $stateChangeSuccess requests the full component set. Ignore stale loads.
+  let profilePlatformLoadCount = 0;
+  $scope.isProfilePlatformHeaderOnly = false;
+
+  $scope.loadProfilePlatform = (groupId, tabKey = getTabKeyForState($state.current)) => {
+    const isAppView = $scope.isAppView === true;
+    const headerOnly = isAppView && !!tabKey && tabKey !== groupDetailsConstants.tabs.about.key;
+    if (isAppView) {
+      profilePlatformLoadCount += 1;
+    }
+    const loadCount = profilePlatformLoadCount;
+    $scope.isProfilePlatformHeaderOnly = headerOnly;
     $scope.hasSocialModules = true;
 
     $q.when(
       profilePlatformService.initializeProfilePlatform(
         groupId,
-        $scope.policies?.isGracefulDegradationEnabled
+        $scope.policies?.isGracefulDegradationEnabled,
+        headerOnly
       )
     )
       .then(data => {
+        if (isAppView && loadCount !== profilePlatformLoadCount) {
+          return;
+        }
         $scope.profilePlatform = data;
 
         const hasSocialModules = data?.components?.CommunityProfileHeader?.hasSocialModules;
@@ -1216,6 +1245,9 @@ function groupController(
         tryExposeAboutTabExperiment();
       })
       .catch(() => {
+        if (isAppView && loadCount !== profilePlatformLoadCount) {
+          return;
+        }
         // For now, fallback to showing all components if the Profile Platform API call fails
         $scope.profilePlatform = {
           componentOrdering: [
@@ -1276,7 +1308,11 @@ function groupController(
 
   $scope.init = () => {
     groupUtilityService.redirectToCommunitiesIfNecessary();
-    const groupId = groupUtilityService.parseGroupId($location.absUrl());
+    const pageUrl = $location.absUrl();
+    const groupId = groupUtilityService.parseGroupId(pageUrl);
+    // Read once because navigating within the hash can drop the param. The app view stays active
+    // for this page's lifetime.
+    $scope.isAppView = isGroupWebViewAppUrl(pageUrl);
 
     $scope.thumbnailTypes = thumbnailConstants.thumbnailTypes;
     $scope.relationshipTypes = groupsConstants.relationshipTypes;

@@ -11,8 +11,6 @@ enum ExperimentationLayer {
 enum ExperimentKey {
   PlaceholderKey = "placeholder_key", // this exists to keep typescript happy when there are no active experiments
   IsWebUserProfileFavoritesRedesignEnabled = "isWebUserProfileFavoritesRedesignEnabled",
-  IsIARCProfileRedesignEnabled = "isIARCProfileRedesignEnabled",
-  IsCurrentlyPlayingCardClickableEnabled = "isCurrentlyPlayingCardClickableEnabled",
   WebPlayerBadgesRedesign = "isWebPlayerBadgesRedesignEnabled",
   IsWebProfileBackgroundEnabled = "isWebProfileBackgroundEnabled",
 }

@@ -33,7 +33,10 @@ const OtherPackagesSection: React.FC<OtherPackagesSectionProps> = ({ subscriptio
     subscriptionId,
     enabled: subscriptionId !== undefined,
   });
-  const { planChangeProducts } = usePlanChangeProducts({ enabled: subscriptionId !== undefined });
+  const { planChangeProducts } = usePlanChangeProducts({
+    subscriptionId,
+    enabled: subscriptionId !== undefined,
+  });
   const {
     mutate: preparePlanChange,
     isLoading: isPreparing,

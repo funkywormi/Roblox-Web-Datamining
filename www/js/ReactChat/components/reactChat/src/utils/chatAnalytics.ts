@@ -1,4 +1,4 @@
-import { sendEventWithTarget } from "@rbx/core-scripts/event-stream";
+import { sendEventWithTarget } from "./chatEventStream";
 import { CHAT_CONVERSATION_SOURCE } from "../constants/chatPolicyConstants";
 import { CHAT_MODAL_SEQUENCE } from "../constants/chatModalConstants";
 import { CHAT_COUNTER, formatModalCounterName, incrementChatCounter } from "./chatCounters";

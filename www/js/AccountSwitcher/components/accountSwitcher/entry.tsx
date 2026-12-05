@@ -1,6 +1,5 @@
 import "./src/main.css";
 import Roblox from "Roblox";
-import React from "react";
 import { unmountComponentAtNode } from "react-dom";
 import { renderWithErrorBoundary } from "@rbx/core-scripts/react";
 import type { Namespace } from "@rbx/www-common/i18n";
@@ -21,7 +20,6 @@ import {
   TRenderAccountSwitcher,
   TRenderBaseConfirmationModal,
 } from "@rbx/authentication-common/types/accountSwitcherTypes";
-import "@rbx/authentication/accountSwitcher/css/accountSwitcher.css";
 import { translations } from "./component.json";
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- CI narrows Namespace; component.json is always valid

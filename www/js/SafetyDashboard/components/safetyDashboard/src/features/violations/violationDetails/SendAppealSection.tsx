@@ -37,7 +37,7 @@ const SendAppealSection = ({
   const expirationDate = formatter.getFullDate(violation.appeal_by_time);
 
   const showStandardAppeal = violation.appealMethod === "inline";
-  const showSupportAppeal = violation.appealMethod === "support";
+  const showSupportAppeal = violation.showSupportFormLink;
 
   const canSendAppeal = violation.allowed_appeal_types.includes(AppealType.APPEAL);
   const canAskForReview = violation.allowed_appeal_types.includes(AppealType.FIXED);

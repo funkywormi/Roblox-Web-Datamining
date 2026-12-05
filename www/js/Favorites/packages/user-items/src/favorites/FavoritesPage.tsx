@@ -4,7 +4,6 @@ import assetsConstants from "../constants/assetsConstants";
 import type { AssetItem, Category, CurrentData, PageResponse } from "../constants/types";
 import AssetsExplorer from "../components/AssetsExplorer";
 import useCursorPager, { isPagerNoOp } from "../hooks/useCursorPager";
-import useDefaultCategory from "../hooks/useDefaultCategory";
 import useHashRoute from "../hooks/useHashRoute";
 import { useItemsTranslate } from "../hooks/useItemsTranslate";
 import {
@@ -24,6 +23,7 @@ import {
   type FavoritesPagingParameters,
 } from "../services/favoritesService";
 import { buildCatalogUrl } from "../utils/catalogUrl";
+import { DEFAULT_CATEGORY_ROUTE_NAME } from "../utils/categoryRoutes";
 import { resolveSelection } from "../utils/resolveSelection";
 import type { HashRoute } from "../utils/hashRoute";
 import { sendUserItemsPage } from "../utils/sendUserItemsPage";
@@ -102,8 +102,7 @@ const FavoritesPage = ({ canViewInventory }: FavoritesPageProps) => {
     initialCurrentData(urls.absoluteCatalogUrl),
   );
   const [showCreatorName, setShowCreatorName] = useState(false);
-  const defaultCategory = useDefaultCategory();
-  const route = useHashRoute(defaultCategory);
+  const route = useHashRoute(DEFAULT_CATEGORY_ROUTE_NAME);
   const isOwnFavoritesRef = useRef(isOwnFavorites);
 
   const pageLoaded = (items: AssetItem[]) => {
@@ -157,7 +156,7 @@ const FavoritesPage = ({ canViewInventory }: FavoritesPageProps) => {
   }, [userId]);
 
   const updateForStateChange = (data: LoadedData, selectedRoute: HashRoute) => {
-    const selection = resolveSelection(data.categories, selectedRoute, defaultCategory);
+    const selection = resolveSelection(data.categories, selectedRoute);
     if (!selection) {
       setCurrentData(previous => ({ ...previous, templateVisible: false }));
       return;

@@ -20,8 +20,6 @@ const FriendsList = ({
   sortPosition,
   badgeCount,
   isAddFriendsTileEnabled,
-  isIARCJoinCardRedesignEnabled,
-  isIARCJoinCardGameRowClickableEnabled,
 }: {
   friendsList: TFriend[] | null;
   isOwnUser: boolean;
@@ -34,8 +32,6 @@ const FriendsList = ({
   sortPosition: number | undefined;
   badgeCount: number;
   isAddFriendsTileEnabled: boolean;
-  isIARCJoinCardRedesignEnabled: boolean;
-  isIARCJoinCardGameRowClickableEnabled: boolean;
 }): JSX.Element => {
   const parentRef = useRef<HTMLElement | null>(null);
   const [visibleFriendsList, setVisibleFriendsList] = useState(friendsList);
@@ -134,8 +130,6 @@ const FriendsList = ({
                   sortId={sortId}
                   sortPosition={sortPosition}
                   totalNumberOfFriends={friendsList?.length ?? 0}
-                  isIARCJoinCardRedesignEnabled={isIARCJoinCardRedesignEnabled}
-                  isIARCJoinCardGameRowClickableEnabled={isIARCJoinCardGameRowClickableEnabled}
                 />
               </div>
             ))}

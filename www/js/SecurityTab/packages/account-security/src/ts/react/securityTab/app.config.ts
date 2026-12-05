@@ -1,4 +1,4 @@
-import { TranslationConfig } from "react-utilities";
+import type { TranslationConfig } from "react-utilities";
 
 export const FEATURE_NAME = "SecurityTab" as const;
 export const LOG_PREFIX = "Security Tab:" as const;

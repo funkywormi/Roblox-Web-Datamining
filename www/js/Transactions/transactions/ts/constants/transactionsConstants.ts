@@ -41,7 +41,8 @@ export const transactionTypeTranslationKeys: { [key in TransactionType]: string 
   [TransactionType.PrivateServerEngagementPayout]: 'Label.PrivateServerEngagementPayouts',
   [TransactionType.CreatorRewardsPayout]: 'Label.TransactionTypeCreatorRewards',
   [TransactionType.SubscriptionReferralPayout]: 'Label.ReferralPayouts',
-  [TransactionType.Gifts]: 'Label.TransactionTypeGifts'
+  [TransactionType.Gifts]: 'Label.TransactionTypeGifts',
+  [TransactionType.AdRewards]: 'Label.TransactionTypeAdRewards'
 };
 
 export const transactionOriginTypeTranslationKeys: { [key in TransactionOriginType]: string } = {
@@ -101,7 +102,8 @@ export const transactionOriginTypeTranslationKeys: { [key in TransactionOriginTy
   // data service) plus the game icon and place link.
   [TransactionOriginType.PrivateServerEngagementPayout]: 'Description.SoldItem',
   [TransactionOriginType.CreatorRewardsPayout]: 'Description.CreatorRewards',
-  [TransactionOriginType.SubscriptionReferralPayout]: 'Description.ReferralPayout'
+  [TransactionOriginType.SubscriptionReferralPayout]: 'Description.ReferralPayout',
+  [TransactionOriginType.AdRewards]: 'Label.TransactionTypeAdRewards'
 };
 
 export const licensedPaymentTransactionOriginTypeTranslationKeys: {
@@ -123,7 +125,8 @@ export const PURCHASE_REFUND_TRANSLATION_KEY = 'Description.RefundedItem';
  * GIFT_TRANSLATION_FALLBACKS: an unresolved key renders an unreadable, selectable dropdown entry.
  */
 export const TRANSACTION_TYPE_LABEL_FALLBACKS: { [key: string]: string } = {
-  'Label.TransactionTypeGifts': 'Gifts Received'
+  'Label.TransactionTypeGifts': 'Gifts Received',
+  'Label.TransactionTypeAdRewards': 'Ad Rewards'
 };
 
 /**

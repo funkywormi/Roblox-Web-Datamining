@@ -3,17 +3,12 @@ import { Thumbnail2d, ThumbnailTypes, ThumbnailGameIconSize } from "@rbx/thumbna
 import { sendEventWithTarget, targetTypes } from "@rbx/core-scripts/event-stream";
 import { Component } from "@rbx/profile-platform";
 import { PageContext } from "@rbx/discovery-common";
-import { useExperiments } from "@rbx/profile-common/ExperimentsContext";
-import { ExperimentKey } from "@rbx/profile-common/experimentationUtils";
 import { useProfilePlatformContext } from "../context/ProfilePlatformContext";
 import { useGamesByUniverseIds } from "../services/gamesService";
 import useProfileJsonComponent from "../hooks/useProfileJsonComponent";
 
 const CurrentlyPlayingCard: React.FC = () => {
   const { profileId, profileType } = useProfilePlatformContext();
-  const { isInTreatment } = useExperiments();
-
-  const isClickableEnabled = isInTreatment(ExperimentKey.IsCurrentlyPlayingCardClickableEnabled);
 
   const currentlyPlaying = useProfileJsonComponent(Component.CurrentlyPlaying);
   const universeId = currentlyPlaying?.universeId ?? null;
@@ -83,7 +78,7 @@ const CurrentlyPlayingCard: React.FC = () => {
     </Fragment>
   );
 
-  if (isClickableEnabled && edpUrl) {
+  if (edpUrl) {
     return (
       <a
         href={edpUrl}

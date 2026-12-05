@@ -3,7 +3,11 @@ import useChatTranslate from "./useChatTranslate";
 import { chatQueryKeys } from "../constants/queryKeys";
 import { markConversationsAsRead, sendMessage } from "../services/chatService";
 import type { TChatMessage } from "../types/chat";
-import { patchConversationsInList, setConversationMessagesCache } from "../utils/chatQueryCache";
+import {
+  findConversationInList,
+  patchConversationsInList,
+  setConversationMessagesCache,
+} from "../utils/chatQueryCache";
 import { buildModeratedMessage, isModeratedSendResponse } from "../utils/chatModeration";
 import { buildFailedMessage, classifySendFailure } from "../utils/chatSendFailure";
 import { sendConversationMessageSent } from "../utils/chatAnalytics";
@@ -76,6 +80,8 @@ export const useSendMessage = () => {
         isSending: true,
       };
 
+      const hadUnreadMessages =
+        (findConversationInList(queryClient, conversationId)?.unread_message_count ?? 0) > 0;
       patchConversationsInList(queryClient, [conversationId], {
         unread_message_count: 0,
       });
@@ -99,6 +105,7 @@ export const useSendMessage = () => {
         optimisticContent,
         optimisticSenderUserId,
         sentAt,
+        hadUnreadMessages,
       };
     },
     onError: (error, variables, context) => {
@@ -164,16 +171,35 @@ export const useSendMessage = () => {
         isRetry: isRetry ?? false,
       });
 
-      markConversationsAsRead([conversationId]).catch(() => undefined);
+      const cachedConversation = findConversationInList(queryClient, conversationId);
+      // A message can arrive while the send is in flight, so the row is checked again here.
+      const hasUnreadMessages =
+        (context?.hadUnreadMessages ?? false) ||
+        (cachedConversation?.unread_message_count ?? 0) > 0;
+      // The realtime metadata refetch can land before this mark-read, so a conversation that had
+      // unread messages refetches the unread count once the server has marked it read.
+      markConversationsAsRead([conversationId])
+        .then(() =>
+          hasUnreadMessages
+            ? queryClient.invalidateQueries({ queryKey: chatQueryKeys.metadata() })
+            : undefined,
+        )
+        .catch(() => undefined);
+      const sentCreatedAt = sentMessage?.created_at ?? context?.sentAt;
+      const cachedPreviewCreatedAt = cachedConversation?.preview_message?.created_at;
+      // A late response must not replace a newer preview that a list refetch already wrote.
+      const isNewerThanCachedPreview = !(
+        Date.parse(cachedPreviewCreatedAt ?? "") > Date.parse(sentCreatedAt ?? "")
+      );
       patchConversationsInList(queryClient, [conversationId], {
         unread_message_count: 0,
         // Promote only a persisted message, using the server's filtered content and timestamp.
         // Failed and fully moderated sends must not change conversation ordering.
-        ...(sentMessage && !isModeratedSendResponse(data)
+        ...(sentMessage && !isModeratedSendResponse(data) && isNewerThanCachedPreview
           ? {
               preview_message: {
                 ...sentMessage,
-                created_at: sentMessage.created_at ?? context?.sentAt,
+                created_at: sentCreatedAt,
               },
             }
           : {}),
@@ -209,18 +235,14 @@ export const useSendMessage = () => {
         current => [...(current ?? []), moderatedMessage],
       );
     },
+    // The list and the unread count are not refetched here: onSuccess patches the row, and the
+    // realtime event for the sent message refetches both.
     onSettled: (_data, _error, variables) => {
       queryClient
         .invalidateQueries({
           queryKey: chatQueryKeys.conversationMessages(variables.conversationId),
         })
         .catch(() => undefined);
-      queryClient
-        .invalidateQueries({
-          queryKey: chatQueryKeys.conversations(),
-        })
-        .catch(() => undefined);
-      queryClient.invalidateQueries({ queryKey: chatQueryKeys.metadata() }).catch(() => undefined);
     },
   });
 };

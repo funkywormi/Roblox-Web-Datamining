@@ -3,7 +3,7 @@ import { ValidHttpUrl } from "@rbx/core-scripts/util/url";
 import type { TranslateFunction } from "@rbx/core-scripts/react";
 import "@rbx/core-scripts/global";
 import { createItemPurchase } from "@rbx/purchase-common/create-item-purchase";
-import { Thumbnail2d, ThumbnailGameIconSize } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d, ThumbnailGameIconSize } from "@rbx/thumbnail-common";
 import { TGetProductDetails, TGetProductInfo } from "../types/playButtonTypes";
 import { TButtonWidth } from "../constants/buttonWidths";
 import PurchaseButtonUI from "./PurchaseButtonUI";

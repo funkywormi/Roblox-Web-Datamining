@@ -1,5 +1,4 @@
 import { useCallback, useMemo } from "react";
-import { sendEventWithTarget, targetTypes } from "@rbx/core-scripts/event-stream";
 import environmentUrls from "@rbx/environment-urls";
 import { useLocale } from "@rbx/www-common/i18n";
 import ExperimentationService from "@rbx/experimentation";
@@ -10,6 +9,7 @@ import {
   type UniversalFeatureRestrictionsAnalyticsEvent,
   type UniversalFeatureRestrictionsConfig,
 } from "@rbx/universal-feature-restrictions";
+import { sendEventWithTarget, targetTypes } from "../utils/chatEventStream";
 import chatHttpTransport from "../services/chatHttpTransport";
 import { getCurrentUserId } from "../utils/currentUser";
 import useChatTranslate from "./useChatTranslate";

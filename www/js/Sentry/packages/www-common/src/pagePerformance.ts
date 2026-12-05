@@ -102,12 +102,15 @@ export const UNKNOWN_PAGE_NAME = "Unknown";
 const INVALID_METRIC_NAME_CHARS = /[^A-Za-z0-9_]/g;
 
 // Measurement key -> histogram name segment. Times are in ms; CLS is unitless.
+// Interactive and PaintToInteractive are only reported by Next.js (see www-nextjs ReportWebVitals).
 const PERF_METRICS = {
   ttfb: "TTFB",
   fcp: "FCP",
   lcp: "LCP",
   inp: "INP",
   cls: "CLS",
+  interactive: "Interactive",
+  paintToInteractive: "PaintToInteractive",
 } as const;
 
 /** Sample rate for a page, looked up by its metric-name page segment (see `toPageSegment`). */
@@ -124,8 +127,8 @@ export function toPageSegment(internalPageName: string): string {
  * Publishes one page load's web vitals as `WWW_PageTelemetry_PagePerf_<Vital>_<Page>`
  * histograms, for a sampled share of loads. The page is part of the metric name
  * rather than a label because the telemetry backend keeps only the top 10 values
- * of each label and folds the rest into `__ALL_OTHERS__`. `appType`, `browser` and
- * `host` stay as labels because each has fewer than 10 values. `host` is the side
+ * of each label and folds the rest into `__ALL_OTHERS__`. `appType`, `browser`, `host`,
+ * `deviceType` and `os` stay as labels because each has at most 10 values. `host` is the side
  * that rendered the page (`nextjs` or `dotnet`), so a migration's arms can be
  * compared on the same page.
  * Sends immediately because this runs from the page-hide flush.
@@ -145,8 +148,8 @@ export function publishPagePerformance(
     return;
   }
 
-  const { appType, browser } = getDeviceClient();
-  const attributes = { appType, browser, host };
+  const { appType, browser, deviceType, operatingSystem } = getDeviceClient();
+  const attributes = { appType, browser, host, deviceType, os: operatingSystem };
   let published = false;
   for (const [key, suffix] of Object.entries(PERF_METRICS)) {
     const value = measurements[key]?.value;

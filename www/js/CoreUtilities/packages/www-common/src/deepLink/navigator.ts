@@ -1023,11 +1023,12 @@ const deepLinkNavigate = (host: DeepLinkHost, target: DeepLink): Promise<boolean
       }
       urlTarget = target.url;
     }
-  } else if (navigateSubPath === PathPart.Moments) {
+  } else if (navigateSubPath === PathPart.Moments || navigateSubPath === PathPart.Campaign) {
     // Pass through roblox:// unchanged for protocol / in-app handling (urlTarget = target.url).
-    // There is no web page for Moments. On desktop, return early to skip location fallback.
+    // There is no web page for Moments or campaigns. On desktop, return early to skip location fallback.
     // roblox://navigation/moments
     // roblox://navigation/moments?feedItemId={feedItemId}
+    // roblox://navigation/campaign
     const deviceMeta = host.getDeviceMeta();
     if (deviceMeta?.isDesktop && host.startDeepLinkFlow(target.url)) {
       return Promise.resolve(true);

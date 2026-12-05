@@ -255,13 +255,22 @@ function AccountDeactivationAndDeletion(): JSX.Element {
   const { data: accountInfo, isLoading: accountInfoIsLoading } = useGetAccountInfoQuery();
 
   const isLoading = emailsIsLoading || accountInfoIsLoading;
-  const showSelfServeUi = !isLoading && accountInfo?.UserAbove13;
+  const showSelfServeUi = !isLoading && accountInfo !== undefined;
   const showSelfServeEmailSection =
     showSelfServeUi &&
     uiPolicy?.displayEmailAddress &&
     (uiPolicy?.selfServeDataAccessEnabled || uiPolicy?.selfServeAccountDeletionEnabled);
   const showSelfServeRequestAccountData = showSelfServeUi && uiPolicy?.selfServeDataAccessEnabled;
   const showSelfServeDeleteAccount = showSelfServeUi && uiPolicy?.selfServeAccountDeletionEnabled;
+  const isUnder13 = accountInfo?.UserAbove13 === false;
+  let privacyRequestsDescription = verifiedEmail
+    ? privacyTranslationConstants.privacyRequestsDescription
+    : privacyTranslationConstants.privacyRequestsDescriptionAddYourEmail;
+  if (isUnder13) {
+    privacyRequestsDescription = verifiedEmail
+      ? privacyTranslationConstants.privacyRequestsParentEmailDescription
+      : privacyTranslationConstants.privacyRequestsParentEmailDescriptionAddParentEmail;
+  }
 
   useEffect(() => {
     if (showSelfServeRequestAccountData) {
@@ -285,9 +294,7 @@ function AccountDeactivationAndDeletion(): JSX.Element {
             <React.Fragment>
               <EmailSetting />
               <div className="small text privacy-requests-disclaimer">
-                {verifiedEmail
-                  ? translate(privacyTranslationConstants.privacyRequestsDescription)
-                  : translate(privacyTranslationConstants.privacyRequestsDescriptionAddYourEmail)}
+                {translate(privacyRequestsDescription)}
               </div>
             </React.Fragment>
           )}

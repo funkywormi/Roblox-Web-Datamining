@@ -20,6 +20,8 @@ import NavigationRightHeader from "./src/containers/NavigationRightHeader";
 import NavigationRobux from "./src/containers/NavigationRobux";
 import { cacheUserId } from "./src/util/authUtil";
 import PasskeyUpgradeSnackbar from "./src/components/PasskeyUpgradeSnackbar";
+import SsoLinkedSnackbar from "./src/components/SsoLinkedSnackbar";
+import { takeLinkedProviderMessage } from "@rbx/authentication/shared/services/ssoLinkUiState";
 import PostSignupDownloadModal from "./src/components/PostSignupDownloadModal";
 import { initializeDevelopLink } from "./src/util/developUtil";
 import { initializeLogoLink } from "./src/util/logoUtil";
@@ -164,6 +166,17 @@ ready(() => {
   }
 
   const user = authenticatedUser();
+  const linkedProvider = user?.isAuthenticated ? takeLinkedProviderMessage() : undefined;
+  if (linkedProvider) {
+    const toastContainer = document.createElement("div");
+    document.body.appendChild(toastContainer);
+    renderWithErrorBoundary(
+      <TranslationProviderSCC namespaces={navNamespaces}>
+        <SsoLinkedSnackbar provider={linkedProvider} />
+      </TranslationProviderSCC>,
+      toastContainer,
+    );
+  }
   if (
     document.getElementById(leftNavigationContainerId) &&
     user?.isAuthenticated &&

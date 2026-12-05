@@ -7,9 +7,7 @@ import { useLayerTreatments, ExperimentationLayer, ExperimentKey } from "./exper
 type ExperimentsSchema = {
   [ExperimentKey.PlaceholderKey]: boolean; // this exists to keep typescript happy when there are no active experiments
   [ExperimentKey.IsWebUserProfileFavoritesRedesignEnabled]: boolean;
-  [ExperimentKey.IsIARCProfileRedesignEnabled]: boolean;
   [ExperimentKey.IsWebProfileBackgroundEnabled]: boolean;
-  [ExperimentKey.IsCurrentlyPlayingCardClickableEnabled]: boolean;
 };
 
 interface ExperimentsContextValue {

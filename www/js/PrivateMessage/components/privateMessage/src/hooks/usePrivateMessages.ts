@@ -13,10 +13,7 @@ import {
   shouldShowSystemUser,
 } from "../utils/messageUtils";
 import {
-  getAnnouncementsMetadata,
   getMessageDetailById,
-  getMessagesByPageToken,
-  getPrivateMessagesRules,
   isInvalidPageTokenError,
   markMessagesRead,
   sendMessage,
@@ -24,6 +21,12 @@ import {
   updateMessages,
 } from "../services/privateMessagesService";
 import { useMessageRoute } from "./useMessageRoute";
+import {
+  discardPrefetchedPage,
+  shouldLoadByPageToken,
+  takeMessagePageByToken,
+  takeStartupRequest,
+} from "../startupRequests";
 import {
   host,
   trackCounter,
@@ -39,7 +42,6 @@ import type {
   MessageModuleState,
   MessagePage,
   MessagePagination,
-  MessageRoute,
   MessageTab,
   PageTarget,
   PrivateMessagesRules,
@@ -73,10 +75,7 @@ const getErrorMessage = (error: unknown, fallback: string): string => {
   return fallback;
 };
 
-// Cursor mode applies to inbox, sent, and archive. A page past the first without a token (an offset
-// bookmark such as `?page=3`) still loads by page number.
-export const shouldLoadByPageToken = (route: MessageRoute): boolean =>
-  route.tab !== MESSAGE_TABS.notifications && (route.pageToken != null || route.page <= 1);
+export { shouldLoadByPageToken };
 
 // Cursor paging when the response carries a page window; otherwise offset paging from the 0-based
 // `pageNumber` and `totalPages`, falling back to the route's page while nothing is loaded.
@@ -105,7 +104,7 @@ const trackAndRethrow =
 export const usePrivateMessages = ({ translate }: { translate: (key: string) => string }) => {
   const { route, setRoute } = useMessageRoute();
   const [rulesRequest] = useState(() =>
-    getPrivateMessagesRules().catch((rulesError: unknown): PrivateMessagesRules => {
+    takeStartupRequest("rules").catch((rulesError: unknown): PrivateMessagesRules => {
       trackError("RulesLoadFailed", { statusCode: getStatusCode(rulesError) }, rulesError);
       return {};
     }),
@@ -126,6 +125,9 @@ export const usePrivateMessages = ({ translate }: { translate: (key: string) => 
   // particularly when one joins an earlier in-flight request, so only the latest updates state.
   const latestLoadId = useRef(0);
   const firstLoadSettled = useRef(false);
+  // Whether the page on screen came from the prefetch. Set by the load that shows it, so a load
+  // superseded by a tab switch doesn't label the one that replaced it.
+  const shownPagePrefetched = useRef(false);
 
   const tabs = useMemo(() => {
     const baseTabs: { name: MessageTab; label: string; count?: number }[] = [
@@ -147,6 +149,10 @@ export const usePrivateMessages = ({ translate }: { translate: (key: string) => 
     setLoading(true);
     setError(null);
     setSelectedMessageIds(new Set());
+    const loadsByPageToken = route.conversationId == null && shouldLoadByPageToken(route);
+    if (!loadsByPageToken) {
+      discardPrefetchedPage();
+    }
 
     try {
       if (route.conversationId != null) {
@@ -174,12 +180,14 @@ export const usePrivateMessages = ({ translate }: { translate: (key: string) => 
           );
         }
       } else {
-        const result = shouldLoadByPageToken(route)
-          ? await getMessagesByPageToken(route.tab, route.pageToken)
-          : await updateMessages(route.tab, route.page - 1);
+        const { page: request, prefetched } = loadsByPageToken
+          ? takeMessagePageByToken(route)
+          : { page: updateMessages(route.tab, route.page - 1), prefetched: false };
+        const result = await request;
         if (isSuperseded()) {
           return;
         }
+        shownPagePrefetched.current = prefetched;
         setPage(result);
         setModuleState(
           route.messageIdx == null ? MESSAGE_MODULE_STATE.list : MESSAGE_MODULE_STATE.detail,
@@ -241,7 +249,7 @@ export const usePrivateMessages = ({ translate }: { translate: (key: string) => 
     // eslint-disable-next-line no-void
     void rulesRequest.then(setRules);
 
-    getAnnouncementsMetadata()
+    takeStartupRequest("announcementsMetadata")
       .then(metadata => {
         setNewsCount(metadata.numOfAnnouncements ?? 0);
       })
@@ -259,7 +267,11 @@ export const usePrivateMessages = ({ translate }: { translate: (key: string) => 
   useEffect(() => {
     if (!loading && !firstLoadSettled.current) {
       firstLoadSettled.current = true;
-      trackFirstLoadSettled(route.tab, page != null && moduleState === MESSAGE_MODULE_STATE.list);
+      trackFirstLoadSettled(
+        route.tab,
+        page != null && moduleState === MESSAGE_MODULE_STATE.list,
+        shownPagePrefetched.current,
+      );
     }
   }, [loading, moduleState, page, route.tab]);
 

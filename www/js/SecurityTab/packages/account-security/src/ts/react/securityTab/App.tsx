@@ -1,5 +1,5 @@
 import React from "react";
-import { withTranslations, WithTranslationsProps, queryClient } from "react-utilities";
+import { withTranslations, type WithTranslationsProps, queryClient } from "react-utilities";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RequestService } from "../../common/request";
 import { TRANSLATION_CONFIG } from "./app.config";

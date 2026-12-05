@@ -67,6 +67,27 @@ export class MetricsServiceDefault {
     this.fireSolveTimeEvent(METRICS_CONSTANTS.event.challengeAbandoned);
   }
 
+  // ABR (press-and-hold widget) lifecycle counters, mirroring the abr* client events.
+  fireAbrLoadedEvent(): void {
+    this.fireEvent(METRICS_CONSTANTS.event.abrLoaded);
+  }
+
+  fireAbrFailedEvent(): void {
+    this.fireEvent(METRICS_CONSTANTS.event.abrFailed);
+  }
+
+  fireAbrSucceededEvent(): void {
+    this.fireEvent(METRICS_CONSTANTS.event.abrSucceeded);
+  }
+
+  fireAbrAcceptedEvent(): void {
+    this.fireEvent(METRICS_CONSTANTS.event.abrAccepted);
+  }
+
+  fireAbrRejectedEvent(): void {
+    this.fireEvent(METRICS_CONSTANTS.event.abrRejected);
+  }
+
   fireEvent(metricName: string): void {
     this.requestServiceDefault.metrics
       .recordMetric({

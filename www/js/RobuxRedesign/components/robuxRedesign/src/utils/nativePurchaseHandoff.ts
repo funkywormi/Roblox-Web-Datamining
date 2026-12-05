@@ -6,6 +6,7 @@ import { getRobloxAppMinorVersion } from "./appVersion";
 import { getTriggerContext } from "./getTriggerContext";
 import {
   watchNativePurchaseHandoff,
+  type NativePurchaseHiddenResult,
   type NativePurchaseUiShownResult,
 } from "./watchNativePurchaseHandoff";
 
@@ -81,20 +82,33 @@ function trackNativePurchaseUiShown(
     isMidPurchaseStep: true,
     viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.NATIVE_PURCHASE_UI_SHOWN_TIME,
     purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.VIEW_SHOWN,
-    eventMetadata: {
+    // Event-only, so later purchase-flow events don't carry this watch's fields.
+    eventOnlyMetadata: {
       appMinorVersion: context.appMinorVersion,
       isSub: context.isSub,
       productId: context.productId,
       outcome: result.outcome,
       tapCount: String(result.tapCount),
       ...(result.outcome === "shown" ? { elapsedMs: String(result.elapsedMs) } : {}),
+      ...(result.hiddenElapsedMs === undefined
+        ? {}
+        : { hiddenElapsedMs: String(result.hiddenElapsedMs) }),
     },
+  });
+}
+
+function trackNativePurchaseHidden(result: NativePurchaseHiddenResult): void {
+  trackCounter("NativePurchaseUiHiddenTime", {
+    bucket:
+      result.outcome === "hidden" ? getNativePurchaseUiShownBucket(result.elapsedMs) : "notHidden",
+    afterBlur: String(result.outcome === "hidden" && result.afterBlur),
   });
 }
 
 /**
  * Starts a watch after an in-app purchase click and logs how long the native
- * sheet takes to appear, up to 30 seconds.
+ * sheet takes to appear (blur) and how long until the page is hidden, each up
+ * to 30 seconds.
  */
 export function startNativePurchaseHandoffWatch(
   deviceMeta: DeviceMeta,
@@ -111,5 +125,6 @@ export function startNativePurchaseHandoffWatch(
     onUiShown: result => {
       trackNativePurchaseUiShown(context, result);
     },
+    onHidden: trackNativePurchaseHidden,
   });
 }

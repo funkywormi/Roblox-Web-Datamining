@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { useFullKeyTranslations, useTranslations } from "@rbx/www-common/i18n";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import { SheetContent, SheetTitle, SheetBody, Button, Icon } from "@rbx/foundation-ui";
+import { useFormatNumber } from "../../hooks/useFormatNumber";
 import { PendingTransfer } from "../../types/buyRobuxPageData";
 import { UserAvatar } from "../UserAvatar";
 import { navigateToAcceptTransferDeepLink } from "../../utils/robuxTransfersDeepLinks";
@@ -18,6 +18,7 @@ function PendingTransferRow({
   transfer: PendingTransfer;
   acceptTranslationKey: string;
 }) {
+  const formatNumber = useFormatNumber();
   const { translateFullKey } = useFullKeyTranslations();
   const { trackPendingTransfersAcceptClick } = useContext(TrackingContext);
   const { deviceMeta } = useContext(BuyRobuxPageContext);

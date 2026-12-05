@@ -1,8 +1,8 @@
 import classNames from "classnames";
 import { useContext } from "react";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import { Badge, Icon } from "@rbx/foundation-ui";
 import { useFullKeyTranslations, useTranslations } from "@rbx/www-common/i18n";
+import { useFormatNumber } from "../../hooks/useFormatNumber";
 import { getIsNativePurchasePlatform } from "../../utils/platform";
 import { isIconVariant } from "../../utils/iconVariants";
 import { BuyRobuxPageContext } from "../../contexts/BuyRobuxPageContext";
@@ -46,6 +46,7 @@ export function RobuxAmount({
   bonusRobuxTagIcon,
   bonusRobuxTagTranslationKey,
 }: RobuxAmountProps) {
+  const formatNumber = useFormatNumber();
   const { productBadgeSlotCount, deviceMeta } = useContext(BuyRobuxPageContext);
   const isNativePurchasePlatform = getIsNativePurchasePlatform(deviceMeta);
   const translatePremium = useTranslations("Feature.Premium");

@@ -2,7 +2,14 @@
 import environmentUrls from "@rbx/environment-urls";
 import { userId } from "@rbx/core-scripts/meta/user";
 import * as http from "@rbx/core-scripts/http";
-import { Violation, Appeal, ListViolationsResponse, Bundle, Asset } from "@rbx/moderation-portal";
+import {
+  Violation,
+  Appeal,
+  AppealType,
+  ListViolationsResponse,
+  Bundle,
+  Asset,
+} from "@rbx/moderation-portal";
 import { WithTranslationsProps } from "@rbx/core-scripts/react";
 import {
   isAssetContent,
@@ -21,6 +28,7 @@ import {
   getAppealStatusI18n,
 } from "./violationI18n";
 import { getVisibleAbuseTypes } from "./getFilteredAbuseTypes";
+import { resolveViolationLayout, type ResolvedLayout } from "./resolveViolationLayout";
 
 const baseApiV1 = `${environmentUrls.apiGatewayUrl}/moderation-appeal-service/v1`;
 const baseApiV2 = `${environmentUrls.apiGatewayUrl}/moderation-appeal-service/v2`;
@@ -74,12 +82,11 @@ export type { ListViolationsResponse };
 /**
  * How the user can appeal this violation, if at all. Components downstream of
  * `enrichViolation` should branch on this discriminator instead of recomputing
- * the underlying boolean tangle of `appealable`/`isLimited`/`expired`/`state`.
+ * appeal eligibility.
  *
- * - `inline`: render the in-page Send Appeal button + modal flow.
- * - `support`: appeal must go through the support form (used for LIMITED
- *   violations whose appeal window is still open and which are not INACTIVE).
- * - `none`: no appeal entry point should be shown.
+ * - `inline`: at least one in-page button.
+ * - `support`: the support-form link is the only entry point.
+ * - `none`: no appeal entry point.
  */
 export type AppealMethod = "inline" | "support" | "none";
 
@@ -99,6 +106,9 @@ export interface EnrichedViolation extends Violation {
    */
   isLimitedWithoutDetails: boolean;
   appealMethod: AppealMethod;
+  showSupportFormLink: boolean;
+  /** How the details page lays the violation out, decided once here rather than in each component. */
+  resolvedLayout: ResolvedLayout;
   /**
    * Translated status line derived from the violation's state (e.g. appeal
    * denied/accepted, inactive, appeal unavailable). `undefined` when the state
@@ -154,10 +164,20 @@ export const enrichViolation = (
   const isLimitedWithoutDetails = limited && !violation.user_note && !hasVisibleAbuseTypes;
   const isInactive = violation.state === Violation.state.VIOLATION_STATE_INACTIVE;
 
+  const allowsAppeal = violation.allowed_appeal_types.includes(AppealType.APPEAL);
+  const allowsFixed = violation.allowed_appeal_types.includes(AppealType.FIXED);
+  const allowsSupportForm = violation.support_form_metadata.enabled;
+
+  const hasInlineOption = appealable && (allowsAppeal || allowsFixed);
+  // Send Appeal hides the support-form link. Ask for Review does not, so a
+  // fixed-only violation can show the button and the link together.
+  const showSupportFormLink =
+    !(appealable && allowsAppeal) && allowsSupportForm && !expired && !isInactive;
+
   let appealMethod: AppealMethod = "none";
-  if (appealable && !limited) {
+  if (hasInlineOption) {
     appealMethod = "inline";
-  } else if (limited && !expired && !isInactive) {
+  } else if (showSupportFormLink) {
     appealMethod = "support";
   }
 
@@ -172,6 +192,8 @@ export const enrichViolation = (
     hasVisibleAbuseTypes,
     isLimitedWithoutDetails,
     appealMethod,
+    showSupportFormLink,
+    resolvedLayout: resolveViolationLayout(violation),
     appealStatusI18n: getAppealStatusI18n(violation, translationResource),
     i18n: translation,
   };

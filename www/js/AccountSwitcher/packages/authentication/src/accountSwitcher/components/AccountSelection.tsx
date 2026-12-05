@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { urlQueryConstants } from "@rbx/authentication-common/constants/urlConstants";
 import { AccountSwitcherAvatar } from "./AccountSwitcherAvatar";
+import "../css/accountSwitcher.css";
 
-export type accountSelectionProps = {
+export type AccountSelectionProps = {
   userId: number;
   displayName?: string;
   username?: string;
@@ -10,13 +11,13 @@ export type accountSelectionProps = {
   showIcon: boolean;
 };
 
-export const AccountSelection = ({
+export default function AccountSelection({
   userId,
   displayName,
   username,
   onAccountSelection,
   showIcon,
-}: accountSelectionProps): JSX.Element => {
+}: AccountSelectionProps) {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleAccountSelection = () => {
@@ -24,7 +25,7 @@ export const AccountSelection = ({
       setIsSubmitting(true);
       try {
         onAccountSelection(userId);
-      } catch (e) {
+      } catch {
         setIsSubmitting(false);
       }
     }
@@ -38,7 +39,7 @@ export const AccountSelection = ({
       onKeyDown={handleAccountSelection}
     >
       <div className="account-selection-thumbnail">
-        <AccountSwitcherAvatar userId={userId} />
+        <AccountSwitcherAvatar userId={userId} containerClass="avatar-card-image" />
       </div>
       <div className="account-selection-name-container">
         <p className="account-selection-displayname">{displayName || username}</p>
@@ -51,6 +52,4 @@ export const AccountSelection = ({
       {isSubmitting && <div className="spinner spinner-sm spinner-no-margin spinner-block" />}
     </div>
   );
-};
-
-export default AccountSelection;
+}

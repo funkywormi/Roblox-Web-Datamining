@@ -22,6 +22,7 @@ export enum ActionType {
   RevertAccount = "RevertAccount",
   Generic = "Generic",
   GenericWithRecoveryCodes = "GenericWithRecoveryCodes",
+  SsoLogin = "SsoLogin",
 }
 
 /**

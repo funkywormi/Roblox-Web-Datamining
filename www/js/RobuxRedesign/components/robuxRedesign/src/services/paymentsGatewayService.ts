@@ -73,7 +73,6 @@ export type CheckUserPurchaseSettingResponse = {
 
 export enum QuickPayFlowType {
   BuyRobuxPage = "BuyRobuxPage",
-  BuyRobuxPagePreselectedProduct = "BuyRobuxPagePreselectedProduct",
 }
 
 export type SubscribedRobuxProductOfferPrice = {

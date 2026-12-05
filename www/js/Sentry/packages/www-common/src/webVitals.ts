@@ -176,12 +176,12 @@ export function reportWebVitals(
     sendWebVitals(baseUrl, measurements, getUserId(), pageName, loadPageName ?? pageName, host);
   };
 
-  // Flush once when the page is hidden/unloaded — after web-vitals has finalized
-  // the deferred metrics. Registered after the onX handlers so those run first.
+  // Flush when the page is hidden, which also fires on unload. web-vitals reports from a
+  // window capture listener, so it finalizes before this document listener runs. Not on
+  // pagehide: Chrome fires it before visibilitychange, which would send without CLS and INP.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       flush();
     }
   });
-  window.addEventListener("pagehide", flush);
 }

@@ -1,6 +1,5 @@
 import { Fragment, useContext, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "@rbx/www-common/i18n";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import { SheetContent, SheetTitle, SheetBody, SheetRoot } from "@rbx/foundation-ui";
 import {
   PlusReferralSheet,
@@ -10,6 +9,7 @@ import {
   type SubscriptionReferral,
 } from "@rbx/subscriptions-common";
 import { buildPlusSubscribeDeepLink, referralEventService } from "@rbx/subscriptions-common";
+import { useFormatNumber } from "../../hooks/useFormatNumber";
 import { PendingRequestRow } from "./PendingRequestRow";
 import { PendingTransfersSheet } from "./PendingTransfersSheet";
 import { PendingTransfer } from "../../types/buyRobuxPageData";
@@ -23,6 +23,7 @@ function PendingTransfersRequestRow({
   pendingTransfers: PendingTransfer[];
   acceptTransfersTranslationKey: string;
 }) {
+  const formatNumber = useFormatNumber();
   const translate = useTranslations("Feature.BuyRobux");
   const [isTransfersOpen, setIsTransfersOpen] = useState(false);
 

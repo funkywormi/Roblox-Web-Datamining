@@ -26,11 +26,7 @@ import { GET_VIOLATION_QUERY_KEY } from "../api/queryKeys";
 import { getAnalyticsViolationType } from "../features/violations/util/eventsUtils";
 import SuccessModal from "../features/violations/violationDetails/SuccessModal";
 import VerifyIdentityModal from "../features/violations/violationDetails/VerifyIdentityModal";
-import Timestamp from "../features/violations/violationDetails/Timestamp";
-import WhatHappened from "../features/violations/violationDetails/WhatHappened/WhatHappened";
-import ActivityReviewed from "../features/violations/violationDetails/ActivityReviewed/ActivityReviewed";
-import SendAppealSection from "../features/violations/violationDetails/SendAppealSection";
-import Timeline from "../features/violations/violationDetails/Timeline/Timeline";
+import ViolationDetailsLayout from "../features/violations/violationDetails/layouts/ViolationDetailsLayout";
 import ViolationDetailsError from "../features/violations/violationDetails/ViolationDetailsError";
 import ViolationDetailsSkeleton from "../features/violations/violationDetails/ViolationDetailsSkeleton";
 import useAppealsPortalGuacConfiguration from "../api/useAppealsPortalGuacConfiguration";
@@ -302,15 +298,7 @@ const ViolationDetailPage = (): ReactElement => {
       <div className="flex flex-col gap-xxlarge">
         <PageHeader title={translate("Label.Details")} onBack={onBack} />
 
-        <div className="flex flex-col gap-xsmall padding-bottom-small">
-          <span className="text-heading-small">{violation.i18n.rejectionTitle}</span>
-          <Timestamp timestamp={violation.create_time} />
-        </div>
-
-        <Timeline violation={violation} />
-        <WhatHappened violation={violation} />
-        <ActivityReviewed violation={violation} />
-        <SendAppealSection
+        <ViolationDetailsLayout
           violation={violation}
           onShowAppealModal={onShowAppealModal}
           onStartIdvFlow={onStartIdvFlow}
@@ -335,6 +323,7 @@ const ViolationDetailPage = (): ReactElement => {
           onSubmit={onSubmitAppeal}
           appealType={appealType}
           contentType={violation.contentTypeI18nLower}
+          isLimited={violation.isLimited}
           isLoading={createAppeal.isPending}
           enableOptOutCommunication={guacConfig?.EnableOptOutCommunication ?? false}
         />

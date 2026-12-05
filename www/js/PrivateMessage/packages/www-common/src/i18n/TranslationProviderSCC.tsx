@@ -14,6 +14,7 @@ import { useMemo, type ReactNode } from "react";
 import { IntlProvider } from "use-intl";
 import { getLocaleFromDocument } from "../intl";
 import type { Locale } from "../locale";
+import { toIcuMessage } from "./legacy";
 import type { Namespace } from "./types";
 import { fromPeriodToColonDelimited } from "./util";
 
@@ -44,7 +45,7 @@ const readLegacyGlobals = (): LegacyGlobals => {
 const translated = (resources: Record<string, string | null> | undefined) =>
   Object.fromEntries(
     Object.entries(resources ?? {}).flatMap(([key, value]) =>
-      value == null ? [] : [[fromPeriodToColonDelimited(key), value] as const],
+      value == null ? [] : [[fromPeriodToColonDelimited(key), toIcuMessage(value)] as const],
     ),
   );
 

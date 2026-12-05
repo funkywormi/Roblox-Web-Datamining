@@ -1,5 +1,5 @@
 import { EnvironmentUrls } from "Roblox";
-import { UrlConfig } from "core-utilities";
+import type { UrlConfig } from "core-utilities";
 import { PaymentProvider } from "../types/subscriptionEnums";
 import { updateVipServerSubscription } from "../services/privateServerServices";
 
@@ -123,10 +123,6 @@ const url = {
   updateVipServerSubscription: (privateServerId: string): UrlConfig => ({
     withCredentials: true,
     url: `${EnvironmentUrls.gamesApi}/v1/vip-servers/${privateServerId}/subscription`,
-  }),
-  getMyPrivateServers: (): UrlConfig => ({
-    withCredentials: true,
-    url: `${EnvironmentUrls.gamesApi}/v1/private-servers/my-private-servers`,
   }),
 };
 

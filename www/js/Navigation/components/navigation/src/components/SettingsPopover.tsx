@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useTranslations } from "@rbx/www-common/i18n";
 import { formatNumber } from "@rbx/core-scripts/format/number";
 import { Popover as FoundationPopover, PopoverContent, PopoverTrigger } from "@rbx/foundation-ui";
+import useNumberLocale from "../hooks/useNumberLocale";
 import SettingsIcon from "./SettingsIcon";
 import SettingsMenu from "./SettingsMenu";
 import { sendAccountSwitcherBlobPresentOnPageLoadEvent } from "../services/eventService";
@@ -18,6 +19,7 @@ export default function SettingsPopover({
   accountNotificationCount?: number;
 }) {
   const t = useTranslations("CommonUI.Features");
+  const numberLocale = useNumberLocale();
   const [isCrossDeviceLoginCodeValidationDisplayed, setCrossDeviceLoginCodeValidationDisplayed] =
     useState(false);
   const ref = useRef(null);
@@ -45,9 +47,9 @@ export default function SettingsPopover({
     accountNotificationCount > 0
       ? t.has("Label.sSettingsNotifications")
         ? t("Label.sSettingsNotifications", {
-            notificationCount: formatNumber(accountNotificationCount),
+            notificationCount: formatNumber(accountNotificationCount, numberLocale),
           })
-        : `Settings: ${formatNumber(accountNotificationCount)}`
+        : `Settings: ${formatNumber(accountNotificationCount, numberLocale)}`
       : t("Label.sSettings");
 
   const menu = (

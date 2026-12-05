@@ -6,6 +6,8 @@ export const userSettingsV2Url = `${EnvironmentUrls.userSettingsApi}/v2/user-set
 export const userSettingsMetadataUrl = `${userSettingsUrl}/metadata`;
 export const userSettingsAndOptionsUrl = `${userSettingsUrl}/settings-and-options`;
 export const userSettingsAndOptionsV2Url = `${userSettingsV2Url}/settings-and-options-subset`;
+export const userSettingsV3Url = `${EnvironmentUrls.userSettingsApi}/v3/user-settings`;
+export const userSettingsAndOptionsV3Url = `${userSettingsV3Url}/settings-and-options`;
 export const accountInsightsUrl = `${EnvironmentUrls.userSettingsApi}/v1/account-insights`;
 export const ageGroupUrl = `${accountInsightsUrl}/age-group`;
 
@@ -21,6 +23,7 @@ export const getUserTransferLimitUrl = `${EnvironmentUrls.apiGatewayUrl}/transfe
 export const childrenInfoUrl = `${EnvironmentUrls.apiGatewayUrl}/parental-controls-api/v1/parental-controls/children-info`;
 export const childSettingsUrl = `${EnvironmentUrls.apiGatewayUrl}/parental-controls-api/v1/parental-controls/child-settings`;
 export const childSettingsV2Url = `${EnvironmentUrls.apiGatewayUrl}/parental-controls-api/v1/parental-controls/child-settings-v2`;
+export const childSettingsGenericUrl = `${EnvironmentUrls.apiGatewayUrl}/parental-controls-api/v1/parental-controls/child-settings-generic`;
 export const parentInfoUrl = `${EnvironmentUrls.apiGatewayUrl}/parental-controls-api/v1/parental-controls/get-linked-parents`;
 export const getWeeklyScreentimeUrl = `${EnvironmentUrls.apiGatewayUrl}/parental-controls-api/v1/parental-controls/get-weekly-screentime`;
 export const getTopWeeklyScreentimeByUniverseUrl = `${EnvironmentUrls.apiGatewayUrl}/parental-controls-api/v1/parental-controls/get-top-weekly-screentime-by-universe`;

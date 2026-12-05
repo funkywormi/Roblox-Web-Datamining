@@ -2,8 +2,11 @@ import { getItem, setItem } from "@rbx/core-lib/local-storage";
 import React, { useEffect, useState } from "react";
 import { DialogBody } from "@rbx/foundation-ui";
 import { RostileError, Solution } from "../../../../common/request/types/rostile";
-import ChallengeDialog from "../../../common/challengeDialog";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../common/challengeDialogHeader";
+import AccountSecurityDialog from "../../../common/accountSecurityDialog";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../common/accountSecurityDialogHeader";
 import InlineChallenge from "../../../common/inlineChallenge";
 import InlineChallengeBody from "../../../common/inlineChallengeBody";
 import "../../../../../css/challenge/rostile/rostileDialog.css";
@@ -188,12 +191,12 @@ const Rostile: React.FC = () => {
       {getPageContent()}
     </InlineChallenge>
   ) : (
-    <ChallengeDialog
+    <AccountSecurityDialog
       className="challenge-rostile-dialog"
       open={isModalVisible}
       onClose={answerState === AnswerState.COMPLETED_ERROR ? closeModal : closeModalAbandon}
     >
-      <ChallengeDialogHeader
+      <AccountSecurityDialogHeader
         headerText={
           answerState !== AnswerState.COMPLETED_ERROR
             ? resources.Description.VerificationHeader
@@ -209,7 +212,7 @@ const Rostile: React.FC = () => {
         headerInfo={null}
       />
       {getPageContent()}
-    </ChallengeDialog>
+    </AccountSecurityDialog>
   );
 };
 export default Rostile;

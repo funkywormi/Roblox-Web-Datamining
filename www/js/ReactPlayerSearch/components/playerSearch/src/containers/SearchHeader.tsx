@@ -3,6 +3,8 @@ import { TextInput } from "@rbx/foundation-ui";
 
 type SearchHeaderProps = {
   heading: ReactNode;
+  /** Rendered at the end of the heading row, e.g. the results header menu. */
+  headingAction?: ReactNode;
   value: string;
   placeholder: string;
   isDisabled?: boolean;
@@ -14,6 +16,7 @@ type SearchHeaderProps = {
 
 const SearchHeader = ({
   heading,
+  headingAction,
   value,
   placeholder,
   isDisabled = false,
@@ -29,7 +32,10 @@ const SearchHeader = ({
 
   return (
     <div className="flex flex-col gap-medium">
-      <h1 className="text-title-large content-emphasis">{heading}</h1>
+      <div className="flex items-center justify-between gap-small">
+        <h1 className="text-title-large content-emphasis">{heading}</h1>
+        {headingAction}
+      </div>
       {showInput ? (
         <div className="width-full">
           <TextInput

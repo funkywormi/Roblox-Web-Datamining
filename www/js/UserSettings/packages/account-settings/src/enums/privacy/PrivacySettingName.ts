@@ -28,6 +28,7 @@ export enum PrivacySettingName {
   // Account Deactivation & Deletion
   AccountDeactivationAndDeletion = "AccountDeactivationAndDeletion",
   AccountDataDeactivationAndDeletion = "AccountDataDeactivationAndDeletion",
+  CreateDataRequest = "CreateDataRequest",
 
   // Screentime
   Screentime = "Screentime",

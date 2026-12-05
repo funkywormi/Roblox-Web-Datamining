@@ -1,4 +1,4 @@
-import ClassNames from "classnames";
+import { StatusIndicator } from "@rbx/foundation-ui";
 import NavIcon from "./NavIcon";
 
 export default function SettingsIcon({
@@ -6,13 +6,16 @@ export default function SettingsIcon({
 }: {
   accountNotificationCount?: number;
 }) {
-  const notificationClasses = ClassNames("notification-red notification nav-setting-highlight", {
-    hidden: accountNotificationCount === 0,
-  });
   return (
     <span id="settings-icon" className="nav-settings-icon rbx-menu-item" aria-hidden="true">
       <NavIcon name="icon-regular-gear" size="XLarge" id="nav-settings" />
-      <span className={notificationClasses}>{accountNotificationCount}</span>
+      {accountNotificationCount > 0 && (
+        <StatusIndicator
+          variant="Numeric"
+          value={String(accountNotificationCount)}
+          className="absolute top-[0] right-[0] [transform:translate(25%,-25%)]"
+        />
+      )}
     </span>
   );
 }

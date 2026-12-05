@@ -177,10 +177,6 @@ const SubscriptionDetails: React.FC<SubscriptionDetailsProps> = ({
             <p>{translate("Description.Subscriptions.PremiumBenefits")}</p>
           </span>
           <span className="premium-benefit-container">
-            <span className="icon-robux-28x28" />
-            <p>{translate("Description.Subscriptions.MoreRobux")}</p>
-          </span>
-          <span className="premium-benefit-container">
             <span className="icon-menu-trade" />
             <p>{translate("Description.Subscriptions.Trade")}</p>
           </span>
@@ -421,7 +417,7 @@ const SubscriptionDetails: React.FC<SubscriptionDetailsProps> = ({
                 __html: translate("Message.Subscriptions.PremiumAppStoreCancel", {
                   aTagStartWithHref: "<a href=",
                   cancelHelpPagesLink: `"${APP_STORE_CANCEL_HELP_URL}"`,
-                  hrefEnd: ' class="text-link" target="_blank">',
+                  hrefEnd: ' class="text-link">',
                   aTagEnd: "</a>",
                 }),
               }}

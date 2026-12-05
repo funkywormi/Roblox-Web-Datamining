@@ -118,6 +118,15 @@ function SummaryTable({ translate, data, transactionTypes, onTransactionTypeSele
             translate={translate}
           />
         )}
+        {TransactionType.AdRewards in transactionTypes && (
+          <SummaryTableRowComponent
+            transactionTypeLabel={translate(
+              transactionTypeTranslationKeys[TransactionType.AdRewards]
+            )}
+            amount={data.adRewardsTotal}
+            translate={translate}
+          />
+        )}
         {TransactionType.GroupAdsRevsharePayout in transactionTypes && (
           <SummaryTableRowComponent
             transactionTypeLabel={translate(
@@ -380,7 +389,8 @@ SummaryTable.propTypes = {
     robloxSelectOutgoingTotal: PropTypes.number.isRequired,
     privateServerEngagementPayoutsTotal: PropTypes.number.isRequired,
     creatorRewardsPayoutsTotal: PropTypes.number.isRequired,
-    subscriptionReferralPayoutsTotal: PropTypes.number.isRequired
+    subscriptionReferralPayoutsTotal: PropTypes.number.isRequired,
+    adRewardsTotal: PropTypes.number.isRequired
   }).isRequired,
   transactionTypes: PropTypes.shape({}).isRequired,
   onTransactionTypeSelect: PropTypes.func.isRequired

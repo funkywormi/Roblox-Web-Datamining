@@ -1,25 +1,21 @@
 import type { Category, Subcategory } from "../constants/types";
-import { makeUrlFriendly, type HashRoute } from "./hashRoute";
-
-const byUrlName =
-  (urlName: string) =>
-  (element: { name: string }): boolean =>
-    makeUrlFriendly(element.name) === makeUrlFriendly(urlName);
+import { DEFAULT_CATEGORY_ROUTE_NAME, findCategory, findSubcategory } from "./categoryRoutes";
+import type { HashRoute } from "./hashRoute";
 
 export const resolveSelection = (
   categories: readonly Category[],
   route: HashRoute,
-  defaultCategoryName = "",
+  defaultCategoryName = DEFAULT_CATEGORY_ROUTE_NAME,
 ): { category: Category; subcategory: Subcategory } | null => {
   const category =
-    categories.find(byUrlName(route.categoryName)) ??
-    categories.find(byUrlName(defaultCategoryName)) ??
+    findCategory(categories, route.categoryName) ??
+    findCategory(categories, defaultCategoryName) ??
     categories[0];
   if (!category) {
     return null;
   }
   const subcategory =
-    (route.subcategoryName ? category.items.find(byUrlName(route.subcategoryName)) : undefined) ??
+    (route.subcategoryName ? findSubcategory(category, route.subcategoryName) : undefined) ??
     category.items[0];
   if (!subcategory) {
     return null;

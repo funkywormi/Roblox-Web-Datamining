@@ -973,7 +973,7 @@ const ManagementContainer: React.FC = () => {
           __html: translate("Label.SubscriptionsHelpWithLink", {
             aTagStartWithHref: "<a href=",
             subscriptionsHelpPagesLink: `"${SUBSCRIPTIONS_HELP_LINK}"`,
-            hrefEnd: ' class="text-link" target="_blank">',
+            hrefEnd: ' class="text-link">',
             aTagEnd: "</a>",
           }),
         }}

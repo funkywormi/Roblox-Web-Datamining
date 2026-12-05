@@ -97,9 +97,9 @@ const UNIVERSE_ID_SUBCATEGORIES: string[] = [
 ];
 
 /**
- * These subcategories will render a required developer ID field.
+ * These subcategories will render a required universe ID field.
  */
-const DEVELOPER_ID_SUBCATEGORIES: string[] = [
+const REQUIRED_UNIVERSE_ID_SUBCATEGORIES: string[] = [
   SubCategory.DiscoveryContentQualityReducedExposure,
   SubCategory.DiscoveryContentQualityVideoQuality,
 ];
@@ -233,7 +233,7 @@ export const UnwrappedSupportFormComponent: React.FC<
   }, [selectedItems]);
 
   const selectedSubCategoryId = selectedItems[SupportTicketStateKey.HelpSubCategoryType]?.id ?? "";
-  const showDeveloperIdField = DEVELOPER_ID_SUBCATEGORIES.includes(selectedSubCategoryId);
+  const isUniverseIdRequired = REQUIRED_UNIVERSE_ID_SUBCATEGORIES.includes(selectedSubCategoryId);
   const showVideoIdField = VIDEO_ID_SUBCATEGORIES.includes(selectedSubCategoryId);
 
   /**
@@ -340,14 +340,14 @@ export const UnwrappedSupportFormComponent: React.FC<
     if (isUsernameRequired) {
       fields.push(SupportTicketStateKey.Username);
     }
-    if (showDeveloperIdField) {
-      fields.push(SupportTicketStateKey.UniverseId, SupportTicketStateKey.DeveloperId);
+    if (isUniverseIdRequired) {
+      fields.push(SupportTicketStateKey.UniverseId);
     }
     if (showVideoIdField) {
       fields.push(SupportTicketStateKey.VideoId);
     }
     return fields;
-  }, [isUsernameRequired, showDeveloperIdField, showVideoIdField]);
+  }, [isUsernameRequired, isUniverseIdRequired, showVideoIdField]);
 
   // Sync username validation state via manual focus/blur trigger with username modal and submit ready state (e.g. submit button enablement)
   // TODO(mhowell): Confirm with Melissa if we want to show invalid username modal once or multiple times on change + blur
@@ -375,17 +375,8 @@ export const UnwrappedSupportFormComponent: React.FC<
     };
   }, [supportFormData, selectedItems]);
 
-  const {
-    username,
-    firstName,
-    email,
-    confirmEmail,
-    message,
-    assetId,
-    universeId,
-    developerId,
-    videoId,
-  } = unwrappedSupportFormData;
+  const { username, firstName, email, confirmEmail, message, assetId, universeId, videoId } =
+    unwrappedSupportFormData;
 
   // list of keys that have been touched
   const [dirty, setDirty] = useState<Partial<Record<SupportTicketStateKey, boolean>>>({});
@@ -1073,35 +1064,6 @@ export const UnwrappedSupportFormComponent: React.FC<
             className="text-red-500 text-sm"
           >
             {formErrors[SupportTicketStateKey.UniverseId]}
-          </span>
-        </div>
-
-        {/* Developer ID Field for Discovery Content Quality appeals */}
-        <div className="space-y-1" hidden={!showDeveloperIdField}>
-          <label htmlFor={SupportTicketStateKey.DeveloperId} className="block font-bold">
-            {t("Label.DeveloperID") || "Developer ID"}
-          </label>
-          <input
-            id={SupportTicketStateKey.DeveloperId}
-            name={SupportTicketStateKey.DeveloperId}
-            type="text"
-            placeholder={t("Label.DeveloperID") || "Developer ID"}
-            className={classNames("w-full px-3 py-2 form-control input-field", {
-              "ring-red-500 ring-1": !!formErrors[SupportTicketStateKey.DeveloperId],
-            })}
-            value={developerId}
-            onChange={e => {
-              updateSupportTicketFormTextInput(SupportTicketStateKey.DeveloperId, e.target.value);
-            }}
-            onBlur={() => {
-              handleBlur(SupportTicketStateKey.DeveloperId);
-            }}
-          />
-          <span
-            hidden={!formErrors[SupportTicketStateKey.DeveloperId]}
-            className="text-red-500 text-sm"
-          >
-            {formErrors[SupportTicketStateKey.DeveloperId]}
           </span>
         </div>
 

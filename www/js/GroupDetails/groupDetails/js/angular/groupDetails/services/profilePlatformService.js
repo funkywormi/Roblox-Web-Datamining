@@ -1,10 +1,23 @@
 import { fetchProfilePlatform, Component, ProfileType } from '@rbx/profile-platform';
 import groupModule from '../groupModule';
 
+// What the app view keeps above the selected tab body.
+const headerComponents = [
+  { component: Component.CommunityProfileHeader },
+  { component: Component.CoverPhoto },
+  { component: Component.Actions },
+  { component: Component.About },
+  { component: Component.CommunityLocked }
+];
+
 function profilePlatformService() {
   'ngInject';
 
-  function initializeProfilePlatform(groupId, isGracefulDegradationEnabled = false) {
+  function initializeProfilePlatform(
+    groupId,
+    isGracefulDegradationEnabled = false,
+    headerOnly = false
+  ) {
     const fullComponents = [
       { component: Component.CommunityProfileHeader },
       { component: Component.CoverPhoto },
@@ -32,15 +45,16 @@ function profilePlatformService() {
       { component: Component.CommunityLocked }
     ];
 
-    const components = isGracefulDegradationEnabled
-      ? gracefulDegradationComponents
-      : fullComponents;
+    let components = isGracefulDegradationEnabled ? gracefulDegradationComponents : fullComponents;
+    if (headerOnly) {
+      components = headerComponents;
+    }
 
     const result = fetchProfilePlatform({
       profileId: groupId,
       profileType: ProfileType.Community,
       components,
-      includeComponentOrdering: true
+      includeComponentOrdering: !headerOnly
     });
 
     return result;

@@ -13,7 +13,6 @@ const IARCInGameCard = ({
   launchGame,
   gameUrl,
   placeId,
-  isIARCJoinCardGameRowClickableEnabled,
   sendGameRowClickEvent,
   startChat,
 }: {
@@ -26,7 +25,6 @@ const IARCInGameCard = ({
   launchGame: () => Promise<void>;
   gameUrl: string;
   placeId: number | null;
-  isIARCJoinCardGameRowClickableEnabled: boolean;
   sendGameRowClickEvent: () => void;
   startChat: () => void;
 }): JSX.Element => {
@@ -55,7 +53,7 @@ const IARCInGameCard = ({
     </Fragment>
   );
 
-  const isRowClickable = isIARCJoinCardGameRowClickableEnabled && placeId != null && gameUrl !== "";
+  const isRowClickable = placeId != null && gameUrl !== "";
 
   return (
     <div

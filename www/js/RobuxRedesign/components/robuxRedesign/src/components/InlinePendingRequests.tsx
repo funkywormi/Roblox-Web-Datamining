@@ -1,5 +1,4 @@
 import { Fragment, useContext, useEffect, useMemo, useState } from "react";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import { Icon, SheetRoot } from "@rbx/foundation-ui";
 import {
   PlusReferralSheet,
@@ -10,6 +9,7 @@ import {
   type SubscriptionReferral,
 } from "@rbx/subscriptions-common";
 import { useFullKeyTranslations, useTranslations } from "@rbx/www-common/i18n";
+import { useFormatNumber } from "../hooks/useFormatNumber";
 import type { PendingTransfer, SectionTransfers } from "../types/buyRobuxPageData";
 import { PendingTransfersAvatars } from "./PendingTransfersAvatars";
 import { PendingRequestsSheet } from "./modals/PendingRequestsSheet";
@@ -101,6 +101,7 @@ function TransfersOnlySummary({
   pendingTransfers: PendingTransfer[];
   totalRobux: number;
 }) {
+  const formatNumber = useFormatNumber();
   const translate = useTranslations("Feature.BuyRobux");
   const descriptionTranslationKey =
     pendingTransfers.length === 1
@@ -128,6 +129,7 @@ export function InlinePendingRequests({
   pendingReferrals,
   shouldDeeplinkToReferral,
 }: InlinePendingRequestsProps) {
+  const formatNumber = useFormatNumber();
   const translateBuyRobux = useTranslations("Feature.BuyRobux");
   const translateRobloxSubscription = useTranslations("Feature.RobloxSubscription");
   const { translateFullKey } = useFullKeyTranslations();

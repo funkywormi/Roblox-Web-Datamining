@@ -19,6 +19,13 @@ const updateCount = (query: {
   state: { dataUpdateCount: number; errorUpdateCount: number };
 }): number => query.state.dataUpdateCount + query.state.errorUpdateCount;
 
+export type UsePlanChangeProductsOptions = {
+  /** V2 subscription the packages are for. The server returns none when it can't change plans. */
+  subscriptionId?: string;
+  /** Skips the request. */
+  enabled?: boolean;
+};
+
 export type UsePlanChangeProductsResult = {
   /** In tier order. Empty when the user can't change plans. */
   planChangeProducts: SubscriptionProductInfo[];
@@ -31,12 +38,13 @@ export type UsePlanChangeProductsResult = {
  * The server decides who can change plans, so an empty list means there is nothing to offer.
  */
 export const usePlanChangeProducts = ({
+  subscriptionId,
   enabled = true,
-}: { enabled?: boolean } = {}): UsePlanChangeProductsResult => {
+}: UsePlanChangeProductsOptions = {}): UsePlanChangeProductsResult => {
   const queryClient = useQueryClient();
   // A failed lookup leaves `data` undefined, which reads as "can't change plans".
   const { data, isLoading } = useQuery({
-    queryKey: planChangeQueryKeys.products(),
+    queryKey: planChangeQueryKeys.products(subscriptionId ?? ""),
     enabled,
     // useCancelPlanChange sets this only when the page has no list to restore. The
     // server keeps returning nothing until the provider webhook marks the change
@@ -64,6 +72,7 @@ export const usePlanChangeProducts = ({
           includePurchased: false,
           includeBundles: true,
           includePlanChanges: true,
+          subscriptionId,
         });
       return products.toSorted((a, b) => getEntitledRobux(a) - getEntitledRobux(b));
     },

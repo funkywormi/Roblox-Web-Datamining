@@ -29,6 +29,7 @@ import { trackCounter, trackError } from "../../observability";
 import { getIsNativePurchasePlatform } from "../../utils/platform";
 import { isCardProviderPayload, isPayPalProviderPayload } from "../../utils/paymentProfile";
 import { Modals } from "../useModals";
+import type { PurchaseStepOutcome } from "../../types/purchaseStepOutcome";
 import { QuickPayError } from "./QuickPayError";
 
 const isGenericChallengeAbandonedError = (error: unknown): boolean => {
@@ -98,7 +99,7 @@ export type QuickPay = {
     isBonus: boolean,
     isSub: boolean,
     updatedPaymentProfile?: PaymentProfile,
-  ) => Promise<void>;
+  ) => Promise<PurchaseStepOutcome>;
   subscribedRobuxProductOffers: SubscribedRobuxProductOffer[];
   isSubscribeAndSaveChecked: boolean;
   toggleSubscribeAndSave: () => void;
@@ -135,7 +136,7 @@ export function useQuickPay({
     url: quickPay3DSUrl,
   },
 }: Modals): QuickPay {
-  const { getPurchaseUrl, paymentSession, productIds, purchaseFlowId, urlParams, deviceMeta } =
+  const { getPurchaseUrl, paymentSession, productIds, purchaseFlowId, deviceMeta } =
     useContext(BuyRobuxPageContext);
   const isNativePurchasePlatform = getIsNativePurchasePlatform(deviceMeta);
   const { trackQuickPayClick, trackQuickPayPurchase } = useContext(TrackingContext);
@@ -181,14 +182,9 @@ export function useQuickPay({
   }, []);
 
   const fetchQuickPayMetadata = useCallback(async () => {
-    let quickPayFlowType: QuickPayFlowType = QuickPayFlowType.BuyRobuxPage;
-    if (urlParams.product_id && deviceMeta.isUniversalApp) {
-      quickPayFlowType = QuickPayFlowType.BuyRobuxPagePreselectedProduct;
-    }
-
     trackCounter("QuickPayGetMetadataFlow", { step: "start" });
 
-    const data = await getQuickPayMetadata(quickPayFlowType, productIds);
+    const data = await getQuickPayMetadata(QuickPayFlowType.BuyRobuxPage, productIds);
     if (!data) {
       trackError("QuickPayGetMetadataFlow", { step: "noData" });
       return;
@@ -230,12 +226,7 @@ export function useQuickPay({
     setSelectedPaymentProfile(eligibleProfiles[0]);
 
     firePaymentMethodSelectedCounter(eligibleProfiles[0]);
-  }, [
-    deviceMeta.isUniversalApp,
-    urlParams.product_id,
-    firePaymentMethodSelectedCounter,
-    productIds,
-  ]);
+  }, [firePaymentMethodSelectedCounter, productIds]);
 
   const fetchStripe = useCallback(async () => {
     if (window === undefined) {
@@ -262,9 +253,9 @@ export function useQuickPay({
       isBonus: boolean,
       isSub: boolean,
       updatedPaymentProfile?: PaymentProfile,
-    ) => {
+    ): Promise<PurchaseStepOutcome> => {
       if (window === undefined) {
-        return;
+        return { kind: "failed", reason: "noWindow" };
       }
 
       setPreparePaymentProviderPayload(undefined);
@@ -278,12 +269,14 @@ export function useQuickPay({
       if (!paymentProfile) {
         trackError("QuickPayPreparePaymentNoPaymentProfile");
         setIsQuickPayLoading(false);
-        return;
+        return { kind: "failed", reason: "quickPayNoPaymentProfile" };
       }
 
       // Auth-only; defensive guard for optional context types.
       if (!purchaseFlowId || !paymentSession) {
-        return;
+        trackError("QuickPayPreparePaymentMissingSession");
+        setIsQuickPayLoading(false);
+        return { kind: "failed", reason: "quickPayMissingSession" };
       }
 
       prepareRequestIdRef.current += 1;
@@ -294,6 +287,18 @@ export function useQuickPay({
       const paymentMethod = isPayPalPayment ? "BraintreePaypal" : "StripeCard";
 
       trackCounter("QuickPayPreparePaymentFlow", { step: "start" });
+
+      // Records what this prepare did, for the outcome it returns.
+      const attempt = { isModalOpened: false, isNavigated: false };
+      const getOutcome = (): PurchaseStepOutcome => {
+        if (attempt.isNavigated) {
+          // Quick pay falls back to the regular purchase page.
+          return { kind: "handedOff", to: "webCheckout" };
+        }
+        return attempt.isModalOpened
+          ? { kind: "modal", modal: "quickPay" }
+          : { kind: "failed", reason: "quickPayFailed" };
+      };
 
       const { data, isError } = await preparePayment(
         purchaseFlowId,
@@ -311,6 +316,7 @@ export function useQuickPay({
         .then(response => {
           setIsQuickPayLoading(false);
           openQuickPayModal(product);
+          attempt.isModalOpened = true;
           return { data: response, isError: false };
         })
         .catch((err: unknown) => {
@@ -330,19 +336,20 @@ export function useQuickPay({
           const purchaseUrl = getPurchaseUrl(product, isSub);
           if (window !== undefined) {
             window.location.href = purchaseUrl;
+            attempt.isNavigated = true;
           }
           return { data: undefined, isError: true };
         });
 
       if (prepareRequestIdRef.current !== requestId) {
-        return;
+        return { kind: "superseded" };
       }
 
       if (!data) {
         if (!isError) {
           trackError("QuickPayPreparePaymentFlow", { step: "noData" });
         }
-        return;
+        return getOutcome();
       }
 
       if (data.providerPayload?.redirectionPath) {
@@ -354,14 +361,16 @@ export function useQuickPay({
         if (paymentProfiles.length === 1 && purchaseUrl) {
           trackCounter("QuickPayPreparePaymentFlow", { step: "redirect" });
           window.location.href = purchaseUrl;
+          attempt.isNavigated = true;
         }
-        return;
+        return getOutcome();
       }
 
       trackCounter("QuickPayPreparePaymentFlow", { step: "success" });
 
       setPreparePaymentProviderPayload(data.providerPayload);
       setCheckoutSessionId(data.checkoutSessionId);
+      return getOutcome();
     },
     [
       openQuickPayModal,

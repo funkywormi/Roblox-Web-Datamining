@@ -167,6 +167,7 @@ import useAuditContentState from "../state/auditContentState";
 import useSignupAbandonmentBeacon, {
   SignupAbandonmentStep,
 } from "../signupV2/hooks/useSignupAbandonmentBeacon";
+import useSignupSubmitButtonTelemetry from "../hooks/useSignupSubmitButtonTelemetry";
 
 const legacySignupTelemetry = createAuthFlowTelemetry({
   flow: authFlow.signup,
@@ -276,6 +277,13 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
   const [passwordStatus, setPasswordStatus] = useState(FormFieldStatus.Incomplete);
   const [passwordErrorMessage, setPasswordErrorMessage] = useState("");
   const [passwordThatFailedServerCheck, setPasswordThatFailedServerCheck] = useState("");
+  const passwordValidationRequestIdRef = useRef(0);
+  const [passwordCheck, setPasswordCheck] = useState<{
+    requestId: number;
+    username: string;
+    password: string;
+    validationMessage: string | null;
+  } | null>(null);
   usePasswordPolicyMsgShownEvent(passwordErrorMessage, state =>
     sendPasswordPolicyMsgShownEvent(EVENT_CONSTANTS.context.schematizedSignupForm, state),
   );
@@ -567,6 +575,8 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
   };
 
   const handlePasswordValidation = async () => {
+    const requestId = passwordValidationRequestIdRef.current + 1;
+    passwordValidationRequestIdRef.current = requestId;
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     const validationMessage: string | null = await getPasswordValidationMessage(
       username,
@@ -574,7 +584,26 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
       passwordThatFailedServerCheck,
       verifiedSignupCountry,
     )!;
+    // A slower check of an earlier password must not overwrite a newer result.
+    if (requestId !== passwordValidationRequestIdRef.current) {
+      return;
+    }
+    setPasswordCheck({ requestId, username, password, validationMessage });
+  };
 
+  // Edits land before the next debounced check starts, so a result waits until the field holds
+  // the values it checked. Typing back to them before the debounce fires starts no new check.
+  useEffect(() => {
+    if (
+      !passwordCheck ||
+      passwordCheck.requestId !== passwordValidationRequestIdRef.current ||
+      passwordCheck.username !== username ||
+      passwordCheck.password !== password
+    ) {
+      return;
+    }
+    setPasswordCheck(null);
+    const { validationMessage } = passwordCheck;
     if (validationMessage) {
       setPasswordStatus(FormFieldStatus.Invalid);
       sendPasswordValidationEvent(translate(validationMessage));
@@ -584,7 +613,7 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
     if (validationMessage != null) {
       setPasswordErrorMessage(validationMessage);
     }
-  };
+  }, [passwordCheck, username, password, translate]);
 
   useEffect(() => {
     if (password || passwordStatus !== FormFieldStatus.Incomplete) {
@@ -662,6 +691,15 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
       isPrivacyPolicyChecked,
     });
   };
+
+  const { markPasswordFieldReached } = useSignupSubmitButtonTelemetry({
+    ctx: EVENT_CONSTANTS.context.schematizedSignupForm,
+    isSubmitDisabled: !isFormValid(),
+    passwordErrorKey: passwordStatus === FormFieldStatus.Invalid ? passwordErrorMessage : null,
+    isPasswordInvalid: passwordStatus === FormFieldStatus.Invalid,
+    hasPasswordInput: password !== "",
+    isEnabled: !isVPCSignup,
+  });
 
   const handleUserAgreements = async () => {
     const userAgreementsResponse = await getUserAgreements();
@@ -851,6 +889,8 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
           setUsernameStatus(FormFieldStatus.Invalid);
           setUsernameErrorMessage(outcome.message);
         } else {
+          // Drop any check still in flight so it can't replace the signup rejection.
+          passwordValidationRequestIdRef.current += 1;
           setPasswordStatus(FormFieldStatus.Invalid);
           setPasswordErrorMessage(outcome.message);
           if (outcome.shouldRememberRejectedPassword) {
@@ -1229,6 +1269,7 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
                     disabled={isSubmitting}
                     passwordRef={passwordRef}
                     translate={translate}
+                    onFocus={markPasswordFieldReached}
                   />
                   <GenderPicker
                     gender={gender}

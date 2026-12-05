@@ -11,9 +11,23 @@ type AppPolicyResponse = {
    * or set it to `null` or `false` (often omitted in network JSON) — all are treated as “allow”.
    */
   DisableRobloxPlusEntrypoints?: boolean | null;
+  showInContextPersonalizedRecommendationsMarketplaceBuyRobux?: boolean | null;
+  showInContextPersonalizedRecommendationsExperienceDetailsBuyRobux?: boolean | null;
 };
 
-let responsePromise: Promise<boolean> | null = null;
+export type RobuxUpsellPersonalizedRecommendationsPolicy = {
+  showMarketplace: boolean;
+  showExperienceDetails: boolean;
+};
+
+let responsePromise: Promise<AppPolicyResponse | null> | null = null;
+
+function getAppPolicy(): Promise<AppPolicyResponse | null> {
+  if (!responsePromise) {
+    responsePromise = callBehaviour<AppPolicyResponse>('app-policy').catch(() => null);
+  }
+  return responsePromise;
+}
 
 function shouldDisableRobloxPlusEntrypointsFromAppPolicy(
   data: AppPolicyResponse | null | undefined
@@ -29,22 +43,24 @@ function shouldDisableRobloxPlusEntrypointsFromAppPolicy(
  *   treated as “disable”, matching typical GUAC emission).
  */
 async function getDisableRobloxPlusEntrypoints(): Promise<boolean> {
-  if (responsePromise) {
-    return responsePromise;
-  }
+  return shouldDisableRobloxPlusEntrypointsFromAppPolicy(await getAppPolicy());
+}
 
-  responsePromise = (async () => {
-    try {
-      const data = await callBehaviour<AppPolicyResponse>('app-policy');
-      return shouldDisableRobloxPlusEntrypointsFromAppPolicy(data);
-    } catch {
-      return false;
-    }
-  })();
-
-  return responsePromise;
+/**
+ * Whether the Robux upsell shows the Personalized recommendations entry point (EU DSA Article 38)
+ * for Marketplace and Experience Details purchases. Does not throw; both are false if the request
+ * fails.
+ */
+async function getRobuxUpsellPersonalizedRecommendationsPolicy(): Promise<RobuxUpsellPersonalizedRecommendationsPolicy> {
+  const data = await getAppPolicy();
+  return {
+    showMarketplace: data?.showInContextPersonalizedRecommendationsMarketplaceBuyRobux === true,
+    showExperienceDetails:
+      data?.showInContextPersonalizedRecommendationsExperienceDetailsBuyRobux === true
+  };
 }
 
 export default {
-  getDisableRobloxPlusEntrypoints
+  getDisableRobloxPlusEntrypoints,
+  getRobuxUpsellPersonalizedRecommendationsPolicy
 };

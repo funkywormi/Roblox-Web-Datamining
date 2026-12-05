@@ -18,6 +18,15 @@ import { ModalContext } from "../../contexts/ModalContext";
 import { TrackingContext } from "../../contexts/TrackingContext";
 import { trackCounter, trackError } from "../../observability";
 import { getIsNativePurchasePlatform, getIsWebCheckoutPlatform } from "../../utils/platform";
+import type { PurchaseStepOutcome } from "../../types/purchaseStepOutcome";
+
+/** Whether the user may buy, and if not, what the check did instead. */
+export type PurchaseEligibility =
+  | { isEligible: true }
+  | {
+      isEligible: false;
+      outcome: Extract<PurchaseStepOutcome, { kind: "failed" | "modal" }>;
+    };
 
 function getViolationLabel(violation: UserPurchaseSettingFailureReason) {
   switch (violation) {
@@ -53,7 +62,7 @@ function getViolationLabel(violation: UserPurchaseSettingFailureReason) {
 }
 
 export function usePurchaseEligibility(): {
-  isUserEligibleForPurchase: () => Promise<boolean>;
+  isUserEligibleForPurchase: () => Promise<PurchaseEligibility>;
 } {
   const { toastService } = useToast();
   const {
@@ -123,19 +132,19 @@ export function usePurchaseEligibility(): {
     }
   }, []);
 
-  const isUserEligibleForPurchase = useCallback(async (): Promise<boolean> => {
+  const isUserEligibleForPurchase = useCallback(async (): Promise<PurchaseEligibility> => {
     // Only IOS/Android/UWP webview (native purchase) needs to respect this setting.
     // If on Desktop (web or UA), or not in app, we ignore this vpc setting for this page.
     // Desktop and not in app will be blocked at **payment method selection page**.
     if (isWebCheckoutPlatform || !isNativePurchasePlatform) {
-      return true;
+      return { isEligible: true };
     }
 
     const userPurchaseSetting = await checkUserPurchaseSetting();
     if (!userPurchaseSetting) {
       trackCounter("PurchaseEligibilityFailedToFetch");
       toastService.warning(translatePremium("Heading.GeneralError"));
-      return false;
+      return { isEligible: false, outcome: { kind: "failed", reason: "eligibilityCheckFailed" } };
     }
 
     if (userPurchaseSetting.expirationTimeInMinutes) {
@@ -158,11 +167,11 @@ export function usePurchaseEligibility(): {
             }),
       );
       trackCounter("EconomicRestrictionModalShown");
-      return false;
+      return { isEligible: false, outcome: { kind: "failed", reason: "economicRestriction" } };
     }
 
     if (userPurchaseSetting.isEligible) {
-      return true;
+      return { isEligible: true };
     }
 
     const parentalConsentRequiredForSettingUpdate =
@@ -176,8 +185,10 @@ export function usePurchaseEligibility(): {
       userPurchaseSetting.failureReason === UserPurchaseSettingFailureReason.PurchaseNotEnabled
     ) {
       trackCounter("AccessManagementUpsellModalShown");
-      await startAccessManagementUpsellFlow();
-      return false;
+      // The purchase can't continue whatever the user does in the upsell, so don't wait for it.
+      // eslint-disable-next-line @rbx/promises/prefer-query-mutation -- opens the upsell UI; it catches and tracks its own result
+      void startAccessManagementUpsellFlow();
+      return { isEligible: false, outcome: { kind: "modal", modal: "accessManagementUpsell" } };
     }
 
     if (
@@ -187,7 +198,7 @@ export function usePurchaseEligibility(): {
     ) {
       trackCounter("PurchaseDisabledModalShownDisabledBySelf");
       openPurchaseDisabledModal(vpcOptimizationEnabled, purchasingDisabledBySelf);
-      return false;
+      return { isEligible: false, outcome: { kind: "modal", modal: "purchaseDisabled" } };
     }
 
     if (
@@ -196,7 +207,7 @@ export function usePurchaseEligibility(): {
     ) {
       trackCounter("PurchaseDisabledModalShownParentalConsent");
       openPurchaseDisabledModal(Boolean(vpcOptimizationEnabled), purchasingDisabledBySelf);
-      return false;
+      return { isEligible: false, outcome: { kind: "modal", modal: "purchaseDisabled" } };
     }
 
     // If this is reached, this means the user is generically ineligible
@@ -204,7 +215,7 @@ export function usePurchaseEligibility(): {
       failureReason: userPurchaseSetting.failureReason,
     });
     toastService.warning(translatePremium("Heading.GeneralError"));
-    return false;
+    return { isEligible: false, outcome: { kind: "failed", reason: "ineligible" } };
   }, [
     trackEconomicRestrictionErrorShown,
     toastService,

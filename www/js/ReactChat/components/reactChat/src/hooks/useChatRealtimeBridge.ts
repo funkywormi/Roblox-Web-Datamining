@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import realtimeFactory from "@rbx/core-scripts/realtime";
+import realtimeFactory from "@rbx/www-common/realtime";
 import { applyChatRealtimeCacheActions } from "../utils/chatRealtimeCacheActions";
 import { dispatchRealtimeDetail } from "../utils/chatRealtimeDispatcher";
 import { trackError } from "../observability";

@@ -44,7 +44,6 @@ export type BuyRobuxPageContextProps = {
   robuxBalance: number | null | undefined;
   sectionNames: string[];
   subscriptionProductIds: string[];
-  upsellProduct: Product | undefined;
   urlParams: BuyRobuxUrlParams;
   redirect?: UseRedirectResult;
   collectibleBonusItemMetadata: CollectibleItemMetadata | undefined;
@@ -80,7 +79,6 @@ export const BuyRobuxPageContext = createContext<BuyRobuxPageContextProps>({
   robuxBalance: undefined,
   sectionNames: [],
   subscriptionProductIds: [],
-  upsellProduct: undefined,
   urlParams: {
     ctx: undefined,
     product_id: undefined,

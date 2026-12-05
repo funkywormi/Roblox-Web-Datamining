@@ -33,7 +33,8 @@ enum TransactionType {
    * Gifts the viewer has received. The member name is sent verbatim as the transactionType query
    * param and must stay equal to the api's enum member, which is `Gifts`.
    */
-  Gifts = 'Gifts'
+  Gifts = 'Gifts',
+  AdRewards = 'AdRewards'
 }
 
 export default TransactionType;

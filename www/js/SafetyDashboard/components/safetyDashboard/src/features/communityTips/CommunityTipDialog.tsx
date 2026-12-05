@@ -7,6 +7,7 @@ import {
 } from "@rbx/foundation-ui";
 import { useTranslation } from "@rbx/core-scripts/react";
 import type { RecommendedRule } from "../../types/api";
+import { splitByNewlines } from "../../shared/utils/splitByNewlines";
 import TipIcon from "./TipIcon";
 
 const BULLET = "•";
@@ -16,17 +17,6 @@ interface CommunityTipDialogProps {
   onClose: () => void;
   tip?: RecommendedRule;
 }
-
-/**
- * Splits translated copy on newlines, trimming each line and dropping empties. Policy education
- * descriptions and bullet lists are authored as a single newline-separated string in Translations
- * Hub, so we split them into individual paragraphs/bullets for rendering.
- */
-const splitByNewlines = (text: string): string[] =>
-  text
-    .split("\n")
-    .map(line => line.trim())
-    .filter(Boolean);
 
 /**
  * A dialog that displays a single community tip (i.e. a single Roblox Community Standard policy with an explanation).

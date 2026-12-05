@@ -13,6 +13,8 @@ import type { RegistryInput } from "@rbx/observability-framework/schema";
  *   gift cards). Nav, chat and realtime only load with the default nav, so their counts are much
  *   lower than `ShellStart` on Next.js.
  * - `PageRender` is sent by the Next.js server, so it's in `./server`.
+ * - `RealtimeStart` `outcome` is `started` (the client loaded), `failed`, or, on Next.js,
+ *   `connected` once per page load when realtime first connects.
  * - Dashboards use `featureName`. Don't rename it.
  */
 export const observabilityRegistry = {

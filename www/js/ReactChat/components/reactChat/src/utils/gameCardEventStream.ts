@@ -1,5 +1,5 @@
 import { generateRandomUuid } from "@rbx/core-lib/uuid";
-import { sendEventWithTarget } from "@rbx/core-scripts/event-stream";
+import { sendEventWithTarget } from "./chatEventStream";
 
 // Game-card eventstream telemetry. Do NOT rename these strings — they are the analytics contract
 // (they must match the event names/params the eventstream backend already indexes), not display

@@ -1,6 +1,43 @@
 import SettingCategoryPageName from "../../../../enums/SettingCategoryPageName";
 import PrivacySettingName from "../../../../enums/privacy/PrivacySettingName";
 
+type TDataGroupKeys = { label: string; description: string };
+
+// Keyed by the backend bundle id.
+const optionalDataGroups = {
+  chats_messages: {
+    label: "Label.DataGroup.ChatsMessages",
+    description: "Description.DataGroup.ChatsMessages",
+  },
+  account_activity: {
+    label: "Label.DataGroup.AccountActivity",
+    description: "Description.DataGroup.AccountActivity",
+  },
+  support_and_safety: {
+    label: "Label.DataGroup.SupportAndSafety",
+    description: "Description.DataGroup.SupportAndSafety",
+  },
+  user_generated_content: {
+    label: "Label.DataGroup.UserGeneratedContent",
+    description: "Description.DataGroup.UserGeneratedContent",
+  },
+  economy: {
+    label: "Label.DataGroup.Economy",
+    description: "Description.DataGroup.Economy",
+  },
+  id_verification: {
+    label: "Label.DataGroup.IdVerification",
+    description: "Description.DataGroup.IdVerification",
+  },
+} satisfies Record<string, TDataGroupKeys>;
+
+// Returns undefined for ids with no entry, including inherited names like "toString",
+// so the page hides any group it has no text for.
+export const getOptionalDataGroup = (bundleId: string): TDataGroupKeys | undefined =>
+  Object.hasOwn(optionalDataGroups, bundleId)
+    ? optionalDataGroups[bundleId as keyof typeof optionalDataGroups]
+    : undefined;
+
 export default {
   heading: "Heading.PrivacySettings",
 
@@ -45,6 +82,7 @@ export default {
     [PrivacySettingName.AccountDeactivationAndDeletion]: "Heading.AccountDeactivationAndDeletionV2",
     [PrivacySettingName.AccountDataDeactivationAndDeletion]:
       "Heading.AccountDataDeactivationAndDeletion",
+    [PrivacySettingName.CreateDataRequest]: "Heading.CreateDataRequest",
 
     [SettingCategoryPageName.Notifications]: "Heading.Notifications",
 
@@ -54,6 +92,8 @@ export default {
   // Account Deletion and Deactivation
   privacyRequestsDescription: "Description.PrivacyRequests",
   privacyRequestsDescriptionAddYourEmail: "Description.PrivacyRequestsAddYourEmail",
+  privacyRequestsParentEmailDescription: "Description.PrivacyRequestsParentEmail",
+  privacyRequestsParentEmailDescriptionAddParentEmail: "Description.PrivacyRequestsAddParentEmail",
   exerciseDataRightsTitle: "Heading.ExerciseDataRights",
   exerciseDataRightsField: "Label.AccountDeletion",
   initiateBtnText: "Action.Initiate",
@@ -84,6 +124,18 @@ export default {
   requestAccountDataReceivedBody: "Description.RequestAccountDataReceived",
   privacyRequestOngoingHeading: "Label.PrivacyRequestOngoing",
   privacyRequestOngoingBody: "Description.PrivacyRequestOngoing",
+
+  // Choose data to include in an account data request
+  chooseDataToIncludeDescription: "Description.ChooseDataToInclude",
+  dataAlwaysIncludedLabel: "Label.DataAlwaysIncluded",
+  addMoreDataLabel: "Label.AddMoreData",
+  selectAllBtnText: "Action.SelectAll",
+  dataNotIncludedUnlessSelectedDescription: "Description.DataNotIncludedUnlessSelected",
+  dataRequestHelpCenterDescription: "Description.DataRequestHelpCenter",
+  standardDataGroup: {
+    label: "Label.DataGroup.StandardPacket",
+    description: "Description.DataGroup.StandardPacket",
+  },
 
   // Other privacy settings
   otherSettingsHeading: "Heading.OtherSettings",

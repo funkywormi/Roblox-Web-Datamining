@@ -12,8 +12,7 @@ import FriendCarouselNames from "../constants/friendCarouselNames";
 import { unavailableFriendName } from "../constants/friendsCarouselConstants";
 
 const DROPDOWN_WIDTH = 240;
-const DROPDOWN_WIDTH_INGAME = 315;
-const DROPDOWN_WIDTH_INGAME_IARC = 260;
+const DROPDOWN_WIDTH_INGAME = 260;
 
 const FriendTile = ({
   friend,
@@ -27,8 +26,6 @@ const FriendTile = ({
   sortId,
   sortPosition,
   totalNumberOfFriends,
-  isIARCJoinCardRedesignEnabled,
-  isIARCJoinCardGameRowClickableEnabled,
 }: {
   friend: TFriend;
   friendIndex: number;
@@ -41,8 +38,6 @@ const FriendTile = ({
   sortId: number | undefined;
   sortPosition: number | undefined;
   totalNumberOfFriends: number;
-  isIARCJoinCardRedesignEnabled: boolean;
-  isIARCJoinCardGameRowClickableEnabled: boolean;
 }): JSX.Element => {
   const userProfileUrl = `${environmentUrls.websiteUrl}/users/${friend.id}/profile`;
   const displayName = friend.combinedName ?? translate(unavailableFriendName);
@@ -118,21 +113,13 @@ const FriendTile = ({
               translate={translate}
               gameUrl={gameUrl}
               canChat={canChat}
-              isIARCJoinCardRedesignEnabled={isIARCJoinCardRedesignEnabled}
-              isIARCJoinCardGameRowClickableEnabled={isIARCJoinCardGameRowClickableEnabled}
               sendGameRowClickEvent={sendGameRowClickEvent}
             />
           ) : (
             <div />
           )
         }
-        dropdownWidth={
-          userPresence == null
-            ? DROPDOWN_WIDTH
-            : isIARCJoinCardRedesignEnabled
-              ? DROPDOWN_WIDTH_INGAME_IARC
-              : DROPDOWN_WIDTH_INGAME
-        }
+        dropdownWidth={userPresence == null ? DROPDOWN_WIDTH : DROPDOWN_WIDTH_INGAME}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { ComponentProps, useState } from "react";
 import classNames from "classnames";
 import {
   Icon,
@@ -15,6 +15,7 @@ import { useTranslations } from "@rbx/www-common/i18n";
 type PersonalizedRecommendationsMenuProps = {
   // Surface key from the VLOP Web Settings Integration guide, e.g. "Web_BuyRobux_Packages"
   surfaceKey: string;
+  icon?: ComponentProps<typeof IconButton>["icon"];
   // Layout classes for the trigger, so the caller can place it without a wrapper element
   className?: string;
   // Adds a "Report item" entry, for surfaces whose own report button is hidden while the menu shows
@@ -31,6 +32,7 @@ type PersonalizedRecommendationsMenuProps = {
  */
 export function PersonalizedRecommendationsMenu({
   surfaceKey,
+  icon = "icon-regular-three-dots-horizontal",
   className,
   reportItem,
 }: PersonalizedRecommendationsMenuProps) {
@@ -44,7 +46,7 @@ export function PersonalizedRecommendationsMenu({
       <PopoverTrigger asChild>
         <IconButton
           className={classNames("bg-none shrink-0", className)}
-          icon="icon-regular-three-dots-horizontal"
+          icon={icon}
           ariaLabel={label}
           variant="Utility"
           size="Small"

@@ -8,20 +8,22 @@ import { AuthenticatedUser } from "@rbx/core-scripts/meta/user";
 import { eventData } from "@rbx/core-scripts/meta/event";
 import { sendEventWithTarget, targetTypes } from "@rbx/core-scripts/event-stream";
 import {
-  Icon,
-  TIconProps,
+  Button,
   Dialog,
   DialogBody,
   DialogContent,
   DialogFooter,
   DialogTitle,
-  Button,
+  Icon,
+  IconButton,
   StatusIndicator,
+  TIconProps,
 } from "@rbx/foundation-ui";
 import { assetUrl } from "@rbx/www-common/asset";
 import VerifiedBadgeIcon from "@rbx/www-common/components/verified-badge";
 import EntrypointExposure from "@rbx/community-telemetry/EntrypointExposure";
 import { getNavCapability, type PlusNavEntries, useNavCapability } from "../util/navCapabilities";
+import { useMyLibraryNavEnabled } from "../util/myLibraryNav";
 import { useNavLocation } from "../util/navLocation";
 import { useNavHref } from "../util/navHref";
 import {
@@ -31,7 +33,7 @@ import {
   interactable,
   navItemClasses,
 } from "./navItemStyles";
-import theGreatBuildImage from "../images/The Great Build.webp";
+import plusDays from "../images/plus_days.webp";
 
 const noPlusNavEntries: PlusNavEntries = {
   isPlusSubscriber: false,
@@ -60,46 +62,75 @@ const useRealTimeInvalidation = (event: string, key: string) => {
   }, [event, key, queryClient]);
 };
 
+const useNoAccountSwitcher = (): [boolean, boolean] => [false, false];
+
 const ProfileNavItem = ({
   id,
   displayName,
+  userName,
   hasVerifiedBadge,
   verifiedBadgeLabel,
   isPlusSubscriber,
 }: {
   id: number;
   displayName: string;
+  userName: string | null;
   hasVerifiedBadge: boolean;
   verifiedBadgeLabel: string;
   isPlusSubscriber: boolean;
 }) => {
+  const tAlerts = useTranslations("Common.AlertsAndOptions");
   const AvatarHeadshot = useNavCapability("AvatarHeadshot");
   const UncheckedBadge = useNavCapability("UncheckedBadge");
   const showUncheckedBadge = useNavCapability("shouldShowUncheckedBadge")?.() ?? false;
+  const useIsAccountSwitcherAvailableForBrowser =
+    useNavCapability("useIsAccountSwitcherAvailableForBrowser") ?? useNoAccountSwitcher;
+  const [isAccountSwitchingEnabled] = useIsAccountSwitcherAvailableForBrowser();
+
   return (
-    <li>
-      <a href="/users/profile" className={classNames(navItemClasses, interactable)}>
-        <StateLayer />
-        <span className={iconContainer}>
-          <span className="radius-circle clip size-600">
-            {AvatarHeadshot ? <AvatarHeadshot userId={id} altName={displayName} /> : null}
+    <li className="flex justify-between items-center gap-medium padding-bottom-xsmall">
+      <a
+        href="/users/profile"
+        className="flex items-center gap-medium min-width-0 focus-visible:outline-focus radius-small"
+      >
+        {AvatarHeadshot ? (
+          <span className="radius-circle clip size-1800 grow-0 shrink-0 basis-auto">
+            <AvatarHeadshot
+              userId={id}
+              altName={displayName}
+              containerClass="!size-1800 grow-0 shrink-0 basis-auto radius-circle clip"
+            />
           </span>
-        </span>
-        <span className="flex flex-col gap-xsmall min-width-0 large:flex-row large:align-items-center">
-          <span className="flex gap-xsmall min-width-0 items-center">
-            <span className="text-truncate-end text-no-wrap">{displayName}</span>
-            {hasVerifiedBadge ? (
-              <VerifiedBadgeIcon size="Small" titleText={verifiedBadgeLabel} />
-            ) : null}
-            {isPlusSubscriber ? <Icon name="icon-regular-roblox-plus" size="Small" /> : null}
-          </span>
-          {showUncheckedBadge && UncheckedBadge ? (
-            <span className="flex items-center large:fill large:basis-auto large:padding-x-small large:justify-end">
-              <UncheckedBadge />
+        ) : null}
+        <div className="flex flex-col justify-center gap-xsmall min-width-0">
+          <span className="flex flex-col min-width-0">
+            <span className="flex gap-xsmall items-center">
+              <span className="content-emphasis text-title-medium text-truncate-end text-no-wrap">
+                {displayName}
+              </span>
+              {hasVerifiedBadge ? (
+                <VerifiedBadgeIcon size="Small" titleText={verifiedBadgeLabel} />
+              ) : null}
+              {isPlusSubscriber ? <Icon name="icon-regular-roblox-plus" size="Small" /> : null}
             </span>
-          ) : null}
-        </span>
+            <span className="content-default text-body-medium text-truncate-end text-no-wrap">
+              {userName == null ? "" : `@${userName}`}
+            </span>
+          </span>
+          {showUncheckedBadge && UncheckedBadge ? <UncheckedBadge /> : null}
+        </div>
       </a>
+      {isAccountSwitchingEnabled && (
+        <IconButton
+          ariaLabel={tAlerts("Label.sSwitchAccount")}
+          icon="icon-regular-chevron-small-down"
+          size="Medium"
+          variant="Utility"
+          isCircular
+          onClick={() => getNavCapability("openAccountSwitcher")?.()}
+          className="grow-0 shrink-0 basis-auto" // TODO: these class names can be removed once @rbx/foundation-ui is updated
+        />
+      )}
     </li>
   );
 };
@@ -163,6 +194,23 @@ const CommunitiesNavItem = ({ currentPath }: { currentPath: string }) => {
       text={t("Label.sGroups")}
       onExpose={isCurrentPath ? undefined : telemetry?.onExpose}
       onActivate={isCurrentPath ? undefined : telemetry?.onClick}
+    />
+  );
+};
+
+const MyLibraryNavItem = ({ id, currentPath }: { id: number; currentPath: string }) => {
+  const t = useTranslations("CommonUI.Features");
+  const isEnabled = useMyLibraryNavEnabled(id);
+  if (!isEnabled) {
+    return null;
+  }
+  const ownFavoritesPath = new RegExp(`^\\/([a-z]{2}\\/)?users\\/${id}\\/favorites(\\/|$)`);
+  return (
+    <NavItem
+      path={`/users/${id}/favorites`}
+      isCurrentPath={ownFavoritesPath.test(currentPath)}
+      icon="icon-regular-bookmark"
+      text={t("Label.MyLibrary")}
     />
   );
 };
@@ -254,8 +302,8 @@ export const EventNavItem = () => {
     <li key={url}>
       <a href={url} className="flex">
         <img
-          src={assetUrl(theGreatBuildImage)}
-          alt="The Great Build"
+          src={assetUrl(plusDays)}
+          alt="Check out Plus Days"
           className="width-full radius-medium"
         />
       </a>
@@ -330,6 +378,7 @@ export default function LeftNavigation({ user }: { user: AuthenticatedUser }) {
         <ProfileNavItem
           id={id}
           displayName={liveNameForDisplay}
+          userName={user.name}
           hasVerifiedBadge={hasVerifiedBadge}
           verifiedBadgeLabel={tBadges("Creator.VerifiedBadgeIconAccessibilityText")}
           isPlusSubscriber={isPlusSubscriber}
@@ -374,6 +423,7 @@ export default function LeftNavigation({ user }: { user: AuthenticatedUser }) {
           icon="icon-regular-backpack"
           text={t("Label.sInventory")}
         />
+        <MyLibraryNavItem id={id} currentPath={currentPath} />
         <NavItem
           path="/trades"
           isCurrentPath={/^\/([a-z]{2}\/)?trades(\/|$)/.test(currentPath)}

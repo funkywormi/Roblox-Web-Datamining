@@ -41,13 +41,12 @@ export const useCancelPlanChange = (): UseMutationResult<
       });
       queryClient.setQueryData(planChangeQueryKeys.pending(subscriptionId), null);
 
-      const products = queryClient.getQueryData<SubscriptionProductInfo[]>(
-        planChangeQueryKeys.products(),
-      );
+      const productsKey = planChangeQueryKeys.products(subscriptionId);
+      const products = queryClient.getQueryData<SubscriptionProductInfo[]>(productsKey);
       if (products && products.length > 0) {
         return;
       }
-      const productsState = queryClient.getQueryState(planChangeQueryKeys.products());
+      const productsState = queryClient.getQueryState(productsKey);
       // Nothing subscribes to this flag. An unused entry only lives for the client's
       // cache time, and a cache time of 0 drops it on the next tick — before the
       // products query can schedule its retry. Hold it until that query clears it.
@@ -58,7 +57,7 @@ export const useCancelPlanChange = (): UseMutationResult<
         startingUpdateCount:
           (productsState?.dataUpdateCount ?? 0) + (productsState?.errorUpdateCount ?? 0),
       });
-      return queryClient.invalidateQueries({ queryKey: planChangeQueryKeys.products() });
+      return queryClient.invalidateQueries({ queryKey: productsKey });
     },
   });
 };

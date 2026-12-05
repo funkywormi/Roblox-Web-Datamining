@@ -1,10 +1,12 @@
-import { useCallback, useContext, useMemo } from "react";
+import { Fragment, useCallback, useContext, useMemo } from "react";
 import classNames from "classnames";
 import { useFullKeyTranslations } from "@rbx/www-common/i18n";
-import { Button, Media } from "@rbx/foundation-ui";
+import { Button, Icon, Media } from "@rbx/foundation-ui";
 import { PriceTag } from "@rbx/payments/priceTag";
+import { formatNumber } from "@rbx/core-scripts/format/number";
 import {
   LimitedTimeBonusItem,
+  LimitedTimeBonusOfferMetadata,
   Product,
   SectionBase,
   SectionLimitedTimeBonus,
@@ -125,16 +127,70 @@ function RobuxTile({
   );
 }
 
+function OfferBanner({
+  offer,
+  daysLeft,
+}: {
+  offer: LimitedTimeBonusOfferMetadata;
+  daysLeft?: number;
+}) {
+  const { translateFullKey } = useFullKeyTranslations();
+  const { discountPercentage } = offer;
+  const maxDiscountRobux = Number(offer.maxDiscountRobux ?? 0);
+  const formattedMaxDiscountRobux = formatNumber(maxDiscountRobux);
+  const expirationText =
+    daysLeft === undefined
+      ? ""
+      : translateFullKey(
+          "Feature.BuyRobux.Label.OfferExpiration",
+          { daysLeft },
+          `Offer expires in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.`,
+        );
+
+  return (
+    <div className="flex flex-row items-center gap-medium min-width-0">
+      <span className="bg-shift-200 radius-circle size-1200 flex items-center justify-center shrink-0">
+        <Icon name="icon-regular-shirt" size="Large" />
+      </span>
+      <div className="flex flex-col gap-xsmall min-width-0">
+        <span className="text-title-large content-emphasis">
+          {translateFullKey(
+            "Feature.BuyRobux.Label.OfferDiscountTitle",
+            { discountPercentage },
+            `Enjoy ${discountPercentage}% off one item`,
+          )}
+        </span>
+        <span className="text-body-medium content-default">
+          {maxDiscountRobux > 0
+            ? translateFullKey(
+                "Feature.BuyRobux.Label.OfferDiscountDescription",
+                { discountPercentage, maxDiscountRobux: formattedMaxDiscountRobux },
+                `Get ${discountPercentage}% off up to ${formattedMaxDiscountRobux} Robux on any item.`,
+              )
+            : translateFullKey(
+                "Feature.BuyRobux.Label.OfferDiscountDescriptionWithoutCap",
+                { discountPercentage },
+                `Get ${discountPercentage}% off any item.`,
+              )}
+          {expirationText && <Fragment> {expirationText}</Fragment>}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function BonusItemCard({
   item,
   products,
   totalCards,
   redirectUrl,
   showPersonalizedRecommendationsMenu,
+  daysLeft,
   onPurchaseClick,
-}: BonusItemCardProps) {
+}: BonusItemCardProps & { daysLeft?: number }) {
   const { translateFullKey } = useFullKeyTranslations();
   const metadata = item.displayableBonus.collectibleItemMetadata;
+  const offer = item.displayableBonus.offerMetadata;
 
   const bannerHeightClass =
     totalCards > 1 ? "min-height-[120px]" : "min-height-[186px] medium:min-height-[204px]";
@@ -143,12 +199,16 @@ function BonusItemCard({
     ? translateFullKey(metadata.translationKey, undefined, "Bonus Item")
     : (item.displayableBonus.gamePassMetadata?.gamePassDisplayName ?? "");
 
-  const bodyLayoutClass =
-    totalCards === 1 ? "flex-col items-center justify-end" : "flex-row items-center";
+  const bodyLayoutClass = offer
+    ? "flex-row items-center"
+    : totalCards === 1
+      ? "flex-col items-center justify-end"
+      : "flex-row items-center";
+  const resolvedBannerHeightClass = offer ? "" : bannerHeightClass;
 
   return (
     <div className="self-stretch radius-large flex flex-col" style={{ overflow: "hidden" }}>
-      <div className={`relative bg-shift-200 ${bannerHeightClass}`}>
+      <div className={`relative bg-shift-200 ${resolvedBannerHeightClass}`}>
         {metadata?.backgroundImage2dUrl && (
           <Media
             aspectRatio="16:9"
@@ -160,38 +220,52 @@ function BonusItemCard({
         )}
         <div className="absolute inset-0 bg-[rgba(0,0,0,0.4)]" />
         <div
-          className={classNames("relative z-10 padding-xlarge flex height-full", bodyLayoutClass, {
-            "gap-medium": totalCards === 1,
-            "gap-xlarge": totalCards !== 1,
+          data-testid="ltb-banner-content"
+          className={classNames("relative z-10 flex", bodyLayoutClass, {
+            "padding-large": offer,
+            "padding-xlarge height-full": !offer,
+            "gap-medium": totalCards === 1 || offer,
+            "gap-xlarge": totalCards !== 1 && !offer,
           })}
         >
-          {metadata?.image2dUrl && (
-            <img
-              src={metadata.image2dUrl}
-              alt={itemName}
-              className={classNames("radius-medium object-contain shrink-0", {
-                "height-[150px] width-auto max-width-full": totalCards === 1,
-                "height-[75px] width-auto max-width-full": totalCards !== 1,
-              })}
-            />
+          {offer ? (
+            <OfferBanner offer={offer} daysLeft={daysLeft} />
+          ) : (
+            <Fragment>
+              {metadata?.image2dUrl && (
+                <img
+                  src={metadata.image2dUrl}
+                  alt={itemName}
+                  className={classNames("radius-medium object-contain shrink-0", {
+                    "height-[150px] width-auto max-width-full": totalCards === 1,
+                    "height-[75px] width-auto max-width-full": totalCards !== 1,
+                  })}
+                />
+              )}
+              <div
+                className={classNames("flex flex-col gap-xsmall medium:gap-small", {
+                  "self-start": totalCards === 1,
+                })}
+              >
+                <span className="text-title-large medium:text-heading-medium content-emphasis">
+                  {itemName}
+                </span>
+                {metadata?.creatorDisplayName && (
+                  <span className="text-body-medium content-emphasis flex items-center gap-xsmall">
+                    {metadata.creatorDisplayName}
+                    {metadata.creatorIsVerified && <BlueCheckIcon size={16} />}
+                  </span>
+                )}
+              </div>
+            </Fragment>
           )}
-          <div
-            className={`flex flex-col gap-xsmall medium:gap-small ${totalCards === 1 ? "self-start" : ""}`}
-          >
-            <span className="text-title-large medium:text-heading-medium content-emphasis">
-              {itemName}
-            </span>
-            {metadata?.creatorDisplayName && (
-              <span className="text-body-medium content-emphasis flex items-center gap-xsmall">
-                {metadata.creatorDisplayName}
-                {metadata.creatorIsVerified && <BlueCheckIcon size={16} />}
-              </span>
-            )}
-          </div>
         </div>
         {showPersonalizedRecommendationsMenu && (
           <div className="absolute z-20" style={{ top: "16px", insetInlineEnd: "16px" }}>
-            <PersonalizedRecommendationsMenu surfaceKey="Web_BuyRobux_BonusItem" />
+            <PersonalizedRecommendationsMenu
+              surfaceKey="Web_BuyRobux_BonusItem"
+              {...(offer ? { icon: "icon-regular-three-dots-vertical" as const } : {})}
+            />
           </div>
         )}
       </div>
@@ -228,8 +302,8 @@ export function LimitedTimeBonusSection({
     return limitedTimeBonus.limitedTimeBonuses.reduce<
       { item: LimitedTimeBonusItem; products: Product[] }[]
     >((acc, item) => {
-      const { collectibleItemMetadata, gamePassMetadata } = item.displayableBonus;
-      if (!collectibleItemMetadata && !gamePassMetadata) {
+      const { collectibleItemMetadata, gamePassMetadata, offerMetadata } = item.displayableBonus;
+      if (!collectibleItemMetadata && !gamePassMetadata && !offerMetadata) {
         trackCounter("BonusItemMissingMetadata", { productType: "LimitedTimeBonus" });
         return acc;
       }
@@ -263,6 +337,7 @@ export function LimitedTimeBonusSection({
   }
 
   const daysLeftResult = resolveLimitedTimeBonusDaysLeft(limitedTimeBonus.expirationTimestampMs);
+  const hasOfferCards = cards.some(({ item }) => Boolean(item.displayableBonus.offerMetadata));
 
   return (
     <Section {...getSectionTrackingProps(sectionBase)}>
@@ -272,9 +347,11 @@ export function LimitedTimeBonusSection({
       >
         <SectionHeader className="self-auto min-width-0 flex-1 medium:self-stretch medium:flex-none">
           {translateFullKey(
-            sectionBase.sectionHeaderTranslationKey,
+            hasOfferCards
+              ? "Feature.BuyRobux.Heading.ExclusiveOfferForYou"
+              : sectionBase.sectionHeaderTranslationKey,
             undefined,
-            "Limited-time avatar items",
+            hasOfferCards ? "Exclusive offer for you" : "Limited-time avatar items",
           )}
         </SectionHeader>
         {daysLeftResult.success && <ExpirationBadge daysLeft={daysLeftResult.value} />}
@@ -291,6 +368,7 @@ export function LimitedTimeBonusSection({
             totalCards={cards.length}
             redirectUrl={isRedirectSection ? redirect?.url : undefined}
             showPersonalizedRecommendationsMenu={sectionBase.showPersonalizedRecommendationsMenu}
+            daysLeft={daysLeftResult.success ? daysLeftResult.value : undefined}
             onPurchaseClick={handlePurchaseClick}
           />
         ))}

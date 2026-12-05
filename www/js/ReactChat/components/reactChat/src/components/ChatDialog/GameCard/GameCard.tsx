@@ -1,8 +1,8 @@
 import classNames from "classnames";
 import { useContext, useEffect, useRef } from "react";
-import { abbreviateNumber } from "@rbx/core-scripts/format/number";
+import { abbreviateNumber } from "@rbx/www-common/intl/number";
 import { Icon } from "@rbx/foundation-ui";
-import { Thumbnail2d, ThumbnailGameIconSize } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d, ThumbnailGameIconSize } from "@rbx/thumbnail-common";
 import { useGamePlaceDetails } from "../../../hooks/useGamePlaceDetails";
 import { useGameStats } from "../../../hooks/useGameStats";
 import useChatTranslate from "../../../hooks/useChatTranslate";

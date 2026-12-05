@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { createSystemFeedback } from "react-style-guide";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { useQuery } from "@tanstack/react-query";
 import { hybridResponseService } from "core-roblox-utilities";
 import { DeviceMeta } from "Roblox";

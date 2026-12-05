@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { TUserData } from "@rbx/authentication-common/types/userTypes";
 import AccountSelection from "./AccountSelection";
 import AddAccountRow from "./AddAccountRow";
 
-export type accountSwitcherProps = {
+export type AccountSwitcherProps = {
   users: TUserData[];
   titleText?: string;
   helpText?: string;
@@ -12,14 +12,14 @@ export type accountSwitcherProps = {
   suppressAddAccountRow?: boolean;
 };
 
-export const AccountSwitcher = ({
+export default function AccountSwitcher({
   users,
   titleText,
   helpText,
   onAccountSelection,
   handleAddAccount,
   suppressAddAccountRow = false,
-}: accountSwitcherProps): JSX.Element => {
+}: AccountSwitcherProps) {
   const [hasAnyRowBeenClicked, setHasAnyRowBeenClicked] = useState<boolean>(false);
 
   const handleAccountSwitch = (userId: number) => {
@@ -27,7 +27,7 @@ export const AccountSwitcher = ({
       setHasAnyRowBeenClicked(true);
       try {
         onAccountSelection(userId);
-      } catch (e) {
+      } catch {
         setHasAnyRowBeenClicked(false);
       }
     }
@@ -60,6 +60,4 @@ export const AccountSwitcher = ({
       </ul>
     </div>
   );
-};
-
-export default AccountSwitcher;
+}

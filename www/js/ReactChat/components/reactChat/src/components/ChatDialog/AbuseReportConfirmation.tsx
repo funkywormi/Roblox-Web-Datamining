@@ -43,7 +43,7 @@ const AbuseReportConfirmation = ({
 
   return (
     <div className="flex min-height-0 grow-1 flex-col">
-      <div className="react-chat-top-radius flex width-full shrink-0 items-center gap-small bg-surface-100 padding-x-small padding-y-small">
+      <div className="react-chat-pane-header react-chat-top-radius flex width-full shrink-0 items-center gap-small bg-surface-100 padding-x-small padding-y-small">
         <IconButton
           ariaLabel={translate("Action.Back")}
           icon="icon-regular-chevron-large-left"

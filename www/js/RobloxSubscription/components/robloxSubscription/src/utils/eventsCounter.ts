@@ -30,4 +30,13 @@ export enum Event {
   PLUS_DAYS_EASTER_EGG_CLICK = "PlusDaysEasterEggClick",
   PLUS_DAYS_EASTER_EGG_CLAIM_FAILED = "PlusDaysEasterEggClaimFailed",
   PLUS_DAYS_RESTART_PROMPT_SHOWN = "PlusDaysRestartPromptShown",
+  PLUS_DAYS_ITEM_ELIGIBILITY_FAILED = "PlusDaysItemEligibilityFailed",
+  PLUS_DAYS_ITEM_LIST_FAILED = "PlusDaysItemListFailed",
+  PLUS_DAYS_ITEM_SHOWN = "PlusDaysItemShown",
+  PLUS_DAYS_ITEM_CLAIM_CLICK = "PlusDaysItemClaimClick",
+  PLUS_DAYS_ITEM_CLAIM_REJECTED = "PlusDaysItemClaimRejected",
+  PLUS_DAYS_ITEM_CLAIM_FAILED = "PlusDaysItemClaimFailed",
+  PLUS_DAYS_ITEM_EQUIP_CLICK = "PlusDaysItemEquipClick",
+  PLUS_DAYS_PAGE_SHOWN = "PlusDaysPageShown",
+  PLUS_DAYS_PAGE_REDIRECTED = "PlusDaysPageRedirected",
 }

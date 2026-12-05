@@ -1,6 +1,7 @@
 import { useCallback, useContext, useState } from "react";
 import { HtmlTag, useTranslations } from "@rbx/www-common/i18n";
 import { getAbsoluteUrl } from "@rbx/core-scripts/util/url";
+import { UrlSearchParams } from "@rbx/core-lib/url";
 import { Icon } from "@rbx/foundation-ui";
 import { BuyRobuxPageContext } from "../contexts/BuyRobuxPageContext";
 import { getIsWebCheckoutPlatform } from "../utils/platform";
@@ -28,13 +29,19 @@ const DESKTOP_FAQ_TRANSLATION_KEYS = {
 
 export function FAQ() {
   const translate = useTranslations("Feature.BuyRobux");
-  const { deviceMeta } = useContext(BuyRobuxPageContext);
+  const { deviceMeta, paymentSession } = useContext(BuyRobuxPageContext);
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
   const showDesktopFaq = getIsWebCheckoutPlatform(deviceMeta);
 
   const faqKeys = showDesktopFaq
     ? [...FAQ_TRANSLATION_KEYS, DESKTOP_FAQ_TRANSLATION_KEYS]
     : FAQ_TRANSLATION_KEYS;
+  // The redeem page keeps this page's session only when it is passed in the URL.
+  const redeemUrl = getAbsoluteUrl(
+    paymentSession?.id
+      ? `/redeem?${UrlSearchParams.new({ paymentSessionId: paymentSession.id }).toString()}`
+      : "/redeem",
+  );
 
   const toggleItem = useCallback((id: string) => {
     setOpenIds(prev => {
@@ -81,7 +88,7 @@ export function FAQ() {
                 opening: "redeemLinkStart",
                 closing: "redeemLinkEnd",
                 render: text => (
-                  <a href={getAbsoluteUrl("/redeem")} className="text-link">
+                  <a href={redeemUrl} className="text-link">
                     {text}
                   </a>
                 ),

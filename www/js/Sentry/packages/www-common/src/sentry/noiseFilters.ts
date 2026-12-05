@@ -71,6 +71,7 @@ type NoiseEvent = {
   exception?: {
     values?: { type?: string; value?: string }[];
   };
+  request?: { headers?: Record<string, string> };
 };
 
 function breadcrumbText(event: NoiseEvent): string {
@@ -95,6 +96,20 @@ function isThirdPartyNetworkError(event: NoiseEvent): boolean {
   });
 }
 
+// Chrome (CriOS) and the Google app (GSA) on iOS inject a script that rejects with `Error("Na")`
+// on any page. WebKit reports its frames under the page URL, so denyUrls can't catch it.
+const IOS_GOOGLE_APP_PATTERN = /\b(?:CriOS|GSA)\//;
+
+function isIosGoogleInjectedError(event: NoiseEvent): boolean {
+  const values = event.exception?.values;
+  if (values == null || values.length === 0) return false;
+  const userAgent = event.request?.headers?.["User-Agent"] ?? "";
+  return (
+    IOS_GOOGLE_APP_PATTERN.test(userAgent) &&
+    values.every(v => v.type === "Error" && v.value === "Na")
+  );
+}
+
 /**
  * Checks that need the full event (not just the message or script URL).
  * Call from `beforeSend` and return null when true.
@@ -104,5 +119,5 @@ export function isNoiseEvent(event: NoiseEvent): boolean {
   if (text.length > 0 && THIRD_PARTY_NOISE_PATTERNS.some(pattern => pattern.test(text))) {
     return true;
   }
-  return isThirdPartyNetworkError(event);
+  return isThirdPartyNetworkError(event) || isIosGoogleInjectedError(event);
 }

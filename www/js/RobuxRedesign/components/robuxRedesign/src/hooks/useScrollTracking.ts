@@ -1,35 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { observeIntersection } from "@rbx/core-lib/element-visibility";
-import { document } from "@rbx/core-lib/browser";
+import { document, window } from "@rbx/core-lib/browser";
 import { ROOT_ELEMENT_ID } from "../constants";
-import { SectionBase } from "../types/buyRobuxPageData";
-
-// 50% threshold balances reliability with avoiding false positives
-// Lower than 65% because section elements can be tall (include banners)
-const INTERSECTION_THRESHOLD = 0.5;
-const DEBOUNCE_DELAY = 250; // ms
-
-// Identity attributes set by tracked DOM nodes. The intersection observer
-// reads identity from these so we never depend on DOM render order matching
-// the order of any source-data array. Any element on the page can opt in to
-// tracking by carrying one of these attributes (e.g., a Section, a button in
-// the Header).
-const SECTION_TYPE_ATTR = "data-section-type";
-const PRODUCT_ID_ATTR = "data-product-id";
-// Subscription products carry both an id and a product-type (e.g., PRODUCT_TYPE_ROBLOX_PLUS)
-const SUBSCRIPTION_PRODUCT_ID_ATTR = "data-subscription-product-id";
-const SUBSCRIPTION_PRODUCT_TYPE_ATTR = "data-subscription-product-type";
-
-// Single source of truth for which attributes mark a tracked element. The
-// observer's dispatch table and the query selector both derive from this so
-// adding a new tracked entity type is a one-line change here plus a new
-// dispatch entry.
-const TRACKING_IDENTITY_ATTRS = [
-  SECTION_TYPE_ATTR,
+import {
+  IMPRESSION_DEBOUNCE_MS,
+  IMPRESSION_INTERSECTION_THRESHOLD,
+  IMPRESSION_TRACKING_SELECTOR,
   PRODUCT_ID_ATTR,
+  SECTION_TYPE_ATTR,
   SUBSCRIPTION_PRODUCT_ID_ATTR,
-] as const;
-const TRACKING_SELECTOR = TRACKING_IDENTITY_ATTRS.map(attr => `[${attr}]`).join(", ");
+  SUBSCRIPTION_PRODUCT_TYPE_ATTR,
+} from "../constants/impressionTracking";
+import { markInlinePurchaseEventsReady } from "../modules/inlinePurchaseEvents/markInlinePurchaseEventsReady";
+import { SectionBase } from "../types/buyRobuxPageData";
+import { isNextJs } from "../utils/isNextJs";
 
 export type SeenSubscriptionProduct = {
   subscriptionProductId: string;
@@ -77,27 +61,31 @@ export function getSubscriptionProductTrackingProps(
 }
 
 /**
- * Simple debounce utility following the pattern from discovery-common
+ * Simple debounce utility following the pattern from discovery-common.
+ * The third function reports whether a callback is waiting, so a page leave can send it now.
  */
 function debounce<T extends unknown[]>(
   func: (...args: T) => void,
   timeout: number,
-): [(...args: T) => void, () => void] {
-  let timer: ReturnType<typeof setTimeout>;
+): [(...args: T) => void, () => void, () => boolean] {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   return [
     (...args: T) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
+        timer = undefined;
         func(...args);
       }, timeout);
     },
     () => {
       clearTimeout(timer);
+      timer = undefined;
     },
+    () => timer !== undefined,
   ];
 }
 
-export function useScrollTracking(): ImpressionData {
+export function useScrollTracking(onLeave?: (seen: ImpressionData) => void): ImpressionData {
   // Track seen items by their string identifier (section type / product id) so
   // we don't conflate position-in-DOM with position-in-data-array. Sets are
   // refs because we want stability across renders without re-running effects.
@@ -112,9 +100,14 @@ export function useScrollTracking(): ImpressionData {
     seenSections: [],
     seenSubscriptionProducts: [],
   });
+  // The leave listener reads the latest reporter without re-subscribing the observer.
+  const onLeaveRef = useRef(onLeave);
+  useEffect(() => {
+    onLeaveRef.current = onLeave;
+  }, [onLeave]);
 
-  const updateImpressions = useCallback(() => {
-    setImpressionData({
+  const readImpressions = useCallback(
+    (): ImpressionData => ({
       seenProducts: [...seenProductIdsRef.current],
       seenSections: [...seenSectionTypesRef.current],
       seenSubscriptionProducts: Array.from(
@@ -124,11 +117,16 @@ export function useScrollTracking(): ImpressionData {
           subscriptionProductType,
         }),
       ),
-    });
-  }, []);
+    }),
+    [],
+  );
 
-  const [debouncedUpdateImpressions, cancelUpdateImpressions] = useMemo(
-    () => debounce(updateImpressions, DEBOUNCE_DELAY),
+  const updateImpressions = useCallback(() => {
+    setImpressionData(readImpressions());
+  }, [readImpressions]);
+
+  const [debouncedUpdateImpressions, cancelUpdateImpressions, isImpressionPending] = useMemo(
+    () => debounce(updateImpressions, IMPRESSION_DEBOUNCE_MS),
     [updateImpressions],
   );
 
@@ -212,6 +210,12 @@ export function useScrollTracking(): ImpressionData {
   );
 
   useEffect(() => {
+    // Next.js already recorded whatever was on screen. Stop that script, flushing what it held,
+    // before this observer reports the same elements.
+    if (isNextJs()) {
+      markInlinePurchaseEventsReady();
+    }
+
     // Scope to the page's React root so we cover both the body sections and
     // anything the Header renders (e.g., a tagged RobuxGift button), while
     // avoiding any unrelated `data-...` usage elsewhere in the app.
@@ -220,7 +224,7 @@ export function useScrollTracking(): ImpressionData {
       return;
     }
 
-    const elements = [...root.querySelectorAll(TRACKING_SELECTOR)];
+    const elements = [...root.querySelectorAll(IMPRESSION_TRACKING_SELECTOR)];
     if (elements.length === 0) {
       return;
     }
@@ -228,16 +232,44 @@ export function useScrollTracking(): ImpressionData {
     const disconnect = observeIntersection(
       {
         elements,
-        threshold: INTERSECTION_THRESHOLD,
+        threshold: IMPRESSION_INTERSECTION_THRESHOLD,
       },
       onElementObserve,
     );
 
+    // The debounced state update is what normally reaches the sender, and that effect does not run
+    // once the page is going away. Send the waiting lists from the handler and cancel the timer so
+    // it does not send them again if the page stays open.
+    const currentWindow = window;
+    const currentDocument = document;
+    const flushPendingImpression = () => {
+      if (!currentWindow || !currentDocument || !isImpressionPending()) {
+        return;
+      }
+      cancelUpdateImpressions();
+      const seen = readImpressions();
+      const report = onLeaveRef.current;
+      if (report) {
+        report(seen);
+        return;
+      }
+      setImpressionData(seen);
+    };
+    const onVisibilityChange = () => {
+      if (currentDocument?.visibilityState === "hidden") {
+        flushPendingImpression();
+      }
+    };
+    currentDocument?.addEventListener("visibilitychange", onVisibilityChange);
+    currentWindow?.addEventListener("pagehide", flushPendingImpression);
+
     return () => {
       disconnect();
       cancelUpdateImpressions();
+      currentDocument?.removeEventListener("visibilitychange", onVisibilityChange);
+      currentWindow?.removeEventListener("pagehide", flushPendingImpression);
     };
-  }, [onElementObserve, cancelUpdateImpressions]);
+  }, [onElementObserve, cancelUpdateImpressions, isImpressionPending, readImpressions]);
 
   return impressionData;
 }

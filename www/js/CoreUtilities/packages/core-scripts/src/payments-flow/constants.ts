@@ -137,6 +137,7 @@ export enum VIEW_NAME {
   NATIVE_PURCHASE_UI_SHOWN_TIME = "NativePurchaseUiShownTime",
   EARLY_CLICK = "EarlyClick",
   BUY_ROBUX_HYDRATION = "BuyRobuxHydration",
+  PURCHASE_SPINNER = "PurchaseSpinner",
 }
 
 export enum PURCHASE_EVENT_TYPE {

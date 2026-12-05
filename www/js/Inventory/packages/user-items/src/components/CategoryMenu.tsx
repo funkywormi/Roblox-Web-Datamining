@@ -3,7 +3,8 @@ import classNames from "classnames";
 import { window } from "@rbx/core-lib/browser";
 import type { Category, Subcategory } from "../constants/types";
 import { useItemsTranslate } from "../hooks/useItemsTranslate";
-import { buildHashRoute, makeUrlFriendly, type HashRoute } from "../utils/hashRoute";
+import { categoryRoute, subcategoryRoute } from "../utils/categoryRoutes";
+import { buildHashRoute } from "../utils/hashRoute";
 
 type CategoryMenuProps = {
   categories: Category[];
@@ -13,15 +14,6 @@ type CategoryMenuProps = {
 
 export const SUBMENU_DELAY_MS = 1000;
 export const SUBMENU_HIDE_DELAY_MS = 100;
-
-export const categoryRoute = (category: Category): HashRoute => ({
-  categoryName: makeUrlFriendly(category.name),
-});
-
-export const subcategoryRoute = (category: Category, subcategory: Subcategory): HashRoute => ({
-  categoryName: makeUrlFriendly(category.name),
-  subcategoryName: makeUrlFriendly(subcategory.name),
-});
 
 export const sortByDisplayName = (categories: readonly Category[]): Category[] =>
   categories.toSorted((a, b) => {

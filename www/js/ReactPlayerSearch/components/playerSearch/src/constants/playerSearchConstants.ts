@@ -24,6 +24,8 @@ export const playerSearchConstants = {
   },
   playerSearchEventContext: "playerSearch",
   playerSearchFriendshipOriginSourceType: "PlayerSearch",
+  // Web counterpart of Lua's Search_Omnisearch_People surface
+  personalizedRecommendationsSurfaceKey: "Web_Search_Omnisearch_People",
   friendshipStatuses,
 };
 

@@ -50,7 +50,7 @@ export const isUsernameRequiredForCategory = (helpCategoryType?: string): boolea
 };
 
 /**
- * Discovery Content Quality subcategories (by `subCategory.name`) that require universe and developer IDs.
+ * Discovery Content Quality subcategories (by `subCategory.name`) that require a universe ID.
  * The video quality subcategory also requires a video ID.
  */
 const DISCOVERY_CONTENT_QUALITY_SUBCATEGORIES: readonly string[] = [
@@ -93,7 +93,6 @@ export const getFormFieldErrors = (
     helpSubCategoryType,
     assetId,
     universeId,
-    developerId,
     videoId,
     username,
   } = formData;
@@ -144,9 +143,6 @@ export const getFormFieldErrors = (
     if (!isPositiveIntegerId(universeId)) {
       errors.universeId = t("Response.InvalidUniverseID");
     }
-    if (!isPositiveIntegerId(developerId)) {
-      errors.developerId = t("Response.InvalidDeveloperID") || "Please enter a valid Developer ID.";
-    }
     if (helpSubCategoryType === VIDEO_QUALITY_SUBCATEGORY && !isPositiveIntegerId(videoId)) {
       errors.videoId = t("Response.InvalidVideoID") || "Please enter a valid Video ID.";
     }
@@ -175,11 +171,6 @@ export const toSupportTicketRequestModel = (
   ...(state[SupportTicketStateKey.AssetId] && { assetId: state[SupportTicketStateKey.AssetId] }),
   ...(state[SupportTicketStateKey.UniverseId] && {
     universeId: state[SupportTicketStateKey.UniverseId],
-  }),
-  ...(DISCOVERY_CONTENT_QUALITY_SUBCATEGORIES.includes(
-    state[SupportTicketStateKey.HelpSubCategoryType] ?? "",
-  ) && {
-    developerId: state[SupportTicketStateKey.DeveloperId],
   }),
   ...(state[SupportTicketStateKey.HelpSubCategoryType] === VIDEO_QUALITY_SUBCATEGORY && {
     videoId: state[SupportTicketStateKey.VideoId],

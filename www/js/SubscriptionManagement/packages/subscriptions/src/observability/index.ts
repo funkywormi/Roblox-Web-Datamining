@@ -19,7 +19,6 @@ export const observabilityRegistry = {
       counters: [
         { name: "ListPrivateServerSubscriptionsCalled" },
         { name: "ListPrivateServerSubscriptionsSucceeded" },
-        { name: "ListPrivateServerSubscriptionsFellBack" },
       ],
     },
   },

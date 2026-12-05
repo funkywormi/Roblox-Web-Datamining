@@ -179,7 +179,7 @@ export const VoicePrivacy = ({
   return (
     <React.Fragment>
       <React.Fragment>
-        {displayDataConsentSetting(settingsAndOptions, uiPolicy) && dataConsentToggle}
+        {displayDataConsentSetting(settingsAndOptions, uiPolicy, !!child) && dataConsentToggle}
         {!child && displayMicrophoneSetting(voiceSettings, uiPolicy) && microphoneToggle}
       </React.Fragment>
       {voiceModal}

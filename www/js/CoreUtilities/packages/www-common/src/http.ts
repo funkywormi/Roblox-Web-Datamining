@@ -52,6 +52,7 @@ export const setClientInterceptors = ({
   legacyInterceptChallenge,
   legacyRenderChallenge,
   getLegacyChallenge,
+  getInitialCsrfToken,
 }: {
   getUserId: () => UserId | null;
   getLocale: () => Locale;
@@ -62,6 +63,9 @@ export const setClientInterceptors = ({
   legacyRenderChallenge?: LegacyRenderChallenge;
   // Read on each challenge, for a service that can load after the interceptors are set.
   getLegacyChallenge?: () => LegacyChallenge | undefined;
+  // The page's CSRF token, if it has one. Without it, the first POST/PATCH/PUT/DELETE gets a 403
+  // and is sent again with the token from that response.
+  getInitialCsrfToken?: () => string | null;
 }): void => {
   let csrfToken: string | null = null;
   let hbaUnauthorizedReported = false;
@@ -74,8 +78,11 @@ export const setClientInterceptors = ({
     retryInterceptor,
     next =>
       AsyncResult.fn(async (url, options) => {
-        if (csrfToken != null && arrayIncludes(xsrfMethods, options.method)) {
-          options.headers.set(csrfTokenHeader, csrfToken);
+        if (arrayIncludes(xsrfMethods, options.method)) {
+          csrfToken ??= getInitialCsrfToken?.() ?? null;
+          if (csrfToken != null) {
+            options.headers.set(csrfTokenHeader, csrfToken);
+          }
         }
 
         const isFirstParty = Url.parse(url.href).isOk();

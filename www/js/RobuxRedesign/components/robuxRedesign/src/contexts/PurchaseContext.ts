@@ -14,7 +14,7 @@ export const BuyRobuxPageSectionType = {
 export type BuyRobuxPageSectionType =
   (typeof BuyRobuxPageSectionType)[keyof typeof BuyRobuxPageSectionType];
 
-type HandlePurchaseOptions = {
+export type HandlePurchaseOptions = {
   product: Product;
   isRedirect: boolean;
   isSubscription: boolean;

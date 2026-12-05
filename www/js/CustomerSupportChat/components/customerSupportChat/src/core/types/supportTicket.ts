@@ -11,7 +11,6 @@ export enum SupportTicketStateKey {
   HelpCategoryType = "helpCategoryType",
   HelpSubCategoryType = "helpSubCategoryType",
   UniverseId = "universeId",
-  DeveloperId = "developerId",
   VideoId = "videoId",
   Message = "message",
   IsBlockedFromSubmitting = "isBlockedFromSubmitting",
@@ -38,8 +37,7 @@ export interface CreateSupportTicketRequestModel {
   captchaToken?: string;
   helpArticleCenterId?: string;
   helpArticleLang?: string;
-  universeID?: string;
-  developerId?: string;
+  universeId?: string;
   videoId?: string;
   otpSessionToken?: string;
   optOutCommunication?: boolean;

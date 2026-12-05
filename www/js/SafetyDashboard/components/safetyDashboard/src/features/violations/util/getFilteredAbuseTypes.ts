@@ -16,16 +16,22 @@ const hiddenAbuseTypes = new Set<string>(["VIOLATION_TYPE_NONE", "VIOLATION_TYPE
 export const getVisibleAbuseTypes = (abuseTypeKeys: Appeal["abuse_type_keys"]) =>
   Object.entries(abuseTypeKeys).filter(([abuseType, _]) => !hiddenAbuseTypes.has(abuseType));
 
+/** The visible abuse types in display order, each with its translation key and display name. */
+export const getVisibleAbuseTypeNames = (
+  abuseTypeKeys: Appeal["abuse_type_keys"],
+  translate: (key: string) => string,
+) =>
+  getVisibleAbuseTypes(abuseTypeKeys)
+    .sort((a, b) => a[1].localeCompare(b[1]))
+    .map(([abuseType, translationKey]) => ({
+      abuseType,
+      translationKey,
+      name: (translationKey && translate(translationKey)) || abuseType,
+    }));
+
 const getFilteredAbuseTypes = (
   abuseTypeKeys: Appeal["abuse_type_keys"],
   translate: (key: string) => string,
-) => {
-  const visibleAbuseTypeKeys = getVisibleAbuseTypes(abuseTypeKeys);
-  return visibleAbuseTypeKeys
-    .sort((a, b) => a[1].localeCompare(b[1]))
-    .map(
-      ([abuseType, translationKey]) => (translationKey && translate(translationKey)) || abuseType,
-    );
-};
+) => getVisibleAbuseTypeNames(abuseTypeKeys, translate).map(({ name }) => name);
 
 export default getFilteredAbuseTypes;

@@ -22,6 +22,7 @@ interface Props {
   onClose: () => unknown;
   appealType: AppealType;
   contentType: string;
+  isLimited: boolean;
   enableOptOutCommunication: boolean;
   isLoading?: boolean;
 }
@@ -34,6 +35,7 @@ const AppealsModal: React.FC<Props> = ({
   onClose,
   appealType,
   contentType,
+  isLimited,
   enableOptOutCommunication,
   isLoading,
 }) => {
@@ -75,7 +77,9 @@ const AppealsModal: React.FC<Props> = ({
       break;
     case AppealType.FIXED:
       titleContents = translate("Action.AskForReview");
-      bodyContents = translate("Description.AskForReview", { contentType });
+      bodyContents = isLimited
+        ? translate("Description.AskForReviewFallback")
+        : translate("Description.AskForReview", { contentType });
       showMessageInput = false;
       showOneAppealNotice = false;
       break;

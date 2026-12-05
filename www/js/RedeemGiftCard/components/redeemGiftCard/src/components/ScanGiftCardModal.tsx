@@ -1,6 +1,6 @@
 /* eslint no-void: ["error", { "allowAsStatement": true }] */
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { Modal } from "react-style-guide";
 import { Button } from "@rbx/foundation-ui";
 import { scanGiftCard, trackCounter, trackError } from "@rbx/payments/creditCheckout";

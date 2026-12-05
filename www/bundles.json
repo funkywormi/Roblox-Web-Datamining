@@ -25,7 +25,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -81,7 +80,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -137,7 +135,57 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
+                "/my/account",
+                "/search/communities",
+                "/search/users",
+                "/communities/1",
+                "/communities/configure",
+                "/games/1818",
+                "/info/roblox-badges",
+                "/crossdevicelogin/ConfirmCode",
+                "/communities/create",
+                "/illegal-content-reporting",
+                "/game-pass/58000",
+                "/badges/176685910",
+                "/catalog/3360689775",
+                "/bundles/591",
+                "/sponsorships/list",
+                "/login/forgot-password-or-username",
+                "/help-safety",
+                "/support-center",
+                "/events/6177598281426797213",
+                "/developer-product/47545/product/45124061",
+                "/private-server/configure/527154577",
+                "/safety-dashboard"
+            ]
+        },
+        {
+            "name": "Authentication.AccountPicker",
+            "url": "https://js.rbxcdn.com/2ebce12adb596dc570eb4ce5cf6235e8087d151a01ab946dc3cc3efe0885bb8d.js",
+            "sources": [
+                "/home",
+                "/",
+                "/login",
+                "/CreateAccount",
+                "/charts",
+                "/sitemap",
+                "/gift-robux",
+                "/plus",
+                "/catalog",
+                "/support",
+                "/trades",
+                "/transactions",
+                "/request-error",
+                "/report-abuse",
+                "/discover/?Keyword=roblox",
+                "/users/friends",
+                "/users/inventory",
+                "/users/1/profile",
+                "/users/1/inventory",
+                "/users/1/favorites",
+                "/users/1/friends",
+                "/users/profile/edit",
+                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -196,7 +244,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -250,7 +297,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -313,7 +359,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -366,7 +411,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -420,7 +464,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -473,7 +516,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -560,7 +602,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -615,7 +656,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -713,7 +753,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -775,7 +814,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -831,7 +869,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -888,7 +925,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -942,7 +978,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -997,7 +1032,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1071,7 +1105,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1098,7 +1131,7 @@
         },
         {
             "name": "Feature.AccountSettings",
-            "url": "https://js.rbxcdn.com/ae9a3d479ce3cda09010eb07e09922aafd27dc7a6b4739aa6c61a7f345cb1529.js",
+            "url": "https://js.rbxcdn.com/d672d5dadcef158907af51fe4173a2162f8646e9d789531d76a92029c14eba4c.js",
             "sources": [
                 "/home",
                 "/",
@@ -1127,7 +1160,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1192,7 +1224,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1219,7 +1250,7 @@
         },
         {
             "name": "Feature.AppealsPortal",
-            "url": "https://js.rbxcdn.com/983705fc239ecb8049cd8bff85d47d419702ffa996810a2a37bf4f875c11b581.js",
+            "url": "https://js.rbxcdn.com/9785ebf1d7c3f101e5a6503301ff43c406c4166f3aa7096632eb27f3ca828caa.js",
             "sources": [
                 "/home",
                 "/charts",
@@ -1239,7 +1270,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1268,8 +1298,7 @@
             "name": "Feature.Avatar",
             "url": "https://js.rbxcdn.com/2b2fff5ededeeaafd5e6a05a0f9f8dda2f53c76efc730f8b52bbe8a804c7899e.js",
             "sources": [
-                "/users/profile/edit",
-                "/my/avatar"
+                "/users/profile/edit"
             ]
         },
         {
@@ -1309,7 +1338,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1379,7 +1407,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1433,7 +1460,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1461,7 +1487,7 @@
         },
         {
             "name": "Feature.Catalog",
-            "url": "https://js.rbxcdn.com/eb6ec487e5133a14c999ea8105a08c4dc29b311a1ce34da8b0def32c89b97314.js",
+            "url": "https://js.rbxcdn.com/a1b4cdd1f1809d543142e40b4b1875051a021bdacf0f4175c57672f648f1106f.js",
             "sources": [
                 "/home",
                 "/",
@@ -1488,7 +1514,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1515,7 +1540,7 @@
         },
         {
             "name": "Feature.Chat",
-            "url": "https://js.rbxcdn.com/ded959a3f02567c23a858b164f77d297f22a00ee847eb0a424791a67b3efbabb.js",
+            "url": "https://js.rbxcdn.com/4319665da05b326b8e0b3510eef26298efbc400ec59e501871858f95ec21516d.js",
             "sources": [
                 "/home",
                 "/charts",
@@ -1535,7 +1560,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1613,7 +1637,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1676,7 +1699,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1746,7 +1768,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1829,7 +1850,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1884,7 +1904,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1956,7 +1975,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2011,7 +2029,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2066,7 +2083,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2131,7 +2147,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2201,7 +2216,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2312,7 +2326,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2359,7 +2372,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2394,7 +2406,7 @@
         },
         {
             "name": "Feature.Item",
-            "url": "https://js.rbxcdn.com/bee092a4711a5ae90b2dccbe77d12938146882b09cae35355123ba10ee398097.js",
+            "url": "https://js.rbxcdn.com/595512fc00038b88f09885c1070eebe551755eb201c88be647aa6845cb96020b.js",
             "sources": [
                 "/home",
                 "/",
@@ -2421,7 +2433,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2483,7 +2494,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2548,7 +2558,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2589,7 +2598,7 @@
         },
         {
             "name": "Feature.NotApproved",
-            "url": "https://js.rbxcdn.com/baabbb7d2c79f245485e1896e37f8f9eff3e5671643a7f8f3d227f514955b9f2.js",
+            "url": "https://js.rbxcdn.com/52596d0dd5305e72a5b96d94cba4b482ddf8bc3a1951e8c41f3754962aa5006f.js",
             "sources": [
                 "/home",
                 "/",
@@ -2618,7 +2627,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2681,7 +2689,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2768,7 +2775,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2821,7 +2827,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2871,7 +2876,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2926,7 +2930,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2980,7 +2983,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3034,7 +3036,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3065,7 +3066,6 @@
             "url": "https://js.rbxcdn.com/23a4d7c1405e017062c61b8ee0b488a1912d095511cc8dfa82e87ce0f13c5c21.js",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -3087,7 +3087,6 @@
                 "/users/inventory",
                 "/users/1/profile",
                 "/users/profile/edit",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -3122,7 +3121,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3186,7 +3184,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3241,7 +3238,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3303,7 +3299,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3356,7 +3351,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3406,7 +3400,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3448,7 +3441,7 @@
         },
         {
             "name": "Feature.RobloxSubscription",
-            "url": "https://js.rbxcdn.com/85e86dc5002c61d8aacb9241c1f1741926336860ae1bfb13492646b90ee0b81e.js",
+            "url": "https://js.rbxcdn.com/1758d2e4261ff14925d0c4b54589c8b0a14f496a2c13c8de6015da13c18cdb8c.js",
             "sources": [
                 "/home",
                 "/",
@@ -3477,7 +3470,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3531,7 +3523,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3616,7 +3607,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3684,7 +3674,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3740,7 +3729,7 @@
         },
         {
             "name": "Feature.Subscription",
-            "url": "https://js.rbxcdn.com/258a96cccbe322f6782260919fe9946dbe8414b4f6e08e7bcf6df452d2716e00.js",
+            "url": "https://js.rbxcdn.com/3ce3165055adc5de73aaa4f90a48f13c0783f3d0fd698ef95d269fcdaa7679dd.js",
             "sources": [
                 "/games/1818"
             ]
@@ -3802,7 +3791,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3833,7 +3821,6 @@
             "sources": [
                 "/trades",
                 "/users/inventory",
-                "/my/avatar",
                 "/my/account",
                 "/badges/176685910",
                 "/catalog/3360689775",
@@ -3870,7 +3857,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3926,7 +3912,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4014,7 +3999,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4064,7 +4048,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4132,7 +4115,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4185,7 +4167,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4249,7 +4230,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4312,7 +4292,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4368,7 +4347,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4435,7 +4413,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4469,7 +4446,7 @@
         },
         {
             "name": "AccountSwitcher",
-            "url": "https://js.rbxcdn.com/0427fcb5661ff98f8426572c60264391feda138b5f728b5f82fecd91f7755f68-AccountSwitcher.js",
+            "url": "https://js.rbxcdn.com/da29d8e2b7a33b378b05db96c44f1b556abab370c3e8de0f51a5f4565e43c8ac-AccountSwitcher.js",
             "sources": [
                 "/home",
                 "/",
@@ -4494,7 +4471,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4548,7 +4524,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4583,18 +4558,10 @@
             ]
         },
         {
-            "name": "Avatar",
-            "url": "https://js.rbxcdn.com/15137104ae956e7ddba2178ee2f016890ca6132b081d8c87462a42bb090ae665-Avatar.js",
-            "sources": [
-                "/my/avatar"
-            ]
-        },
-        {
             "name": "AvatarAccoutrementRules",
             "url": "https://js.rbxcdn.com/22854f063a47132a0b95cdcbb024cf148a0e69eec0f1644dabffee8ba69aa84c-AvatarAccoutrementRules.js",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -4608,20 +4575,12 @@
             ]
         },
         {
-            "name": "AvatarUpsell",
-            "url": "https://js.rbxcdn.com/e64b368774121ee6292569b3b7cafc8447c0c3be80b8df5ee51c315f4c3ad9f4-AvatarUpsell.js",
-            "sources": [
-                "/my/avatar"
-            ]
-        },
-        {
             "name": "AXAnalyticsService",
             "url": "https://js.rbxcdn.com/e95d259d287be5d42c5cde091e0cc8914e2451073bfa9494a7a6df1af75b0cca-AxAnalyticsService.js",
             "sources": [
                 "/catalog",
                 "/trades",
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -4658,7 +4617,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4725,7 +4683,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4760,7 +4717,7 @@
         },
         {
             "name": "Challenge",
-            "url": "https://js.rbxcdn.com/eea8de1ac382f0f9c757f8a274118b3680e3ffb9abb28402b8e8d273fe15d181-Challenge.js",
+            "url": "https://js.rbxcdn.com/ef57a50320543692a2b67620111a492fb5a5757779f506c38f92e9806eb7223f-Challenge.js",
             "sources": [
                 "/home",
                 "/",
@@ -4787,7 +4744,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4876,7 +4832,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4903,7 +4858,7 @@
         },
         {
             "name": "CoreUtilities",
-            "url": "https://js.rbxcdn.com/738822f5d1d090086f7dc7eece2bf84fc18b72217b5fbb142ee7964b58a48ebe-CoreUtilities.js",
+            "url": "https://js.rbxcdn.com/dfeadcee4e667748989f1285da7f213e8587897e6c1dcca1f10b3a4cf72c9696-CoreUtilities.js",
             "sources": [
                 "/home",
                 "/",
@@ -4932,7 +4887,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5008,7 +4962,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5059,7 +5012,7 @@
         },
         {
             "name": "CustomerSupportChat",
-            "url": "https://js.rbxcdn.com/f1378f366fb9d5ddfc962a3c3c447fbb9a8bbdf84aaca5250f173edc22699d90-CustomerSupportChat.js",
+            "url": "https://js.rbxcdn.com/0e6e854a6d94bd8e2b4cc6bbf75d50296cd5d5e7fe6dc0bd059378048438d9ef-CustomerSupportChat.js",
             "sources": [
                 "/support"
             ]
@@ -5080,7 +5033,7 @@
         },
         {
             "name": "EditUserProfile",
-            "url": "https://js.rbxcdn.com/2a22f865e7a378a7c34d0fbe06595e75f2cb79ca47f255ca2f87cf7850611834-EditUserProfile.js",
+            "url": "https://js.rbxcdn.com/f35c83d908ef7524678e645fbb29992e09d5827f4280eeb342d3316f7ee8d358-EditUserProfile.js",
             "sources": [
                 "/users/profile/edit"
             ]
@@ -5114,7 +5067,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5171,7 +5123,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5228,7 +5179,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5263,7 +5213,7 @@
         },
         {
             "name": "Favorites",
-            "url": "https://js.rbxcdn.com/b4307571d67a3ae277deb4c6e13bd598014faa0a776e2682f457db2a1691f4fd-Favorites.js",
+            "url": "https://js.rbxcdn.com/fff38079d97399e393678af4c1e899cd9986320488aa8b0f854759174b6a22fe-Favorites.js",
             "sources": [
                 "/users/1/favorites"
             ]
@@ -5320,7 +5270,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5411,7 +5360,7 @@
         },
         {
             "name": "GameLaunch",
-            "url": "https://js.rbxcdn.com/31372f1c7c82f87161b3abefd72b6f023b356949eab8cd7a6c0c2c039cf586ab-GameLaunch.js",
+            "url": "https://js.rbxcdn.com/69aca8b1949194afad6723d923cc544fb5aaae9e86305bcda501d08a7e53cb54-GameLaunch.js",
             "sources": [
                 "/home",
                 "/",
@@ -5438,7 +5387,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5465,7 +5413,7 @@
         },
         {
             "name": "GameSearch",
-            "url": "https://js.rbxcdn.com/f86e7b45e99c17531e8a0d77a4cb0f16c7c092f1e0943de25323b9854497f211-GameSearch.js",
+            "url": "https://js.rbxcdn.com/7276e20e9141cb6f8ee8bc5e453e2f71a25319038874a86cae6c50c82329eb7e-GameSearch.js",
             "sources": [
                 "/discover/?Keyword=roblox"
             ]
@@ -5522,7 +5470,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5556,7 +5503,7 @@
         },
         {
             "name": "GroupDetails",
-            "url": "https://js.rbxcdn.com/8572bd95fd1c3e96b8ed7e644153460692e84098198b183a1c201a0f1e390bef-GroupDetails.js",
+            "url": "https://js.rbxcdn.com/f4f6d3a53e0831157e3265ab237eadad58e3d85f977ed09278130d172c83f298-GroupDetails.js",
             "sources": [
                 "/communities/1"
             ]
@@ -5637,7 +5584,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5699,7 +5645,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5753,7 +5698,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5810,7 +5754,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5838,7 +5781,7 @@
         },
         {
             "name": "Inventory",
-            "url": "https://js.rbxcdn.com/ced488dbefe35ca85b231c55cb5572d02953a073f22a0e8bbd94f25b95f86cfb-Inventory.js",
+            "url": "https://js.rbxcdn.com/a73b1ea7b47f67f4fd5b51df25ca573aa553c262b5c3c90762a81c13ed2145de-Inventory.js",
             "sources": [
                 "/users/inventory"
             ]
@@ -5880,7 +5823,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5918,7 +5860,6 @@
             "url": "https://js.rbxcdn.com/2f01a3c960a2d561bd165ef721af1c53f7d071ce750194fc64cfdb5533f7694e-ItemDetailsLimitedInventory.js",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -5942,7 +5883,7 @@
         },
         {
             "name": "ItemPurchase",
-            "url": "https://js.rbxcdn.com/32c31a2796c127d61c299b7b1750f870cadb28663db3941cc4cf7233d8ec5d86-ItemPurchase.js",
+            "url": "https://js.rbxcdn.com/64597706f7fbd7f9413a516caeacf8c3176a54c584ec241aba95ca267d66a7c0-ItemPurchase.js",
             "sources": [
                 "/home",
                 "/",
@@ -5969,7 +5910,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6023,7 +5963,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6053,7 +5992,6 @@
             "url": "https://js.rbxcdn.com/e2337bd9308b19d2970d5f910b8a02b2a0c8eac6f9541bae6d5803905bffc6fe-ItemResale.js",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -6103,7 +6041,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6137,7 +6074,7 @@
         },
         {
             "name": "Navigation",
-            "url": "https://js.rbxcdn.com/728d903658f804383fef8fe7e5ccf4e195d125961b974e79751cffd89fb1bbd3-Navigation.js",
+            "url": "https://js.rbxcdn.com/9c5f367a7e8b041f8a6dbfa8b8a95122199d62b1b328411fe697057307670564-Navigation.js",
             "sources": [
                 "/home",
                 "/",
@@ -6162,7 +6099,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6205,7 +6141,7 @@
         },
         {
             "name": "PaymentMethodsSetting",
-            "url": "https://js.rbxcdn.com/78f98376c6a0d5b5da231a022e445ec492f995e1f9f20cf4ce7f94c0ea64a896-PaymentMethodsSetting.js",
+            "url": "https://js.rbxcdn.com/70a26661a7c9b4f52060e634b6672ff7769509d031abf6486da438696d4f1b0b-PaymentMethodsSetting.js",
             "sources": [
                 "/my/account"
             ]
@@ -6234,7 +6170,7 @@
         },
         {
             "name": "Polyfill",
-            "url": "https://js.rbxcdn.com/fc00826f9e0f8fd2f6bfe2152fb652d4f73e1a12e1ad50ad234d2f60854a311c-Polyfill.js",
+            "url": "https://js.rbxcdn.com/b55169deb70d61d1eccbdfd52c082a8e5912c1d3df927c45394f5981c1eacf28-Polyfill.js",
             "sources": [
                 "/home",
                 "/",
@@ -6263,7 +6199,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6316,7 +6251,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6330,7 +6264,7 @@
         },
         {
             "name": "PresenceStatus",
-            "url": "https://js.rbxcdn.com/6e4d68cc26348996b80be862ab9d663a5332e3ea4136eec9a19638b72082f1f5-PresenceStatus.js",
+            "url": "https://js.rbxcdn.com/23063455ed7571cbf93d7b02638bfced44437ce411fcb977291f31938e4e47d7-PresenceStatus.js",
             "sources": [
                 "/home",
                 "/",
@@ -6357,7 +6291,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6393,7 +6326,7 @@
         },
         {
             "name": "PrivateMessage",
-            "url": "https://js.rbxcdn.com/385feac3a405d3d5e7cc8652793b982378b70c797650611783d55c9c919494b0-PrivateMessage.js",
+            "url": "https://js.rbxcdn.com/92c688ba01f365597234c530217174cf980242bbb7a7439b185988c4f98fc2c5-PrivateMessage.js",
             "sources": [
                 "/my/messages"
             ]
@@ -6414,7 +6347,7 @@
         },
         {
             "name": "ProfilePlatform",
-            "url": "https://js.rbxcdn.com/c84e0038608844b308754053b725b6bb50ef0f1ffae26b87b26abdd428bd79ec-ProfilePlatform.js",
+            "url": "https://js.rbxcdn.com/c38e636912b849d052696dbdbf6a4b64b151667292c95a91916e0ae4d5314c47-ProfilePlatform.js",
             "sources": [
                 "/users/1/profile"
             ]
@@ -6459,7 +6392,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6496,7 +6428,7 @@
         },
         {
             "name": "ReactChat",
-            "url": "https://js.rbxcdn.com/edb18e0e9db6584e6f19ac8e9aafde8d9ee449143717dbb22477e0bbea22e992-ReactChat.js",
+            "url": "https://js.rbxcdn.com/3b7c2d7fe09115cd441056950dd939ead346b5dc7b9717e0bacc230a853e21d9-ReactChat.js",
             "sources": [
                 "/home",
                 "/charts",
@@ -6516,7 +6448,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6543,7 +6474,7 @@
         },
         {
             "name": "ReactLanding",
-            "url": "https://js.rbxcdn.com/0e03ec24daa83720d1c2fe33da1a6fe236366bbdc12a5aaab06bbaf2e8b65e98-ReactLanding.js",
+            "url": "https://js.rbxcdn.com/92d764c2e4d565da168dc9d2dd9c5e73b2601b04dd69398c227e9a1b5d3106e3-ReactLanding.js",
             "sources": [
                 "/",
                 "/CreateAccount"
@@ -6558,7 +6489,7 @@
         },
         {
             "name": "ReactPlayerSearch",
-            "url": "https://js.rbxcdn.com/72e1f33075db13e92a02b91af1acc64097a0760463f3af30921dc2fe47cde952-ReactPlayerSearch.js",
+            "url": "https://js.rbxcdn.com/524cb360560308c6e0a831925dfa9162a769ceeeb65d47cfa7c5067bb3ae74cd-ReactPlayerSearch.js",
             "sources": [
                 "/search/users"
             ]
@@ -6594,7 +6525,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6622,7 +6552,7 @@
         },
         {
             "name": "ReactUtilities",
-            "url": "https://js.rbxcdn.com/350730ac37c2d24576b0ac806e102b17df06273610b1769a41eeb28eb9569276-ReactUtilities.js",
+            "url": "https://js.rbxcdn.com/9e399780dec175c3269eaad417da2d20a9bb50dc5302b422df7bb1cf7b6cdec2-ReactUtilities.js",
             "sources": [
                 "/home",
                 "/",
@@ -6651,7 +6581,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6706,7 +6635,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6737,13 +6665,12 @@
             "url": "https://js.rbxcdn.com/bf9c1abdc96925420d0a05da0fe7f7faedc84b97189208e9abfb132ee2e107b7-Recommendations.js",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910"
             ]
         },
         {
             "name": "RedeemGiftCard",
-            "url": "https://js.rbxcdn.com/e3239ebd9611598c4e69b3996940249d4f07bcf8c71cf40e820e272283627311-RedeemGiftCard.js",
+            "url": "https://js.rbxcdn.com/7ac2fb2f0282af4108028b59d9f4673126a2e0c68e96a027f3f17403d36cd646-RedeemGiftCard.js",
             "sources": [
                 "/redeem"
             ]
@@ -6777,7 +6704,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6811,14 +6737,14 @@
         },
         {
             "name": "RobloxSubscription",
-            "url": "https://js.rbxcdn.com/18337b3bb9f0a955cb637247779ce59d25492749df3f3ad60927da88bede5e2c-RobloxSubscription.js",
+            "url": "https://js.rbxcdn.com/3202a2f27e47f583b4aa41abde2c36ab1ef76bba814d9b297235cc5aab46dc3d-RobloxSubscription.js",
             "sources": [
                 "/plus"
             ]
         },
         {
             "name": "RobuxRedesign",
-            "url": "https://js.rbxcdn.com/074afa7df0fdb253a5d4a0f5f820520f1a1283c3fdd82a27df4804fab5e95a57-RobuxRedesign.js",
+            "url": "https://js.rbxcdn.com/8659a01fcaa7a68a56673d45c7c7d47f5e87f0ae918314af003dc6fd9ef8dc5c-RobuxRedesign.js",
             "sources": [
                 "/upgrades/robux"
             ]
@@ -6836,7 +6762,7 @@
         },
         {
             "name": "SafetyDashboard",
-            "url": "https://js.rbxcdn.com/215c99cae32ade609245da22be7f190e93eb19502211f518bf2cecc6f6034c66-SafetyDashboard.js",
+            "url": "https://js.rbxcdn.com/f810ad8987d1a82cdbe3f0f821f68978fee10eb401cf93d3197e229473565e93-SafetyDashboard.js",
             "sources": [
                 "/safety-dashboard"
             ]
@@ -6883,7 +6809,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6910,7 +6835,7 @@
         },
         {
             "name": "SecurityTab",
-            "url": "https://js.rbxcdn.com/dac3765a91d1ff58ead19f0fc46df13d88e2f3d8e890a12cbd2029be3bd7c291-SecurityTab.js",
+            "url": "https://js.rbxcdn.com/9cc35e15b997dc7ce70b63c278bd4e35458f2ef6d34280e42254d8c0c70518f1-SecurityTab.js",
             "sources": [
                 "/my/account"
             ]
@@ -6940,7 +6865,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6967,7 +6891,7 @@
         },
         {
             "name": "Sentry",
-            "url": "https://js.rbxcdn.com/4a852a00887fba4111ace530165b849dbf020ab8a943a976a9e919fb500eb311-Sentry.js",
+            "url": "https://js.rbxcdn.com/7d47b9a90d82163e4aefff42211dd7a0df02883c3de62513aa506f22de598b06-Sentry.js",
             "sources": [
                 "/home",
                 "/",
@@ -6994,7 +6918,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7021,7 +6944,7 @@
         },
         {
             "name": "ServerList",
-            "url": "https://js.rbxcdn.com/94a2e3d1b58962ecef767abb5a042f8c97a8a8e3d0e369b5120e5d9e50e68606-ServerList.js",
+            "url": "https://js.rbxcdn.com/58a66b9e55623d07761da928245e214304457987b468cdfc4c4853944c7b3f53-ServerList.js",
             "sources": [
                 "/games/1818"
             ]
@@ -7101,7 +7024,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7129,7 +7051,7 @@
         },
         {
             "name": "SubscriptionManagement",
-            "url": "https://js.rbxcdn.com/20c651bddc4388008945a52664605d522b6c2d1dba9dc2e1e1029769af0e9545-SubscriptionManagement.js",
+            "url": "https://js.rbxcdn.com/f5adc56da02b6a028ae1192ade0d5ae7a8b7eaac04db4e941ba3dbc1e26c018f-SubscriptionManagement.js",
             "sources": [
                 "/my/account"
             ]
@@ -7155,7 +7077,6 @@
                 "/trades",
                 "/users/inventory",
                 "/users/1/profile",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7169,7 +7090,7 @@
         },
         {
             "name": "Theme",
-            "url": "https://js.rbxcdn.com/02a9be6b143b96a40778e51bdb2c115d507a28e1ed9a82136a844577fe26d50e-Theme.js",
+            "url": "https://js.rbxcdn.com/dba157ce2c065c9e63b3196a1297ea9accb0bd203ee564088eeec92586ee0f35-Theme.js",
             "sources": [
                 "/home",
                 "/",
@@ -7198,7 +7119,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7253,7 +7173,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7284,7 +7203,6 @@
             "sources": [
                 "/catalog",
                 "/users/1/profile",
-                "/my/avatar",
                 "/catalog/3360689775",
                 "/bundles/591"
             ]
@@ -7298,7 +7216,7 @@
         },
         {
             "name": "Transactions",
-            "url": "https://js.rbxcdn.com/200071c2442164c68ec70bd285cf876080b45ddc99711548c65a2564e0af9ff4-Transactions.js",
+            "url": "https://js.rbxcdn.com/321b0d05f3bcc8831798e5b50684e05211fbb93f3382fd3fe5d14e969b94cc4a-Transactions.js",
             "sources": [
                 "/transactions",
                 "/communities/configure"
@@ -7335,7 +7253,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7390,7 +7307,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7449,7 +7365,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7476,7 +7391,7 @@
         },
         {
             "name": "UserSettings",
-            "url": "https://js.rbxcdn.com/3fe0ccb59848fde4e0d00b23c1f6dc93f28a4cd4ce3821d0362a4853e7afae53-UserSettings.js",
+            "url": "https://js.rbxcdn.com/2afe89f1f78da16d00855d1b14719fabccfecc48fa221c8a0ddd139770aed4fe-UserSettings.js",
             "sources": [
                 "/my/account"
             ]
@@ -7510,7 +7425,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7572,7 +7486,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7628,7 +7541,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7692,7 +7604,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7746,7 +7657,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7811,7 +7721,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7845,7 +7754,7 @@
         },
         {
             "name": "AccountSwitcher",
-            "url": "https://css.rbxcdn.com/8a7bdf5c84852a47d9a3bc0e3ae15c6ea42e0a039b4ca326e8de422376402001-AccountSwitcher.css",
+            "url": "https://css.rbxcdn.com/b7dbc48d36934fedf5646cf1a5a482f732cf588125129affdc55f9a7427163b8-AccountSwitcher.css",
             "sources": [
                 "/home",
                 "/",
@@ -7870,7 +7779,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7904,24 +7812,10 @@
             ]
         },
         {
-            "name": "Avatar",
-            "url": "https://css.rbxcdn.com/807a5dc6567d7dfe80de8da6a941323e57ee25a0a3b07ef84128abfd23b22202-Avatar.css",
-            "sources": [
-                "/my/avatar"
-            ]
-        },
-        {
             "name": "AvatarShopHomepageRecommendations",
             "url": "https://css.rbxcdn.com/3c59e1d5397458d7e71078c1a921f0bcac7f509cdad1fd677a5c518d1fca31d1.css",
             "sources": [
                 "/home"
-            ]
-        },
-        {
-            "name": "AvatarUpsell",
-            "url": "https://css.rbxcdn.com/612a0ac965dd71de0995f380f7bb5597e863b042bab1f367388c20b39fc378fc-AvatarUpsell.css",
-            "sources": [
-                "/my/avatar"
             ]
         },
         {
@@ -7955,7 +7849,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8023,7 +7916,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8058,7 +7950,7 @@
         },
         {
             "name": "Challenge",
-            "url": "https://css.rbxcdn.com/a352f44e24213028a9a7ed8ad5a3e59b95375069a37d44a3cbc8aa355789a43d-Challenge.css",
+            "url": "https://css.rbxcdn.com/10a7eb664692c3959041396b2fddcf98bc71f468387fe665110cd3eda1a573b0-Challenge.css",
             "sources": [
                 "/home",
                 "/",
@@ -8085,7 +7977,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8161,7 +8052,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8216,7 +8106,7 @@
         },
         {
             "name": "CustomerSupportChat",
-            "url": "https://css.rbxcdn.com/2e0f2dbdb84984ce82893fced7d7892afb007c5f86fdd90b9e7f7644742deb77-CustomerSupportChat.css",
+            "url": "https://css.rbxcdn.com/295166298e62be70dd27e0a6fc7b98867bc46a283e0edb5d254b4daeb8b02cb7-CustomerSupportChat.css",
             "sources": [
                 "/support"
             ]
@@ -8271,7 +8161,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8363,7 +8252,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8426,7 +8314,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8504,7 +8391,7 @@
         },
         {
             "name": "GameLaunch",
-            "url": "https://css.rbxcdn.com/9910d3a54874b05c4d31e62438531d2340676b6db3ace94512e20b1a7fb92849-GameLaunch.css",
+            "url": "https://css.rbxcdn.com/b15d020dfa331770bde5c2ffeafb7887e622f16d2caf4b1996f6b9a8d8bf97a9-GameLaunch.css",
             "sources": [
                 "/home",
                 "/",
@@ -8531,7 +8418,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8558,7 +8444,7 @@
         },
         {
             "name": "GameSearch",
-            "url": "https://css.rbxcdn.com/19a61cb2ec6967e8ee05d0fe225b0e7d985ae658df93ca2fa31bfd98fe22a527-GameSearch.css",
+            "url": "https://css.rbxcdn.com/6321d294f0e42051672bcdb06e1eed09f79139eb827dc68663fe61b6444915ca-GameSearch.css",
             "sources": [
                 "/discover/?Keyword=roblox"
             ]
@@ -8593,7 +8479,7 @@
         },
         {
             "name": "GroupDetails",
-            "url": "https://css.rbxcdn.com/67f75478fadff2e9ac3a9396ded54670944dc96f1dc50965ebc2f16c39e835e0-GroupDetails.css",
+            "url": "https://css.rbxcdn.com/5824e62b92bdbd70e17d03043d4cb4fa0d6decc7ec6a3d9b318b98d55dfb302c-GroupDetails.css",
             "sources": [
                 "/communities/1"
             ]
@@ -8679,7 +8565,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8732,7 +8617,6 @@
             "url": "https://css.rbxcdn.com/2058f19493637e403f9c1cb94e40535ba2d095545b1e6eabb37c1a89c702a7c6-ItemDetailsLimitedInventory.css",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -8756,7 +8640,7 @@
         },
         {
             "name": "ItemPurchase",
-            "url": "https://css.rbxcdn.com/02207c1aa948569c2b068018ba135ee26f110a3b83953f7140005c7d15ce50ec-ItemPurchase.css",
+            "url": "https://css.rbxcdn.com/542e503e308a21eb9546bf7bbef84f1c6e28f8ea86bb736c9eeeb786ce0069af-ItemPurchase.css",
             "sources": [
                 "/home",
                 "/",
@@ -8783,7 +8667,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8837,7 +8720,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8867,7 +8749,6 @@
             "url": "https://css.rbxcdn.com/f5ec4a109cba5b5d89ada32a4d88976753d0e2963970f47488a0893cf22aef60-ItemResale.css",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910",
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -8882,7 +8763,7 @@
         },
         {
             "name": "Navigation",
-            "url": "https://css.rbxcdn.com/05493ea69785f4e15931d06aeb0219448a91707ed2ddb20fba0a47109d2f93be-Navigation.css",
+            "url": "https://css.rbxcdn.com/867646fb267c8b8187a23d7c314b62a609e1e9a0aa3af9c8b1c7463567c473f4-Navigation.css",
             "sources": [
                 "/home",
                 "/",
@@ -8907,7 +8788,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9002,7 +8882,7 @@
         },
         {
             "name": "ProfilePlatform",
-            "url": "https://css.rbxcdn.com/e057aba1de8de2ff225d881406a51633ed8e3c1b45fd45cdb8aea240f1a06085-ProfilePlatform.css",
+            "url": "https://css.rbxcdn.com/af9f34c7d02470cdc1d3575b216657f37ff9375c6e1833e6035b69944c80edd5-ProfilePlatform.css",
             "sources": [
                 "/users/1/profile"
             ]
@@ -9027,7 +8907,7 @@
         },
         {
             "name": "ReactChat",
-            "url": "https://css.rbxcdn.com/435c5f9b133eb42bbef31bd575d5296c1b3cc66980d6a56fdfb1ddde7766f680-ReactChat.css",
+            "url": "https://css.rbxcdn.com/5547db7ea5f9be14092112cdbe6f82845bb63eb6528643881ccf3b31019c2b42-ReactChat.css",
             "sources": [
                 "/home",
                 "/charts",
@@ -9047,7 +8927,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9074,7 +8953,7 @@
         },
         {
             "name": "ReactLanding",
-            "url": "https://css.rbxcdn.com/75f7be96c4a2a253c0a6745c69e0ea3ef1cd1976d37082043d1ba49397b28c48-ReactLanding.css",
+            "url": "https://css.rbxcdn.com/668cd3f7c57f50d8b197e7f31dc8af3925403cb20dd06e8671435cbcb45131aa-ReactLanding.css",
             "sources": [
                 "/",
                 "/CreateAccount"
@@ -9089,7 +8968,7 @@
         },
         {
             "name": "ReactPlayerSearch",
-            "url": "https://css.rbxcdn.com/9bb23afe9a279c04771f6291463a77e1531a0c81b1382d58b064b331e4be6799-ReactPlayerSearch.css",
+            "url": "https://css.rbxcdn.com/a104cc0236c33d0a587def79489bdae8212eebd906749b25952ac139c7d6d443-ReactPlayerSearch.css",
             "sources": [
                 "/search/users"
             ]
@@ -9123,7 +9002,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9153,7 +9031,6 @@
             "url": "https://css.rbxcdn.com/d0ee7fdb572457d6ceeb30aa7b1bfb4a33d655af95dd0b5f82fc8d17aa144c5e-Recommendations.css",
             "sources": [
                 "/users/inventory",
-                "/my/avatar",
                 "/badges/176685910"
             ]
         },
@@ -9193,7 +9070,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9220,7 +9096,7 @@
         },
         {
             "name": "RobloxSubscription",
-            "url": "https://css.rbxcdn.com/8a147ddca91e581cd61ef66b05fc590166f35e4161f518cd08c9710992f418ed-RobloxSubscription.css",
+            "url": "https://css.rbxcdn.com/c019084d473a6ff0a4357fab0ebe6111f0345c2f885ab720a24fe603a8bcbe3e-RobloxSubscription.css",
             "sources": [
                 "/plus"
             ]
@@ -9254,7 +9130,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9281,7 +9156,7 @@
         },
         {
             "name": "RobuxRedesign",
-            "url": "https://css.rbxcdn.com/737ee405690e5f3de30cb7246ebc7986647678cbbf9c13507bd9da4ab46de60d-RobuxRedesign.css",
+            "url": "https://css.rbxcdn.com/259f1ca271ed5c23b5b101078cadd2fdadd7d78905ebe2f5306974e6b82513f7-RobuxRedesign.css",
             "sources": [
                 "/upgrades/robux"
             ]
@@ -9335,7 +9210,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9362,7 +9236,7 @@
         },
         {
             "name": "SecurityTab",
-            "url": "https://css.rbxcdn.com/c46f976d56b1e3d30228a3ce84af8afbfafe2a920ef1b070ea3f064a1357a761-SecurityTab.css",
+            "url": "https://css.rbxcdn.com/db82ada844ef80a054319d4d916118e036c428cd79af2f8ca64ef8d034a0ec38-SecurityTab.css",
             "sources": [
                 "/my/account"
             ]
@@ -9392,7 +9266,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9419,7 +9292,7 @@
         },
         {
             "name": "ServerList",
-            "url": "https://css.rbxcdn.com/d040e1a2b2c6ec01a0ec2a39df3c73d0fe5f0ec701e310b01997128b05df8783-ServerList.css",
+            "url": "https://css.rbxcdn.com/46a82b24130f3fc2f3a3e750310310a18fd368dba36d6c62904e121953a9c767-ServerList.css",
             "sources": [
                 "/games/1818"
             ]
@@ -9501,7 +9374,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9577,7 +9449,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9646,7 +9517,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9714,7 +9584,6 @@
                 "/users/1/friends",
                 "/users/profile/edit",
                 "/my/messages",
-                "/my/avatar",
                 "/my/account",
                 "/search/communities",
                 "/search/users",

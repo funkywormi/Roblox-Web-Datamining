@@ -85,7 +85,7 @@ const GroupInviteDialog = ({
       )}
       aria-label={translate(CREATE_CHAT_HEADER_TRANSLATION_KEY)}
     >
-      <div className="react-chat-top-radius flex width-full shrink-0 items-center justify-between gap-small bg-surface-100 padding-x-small padding-y-small">
+      <div className="react-chat-pane-header react-chat-top-radius flex width-full shrink-0 items-center justify-between gap-small bg-surface-100 padding-x-small padding-y-small">
         <span className="min-width-none text-title-medium content-emphasis text-truncate-end">
           {translate(CREATE_CHAT_HEADER_TRANSLATION_KEY)}
         </span>

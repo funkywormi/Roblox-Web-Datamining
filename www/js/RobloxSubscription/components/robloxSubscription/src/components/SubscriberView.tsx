@@ -13,12 +13,14 @@ import ActionPanel from "./ActionPanel";
 import DiscountTierProgressCard from "./DiscountTierProgressCard";
 import InteractWithPlusSection from "./InteractWithPlusSection";
 import ManageButton from "./ManageButton";
+import PlusDaysItemBanner from "./PlusDaysItemBanner";
 import PlusReferralShareCard from "./PlusReferralShareCard";
 import PlusUpgradeBanner from "./PlusUpgradeBanner";
 import SavingsDashboard from "./SavingsDashboard";
 import SubscriberStatusSummary from "./SubscriberStatusSummary";
 import SubscriptionBenefitsDisplay from "./SubscriptionBenefitsDisplay";
 import { useOwnsGiftItem } from "../hooks/useOwnsGiftItem";
+import { usePlusDaysItem } from "../hooks/usePlusDaysItem";
 import { resolveDiscountTier } from "../utils/discountTier";
 import {
   GIFT_ITEM,
@@ -116,6 +118,7 @@ const SubscriberView: FC<SubscriberViewProps> = ({
   );
   const currentDiscountPercent = discountTier.current?.discountPercent ?? 0;
   const { data: ownsGiftItem } = useOwnsGiftItem(SUBSCRIBER_GIFT_BANNER_CONFIG.enabled);
+  const plusDaysItem = usePlusDaysItem();
 
   return (
     <div className="flex flex-col items-center">
@@ -180,6 +183,15 @@ const SubscriberView: FC<SubscriberViewProps> = ({
                 periodType={robloxSubscriptionMembership.periodType}
                 trialEndTimestampMs={paidTenureStartTimestampMs}
               />
+              {plusDaysItem.assetId !== undefined && (
+                <PlusDaysItemBanner
+                  assetId={plusDaysItem.assetId}
+                  isClaimed={plusDaysItem.isClaimed}
+                  isClaiming={plusDaysItem.isClaiming}
+                  name={plusDaysItem.name}
+                  onClaim={plusDaysItem.claim}
+                />
+              )}
             </div>
           }
         </div>

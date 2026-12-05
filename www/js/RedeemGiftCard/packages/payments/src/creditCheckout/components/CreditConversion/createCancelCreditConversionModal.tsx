@@ -1,6 +1,6 @@
 import { createModal, IModalService } from "react-style-guide";
 import React from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { TRANSLATION_KEYS } from "../../constants/redeemConstants";
 
 type TCancelCreditConversionModalProps = {

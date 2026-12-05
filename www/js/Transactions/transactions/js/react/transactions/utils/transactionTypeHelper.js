@@ -62,6 +62,9 @@ function getUsedTransactionTypes(
   if (usedTransactionTypeFlags.HasAdsRevsharePayout) {
     usedTransactionTypes[TransactionType.AdsRevsharePayout] = true;
   }
+  if (usedTransactionTypeFlags.HasAdRewards) {
+    usedTransactionTypes[TransactionType.AdRewards] = true;
+  }
   if (usedTransactionTypeFlags.HasGroupAdsRevsharePayout) {
     usedTransactionTypes[TransactionType.GroupAdsRevsharePayout] = true;
   }
@@ -214,6 +217,9 @@ function generateBitwiseFlagFromUsedTypes(usedTransactionTypes) {
         case TransactionType.SubscriptionReferralPayout:
           bitwiseFlag |= TransactionTypeBitwise.SubscriptionReferralPayout;
           break;
+        case TransactionType.AdRewards:
+          bitwiseFlag |= TransactionTypeBitwise.AdRewards;
+          break;
         default:
           break;
       }
@@ -283,6 +289,8 @@ function convertBitwiseFlagToUsedTypes(bitwiseFlag) {
     (bitwiseFlag & TransactionTypeBitwise.CreatorRewardsPayout) !== 0;
   usedTransactionTypes[TransactionType.SubscriptionReferralPayout] =
     (bitwiseFlag & TransactionTypeBitwise.SubscriptionReferralPayout) !== 0;
+  usedTransactionTypes[TransactionType.AdRewards] =
+    (bitwiseFlag & TransactionTypeBitwise.AdRewards) !== 0;
 
   return usedTransactionTypes;
 }

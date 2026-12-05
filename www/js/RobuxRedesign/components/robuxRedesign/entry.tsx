@@ -66,7 +66,6 @@ ready(() => {
   const enhancedBuyRobuxPageData = getEnhancedBuyRobuxPageData({
     buyRobuxPageData,
     isSubscriber,
-    urlProductId: urlParams.product_id,
   });
 
   reportInteractive();

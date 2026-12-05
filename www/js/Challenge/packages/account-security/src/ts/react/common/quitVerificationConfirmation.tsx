@@ -1,9 +1,9 @@
 import React from "react";
 import { DialogBody } from "@rbx/foundation-ui";
-import ChallengeDialog from "./challengeDialog";
-import { ChallengeDialogHeader, HeaderButtonType } from "./challengeDialogHeader";
+import AccountSecurityDialog from "./accountSecurityDialog";
+import { AccountSecurityDialogHeader, HeaderButtonType } from "./accountSecurityDialogHeader";
 import InlineChallengeBody from "./inlineChallengeBody";
-import { FooterButtonConfig, ChallengeDialogFooter } from "./challengeDialogFooter";
+import { FooterButtonConfig, AccountSecurityDialogFooter } from "./accountSecurityDialogFooter";
 import { InlineChallengeFooter, InlineFooterButtonConfig } from "./inlineChallengeFooter";
 import InlineChallenge from "./inlineChallenge";
 
@@ -25,7 +25,7 @@ const getPageContent = (
   abandonButton: InlineFooterButtonConfig | null,
 ) => {
   const BodyElement = renderInline ? InlineChallengeBody : DialogBody;
-  const FooterElement = renderInline ? InlineChallengeFooter : ChallengeDialogFooter;
+  const FooterElement = renderInline ? InlineChallengeFooter : AccountSecurityDialogFooter;
   return (
     <React.Fragment>
       <BodyElement>
@@ -72,8 +72,8 @@ const QuitVerificationConfirmation: React.FC<Props> = ({
           )}
         </InlineChallenge>
       ) : (
-        <ChallengeDialog open={isConfirmationModalVisible} onClose={handleConfirmAbandon}>
-          <ChallengeDialogHeader
+        <AccountSecurityDialog open={isConfirmationModalVisible} onClose={handleConfirmAbandon}>
+          <AccountSecurityDialogHeader
             headerText={abandonConfirmationTitle}
             buttonType={HeaderButtonType.CLOSE}
             buttonAction={handleConfirmAbandon}
@@ -86,7 +86,7 @@ const QuitVerificationConfirmation: React.FC<Props> = ({
             continueButton,
             abandonButton,
           )}
-        </ChallengeDialog>
+        </AccountSecurityDialog>
       )}
     </React.Fragment>
   );

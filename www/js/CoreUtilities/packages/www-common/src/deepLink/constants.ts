@@ -51,6 +51,7 @@ export enum PathPart {
   PlusWebview = "plus_webview",
   AcceptGift = "accept_gift",
   Moments = "moments",
+  Campaign = "campaign",
 }
 
 export enum ItemType {

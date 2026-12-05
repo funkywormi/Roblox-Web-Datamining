@@ -19,6 +19,7 @@ export type passwordInputProps = {
   disabled: boolean;
   passwordRef: React.RefObject<HTMLInputElement>;
   translate: WithTranslationsProps["translate"];
+  onFocus?: () => void;
 };
 
 const PasswordInput = ({
@@ -31,6 +32,7 @@ const PasswordInput = ({
   disabled,
   passwordRef,
   translate,
+  onFocus,
 }: passwordInputProps): JSX.Element => {
   useSignupAuditContent(signupFormStrings.Password, translate);
 
@@ -53,7 +55,10 @@ const PasswordInput = ({
           placeholder={translate(signupFormStrings.PasswordPlaceholder)}
           value={password}
           onChange={e => handlePasswordChange(e.target.value)}
-          onFocus={sendPasswordFocusEvent}
+          onFocus={() => {
+            sendPasswordFocusEvent();
+            onFocus?.();
+          }}
           onBlur={sendPasswordOffFocusEvent}
           ref={passwordRef}
           disabled={disabled}

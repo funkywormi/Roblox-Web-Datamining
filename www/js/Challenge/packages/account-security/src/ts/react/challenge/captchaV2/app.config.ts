@@ -47,6 +47,11 @@ export const METRICS_CONSTANTS = {
     challengeCompleted: "ChallengeCompleted",
     challengeInvalidated: "ChallengeInvalidated",
     challengeAbandoned: "ChallengeAbandoned",
+    abrLoaded: "AbrLoaded",
+    abrFailed: "AbrFailed",
+    abrSucceeded: "AbrSucceeded",
+    abrAccepted: "AbrAccepted",
+    abrRejected: "AbrRejected",
   },
   sequence: {
     challengeSolveTime: "ChallengeSolveTime",

@@ -159,6 +159,9 @@ const EVENT_CONSTANTS = {
     marketingEmailConsent: "marketingEmailConsent",
     marketingEmailAutoOptIn: "marketingEmailAutoOptIn",
     signupSuccess: "signupSuccess",
+    // Signup submit button transitions and the form exit; `entered` carries `;`-joined key=value pairs.
+    signupSubmitButtonState: "signupSubmitButtonState",
+    signupFormExit: "signupFormExit",
     // How the OS passkey prompt was raised; dismissal rates differ between them.
     autoPrompt: "autoPrompt",
     deliberateRetry: "deliberateRetry",

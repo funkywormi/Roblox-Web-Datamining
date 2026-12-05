@@ -169,7 +169,9 @@ interface HeuristicCreditConversionContextProps {
 export const HeuristicCreditConversionContext: FC<
   PropsWithChildren<HeuristicCreditConversionContextProps>
 > = ({ children, systemFeedbackService, translate, onSuccess }) => {
-  const paymentSession = usePaymentSession();
+  // Use the session Buy Robux passed in the URL, else a new one. The stored session can
+  // belong to an unrelated page.
+  const paymentSession = usePaymentSession(true);
 
   // Modal state
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);

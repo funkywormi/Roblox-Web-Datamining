@@ -63,7 +63,7 @@ const PlusDaysEasterEggBanner: FC<PlusDaysEasterEggBannerProps> = ({ isClaiming,
       }
       role="button"
       tabIndex={0}
-      title={translate("Description.PlusDaysBannerTitle", undefined, "Plus Days are here")}
+      title={translate("Description.PlusDaysBannerTitle", undefined, "Plus Days is here")}
       trailing={<Icon name="icon-regular-chevron-small-right" />}
       type="Informative"
       onClick={claim}

@@ -182,6 +182,9 @@ const SupportLanding: React.FC<WithTranslationsProps> = props => {
           onPrefillDismiss={() => {
             setArticlePrefillDismissed(true);
           }}
+          // A visitor sent from an article already has an issue in mind. This follows the URL
+          // rather than the title, so the issues don't appear or disappear once it is looked up.
+          hideCommonIssues={articleId !== undefined}
           onDraftChange={draft => {
             landingDraft.current = draft;
           }}

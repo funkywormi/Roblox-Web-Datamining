@@ -1,6 +1,6 @@
 // Do not import anything here without checking if you need to update the rspack config for the theme component.
 
-import { arrayIncludes } from "@rbx/core-types";
+import { arrayIncludes } from "@rbx/core-lib";
 import * as cookie from "@rbx/core-lib/cookie";
 import type { LocalStorageRegistry } from "@rbx/core-lib/local-storage";
 import "@rbx/www-common/global";
@@ -30,7 +30,12 @@ let colorModeOverride: ColorMode | null = null;
 
 export const getColorMode = (): ColorMode => colorModeOverride ?? userColorMode;
 
-const prefersDarkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+type PrefersDarkMediaQuery = Pick<MediaQueryList, "matches" | "addListener" | "removeListener"> &
+  Partial<Pick<MediaQueryList, "addEventListener" | "removeEventListener">>;
+
+const prefersDarkMediaQuery: PrefersDarkMediaQuery = window.matchMedia(
+  "(prefers-color-scheme: dark)",
+);
 
 const setLegacyLightColorModeClasses = () => {
   const { classList } = document.body;
@@ -56,6 +61,23 @@ const colorModeEventListener = (e: MediaQueryListEvent) => {
   updateLegacyColorModeClasses(e.matches);
 };
 
+// Safari < 14: MediaQueryList is not an EventTarget.
+const listenToPrefersDark = () => {
+  if (prefersDarkMediaQuery.addEventListener) {
+    prefersDarkMediaQuery.addEventListener("change", colorModeEventListener);
+  } else {
+    prefersDarkMediaQuery.addListener(colorModeEventListener);
+  }
+};
+
+const stopListeningToPrefersDark = () => {
+  if (prefersDarkMediaQuery.removeEventListener) {
+    prefersDarkMediaQuery.removeEventListener("change", colorModeEventListener);
+  } else {
+    prefersDarkMediaQuery.removeListener(colorModeEventListener);
+  }
+};
+
 const applyColorModeClasses = (colorMode: ColorMode) => {
   const { classList } = document.body;
   classList.remove("color-mode-system", "color-mode-light", "color-mode-dark");
@@ -63,16 +85,16 @@ const applyColorModeClasses = (colorMode: ColorMode) => {
     case "system":
       classList.add("color-mode-system");
       updateLegacyColorModeClasses(prefersDarkMediaQuery.matches);
-      prefersDarkMediaQuery.addEventListener("change", colorModeEventListener);
+      listenToPrefersDark();
       break;
     case "light":
       classList.add("color-mode-light");
-      prefersDarkMediaQuery.removeEventListener("change", colorModeEventListener);
+      stopListeningToPrefersDark();
       setLegacyLightColorModeClasses();
       break;
     case "dark":
       classList.add("color-mode-dark");
-      prefersDarkMediaQuery.removeEventListener("change", colorModeEventListener);
+      stopListeningToPrefersDark();
       setLegacyDarkColorModeClasses();
       break;
   }
@@ -214,7 +236,7 @@ const updateBgImage = (bg: HTMLDivElement, path: string) => {
 
 const initializeThemeBackground = () => {
   const bg = document.createElement("div");
-  bg.setAttribute("id", "theme-background");
+  bg.setAttribute("id", "themed-background");
   let oldPath = window.location.pathname;
   updateBgImage(bg, oldPath);
   document.body.appendChild(bg);

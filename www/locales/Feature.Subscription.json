@@ -107,5 +107,8 @@
     "Label.Subscriptions.PerThreeMonths": "/3 months",
     "Label.Subscriptions.PerSixMonths": "/6 months",
     "Email.EveryNMonthsLabel": "every {monthCount} months",
-    "Email.PriceEveryNMonthsLabel": "{purchasePrice} every {monthCount} months"
+    "Email.PriceEveryNMonthsLabel": "{purchasePrice} every {monthCount} months",
+    "Label.Subscription": "Subscription",
+    "Label.Status": "Status",
+    "Label.NotSubscribed": "Not subscribed"
 }

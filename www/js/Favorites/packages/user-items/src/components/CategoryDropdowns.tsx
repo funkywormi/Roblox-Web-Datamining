@@ -2,8 +2,14 @@ import classNames from "classnames";
 import { Dropdown, Menu, MenuItem, MenuSection } from "@rbx/foundation-ui";
 import type { Category, Subcategory } from "../constants/types";
 import { useItemsTranslate } from "../hooks/useItemsTranslate";
-import { makeUrlFriendly, navigateToHashRoute } from "../utils/hashRoute";
-import { categoryRoute, sortByDisplayName, subcategoryRoute } from "./CategoryMenu";
+import {
+  categoryRoute,
+  categoryRouteName,
+  subcategoryRoute,
+  subcategoryRouteName,
+} from "../utils/categoryRoutes";
+import { navigateToHashRoute } from "../utils/hashRoute";
+import { sortByDisplayName } from "./CategoryMenu";
 
 type CategoryDropdownsProps = {
   categories: Category[];
@@ -28,9 +34,9 @@ const CategoryDropdowns = ({
         size="Medium"
         ariaLabel={translate("Heading.Category")}
         placeholder={currentCategory?.displayName ?? ""}
-        value={currentCategory ? makeUrlFriendly(currentCategory.name) : undefined}
+        value={currentCategory ? categoryRouteName(currentCategory) : undefined}
         onValueChange={value => {
-          const category = sortedCategories.find(item => makeUrlFriendly(item.name) === value);
+          const category = sortedCategories.find(item => categoryRouteName(item) === value);
           if (category) {
             navigateToHashRoute(categoryRoute(category));
           }
@@ -41,7 +47,7 @@ const CategoryDropdowns = ({
             {sortedCategories.map(category => (
               <MenuItem
                 key={category.name}
-                value={makeUrlFriendly(category.name)}
+                value={categoryRouteName(category)}
                 title={category.displayName}
               />
             ))}
@@ -58,9 +64,9 @@ const CategoryDropdowns = ({
             size="Medium"
             ariaLabel={translate("Heading.Subcategory")}
             placeholder={currentSubcategory?.displayName ?? ""}
-            value={currentSubcategory ? makeUrlFriendly(currentSubcategory.name) : undefined}
+            value={currentSubcategory ? subcategoryRouteName(currentSubcategory) : undefined}
             onValueChange={value => {
-              const subcategory = subcategories.find(item => makeUrlFriendly(item.name) === value);
+              const subcategory = subcategories.find(item => subcategoryRouteName(item) === value);
               if (subcategory) {
                 navigateToHashRoute(subcategoryRoute(currentCategory, subcategory));
               }
@@ -71,7 +77,7 @@ const CategoryDropdowns = ({
                 {subcategories.map(subcategory => (
                   <MenuItem
                     key={subcategory.name}
-                    value={makeUrlFriendly(subcategory.name)}
+                    value={subcategoryRouteName(subcategory)}
                     title={subcategory.displayName}
                   />
                 ))}

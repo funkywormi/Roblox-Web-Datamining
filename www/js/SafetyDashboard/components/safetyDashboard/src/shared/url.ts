@@ -42,6 +42,10 @@ export const USER_MODERATION_API_URL = environmentUrls.userModerationApi;
 /** Public Community Standards page explaining the rules users are expected to follow. */
 export const COMMUNITY_STANDARDS_URL = "https://about.roblox.com/community-standards";
 
+/** The Community Standards page, opened at one of its sections when given. */
+export const getCommunityStandardsUrl = (section?: string): string =>
+  section ? `${COMMUNITY_STANDARDS_URL}#${section}` : COMMUNITY_STANDARDS_URL;
+
 /** Help page article for all knowledge and disclosures related to appeals. */
 export const CONTENT_MODERATION_HELP_URL = `${helpSite}/hc/articles/360000245263`;
 

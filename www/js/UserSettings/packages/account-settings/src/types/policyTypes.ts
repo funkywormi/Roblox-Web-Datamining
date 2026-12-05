@@ -81,6 +81,7 @@ export type TSettingsUIPolicyBody = {
   notificationSettingsRedesignEnabled: boolean;
   selfServeAccountDeletionEnabled: boolean;
   selfServeDataAccessEnabled: boolean;
+  selfServeGroupSelectionEnabled: boolean;
   selfServeParentalPrivacyRequestsEnabled: boolean;
   disableAutoSettingUpdateModal: boolean;
   isAllowedExperiencesEnabled: boolean;

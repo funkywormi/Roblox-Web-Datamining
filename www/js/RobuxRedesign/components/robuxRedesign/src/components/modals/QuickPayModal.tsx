@@ -1,7 +1,6 @@
 /* eslint-disable no-void */
 import { useState, useContext, useCallback, useMemo, Fragment, useEffect } from "react";
 import { PaymentIntentResult } from "@stripe/stripe-js";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import {
   Badge,
   Button,
@@ -24,6 +23,7 @@ import { FullScreenLoading } from "@rbx/payments/components";
 import { PriceTag } from "@rbx/payments/priceTag";
 import { useFullKeyTranslations, useTranslations } from "@rbx/www-common/i18n";
 import { window } from "@rbx/core-lib/browser";
+import { useFormatNumber } from "../../hooks/useFormatNumber";
 import { isIconVariant } from "../../utils/iconVariants";
 import { BuyRobuxPageContext } from "../../contexts/BuyRobuxPageContext";
 import { ModalContext } from "../../contexts/ModalContext";
@@ -75,26 +75,30 @@ function QuickPayModal({
   const { trackQuickPayClose, trackQuickPayUseDifferentPaymentMethod } =
     useContext(TrackingContext);
 
+  const formatNumber = useFormatNumber();
   const translatePremium = useTranslations("Feature.Premium");
   const translateBuyRobux = useTranslations("Feature.BuyRobux");
   const translatePersonalizedBonus = useTranslations("Feature.PersonalizedBonus");
   const translatePayment = useTranslations("Feature.Payment");
   const { translateFullKey } = useFullKeyTranslations();
 
-  const ltbItemMetadata = useMemo(() => {
+  const ltbItem = useMemo(() => {
     if (!selectedProduct) return undefined;
     for (const section of buyRobuxPageData.sections) {
       const match = section.limitedTimeBonus?.limitedTimeBonuses.find(item =>
         item.robuxProductIds.includes(selectedProduct.productId),
       );
-      if (match) return match.displayableBonus.collectibleItemMetadata;
+      if (match) return match.displayableBonus;
     }
     return undefined;
   }, [selectedProduct, buyRobuxPageData.sections]);
+  const ltbItemMetadata = ltbItem?.collectibleItemMetadata;
 
-  const shouldShowPersonalizedBonusItems = Boolean(
-    ltbItemMetadata ?? (isBonusItem && bonusItemId) ?? collectibleBonusItemMetadata,
-  );
+  // An offer has no item to show here. Don't fall back to the personalized bonus,
+  // which belongs to a different package.
+  const shouldShowPersonalizedBonusItems =
+    !ltbItem?.offerMetadata &&
+    Boolean(ltbItemMetadata ?? (isBonusItem && bonusItemId) ?? collectibleBonusItemMetadata);
 
   const subscribeAndSaveOffer = selectedProduct
     ? subscribedRobuxProductOffers.find(offer => offer.productId === selectedProduct.productId)

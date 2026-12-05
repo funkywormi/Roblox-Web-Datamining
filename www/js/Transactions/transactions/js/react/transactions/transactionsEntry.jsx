@@ -5,6 +5,8 @@ import {
   rootElementId,
   rootElementLegacyId,
   groupTransactionsContainerId,
+  groupRevenueHash,
+  groupRevenueSummaryHash,
   groupRevenueSalesHash,
   groupConfigurePathname,
   groupRevenueCommissionsHash,
@@ -14,6 +16,7 @@ import '../../../css/transactions.scss';
 import '../../../css/tailwind.css';
 import App from './App';
 import GroupTransactionsApp from './GroupTransactionsApp';
+import createGroupRevenueSummaryMount from './groupRevenueSummaryMount';
 
 ready(() => {
   const rootElement =
@@ -37,6 +40,8 @@ ready(() => {
     }
   };
 
+  const mountGroupRevenueSummary = createGroupRevenueSummaryMount();
+
   const isGroupConfigurePage = () => {
     return window.location.pathname.toLowerCase().indexOf(groupConfigurePathname) > -1;
   };
@@ -44,6 +49,7 @@ ready(() => {
   // This runs on page load, if the user lands on #!/revenue/sales
   if (isGroupConfigurePage()) {
     retryGettingTransactionsMountNode();
+    mountGroupRevenueSummary();
 
     window.onhashchange = () => {
       if (
@@ -59,6 +65,11 @@ ready(() => {
             groupTransactionsContainer
           );
         }
+      } else if (
+        window.location.hash === groupRevenueHash ||
+        window.location.hash === groupRevenueSummaryHash
+      ) {
+        mountGroupRevenueSummary();
       }
     };
   }

@@ -512,10 +512,16 @@ export const sendAuthPageLoadEvent = (ctx: string, state?: string, origin?: stri
   });
 };
 
-export const sendAuthFormInteractionEvent = (ctx: string, field: string, state?: string): void => {
+export const sendAuthFormInteractionEvent = (
+  ctx: string,
+  field: string,
+  state?: string,
+  entered?: string,
+): void => {
   sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authFormInteraction, ctx, {
     field,
     ...(state && { state }),
+    ...(entered && { entered }),
   });
 };
 

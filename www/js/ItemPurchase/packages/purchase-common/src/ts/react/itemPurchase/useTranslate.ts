@@ -49,7 +49,9 @@ const PURCHASING_NAMESPACES: readonly Namespace[] = [
   'Feature.NotApproved',
   'IAPExperience.PurchaseError',
   // Offer expiration badge (`Label.EndsDate`); last so it does not steal other keys.
-  'Feature.Catalog'
+  'Feature.Catalog',
+  // Upsell Personalized recommendations menu (`Action.ContentPersonalization`); last for the same reason.
+  'Feature.BuyRobux'
 ].map(asNamespace);
 
 const ITEM_NAMESPACES: readonly Namespace[] = ['Feature.Item', 'CommonUI.Messages'].map(asNamespace);
@@ -86,7 +88,8 @@ export const usePurchasingTranslate = (): PurchaseTranslate =>
     useTranslations(asNamespace('Feature.RobloxSubscription')),
     useTranslations(asNamespace('Feature.NotApproved')),
     useTranslations(asNamespace('IAPExperience.PurchaseError')),
-    useTranslations(asNamespace('Feature.Catalog'))
+    useTranslations(asNamespace('Feature.Catalog')),
+    useTranslations(asNamespace('Feature.BuyRobux'))
   ]);
 
 /** `.NET`-path `translate` for `translation.config.itemResources`. Requires a provider ancestor. */

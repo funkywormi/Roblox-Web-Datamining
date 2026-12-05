@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { Tooltip } from "react-style-guide";
 import { Icon } from "@rbx/foundation-ui";
 import PriceTag from "../../../priceTag/components/PriceTag";

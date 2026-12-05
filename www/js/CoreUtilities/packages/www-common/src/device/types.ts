@@ -74,7 +74,7 @@ const aliasDeviceMetaKeys = (value: unknown): unknown => {
  */
 const deviceMetaObject = z.object({
   browser: enumFromAnyCase(Browser, "unknown"),
-  operatingSystem: enumFromAnyCase(OperatingSystem, "unknown"), // Only avaiable on NextJS app. On .net it will be `unknown`
+  operatingSystem: enumFromAnyCase(OperatingSystem, "unknown"),
   deviceType: enumFromAnyCase(DeviceType, "unknown"),
   appType: enumFromAnyCase(AppType, "unknown"), // For web and mobile web, it will be unknown
   isInApp: optionalBooleanString,

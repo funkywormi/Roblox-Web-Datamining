@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-style-guide";
-import { WithTranslationsProps } from "react-utilities";
+import type { WithTranslationsProps } from "react-utilities";
 import {
   redeemGiftCardURL,
   redeemBonusItemURL,

@@ -592,24 +592,18 @@
     flex: none;
     -ms-flex-align: center;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     padding: 12px 20px 16px;
     display: -ms-flexbox;
     display: flex
 }
 
 .support-session-mark {
-    border-radius: var(--radius-medium);
-    background: var(--color-surface-300);
-    width: 40px;
-    height: 40px;
     color: var(--color-content-emphasis);
     -ms-flex: none;
     flex: none;
-    -ms-flex-align: center;
-    align-items: center;
-    justify-items: center;
-    display: grid
+    display: -ms-flexbox;
+    display: flex
 }
 
 .support-session-title.support-session-title {
@@ -4367,13 +4361,20 @@
     justify-content: center;
     -ms-flex-align: center;
     align-items: center;
-    gap: 24px;
-    width: min(752px, 100%);
+    gap: 20px;
+    width: min(760px, 100%);
     min-height: 70vh;
     margin: 0 auto;
-    padding: 48px 16px 96px;
+    padding: 48px 20px 96px;
     display: -ms-flexbox;
     display: flex
+}
+
+@media (max-width:720px) {
+    .support-chat-landing-home {
+        padding-left: 16px;
+        padding-right: 16px
+    }
 }
 
 @media (min-width:1141px) {
@@ -4395,6 +4396,7 @@
     -ms-flex-align: center;
     align-items: center;
     gap: 16px;
+    margin-bottom: 4px;
     display: -ms-flexbox;
     display: flex
 }
@@ -4419,8 +4421,23 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    transition: opacity .2s ease-out;
     display: -ms-flexbox;
     display: flex
+}
+
+.support-chat-landing-issues.is-fading {
+    opacity: 0
+}
+
+.support-chat-landing-issues.is-fading .support-chat-landing-issue:disabled {
+    opacity: 1
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .support-chat-landing-issues {
+        transition: none
+    }
 }
 
 .support-chat-landing-issues>li {

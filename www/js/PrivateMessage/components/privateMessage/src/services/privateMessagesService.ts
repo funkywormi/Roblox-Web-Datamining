@@ -23,8 +23,24 @@ const messageUrlConfig = (url: string, noCache = false): MessageUrlConfig => ({
   withCredentials: true,
 });
 
-export const getPrivateMessagesRules = (): Promise<PrivateMessagesRules> =>
+// The API gateway rate limits guac bundles per user, and a page load sends several at once. On
+// Next.js the limit's 429 often lacks CORS headers, so it shows as a network error. The rules
+// don't block the message list, so one delayed retry costs the page nothing.
+const RULES_RETRY_DELAY_MS = 2_000;
+
+const fetchRules = (): Promise<PrivateMessagesRules> =>
   transport.getGuacBundle<PrivateMessagesRules>("private-messages-ui");
+
+export const getPrivateMessagesRules = (): Promise<PrivateMessagesRules> =>
+  fetchRules().catch((error: unknown) => {
+    const statusCode = getStatusCode(error);
+    if (statusCode !== "429" && statusCode !== "network") {
+      throw error;
+    }
+    return new Promise<void>(resolve => {
+      setTimeout(resolve, RULES_RETRY_DELAY_MS);
+    }).then(fetchRules);
+  });
 
 const inFlightMessagePages = new Map<string, Promise<MessagePage>>();
 

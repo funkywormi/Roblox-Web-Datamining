@@ -1,6 +1,6 @@
 import { createModal, IModalService, Button } from "react-style-guide";
 import React from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { TRANSLATION_KEYS, giftCardTermsURL } from "../../constants/redeemConstants";
 import { trackCounter } from "../../observability";
 import PriceTag from "../../../priceTag/components/PriceTag";

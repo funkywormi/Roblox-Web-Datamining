@@ -59,7 +59,6 @@ export const observabilityRegistry = {
         "UnsupportedPlatform",
         "UnexpectedPurchaseRedirectCall",
         "PurchaseRedirectUrlEmpty",
-        "QuickPayUpsell",
         "IosPurchaseRestartAlertShown",
         {
           name: "NativePurchaseUiShownTime",
@@ -67,6 +66,39 @@ export const observabilityRegistry = {
         },
       ],
       errors: ["ApplePayAvailabilityException"],
+    },
+    purchaseSpinner: {
+      counters: [
+        // A tap while another purchase was in progress: ignored on Next.js, and only counted on
+        // .NET, where the spinner measures but never shows or blocks.
+        { name: "PurchaseTapIgnoredWhilePending", dimensions: ["platform", "stack", "entry"] },
+        // One per purchase spinner attempt, when it ends.
+        {
+          name: "PurchaseSpinnerEnded",
+          dimensions: ["platform", "stack", "entry", "end", "duration"],
+        },
+        // The part of an attempt after the purchase left the page.
+        {
+          name: "PurchaseSpinnerHandoffWait",
+          dimensions: ["platform", "stack", "signal", "duration"],
+        },
+        // After a native store handoff cap ended an attempt: what arrived later, and how long after
+        // the cap.
+        {
+          name: "PurchaseSpinnerLateHandoffSignal",
+          dimensions: ["platform", "stack", "signal", "delay"],
+        },
+        // A step that finished after its attempt had already ended.
+        { name: "PurchaseSpinnerLateSettle", dimensions: ["platform", "stack"] },
+      ],
+    },
+    nativePurchaseHandoff: {
+      counters: [
+        // Same handoff as NativePurchaseUiShownTime (in `purchase`), timed to the first hidden page
+        // (on Android, the Play sheet opening), and whether the blur came first. No
+        // appMinorVersion, to keep the series count low.
+        { name: "NativePurchaseUiHiddenTime", dimensions: ["bucket", "afterBlur"] },
+      ],
     },
     purchaseEligibility: {
       counters: [
@@ -230,6 +262,7 @@ export const observabilityRegistry = {
       errors: [
         { name: "QuickPayStripeProcessPaymentError", dimensions: ["stripeErrorCode"] },
         "QuickPayPreparePaymentNoPaymentProfile",
+        "QuickPayPreparePaymentMissingSession",
         "QuickPayStripeException",
         "QuickPayPercentStringException",
       ],

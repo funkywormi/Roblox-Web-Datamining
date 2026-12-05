@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { TRIGGERING_CONTEXT } from "../constants/triggeringContext";
 import translationConfig from "../translation.config";

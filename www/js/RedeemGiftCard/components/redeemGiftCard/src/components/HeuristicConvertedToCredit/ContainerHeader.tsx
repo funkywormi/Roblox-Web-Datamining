@@ -1,5 +1,5 @@
 import React from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { Tooltip } from "react-style-guide";
 import { TRANSLATION_KEYS } from "@rbx/payments/creditCheckout";
 import { PriceTag } from "@rbx/payments/priceTag";

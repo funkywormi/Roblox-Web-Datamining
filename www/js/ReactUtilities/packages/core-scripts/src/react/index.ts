@@ -35,6 +35,9 @@ export {
   usePrevious,
   useWindowActiveState,
 } from "@rbx/react-utilities";
+/**
+ * @deprecated Use `useResolvedColorMode` from `@rbx/foundation-ui` instead.
+ */
 export { default as useTheme } from "./hooks/useTheme";
 export { default as useTokens } from "./hooks/useTokens";
 export { default as renderWithErrorBoundary } from "./utils/renderWithErrorBoundary";

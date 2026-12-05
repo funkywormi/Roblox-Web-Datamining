@@ -15,24 +15,24 @@ export interface SduiLoadMorePagination {
 }
 
 export interface UseSduiLoadMorePaginationOptions {
-  /** Omitting the template action opts the component out of pagination. */
+  /** Template action used by scroll pagination. */
   onLoadMore?: SduiResolvedAction;
+  /** Enables pagination state independently of the scroll action. Defaults to action presence. */
+  isEnabled?: boolean;
 }
 
 export function useSduiLoadMorePagination(
   options: UseSduiLoadMorePaginationOptions = {},
 ): SduiLoadMorePagination {
-  const { onLoadMore } = options;
+  const { onLoadMore, isEnabled = onLoadMore != null } = options;
   const { apiStore } = useSduiServices();
   const configKey = useSduiConfigKey();
   const cacheEntry = useSduiCacheSubscription(apiStore, configKey ?? "");
   const loadMoreStatus = cacheEntry?.loadMoreStatus;
-  const hasNextPage = onLoadMore != null && cacheEntry?.nextPageUrl != null;
-  const isLoadingMore = onLoadMore != null && loadMoreStatus?.status === CacheStatus.Loading;
+  const hasNextPage = isEnabled && cacheEntry?.nextPageUrl != null;
+  const isLoadingMore = isEnabled && loadMoreStatus?.status === CacheStatus.Loading;
   const loadMoreError =
-    onLoadMore != null && loadMoreStatus?.status === CacheStatus.Error
-      ? loadMoreStatus.error
-      : undefined;
+    isEnabled && loadMoreStatus?.status === CacheStatus.Error ? loadMoreStatus.error : undefined;
 
   const triggerLoadMore = useCallback(() => {
     if (onLoadMore == null || isLoadingMore || !hasNextPage) return;

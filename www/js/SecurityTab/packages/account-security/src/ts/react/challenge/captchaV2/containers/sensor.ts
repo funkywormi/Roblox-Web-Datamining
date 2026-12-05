@@ -70,6 +70,12 @@ export const loadSensor = (onLoad?: () => void): void => {
   script.type = "text/javascript";
   script.src = SENSOR_SCRIPT_URL;
   script.async = true;
+  // Pages whose CSP uses a nonce (Next.js) need it on the sensor tag, so the sensor can run its
+  // inline scripts. Same lookup as www-common's challenge interceptor.
+  const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
+  if (nonce) {
+    script.nonce = nonce;
+  }
   if (onLoad) {
     script.onload = onLoad;
   }

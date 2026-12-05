@@ -6,6 +6,7 @@ import {
   STUDIO_TRACE_ID_PARAM,
 } from "@rbx/authentication-common/utils/traceIdUtils";
 import type { SsoProvider } from "../types/ssoTypes";
+import type { SsoAttemptMetadata } from "../ssoRedirectHandoff";
 import {
   authFailureReason,
   authMethod,
@@ -32,19 +33,19 @@ export const ssoTelemetryMethods: Readonly<Record<SsoProvider, AuthMethod>> = {
   apple: authMethod.ssoApple,
 };
 
-export type SsoAttempt = {
-  provider: SsoProvider;
-  ctx: string;
-  startedAt: number;
+export type SsoLinkCandidateAttempt = SsoAttemptMetadata & {
   /** The starting page's telemetry, so the outcome carries the same flow and variant as the click. */
+  telemetry?: AuthFlowTelemetry;
+};
+
+export type SsoAttempt = SsoLinkCandidateAttempt & {
   telemetry: AuthFlowTelemetry;
 };
 
 const SSO_ATTEMPT_STARTED_EVENT = "ssoAttemptStarted";
 const SSO_ATTEMPT_SUBSCRIBER_NAMESPACE = "ssoTelemetry";
 
-// Module state is enough: the popup flow keeps this page alive, and a same-window redirect
-// leaves it, so there is nothing to resume.
+// Only the popup flow keeps the starting page and its telemetry instance alive.
 // A closed popup or failed init sends nothing back, so its attempt stays pending and is never timed.
 let pendingAttempt: SsoAttempt | undefined;
 
@@ -102,7 +103,7 @@ export const takeSsoAttempt = (): SsoAttempt | undefined => {
 };
 
 const recordSsoOutcome = (
-  attempt: SsoAttempt | undefined,
+  attempt: SsoLinkCandidateAttempt | undefined,
   outcome: "success" | "failed",
   now: () => number,
   failureReason: AuthFailureReason = authFailureReason.ssoCallback,
@@ -114,9 +115,9 @@ const recordSsoOutcome = (
     });
     const method = ssoTelemetryMethods[attempt.provider];
     if (outcome === "success") {
-      attempt.telemetry.requestSucceeded(method);
+      attempt.telemetry?.requestSucceeded(method);
     } else {
-      attempt.telemetry.requestFailed(method, failureReason);
+      attempt.telemetry?.requestFailed(method, failureReason);
     }
   }
 };
@@ -151,39 +152,53 @@ export type LinkCandidateEvent =
   | "exitConfirmed"
   | "confirmSuccess"
   | "signupCompleted"
+  | "signupFailed"
+  | "stepUpImpression"
+  | "stepUpBack"
+  | `stepUp.${"Password" | "Passkey" | "EmailOtp" | "StepUpRequired" | "EmailOtpSent" | "TwoStepVerificationRequired"}`
   | `confirmFailure.${string}`;
 
+/**
+ * Confirm settles the attempt on both choices: the backend links the picked account or creates and
+ * links a new one in the same request, so a 2xx confirm is the flow's end. `signupCompleted` and
+ * `signupFailed` remain as non-terminal instrumentation for the post-confirm session setup (the
+ * birthday upgrade and post-signup handoff), which the attempt's outcome no longer waits for.
+ */
 export const sendLinkCandidateEvent = (
-  attempt: SsoAttempt | undefined,
+  attempt: SsoLinkCandidateAttempt | undefined,
   event: LinkCandidateEvent,
   afterFailure = false,
-  deferCompletion = false,
 ): void => {
   const ctx = attempt?.ctx ?? "ssoFullTab";
   const provider = attempt?.provider ?? "unknown";
   const state = `externalIdentity.${provider}.linkCandidate.${event}`;
   try {
-    if (event === "impression") attempt?.telemetry.stepReached(authStage.awaitingChoice);
+    if (event === "impression") attempt?.telemetry?.stepReached(authStage.awaitingChoice);
     if (event === "exitConfirmed") {
       if (afterFailure) recordSsoOutcome(attempt, "failed", Date.now, authFailureReason.unknown);
-      attempt?.telemetry.flowAbandoned(authStage.awaitingChoice);
+      attempt?.telemetry?.flowAbandoned(authStage.awaitingChoice);
     }
-    if (event === "confirmSuccess" && attempt && !deferCompletion) {
+    if (event === "confirmSuccess" && attempt) {
       recordSsoOutcome(attempt, "success", Date.now);
-      attempt.telemetry.flowCompleted(ssoTelemetryMethods[attempt.provider]);
+      attempt.telemetry?.flowCompleted(ssoTelemetryMethods[attempt.provider]);
     }
-    if (event === "signupCompleted" && attempt) {
-      recordSsoOutcome(attempt, "success", Date.now);
-      attempt.telemetry.flowCompleted(ssoTelemetryMethods[attempt.provider]);
-    }
-    if (event === "impression") {
+    if (event === "impression" || event === "stepUpImpression") {
       sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authModalShown, ctx, {
-        field: "ssoLinkCandidate",
+        field: event === "impression" ? "ssoLinkCandidate" : "ssoLinkStepUp",
         state,
       });
-    } else if (event.startsWith("confirmFailure.")) {
+    } else if (
+      event === "stepUp.StepUpRequired" ||
+      event === "stepUp.EmailOtpSent" ||
+      event === "stepUp.TwoStepVerificationRequired"
+    ) {
+      sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authMsgShown, ctx, {
+        field: "ssoLinkStepUp",
+        state,
+      });
+    } else if (event === "signupFailed" || event.startsWith("confirmFailure.")) {
       sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authClientError, ctx, { state });
-    } else if (event !== "confirmSuccess" && event !== "signupCompleted") {
+    } else if (event !== "confirmSuccess") {
       sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authButtonClick, ctx, {
         btn: `ssoLinkCandidate.${event}`,
         state,

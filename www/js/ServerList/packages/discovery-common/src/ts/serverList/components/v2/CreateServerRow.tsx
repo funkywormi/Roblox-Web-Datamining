@@ -7,7 +7,7 @@ import {
   ThumbnailTypes,
   thumbnailService,
 } from "@rbx/thumbnails";
-import { Thumbnail2d } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d } from "@rbx/thumbnail-common";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { CurrentUser, ItemPurchaseUpsellService } from "@rbx/legacy-webapp-types/Roblox";
 import serverListConstants from "../../../../js/serverList/constants/serverListConstants";

@@ -1,13 +1,14 @@
 import classNames from "classnames";
 import { useContext, Fragment } from "react";
 import { Icon } from "@rbx/foundation-ui";
-import { formatNumber } from "@rbx/core-scripts/format/number";
 import { useFullKeyTranslations } from "@rbx/www-common/i18n";
+import { useFormatNumber } from "../hooks/useFormatNumber";
 import { BuyRobuxPageContext } from "../contexts/BuyRobuxPageContext";
 import type { SectionTransfers } from "../types/buyRobuxPageData";
 import { getIsNativePurchasePlatform } from "../utils/platform";
 
 const RobuxBalance = () => {
+  const formatNumber = useFormatNumber();
   const { robuxBalance } = useContext(BuyRobuxPageContext);
   if (typeof robuxBalance !== "number") {
     return null;
