@@ -1,2 +1,4 @@
 # Roblox-Web-Datamining
-i have some plan
+> [!NOTE]
+> This project is not affiliated with Roblox Corporation.
+> The creator of this repository owns nothing.
