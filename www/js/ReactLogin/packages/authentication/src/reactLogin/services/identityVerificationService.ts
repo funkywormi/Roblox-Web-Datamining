@@ -1,13 +1,17 @@
-import { localStorageService } from "@rbx/core-scripts/legacy/core-roblox-utilities";
+import { setItem } from "@rbx/core-lib/local-storage";
 import { urlConstants } from "../constants/loginConstants";
+
+declare module "@rbx/core-lib/local-storage" {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  interface LocalStorageRegistry {
+    identityVerificationLoginTicket: string;
+  }
+}
 
 export const storeIdentityVerificationLoginTicket = (
   identityVerificationLoginTicket: string,
 ): void => {
-  localStorageService.setLocalStorage(
-    "identityVerificationLoginTicket",
-    identityVerificationLoginTicket,
-  );
+  setItem("identityVerificationLoginTicket", identityVerificationLoginTicket);
 };
 
 export const startIdentityVerification = (): void => {

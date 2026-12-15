@@ -1,5 +1,6 @@
 import React from "react";
 import type { Intl } from "@rbx/core-scripts/legacy/Roblox";
+import { Link } from "@rbx/foundation-ui";
 import { translateHtml, type TranslateHtmlTag } from "@rbx/translation-utils";
 import { translatePrimitive } from "./translatePrimitive";
 
@@ -80,21 +81,16 @@ const buildWrapperFn = (spec: WrapperConfig): ((content: React.ReactNode) => Rea
     case "link": {
       const { href, openInNewWindow, rel, className } = spec;
       // eslint-disable-next-line react/display-name
-      return (content: React.ReactNode) => {
-        if (openInNewWindow) {
-          return (
-            // eslint-disable-next-line react/jsx-no-target-blank
-            <a href={href} target="_blank" rel={rel ?? "noopener noreferrer"} className={className}>
-              {content}
-            </a>
-          );
-        }
-        return (
-          <a href={href} rel={rel} className={className}>
-            {content}
-          </a>
-        );
-      };
+      return (content: React.ReactNode) => (
+        <Link
+          href={href}
+          target={openInNewWindow ? "_blank" : undefined}
+          rel={openInNewWindow ? (rel ?? "noopener noreferrer") : rel}
+          className={className}
+        >
+          {content}
+        </Link>
+      );
     }
     case "strong": {
       const { className } = spec;

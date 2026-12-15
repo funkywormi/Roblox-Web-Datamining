@@ -52,7 +52,7 @@ export const PAGE_PERFORMANCE_SAMPLE_RATES: Readonly<Record<string, number>> = {
   BundleDetail: 0.25,
   SecurityFeedback: 0.25,
   Redeem: 0.25,
-  giftCardsLanding: 0.5,
+  GiftCardsLanding: 0.5,
   PreAuthLanding_Three_Sorts: 0.5,
   Create_Community: 0.5,
   SafetySupportPage: 0.5,

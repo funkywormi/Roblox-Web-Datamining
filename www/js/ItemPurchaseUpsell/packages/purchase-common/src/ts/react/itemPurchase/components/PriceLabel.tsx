@@ -1,9 +1,13 @@
-import React from 'react';
-import { Icon } from '@rbx/foundation-ui';
-import { formatNumber } from '@rbx/core-scripts/format/number';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { purchasingNamespaces, usePurchasingTranslate, type PurchaseTranslate } from '../useTranslate';
+import React from "react";
+import { Icon } from "@rbx/foundation-ui";
+import { formatNumber } from "@rbx/core-scripts/format/number";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import {
+  purchasingNamespaces,
+  usePurchasingTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
 
 const { resources } = itemPurchaseConstants;
 
@@ -17,19 +21,19 @@ interface PriceLabelProps {
 function PriceLabel({
   translate,
   price,
-  color = '',
-  useFreeText = true
+  color = "",
+  useFreeText = true,
 }: PriceLabelProps & { translate: PurchaseTranslate }) {
   if (price === 0 && useFreeText) {
     return <span>{translate(resources.freeLabel)}</span>;
   }
   return (
     // Plain inline (not flex) so the number stays on the surrounding text's baseline.
-    <span className='text-no-wrap'>
+    <span className="text-no-wrap">
       <Icon
-        name='icon-regular-robux'
-        size='Small'
-        className={`text-align-y-center margin-right-[2px]${color === 'gray' ? ' content-muted' : ''}`}
+        name="icon-regular-robux"
+        size="Small"
+        className={`text-align-y-center margin-right-[2px]${color === "gray" ? " content-muted" : ""}`}
       />
       <span>{formatNumber(price)}</span>
     </span>

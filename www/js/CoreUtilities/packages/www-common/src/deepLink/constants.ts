@@ -52,6 +52,7 @@ export enum PathPart {
   AcceptGift = "accept_gift",
   Moments = "moments",
   Campaign = "campaign",
+  Takeover = "takeover",
 }
 
 export enum ItemType {
@@ -130,6 +131,7 @@ export const UrlPart = {
   SecurityAlert: "/security-feedback",
   SupportCenter: "/support-center",
   Plus: "/plus",
+  Spotlight: "/spotlight",
 };
 
 export const buildResolveLinkEvent = (
@@ -169,6 +171,7 @@ export const CounterEvents = {
   MomentsResolutionFailed: "DeeplinkParserMomentsResolutionFailed",
   SchoolInviteResolutionFailed: "DeeplinkParserSchoolInviteResolutionFailed",
   RobloxPlusReferralResolutionFailed: "DeeplinkParserRobloxPlusReferralResolutionFailed",
+  LandingPageResolutionFailed: "DeeplinkParserLandingPageResolutionFailed",
 };
 
 export const buildDeepLinkLaunchGameEvent = (

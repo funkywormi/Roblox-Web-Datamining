@@ -80,9 +80,9 @@ const SupportLanding: React.FC<WithTranslationsProps> = props => {
     if (!isEmployee) {
       return metadata?.isNewSupportExperienceEnabled === true;
     }
-    // Employees always pass the backend gate, so they start on the classic form and opt in: the
-    // switch this visit, then the URL, then their stored choice.
-    return (toggledChoice ?? urlChoice ?? getStoredSupportUiChoice()) === "prototype";
+    // Employees always pass the backend gate, so they start on the new experience and can opt
+    // out: the switch this visit, then the URL, then their stored choice.
+    return (toggledChoice ?? urlChoice ?? getStoredSupportUiChoice()) !== "classic";
   };
   const showNewExperience = getShowNewExperience();
   const showLandingPreview = isLandingPreview && isSignedIn;

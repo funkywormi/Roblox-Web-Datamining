@@ -13,6 +13,8 @@ import type {
   SduiErrorReporter,
   SduiPageContext,
 } from "../types";
+import { pickParamsInSchema } from "../utils/pickParamsInSchema";
+import { ITEM_IMPRESSIONS_PARAMETER_NAMES } from "./itemEventSchemaParams";
 
 type EventParamValue =
   | number
@@ -38,9 +40,30 @@ const ITEM_METADATA_IGNORE_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * `ItemImpressionsEvent` stores the curated sort's campaign as one string.
+ * A per-item column would be named `campaignId_arr`, which the event does not have.
+ */
+const CAMPAIGN_ID_KEY = "campaignId";
+
+/**
+ * One campaign id when every impressed item that has one agrees. An empty slot
+ * means that item has no campaign. Differing ids cannot fit the single field,
+ * so the value is left unset.
+ */
+function sharedCampaignId(values: readonly string[]): string | undefined {
+  const present = values.filter(value => value !== "");
+  if (present.length === 0) {
+    return undefined;
+  }
+  const [first] = present;
+  return present.every(value => value === first) ? first : undefined;
+}
+
+/**
  * Aggregates item-level analytics metadata into comma-separated `{key}_arr`
  * fields aligned with `impressedItems` (Lua `buildItemMetadataFields` parity).
  * Items missing a key present on another impressed item receive an empty slot.
+ * `campaignId` is the exception: it is emitted as one string, not an array.
  */
 function buildItemMetadataFields(
   impressedItems: readonly ItemAnalyticsData[],
@@ -66,6 +89,13 @@ function buildItemMetadataFields(
 
   const result: Record<string, string> = {};
   for (const [key, values] of columns) {
+    if (key === CAMPAIGN_ID_KEY) {
+      const campaignId = sharedCampaignId(values);
+      if (campaignId !== undefined) {
+        result[CAMPAIGN_ID_KEY] = campaignId;
+      }
+      continue;
+    }
     result[`${key}_arr`] = values.join(",");
   }
   return result;
@@ -207,8 +237,14 @@ export function reportImpressionAnalytics(options: ReportImpressionAnalyticsOpti
   };
 
   const eventName = eventNameOverride ?? EventNames.ItemImpressions;
+  // Only the default `itemImpressions` event has the schema in `ITEM_IMPRESSIONS_PARAMETER_NAMES`.
+  // An override name is a different event with its own schema, so it keeps every field.
   analyticsReporter.logEvent(
     { name: eventName, type: eventName, context },
-    parseEventParams(params),
+    parseEventParams(
+      eventNameOverride === undefined
+        ? pickParamsInSchema(params, ITEM_IMPRESSIONS_PARAMETER_NAMES)
+        : params,
+    ),
   );
 }

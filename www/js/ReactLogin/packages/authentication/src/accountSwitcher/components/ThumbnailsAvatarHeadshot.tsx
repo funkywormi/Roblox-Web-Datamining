@@ -1,4 +1,3 @@
-import React from "react";
 import { Thumbnail2d, ThumbnailTypes, ThumbnailAvatarHeadshotSize } from "@rbx/thumbnails";
 import type { AccountSwitcherAvatarHeadshotProps } from "./AccountSwitcherAvatar";
 
@@ -7,7 +6,7 @@ export const ThumbnailsAvatarHeadshot = ({
   userId,
   altName,
   containerClass,
-}: AccountSwitcherAvatarHeadshotProps): JSX.Element => (
+}: AccountSwitcherAvatarHeadshotProps) => (
   <Thumbnail2d
     containerClass={containerClass}
     type={ThumbnailTypes.avatarHeadshot}

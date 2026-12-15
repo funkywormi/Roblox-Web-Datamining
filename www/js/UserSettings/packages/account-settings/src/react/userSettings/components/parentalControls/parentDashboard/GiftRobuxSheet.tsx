@@ -217,7 +217,7 @@ const GiftRobuxSheet = ({ child }: GiftRobuxSheetProps): React.JSX.Element => {
 
   return (
     <React.Fragment>
-      <Button variant="Standard" size="Medium" className="shrink-0" onClick={handleOpen}>
+      <Button variant="Standard" size="Small" className="shrink-0" onClick={handleOpen}>
         {translate(giftRobux.addRobuxAction)}
       </Button>
       <SheetRoot open={isOpen} onOpenChange={handleOpenChange}>

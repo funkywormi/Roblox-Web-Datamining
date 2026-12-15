@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Grid, Typography, IconButton, Menu, MoreHorizIcon, MenuItem } from "@rbx/ui";
-import { CurrentUser, EnvironmentUrls } from "@rbx/core-scripts/legacy/Roblox";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import { userId } from "@rbx/core-scripts/meta/user";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import { TDeveloperProductDetails } from "../../common/types/types";
 import constants from "../../common/constants/constants";
 import { FeatureDeveloperProducts } from "../../common/constants/translationConstants";
-import guacService from "../../common/services/guacService";
 
 type DeveloperProductTitleProps = {
   developerProductDetailsData: TDeveloperProductDetails;
@@ -16,8 +15,6 @@ const DeveloperProductTitle = ({
   developerProductDetailsData,
   translate,
 }: DeveloperProductTitleProps): JSX.Element => {
-  const currentUrl = EnvironmentUrls.domain + window.location.pathname;
-
   const [menuOpen, setMenuOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -25,37 +22,11 @@ const DeveloperProductTitle = ({
     setMenuOpen((oldState: boolean) => !oldState);
   };
 
-  const abuseReportLink = constants.url.reportAbuse(
-    developerProductDetailsData.TargetId.toString(),
-    encodeURIComponent(currentUrl),
+  const abuseReportUrl = constants.url.reportAbuseRevamp(
+    developerProductDetailsData.ProductId.toString(),
+    userId()?.toString() ?? "",
+    "developerproduct",
   );
-  const [abuseReportUrl, setAbuseReportUrl] = useState<string>(abuseReportLink.url);
-
-  useEffect(() => {
-    const getAbuseReportLink = async () => {
-      const config = await guacService.loadGuacConfigNonThrowing();
-      if (config.EnableDevProducts) {
-        return constants.url.reportAbuseRevamp(
-          developerProductDetailsData.ProductId.toString(),
-          CurrentUser!.userId,
-          "developerproduct",
-        );
-      }
-      return abuseReportLink.url;
-    };
-
-    getAbuseReportLink()
-      .then(url => {
-        setAbuseReportUrl(url);
-      })
-      .catch(() => {
-        setAbuseReportUrl(abuseReportLink.url);
-      });
-  }, [
-    abuseReportLink.url,
-    developerProductDetailsData.ProductId,
-    developerProductDetailsData.TargetId,
-  ]);
 
   return (
     <Grid className="product-title-container">

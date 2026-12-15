@@ -1,3 +1,4 @@
+import type { Capability } from "@rbx/service-contracts-proto/roblox/apppageplatform/shared/v1beta1/capability_pb.js";
 import { document as browserDocument, window as browserWindow } from "@rbx/core-lib/browser";
 import {
   createSduiLoadTimerRegistry,
@@ -10,6 +11,7 @@ import { loadAppPolicy } from "../binding/stores/contentStores/loadAppPolicy";
 import { POLICY_CONTENT_TYPE, PolicyStore } from "../binding/stores/contentStores/PolicyStore";
 import { RESPONSIVE_CONTENT_TYPE } from "../binding/stores/contentStores/ResponsiveStore";
 import type { SduiActionHandlerRegistry } from "../registry/SduiActionHandlerRegistry";
+import type { SduiClientHintHandlerRegistry } from "../registry/SduiClientHintHandlerRegistry";
 import type { SduiComponentRegistry } from "../registry/SduiComponentRegistry";
 import type { SduiImpressionHandlerRegistry } from "../registry/SduiImpressionHandlerRegistry";
 import { createSduiPoolRegistry, type SduiPoolRegistry } from "../registry/SduiPoolRegistry";
@@ -61,6 +63,11 @@ export interface CreateSduiServicesOptions {
   actionHandlerRegistry: SduiActionHandlerRegistry;
   telemetryHandlerNameRegistry: SduiTelemetryHandlerNameRegistry;
   impressionHandlerRegistry: SduiImpressionHandlerRegistry;
+  /**
+   * Handlers for template `clientHints`, run in the browser after each response is applied.
+   * When omitted, hints are ignored.
+   */
+  clientHintHandlerRegistry?: SduiClientHintHandlerRegistry;
   analyticsReporter: SduiAnalyticsReporter;
   errorReporter: SduiErrorReporter;
   /**
@@ -79,6 +86,11 @@ export interface CreateSduiServicesOptions {
 
   /** Locale-aware translate function. */
   translate?: TranslateFunction;
+  /**
+   * Client capabilities advertised by this surface, exposed to template
+   * conditions under `capability.<CAPABILITY_*>`.
+   */
+  enabledCapabilities?: readonly Capability[];
   /**
    * BCP-47 locale for number formatters, such as `en-US`.
    * Defaults to the account language on the document.
@@ -170,6 +182,7 @@ export function createSduiServicesWithStores(
     analyticsReporter,
     loadTimerRegistry,
     pageContext,
+    clientHintHandlerRegistry: options.clientHintHandlerRegistry,
   });
 
   return {
@@ -209,7 +222,10 @@ export function createSduiServicesWithStores(
  * serialized for client transfer via `dataBinder.getStores()`.
  */
 export function createSduiServices(options: CreateSduiServicesOptions): SduiServices {
-  return createSduiServicesWithStores(createHydrationStores(options.translate), options);
+  return createSduiServicesWithStores(
+    createHydrationStores(options.translate, options.enabledCapabilities),
+    options,
+  );
 }
 
 // ─── Page-scoped Service Registry (CSR only) ───

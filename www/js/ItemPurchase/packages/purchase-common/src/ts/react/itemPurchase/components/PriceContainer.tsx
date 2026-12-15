@@ -1,12 +1,12 @@
-import React from 'react';
-import { isAuthenticated, isPremiumUser } from '../../utils/currentUser';
-import loadItemDetails from '../factories/loadItemDetails';
-import itemDetailsService from '../services/itemDetailsService';
-import itemDetailData from '../util/itemDetailData';
-import BuyItem from './BuyItem';
-import PriceContainerText from './PriceContainerText';
-import Timer from './Timer';
-import OwnedItemButton from './OwnedItemButton';
+import React from "react";
+import { isAuthenticated, isPremiumUser } from "../../utils/currentUser";
+import loadItemDetails from "../factories/loadItemDetails";
+import itemDetailsService from "../services/itemDetailsService";
+import itemDetailData from "../util/itemDetailData";
+import BuyItem from "./BuyItem";
+import PriceContainerText from "./PriceContainerText";
+import Timer from "./Timer";
+import OwnedItemButton from "./OwnedItemButton";
 
 const { getCurrentitemDetail } = itemDetailData;
 
@@ -15,12 +15,14 @@ const { getCurrentitemDetail } = itemDetailData;
 // container threads no `translate` — matching the legacy HOC, where each child re-sourced its own
 // namespaces regardless of any injected value.
 function PriceContainer() {
-  const { itemDetailItemId, itemDetailItemType } =
-    getCurrentitemDetail() ?? { itemDetailItemId: 0, itemDetailItemType: null };
+  const { itemDetailItemId, itemDetailItemType } = getCurrentitemDetail() ?? {
+    itemDetailItemId: 0,
+    itemDetailItemType: null,
+  };
   const { itemDetail } = loadItemDetails(
     itemDetailsService.getItemDetails,
     itemDetailItemId,
-    itemDetailItemType ?? ''
+    itemDetailItemType ?? "",
   );
 
   const renderPurchaseButton = () => {
@@ -29,17 +31,17 @@ function PriceContainer() {
       (!itemDetail.isLimited || itemDetail.unitsAvailableForConsumption > 0)
     ) {
       return (
-        <div className='action-button'>
+        <div className="action-button">
           <OwnedItemButton
             {...{
-              assetType: itemDetail.assetType
+              assetType: itemDetail.assetType,
             }}
           />
         </div>
       );
     }
     return (
-      <div className='action-button'>
+      <div className="action-button">
         <BuyItem
           {...{
             productId: itemDetail.productId,
@@ -60,7 +62,7 @@ function PriceContainer() {
             isLimited: itemDetail.isLimited,
             resellerAvailable: itemDetail.resellerAvailable,
             firstReseller: itemDetail.firstReseller,
-            isMarketPlaceEnabled: itemDetail.isMarketPlaceEnabled
+            isMarketPlaceEnabled: itemDetail.isMarketPlaceEnabled,
           }}
         />
         {itemDetail.offSaleDeadline !== null && (
@@ -88,7 +90,7 @@ function PriceContainer() {
           resellerAvailable: itemDetail.resellerAvailable,
           priceStatus: itemDetail.priceStatus,
           offSaleDeadline: itemDetail.offSaleDeadline,
-          isMarketPlaceEnabled: itemDetail.isMarketPlaceEnabled
+          isMarketPlaceEnabled: itemDetail.isMarketPlaceEnabled,
         }}
       />
       {!itemDetail.loadFailure && renderPurchaseButton()}

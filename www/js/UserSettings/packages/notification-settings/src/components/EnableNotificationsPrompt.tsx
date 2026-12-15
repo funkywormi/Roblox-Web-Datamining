@@ -1,5 +1,5 @@
 import { JSX, useEffect, useState } from "react";
-import { Button, Icon } from "@rbx/foundation-ui";
+import { Banner, Button, Icon } from "@rbx/foundation-ui";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
 import { isPushEnabled } from "../services/notificationService";
@@ -40,34 +40,32 @@ export const EnableNotificationsPrompt = (): JSX.Element | null => {
 
   if (!showPrompt) return null;
 
+  const hybrid = (window as { Roblox?: { Hybrid?: Roblox["Hybrid"] } }).Roblox?.Hybrid;
+
   const handleEnable = () => {
-    const hybrid = (window as { Roblox?: { Hybrid?: Roblox["Hybrid"] } }).Roblox?.Hybrid;
     if (hybrid?.Push?.pushPermissionTrigger) {
       hybrid.Push.pushPermissionTrigger("enableAuthorizationForUser");
       setShowPrompt(false);
     }
   };
 
-  const hybrid = (window as { Roblox?: { Hybrid?: Roblox["Hybrid"] } }).Roblox?.Hybrid;
-
   return (
-    <div className="margin-top-medium margin-bottom-small padding-medium radius-small bg-surface-100 flex flex-col gap-medium">
-      <div className="flex flex-row items-center gap-small">
-        <Icon name="icon-regular-bell" size="Small" />
-        <p className="content-emphasis text-title-medium">
-          {translate(translationConstants.notificationsDisabledLabel)}
-        </p>
-      </div>
-      <p className="content-default text-body-medium">
-        {translate(translationConstants.notificationsDisabledDescription)}
-      </p>
-
-      {hybrid?.Push?.pushPermissionTrigger && (
-        <Button variant="Standard" size="Medium" onClick={handleEnable}>
-          {translate(translationConstants.actionEnable)}
-        </Button>
-      )}
-    </div>
+    <Banner
+      className="margin-top-medium margin-bottom-small [&_div]:max-width-full"
+      type="Informative"
+      density="Default"
+      title={translate(translationConstants.turnOnPushNotificationsHeading)}
+      description={translate(translationConstants.pushUpsellDescription)}
+      leading={<Icon name="icon-regular-bell" size="Large" />}
+      actions={
+        // Only the app webview exposes the push permission bridge; a mobile browser can't act on it.
+        hybrid?.Push?.pushPermissionTrigger ? (
+          <Button variant="SoftEmphasis" size="Small" onClick={handleEnable}>
+            {translate(translationConstants.actionTurnOn)}
+          </Button>
+        ) : undefined
+      }
+    />
   );
 };
 

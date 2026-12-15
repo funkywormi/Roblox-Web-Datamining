@@ -17,26 +17,11 @@ export const OdpParentInsights = (): JSX.Element | null => {
 
   return (
     <React.Fragment>
-      {showScreentime && (
-        <React.Fragment>
-          <div className="rbx-divider" />
-          <OdpScreentimeInsights />
-        </React.Fragment>
-      )}
+      {showScreentime && <OdpScreentimeInsights />}
 
-      {showTopFriends && (
-        <React.Fragment>
-          <div className="rbx-divider" />
-          <OdpTopFriendsInsights />
-        </React.Fragment>
-      )}
+      {showTopFriends && <OdpTopFriendsInsights />}
 
-      {showTopGames && (
-        <React.Fragment>
-          <div className="rbx-divider" />
-          <OdpTopGamesInsights />
-        </React.Fragment>
-      )}
+      {showTopGames && <OdpTopGamesInsights />}
     </React.Fragment>
   );
 };

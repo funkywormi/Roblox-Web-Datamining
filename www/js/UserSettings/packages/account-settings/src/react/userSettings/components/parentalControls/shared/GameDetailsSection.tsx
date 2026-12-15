@@ -127,13 +127,6 @@ export const GameDetailsSection = ({
 
   const gameDetailsUrl = game.rootPlaceId ? getGameDetailsPagePath(game.rootPlaceId) : undefined;
 
-  const onViewMore = () => {
-    if (gameDetailsUrl) {
-      onViewMoreClick?.();
-      window.location.href = gameDetailsUrl;
-    }
-  };
-
   const onToggleBlock = () => {
     if (game.isBlocked) {
       confirmUnblockModalService.open();
@@ -202,8 +195,14 @@ export const GameDetailsSection = ({
 
             {/* On medium+ screens, render action buttons right of the header */}
             <div className="hidden medium:flex gap-medium flex-shrink-none">
-              {game.rootPlaceId && (
-                <Button variant="Standard" size="Medium" onClick={onViewMore}>
+              {gameDetailsUrl && (
+                <Button
+                  variant="Standard"
+                  size="Medium"
+                  as="a"
+                  href={gameDetailsUrl}
+                  onClick={() => onViewMoreClick?.()}
+                >
                   {translate(topGames.viewMore)}
                 </Button>
               )}
@@ -246,8 +245,15 @@ export const GameDetailsSection = ({
 
           {/* On small screens, render action buttons at the bottom */}
           <div className="flex gap-medium medium:hidden">
-            {game.rootPlaceId && (
-              <Button variant="Emphasis" size="Medium" className="width-full" onClick={onViewMore}>
+            {gameDetailsUrl && (
+              <Button
+                variant="Emphasis"
+                size="Medium"
+                className="width-full"
+                as="a"
+                href={gameDetailsUrl}
+                onClick={() => onViewMoreClick?.()}
+              >
                 {translate(topGames.viewMore)}
               </Button>
             )}

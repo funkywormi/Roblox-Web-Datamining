@@ -1,4 +1,4 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise, httpService } from "core-utilities";
 import urlConstants from "../constants/urlConstants";
 import FriendsExperimentationType from "../enums/FriendsExperimentationType";
 import FriendsExperimentationValues from "../interfaces/FriendsExperimentationValues";

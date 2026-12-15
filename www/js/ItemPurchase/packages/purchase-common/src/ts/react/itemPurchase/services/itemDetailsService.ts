@@ -1,13 +1,13 @@
-import * as httpService from '@rbx/core-scripts/http';
-import urlConstants from '../constants/urlConstants';
+import * as httpService from "@rbx/core-scripts/http";
+import urlConstants from "../constants/urlConstants";
 import type {
   CatalogItemDetails,
   CollectibleItemDetails,
   EconomyMetadata,
   ItemDetailsBatchResponse,
-  PurchasableDetail
-} from '../types/itemDetails';
-import type { UserCurrencyResponse } from '../types/purchase';
+  PurchasableDetail,
+} from "../types/itemDetails";
+import type { UserCurrencyResponse } from "../types/purchase";
 
 const {
   getItemDetailsUrl,
@@ -16,7 +16,7 @@ const {
   getMetaDataUrl,
   getCollectibleItemDetailsUrl,
   getCurrentUserBalance,
-  getSubscriptionsMetadataUrl
+  getSubscriptionsMetadataUrl,
 } = urlConstants;
 
 export default {
@@ -24,7 +24,7 @@ export default {
     const urlConfig = {
       url: getItemDetailsUrl(itemId, itemType),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.get<CatalogItemDetails>(urlConfig);
   },
@@ -32,10 +32,10 @@ export default {
     const urlConfig = {
       url: postItemDetailsUrl(),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     const params = {
-      items
+      items,
     };
     return httpService.post<ItemDetailsBatchResponse>(urlConfig, params);
   },
@@ -43,7 +43,7 @@ export default {
     const urlConfig = {
       url: getPurchaseableDetailUrl(productId),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.get<PurchasableDetail>(urlConfig);
   },
@@ -51,7 +51,7 @@ export default {
     const urlConfig = {
       url: getMetaDataUrl(),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.get<EconomyMetadata>(urlConfig);
   },
@@ -59,10 +59,10 @@ export default {
     const urlConfig = {
       url: getCollectibleItemDetailsUrl(),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     const requestBody = {
-      itemIds: [collectibleItemId]
+      itemIds: [collectibleItemId],
     };
     const result = await httpService.post<CollectibleItemDetails[]>(urlConfig, requestBody);
     return result.data?.[0] || null;
@@ -71,10 +71,10 @@ export default {
     const urlConfig = {
       url: getCollectibleItemDetailsUrl(),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     const requestBody = {
-      itemIds: collectibleItemIds
+      itemIds: collectibleItemIds,
     };
     const result = await httpService.post<CollectibleItemDetails[]>(urlConfig, requestBody);
     return result.data ?? [];
@@ -83,7 +83,7 @@ export default {
     const urlConfig = {
       url: getCurrentUserBalance(userId),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.get<UserCurrencyResponse>(urlConfig);
   },
@@ -91,8 +91,8 @@ export default {
     const urlConfig = {
       url: getSubscriptionsMetadataUrl(),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.get(urlConfig);
-  }
+  },
 };

@@ -19,6 +19,8 @@ const usePlayOnWeb = (
     wasmJoinId,
     joinData,
     eventContext,
+    onOpened,
+    showedMaturityRating,
   }: TOpenPlayOnWebParams,
   pageContext: TPlayButtonPageContext,
 ): { playOnWeb: () => void; playableUxTreatmentModal: React.ReactNode } => {
@@ -33,6 +35,8 @@ const usePlayOnWeb = (
       wasmJoinId,
       joinData,
       eventContext,
+      onOpened,
+      showedMaturityRating,
     });
   }, [
     placeId,
@@ -44,6 +48,8 @@ const usePlayOnWeb = (
     wasmJoinId,
     joinData,
     eventContext,
+    onOpened,
+    showedMaturityRating,
   ]);
 
   const { doGameLaunchWithPlayableUxTreatment, playableUxTreatmentModal } =

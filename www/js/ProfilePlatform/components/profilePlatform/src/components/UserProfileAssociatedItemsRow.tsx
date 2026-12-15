@@ -67,12 +67,14 @@ const UserProfileAssociatedItemsRow = () => {
         count: followersCount,
         text: `${formatCount(followersCount)} ${translate(followersCount === 1 ? "Label.Follower" : "Label.Followers")}`,
         href: isFollowersCountEnabled ? `/users/${profileId}/friends#!/followers` : undefined,
+        isDisabled: !isFollowersCountEnabled,
       },
       {
         id: "following",
         count: followingsCount,
         text: `${formatCount(followingsCount)} ${translate("Label.Following")}`,
         href: isFollowingsCountEnabled ? `/users/${profileId}/friends#!/following` : undefined,
+        isDisabled: !isFollowingsCountEnabled,
       },
     ],
     [

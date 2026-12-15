@@ -5,9 +5,9 @@ import {
   useDebounce,
 } from "@rbx/core-scripts/legacy/react-utilities";
 import { Loading } from "@rbx/core-ui/legacy/react-style-guide";
+import { Button } from "@rbx/foundation-ui";
 import {
   AccountIntegrityChallengeService,
-  CaptchaConstants,
   EmailVerifyCodeModalService,
   AccountSwitcherService,
   NavigationService,
@@ -25,10 +25,12 @@ import UsernameInput from "../components/UsernameInput";
 import PasswordInput from "../components/PasswordInput";
 import LegalText from "../components/LegalText";
 import CaptchaComponent from "@rbx/authentication-common/components/CaptchaComponent";
+import { captchaErrorCodes } from "@rbx/authentication-common/constants/captchaConstants";
 import EmailInput from "../components/EmailInput";
 import IdVerificationHelpText from "../components/IdVerificationHelpText";
 import IdVerificationErrorModal from "../components/IdVerificationErrorModal";
 import VPCSignupFormHeader from "../components/VPCSignupFormHeader";
+import VPCLogoutDialog from "../components/VPCLogoutDialog";
 
 // utils
 import { getFirstDatePart, getOrderedBirthdaySelects } from "../utils/birthdayUtils";
@@ -120,10 +122,7 @@ import {
 } from "../constants/signupConstants";
 import { experimentLayer } from "../constants/landingConstants";
 import { FeatureSignupComplianceModal } from "@rbx/authentication-common/constants/translationConstants";
-import {
-  logoutMessage,
-  invalidParentLinkMessage,
-} from "@rbx/authentication-common/constants/commonConstants";
+import { invalidParentLinkMessage } from "@rbx/authentication-common/constants/commonConstants";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
 import VerifiedParentalConsentRequestType from "../enums/VerifiedParentalConsentRequestType";
 // types
@@ -163,6 +162,7 @@ import { confirmationModalOrigins } from "../../accountSwitcher/constants/accoun
 import KoreaSignupComplianceComponent from "../components/KoreaSignupComplianceComponent";
 import { usernameValidatorErrorMessages } from "@rbx/authentication-common/constants/validationConstants";
 import SignupAgreementCheckbox from "../components/SignupAgreementCheckbox";
+import "../css/signupForm.css";
 import useAuditContentState from "../state/auditContentState";
 import useSignupAbandonmentBeacon, {
   SignupAbandonmentStep,
@@ -383,21 +383,20 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
     }
   };
 
-  const [logoutModal, logoutModalService] = useInfoModal({
-    translate,
-    titleTranslationKey: logoutMessage.title,
-    bodyTranslationKey: logoutMessage.body,
-    actionButtonTextTranslationKey: logoutMessage.actionBtnText,
-    onAction: async () => {
-      sendClickVPCLogoutPopupLogoutEvent(requestType, vpcSessionId, settingName);
-      try {
-        await logoutService.logout();
-      } catch (error) {
-        setGeneralError(validationMessages.unknownError);
-      }
-    },
-    closeable: false,
-  });
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  // A successful logout reloads the page, so the button stays loading until then.
+  const handleVPCLogout = async () => {
+    sendClickVPCLogoutPopupLogoutEvent(requestType, vpcSessionId, settingName);
+    setIsLoggingOut(true);
+    try {
+      await logoutService.logout();
+    } catch (error) {
+      setGeneralError(validationMessages.unknownError);
+      setIsLoggingOut(false);
+      setIsLogoutDialogOpen(false);
+    }
+  };
   const [tokenInvalidModal, tokenInvalidModalService] = useInfoModal({
     translate,
     titleTranslationKey: invalidParentLinkMessage.title,
@@ -663,10 +662,10 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
   // The captcha handler when system errors are returned from the service
   const handleCaptchaChallengeInvalidated = (data: TOnCaptchaChallengeInvalidatedData) => {
     switch (data.errorCode) {
-      case CaptchaConstants.errorCodes.failedToLoadProviderScript:
+      case captchaErrorCodes.failedToLoadProviderScript:
         setGeneralError(validationMessages.captchaFailedToLoad);
         return;
-      case CaptchaConstants.errorCodes.failedToVerify:
+      case captchaErrorCodes.failedToVerify:
         setGeneralError(validationMessages.captchaFailedToVerify);
         return;
       default:
@@ -772,9 +771,9 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
         // account switcher has another modal for logout all users
         // this modal is only for when account switcher is not enabled
         sendShowVPCLogoutPopupEvent(requestType, vpcSessionId, settingName);
-        logoutModalService.open();
+        setIsLogoutDialogOpen(true);
       } else {
-        logoutModalService.close();
+        setIsLogoutDialogOpen(false);
       }
     }
   }, [isAccountSwitchingEnabledForBrowser]);
@@ -1144,6 +1143,12 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
     );
   };
 
+  // Checkboxes must be ticked before signing up, so only the legal text moves below the VPC button.
+  const hasComplianceCheckboxes =
+    shouldEnableStrictCompliance ||
+    (isSignupCheckboxEnabled && !!signupAgreementsTranslationKey && !shouldDisableSignupCheckbox);
+  const isComplianceBelowButton = isVPCSignup && !hasComplianceCheckboxes;
+
   const handleAccountLimitConfirmation = () => {
     setIsNavigating(true);
     if (authenticatedUser.isAuthenticated) {
@@ -1207,9 +1212,9 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
     <div className="signup-container theme-bg rbx-login-form">
       <div id="signup">
         {!isVPCSignup && <h3 className="text-center signup-header">{translate(signUpHeading)}</h3>}
-        {isVPCSignup && <VPCSignupFormHeader translate={translate} />}
         <div className="signup-or-log-in new-username-pwd-rule">
           <div className="signup-container">
+            {isVPCSignup && <VPCSignupFormHeader translate={translate} />}
             {isKoreaIdUser && !isUnderThresholdAge(18, year, month, day) && (
               <IdVerificationHelpText />
             )}
@@ -1278,20 +1283,33 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
                   />
                 </React.Fragment>
               )}
-              <ComplianceComponent />
-              <button
-                id="signup-button"
-                type="button"
-                className="btn-primary-md signup-submit-button btn-full-width"
-                name="signupSubmit"
-                // function to check if signup button should be disabled is called on every state change
-                disabled={getIsSignupButtonDisabled(isFormValid(), isSubmitting)}
-                onClick={() => handleSubmit(true)}
-              >
-                {translate(
-                  isVPCSignup ? signupFormStrings.CreateAccount : signupFormStrings.SignUp,
-                )}
-              </button>
+              {!isComplianceBelowButton && <ComplianceComponent />}
+              {isVPCSignup ? (
+                <Button
+                  id="signup-button"
+                  variant="Standard"
+                  size="Medium"
+                  className="width-full"
+                  name="signupSubmit"
+                  isDisabled={getIsSignupButtonDisabled(isFormValid(), isSubmitting)}
+                  onClick={() => handleSubmit(true)}
+                >
+                  {translate(signupFormStrings.CreateAccount)}
+                </Button>
+              ) : (
+                <button
+                  id="signup-button"
+                  type="button"
+                  className="btn-primary-md signup-submit-button btn-full-width"
+                  name="signupSubmit"
+                  // function to check if signup button should be disabled is called on every state change
+                  disabled={getIsSignupButtonDisabled(isFormValid(), isSubmitting)}
+                  onClick={() => handleSubmit(true)}
+                >
+                  {translate(signupFormStrings.SignUp)}
+                </button>
+              )}
+              {isComplianceBelowButton && <ComplianceComponent />}
               <noscript>
                 <div className="text-danger">
                   <strong>{translate(validationMessages.javascriptRequired)}</strong>
@@ -1310,7 +1328,17 @@ export const SignupFormContainer: React.FC<SignupFormContainerProps> = ({
                   {translate(generalError)}
                 </div>
               )}
-              {isVPCSignup && logoutModal}
+              {isVPCSignup && (
+                <VPCLogoutDialog
+                  open={isLogoutDialogOpen}
+                  onLogout={() => {
+                    // eslint-disable-next-line no-void -- errors are handled in handleVPCLogout
+                    void handleVPCLogout();
+                  }}
+                  isLoggingOut={isLoggingOut}
+                  translate={translate}
+                />
+              )}
               {isVPCSignup && tokenInvalidModal}
             </div>
             {unifiedCaptchaId && dataExchange && (

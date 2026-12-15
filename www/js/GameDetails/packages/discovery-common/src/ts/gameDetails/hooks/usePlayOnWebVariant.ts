@@ -17,8 +17,10 @@ export const onSupportedBrowserAndDevice = isSupportedBrowserAndDevice();
 const playInBrowserLayer = deviceMeta?.isDesktop ? "playInBrowserDesktop" : "playInBrowserMobile";
 
 const playOnWebVariants = new Set<string>(Object.values(PlayOnWebVariant));
+// The magic Play button is desktop only: mobile apps don't report launch status.
 const isPlayOnWebVariant = (value: string): value is TPlayOnWebVariant =>
-  playOnWebVariants.has(value);
+  playOnWebVariants.has(value) &&
+  (value !== PlayOnWebVariant.MagicButton || deviceMeta?.isDesktop === true);
 
 // The device probe's stored answer, read once at mount so it can't change during the page view.
 // The probe runs elsewhere; `null` means it hasn't stored an answer yet.
@@ -33,12 +35,20 @@ export const useStoredAnswer = (): boolean | null => {
  * The Play on Web variant to show for this universe, or `None`. `deviceEligible` is the live
  * device check's answer, for a page that waits on it (`useDeviceCheck`); without it, only the
  * answer stored at load decides, so the button never appears mid-page.
+ *
+ * `isInMagicButtonArm` is the user's IXP arm as served, whatever the device or playability:
+ * `null` while IXP loads, and `false` when IXP is unavailable (its defaults are `None`).
  */
 export const usePlayOnWebVariant = (
   universeId: string,
   enabled = true,
   deviceEligible?: boolean,
-): { playOnWebVariant: TPlayOnWebVariant; isLoading: boolean; isPending: boolean } => {
+): {
+  playOnWebVariant: TPlayOnWebVariant;
+  isLoading: boolean;
+  isPending: boolean;
+  isInMagicButtonArm: boolean | null;
+} => {
   const { playabilityStatus } = usePlayabilityStatus(universeId, enabled);
   const { ixpData, isLoading } = useExperimentValues(
     layerNames[playInBrowserLayer],
@@ -78,5 +88,8 @@ export const usePlayOnWebVariant = (
       enabled &&
       meetsDevice &&
       (playabilityStatus === undefined || (isLoading && playabilityStatus === "Playable")),
+    isInMagicButtonArm: isLoading
+      ? null
+      : ixpData.PlayOnWebVariant === PlayOnWebVariant.MagicButton,
   };
 };

@@ -55,54 +55,6 @@ export default {
     ]);
     return mapping;
   },
-  getAllowedExperienceOptions: (
-    disabled: boolean,
-    shouldDisplay17Plus: boolean,
-  ): TRadioButtonOption[] => {
-    const { allowedExperience } = parentalControlsTranslationConstants;
-    const age13Option: TRadioButtonOption = {
-      label: allowedExperience.age13,
-      value: ContentControls.ThirteenPlus,
-      id: "content-controls-13",
-      name: "13",
-      disabled,
-    };
-    const age9Option: TRadioButtonOption = {
-      label: allowedExperience.age9,
-      value: ContentControls.NinePlus,
-      id: "content-controls-9",
-      name: "9",
-      disabled,
-    };
-    const allAgeOption: TRadioButtonOption = {
-      label: allowedExperience.allAge,
-      value: ContentControls.AllAges,
-      id: "content-controls-all-age",
-      name: "allAge",
-      disabled,
-    };
-    const age17Option: TRadioButtonOption = {
-      label: allowedExperience.age17,
-      value: ContentControls.SeventeenPlus,
-      id: "content-controls-17",
-      name: "17",
-      disabled,
-    };
-    const age18Option: TRadioButtonOption = {
-      label: allowedExperience.age18,
-      value: ContentControls.EighteenPlus,
-      id: "content-controls-18",
-      name: "18",
-      disabled,
-    };
-    // Not display age 18 now
-    const allowedExperienceOptions = [age13Option, age9Option, allAgeOption];
-    if (shouldDisplay17Plus) {
-      allowedExperienceOptions.unshift(age17Option);
-    }
-    return allowedExperienceOptions;
-  },
-  contentAgeRestrictionSettingName: "contentAgeRestriction",
   spendControls: {
     defaultMaxMonthlySpendLimit: 10000,
     defaultCutoffAge: 13,

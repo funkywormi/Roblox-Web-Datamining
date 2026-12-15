@@ -49,7 +49,7 @@ import {
   canViewRoleSettingsTab,
 } from '../../utils/groupPermissions';
 import { getRandomRoleColorType, getRoleIconName, getRoleStyle } from '../../utils/groupUtils';
-import { ConfigureRoleTab } from '../../utils/types';
+import { ConfigureRoleTab, GroupManagementSurface } from '../../utils/types';
 import type { RoleCreationMetadata, RoleMetadataForNewRole } from '../../utils/types';
 import { translateLowestRoleCopy } from '../utils/lowestRoleCopy';
 import { deleteRoleAndWaitForCompletion } from '../utils/roleDeletion';
@@ -233,6 +233,7 @@ const GroupRoles: FunctionComponent<React.PropsWithChildren<GroupRolesProps>> = 
   const { palette } = useTheme();
   const {
     group,
+    surface,
     isOwner,
     organization,
     permissions,
@@ -900,8 +901,15 @@ const GroupRoles: FunctionComponent<React.PropsWithChildren<GroupRolesProps>> = 
   }
 
   return (
-    <Grid container className={container} wrap='wrap'>
-      <Grid container className={innerContainer}>
+    <Grid
+      container
+      className={`${container}${surface === GroupManagementSurface.Creator ? ' max-width-[1200px]' : ''}`}
+      wrap='wrap'>
+      <Grid
+        container
+        // Keep the sidebar in its own column; tabs and panels fill the remaining
+        // space inside the Creator page's continuous max-width container.
+        className={`${innerContainer}${surface === GroupManagementSurface.Creator ? ' !grid [grid-template-columns:216px_minmax(0,1fr)]' : ''}`}>
         <Grid item className={column}>
           <RolesSidebar
             roles={localRoles}
@@ -915,9 +923,19 @@ const GroupRoles: FunctionComponent<React.PropsWithChildren<GroupRolesProps>> = 
           />
         </Grid>
 
-        <Grid container item justifyContent='center' className={tabContent}>
+        <Grid
+          container
+          item
+          justifyContent={surface === GroupManagementSurface.Creator ? 'flex-start' : 'center'}
+          className={tabContent}>
           {selectedRole && (
-            <Grid container direction='column' alignContent='flex-start' wrap='wrap'>
+            <Grid
+              container
+              direction='column'
+              alignContent='flex-start'
+              wrap='wrap'
+              // Tabs and all panels fill the same responsive editor column.
+              className='width-full'>
               <Grid container direction='column' alignContent='flex-start' wrap='wrap'>
                 <Tabs
                   orientation='horizontal'

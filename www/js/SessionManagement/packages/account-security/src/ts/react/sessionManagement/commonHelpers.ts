@@ -13,8 +13,10 @@ export const sortSessions = (
   const listBeginning: TokenMetadataItemCollated[] = [];
   if (isFirstPage) {
     const currentSessionIndex = unsorted.findIndex(element => element.isCurrentSession);
-    listBeginning.push(unsorted[currentSessionIndex]!);
-    sorted.splice(currentSessionIndex, 1);
+    if (currentSessionIndex !== -1) {
+      listBeginning.push(unsorted[currentSessionIndex]!);
+      sorted.splice(currentSessionIndex, 1);
+    }
   }
   sorted = sorted.sort((a, b) => {
     if (a.lastAccessedTimestampEpochMilliseconds === null) {
@@ -35,6 +37,9 @@ export const sortSessions = (
 // same lastAccessedIp, unless both have a null lastAccessedIp.
 // We also ignore cases where the parent and child both have defined but
 // mismatched User Agent types (e.g. browser vs. Studio).
+// The current session neither folds into a child nor takes in its parent: it
+// keeps its own row, and that row has no log out button, so a parent folded
+// into it could not be logged out on its own.
 export const collateSessions = (
   uncollated: TokenMetadataItemCollated[],
 ): TokenMetadataItemCollated[] => {
@@ -51,6 +56,8 @@ export const collateSessions = (
       const parent = uncollatedMap.get(parentSessionToken);
       if (
         parent != null &&
+        !parent.isCurrentSession &&
+        !uncollated[i]?.isCurrentSession &&
         parent.lastAccessedIp === uncollated[i]?.lastAccessedIp &&
         (parent.lastAccessedIp !== null || uncollated[i]?.lastAccessedIp !== null) &&
         (parent.agent === null ||
@@ -64,6 +71,22 @@ export const collateSessions = (
   }
   collated = collated.filter(item => !toBeDeletedTokens.has(item.token));
   return collated;
+};
+
+// getFoldedAncestors lists the sessions collateSessions folded into a row,
+// nearest first. A chain of three or more folds into one row.
+export const getFoldedAncestors = (
+  session: TokenMetadataItemCollated,
+): TokenMetadataItemCollated[] => {
+  const ancestors: TokenMetadataItemCollated[] = [];
+  const seenTokens = new Set<string>([session.token]);
+  let { parent } = session;
+  while (parent != null && !seenTokens.has(parent.token)) {
+    ancestors.push(parent);
+    seenTokens.add(parent.token);
+    ({ parent } = parent);
+  }
+  return ancestors;
 };
 
 // separateUnknownSessions separates a list of sorted sessions into known and

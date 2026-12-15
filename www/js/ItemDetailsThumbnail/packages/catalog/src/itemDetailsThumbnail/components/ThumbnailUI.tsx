@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-no-literals */
 import React from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { ItemCardRestrictions, ItemStatus } from "react-style-guide";
 import { TAssetDetailsEntry } from "../services/itemDetailsThumbnailService";
 import AnimationBundleButtons from "./AnimationBundleButtons";

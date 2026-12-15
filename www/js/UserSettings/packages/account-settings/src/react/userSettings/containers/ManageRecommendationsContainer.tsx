@@ -1,11 +1,16 @@
 import { useEffect } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { useCurrentUser } from "@rbx/www-common/user";
+import {
+  SettingsSurfaceError,
+  type SettingsSurfaceKey,
+} from "@rbx/account-settings-entry-points/settingsSurface";
 import { useGetSettingsUiPolicyQuery } from "../../apis/universalAppConfigurationApi";
-import ManageRecommendationsLoader from "../components/manageRecommendations/ManageRecommendationsLoader";
-import { manageRecommendationsSurfaceKey } from "../components/manageRecommendations/ManageRecommendationsPage";
-import { SettingsSurfaceError } from "../../settingsSurface/SettingsSurfaceError";
+import SettingsSurfaceLoader from "../components/settingsSurface/SettingsSurfaceLoader";
 import reloadUtils from "../utils/reloadUtils";
-import { fireSettingsSurfaceIssueCounter } from "../components/manageRecommendations/manageRecommendationsCounters";
+import { fireSettingsSurfaceIssueCounter } from "../components/settingsSurface/settingsSurfaceCounters";
+
+/** The surface the user's own Manage Recommendations tab shows. */
+export const manageRecommendationsSurfaceKey: SettingsSurfaceKey = "ManageRecommendationsPage";
 
 /**
  * Manage Recommendations page (ANC-99), at `/my/account#!/personalized-recommendations`.
@@ -16,7 +21,7 @@ import { fireSettingsSurfaceIssueCounter } from "../components/manageRecommendat
 const ManageRecommendationsContainer = (): React.JSX.Element | null => {
   const { data: settingsUiPolicy } = useGetSettingsUiPolicyQuery();
   const isEnabled = Boolean(settingsUiPolicy?.displayManageRecommendationsTab);
-  const userId = getCurrentUser()?.id;
+  const userId = useCurrentUser()?.id;
 
   useEffect(() => {
     if (isEnabled && !userId) {
@@ -36,9 +41,7 @@ const ManageRecommendationsContainer = (): React.JSX.Element | null => {
     );
   }
 
-  return (
-    <ManageRecommendationsLoader surfaceKey={manageRecommendationsSurfaceKey} userId={userId} />
-  );
+  return <SettingsSurfaceLoader surfaceKey={manageRecommendationsSurfaceKey} userId={userId} />;
 };
 
 export default ManageRecommendationsContainer;

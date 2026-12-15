@@ -1,6 +1,6 @@
 /* eslint no-void: ["error", { "allowAsStatement": true }] */
 import { useState, useEffect } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { getLocalCreditRedemptionConsent } from "../services/api";
 
 export default function useNeedFirstTimeConsent(): [boolean, (val: boolean) => void] {

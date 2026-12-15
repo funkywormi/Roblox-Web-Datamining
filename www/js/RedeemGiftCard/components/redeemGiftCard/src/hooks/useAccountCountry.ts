@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import getAccountCountry from "../services/accountCountryService";
 
 export default function useAccountCountry() {

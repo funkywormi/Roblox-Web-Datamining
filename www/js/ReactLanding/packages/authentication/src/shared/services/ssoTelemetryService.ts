@@ -23,6 +23,10 @@ export const ssoClientErrorReasons = {
   usernameFetchFailed: "usernameFetchFailed",
   userIdFetchFailed: "userIdFetchFailed",
   callbackFailed: "callbackFailed",
+  /** The user closed the SSO login challenge (an EPP account's passkey) before answering it. */
+  loginChallengeAbandoned: "loginChallengeAbandoned",
+  /** The SSO login challenge was answered but the pending sign-in didn't finish. */
+  loginChallengeFailed: "loginChallengeFailed",
 } as const;
 
 export type SsoClientErrorReason =
@@ -204,6 +208,53 @@ export const sendLinkCandidateEvent = (
         state,
       });
     }
+  } catch {
+    // Telemetry must not interrupt authentication.
+  }
+};
+
+/** The opening tab took the SSO login challenge the popup handed off. */
+export const sendLoginChallengeImpression = (attempt: SsoAttempt): void => {
+  try {
+    attempt.telemetry.stepReached(authStage.awaitingCeremony);
+    sendEventWithTraceId(EVENT_CONSTANTS.schematizedEventTypes.authModalShown, attempt.ctx, {
+      field: "ssoLoginChallenge",
+      state: `externalIdentity.${attempt.provider}.loginChallenge.impression`,
+    });
+  } catch {
+    // Telemetry must not interrupt authentication.
+  }
+};
+
+/**
+ * Settles an attempt that stopped for the SSO login challenge. A success is the sign-in; an
+ * abandoned challenge is the user backing out, not a failure of the flow.
+ */
+export const settleLoginChallengeAttempt = (
+  attempt: SsoAttempt,
+  outcome: "success" | "failed" | "abandoned",
+  now: () => number = Date.now,
+): void => {
+  try {
+    if (outcome === "success") {
+      recordSsoOutcome(attempt, "success", now);
+      return;
+    }
+    if (outcome === "abandoned") {
+      attempt.telemetry.flowAbandoned(authStage.awaitingCeremony);
+      sendSsoClientErrorEvent(
+        attempt.ctx,
+        attempt.provider,
+        ssoClientErrorReasons.loginChallengeAbandoned,
+      );
+      return;
+    }
+    recordSsoOutcome(attempt, "failed", now, authFailureReason.challenge);
+    sendSsoClientErrorEvent(
+      attempt.ctx,
+      attempt.provider,
+      ssoClientErrorReasons.loginChallengeFailed,
+    );
   } catch {
     // Telemetry must not interrupt authentication.
   }

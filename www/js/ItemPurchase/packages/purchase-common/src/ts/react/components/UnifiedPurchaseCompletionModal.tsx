@@ -1,15 +1,15 @@
-import React from 'react';
-import { Dialog, DialogContent, DialogBody, DialogFooter, Button, Icon } from '@rbx/foundation-ui';
-import { translateHtml } from '@rbx/translation-utils';
-import type { TranslateHtmlTag } from '@rbx/translation-utils';
-import itemPurchaseConstants from '../itemPurchase/constants/itemPurchaseConstants';
-import UnifiedPurchaseHeading from './UnifiedPurchaseHeading';
-import { SelfProvidedTranslate } from '../itemPurchase/SelfProvidedTranslate';
+import React from "react";
+import { Dialog, DialogContent, DialogBody, DialogFooter, Button, Icon } from "@rbx/foundation-ui";
+import { translateHtml } from "@rbx/translation-utils";
+import type { TranslateHtmlTag } from "@rbx/translation-utils";
+import itemPurchaseConstants from "../itemPurchase/constants/itemPurchaseConstants";
+import UnifiedPurchaseHeading from "./UnifiedPurchaseHeading";
+import { SelfProvidedTranslate } from "../itemPurchase/SelfProvidedTranslate";
 import {
   purchasingNamespaces,
   usePurchasingTranslate,
-  type PurchaseTranslate
-} from '../itemPurchase/useTranslate';
+  type PurchaseTranslate,
+} from "../itemPurchase/useTranslate";
 
 const { resources } = itemPurchaseConstants;
 
@@ -26,27 +26,29 @@ const UnifiedPurchaseCompletionModalInner = ({
   onClose,
   itemName,
   currentRobuxBalance,
-  translate
+  translate,
 }: UnifiedPurchaseCompletionModalProps & { translate: PurchaseTranslate }): React.ReactElement => {
   const completeTitle = translate(resources.purchaseCompleteHeading);
   const buttonLabel = translate(resources.okAction);
   const renderBold = (text: React.ReactNode) => <b>{text}</b>;
   const boldTags: TranslateHtmlTag[] = [
-    { opening: 'boldStart', closing: 'boldEnd', render: renderBold }
+    { opening: "boldStart", closing: "boldEnd", render: renderBold },
   ];
 
   return (
     <Dialog
       open={open}
       onOpenChange={onClose}
-      size='Medium'
+      size="Medium"
       isModal
       hasCloseAffordance
-      closeLabel={translate('Action.Close')}>
+      closeLabel={translate("Action.Close")}
+    >
       <DialogContent
-        className='relative width-full'
-        aria-describedby='unified-purchase-completion-modal-body'>
-        <DialogBody className='gap-xlarge flex flex-col'>
+        className="relative width-full"
+        aria-describedby="unified-purchase-completion-modal-body"
+      >
+        <DialogBody className="gap-xlarge flex flex-col">
           <div style={{ marginTop: -4 }}>
             <UnifiedPurchaseHeading
               translate={translate}
@@ -54,27 +56,27 @@ const UnifiedPurchaseCompletionModalInner = ({
               currentRobuxBalance={currentRobuxBalance}
             />
           </div>
-          <div className='flex justify-center gap-bottom-large'>
+          <div className="flex justify-center gap-bottom-large">
             <Icon
-              name='icon-regular-circle-check'
-              size='XLarge'
+              name="icon-regular-circle-check"
+              size="XLarge"
               style={{
                 fontSize: 48,
                 width: 48,
                 height: 48,
-                lineHeight: 1
+                lineHeight: 1,
               }}
             />
           </div>
-          <div id='unified-purchase-completion-modal-body' className='text-center text-body-large'>
+          <div id="unified-purchase-completion-modal-body" className="text-center text-body-large">
             {translateHtml(translate, resources.unifiedPurchaseCompletionMessage, boldTags, {
-              assetName: itemName
+              assetName: itemName,
             })}
           </div>
         </DialogBody>
-        <DialogFooter className='gap-small flex flex-col mt-[40px]'>
-          <div className='flex flex-row-reverse'>
-            <Button variant='Emphasis' className='fill basis-0' onClick={onClose}>
+        <DialogFooter className="gap-small flex flex-col mt-[40px]">
+          <div className="flex flex-row-reverse">
+            <Button variant="Emphasis" className="fill basis-0" onClick={onClose}>
               {buttonLabel}
             </Button>
           </div>

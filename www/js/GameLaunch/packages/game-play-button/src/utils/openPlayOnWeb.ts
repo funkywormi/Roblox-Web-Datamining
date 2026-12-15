@@ -1,8 +1,9 @@
 import environmentUrls from "@rbx/environment-urls";
 import { WASM_HASH_PARAM } from "@rbx/wasm-hash";
 import type { JoinDataProperties } from "@rbx/core-scripts/game";
+import { markWebPlayOpened } from "@rbx/www-common/install-status";
 import { getJoindata, sendPlayOnWebClickEvents } from "./playButtonUtils";
-import { firePlayOnWebClickCounter } from "./playOnWebTelemetryCounters";
+import { firePlayOnWebClickCounter, type TPlayOnWebSource } from "./playOnWebTelemetryCounters";
 
 export type TOpenPlayOnWebParams = {
   placeId: string;
@@ -16,6 +17,11 @@ export type TOpenPlayOnWebParams = {
   joinData?: JoinDataProperties;
   // The playGameClicked event context, for a click from somewhere other than the Play on Web button.
   eventContext?: string;
+  // The entry point for the Play on Web telemetry counter.
+  source: TPlayOnWebSource;
+  // Called once the tab opened, with the click's join attempt.
+  onOpened?: (joinAttempt: { joinAttemptId?: string }) => void;
+  showedMaturityRating?: boolean;
 };
 
 /**
@@ -34,8 +40,14 @@ export const openPlayOnWeb = ({
     eventProperties?.launchData != null ? String(eventProperties.launchData) : undefined,
   ),
   eventContext,
+  source,
+  onOpened,
+  showedMaturityRating = false,
 }: TOpenPlayOnWebParams): void => {
-  firePlayOnWebClickCounter();
+  firePlayOnWebClickCounter(source);
+  // Web play reports client-status under this browser too, so a running launch observation
+  // can't count it as the app's.
+  markWebPlayOpened();
   const { joinAttemptId, joinAttemptOrigin } = sendPlayOnWebClickEvents(
     placeId,
     universeId,
@@ -67,5 +79,9 @@ export const openPlayOnWeb = ({
   if (wasmJoinId) {
     url.searchParams.set(WASM_HASH_PARAM, wasmJoinId);
   }
+  if (showedMaturityRating) {
+    url.searchParams.set("showedMaturityRating", "true");
+  }
   window.open(url.toString(), "_blank", "noopener");
+  onOpened?.(joinAttemptId == null ? {} : { joinAttemptId });
 };

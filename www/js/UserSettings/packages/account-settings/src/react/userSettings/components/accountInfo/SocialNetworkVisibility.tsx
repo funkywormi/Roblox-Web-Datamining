@@ -76,11 +76,15 @@ export const SocialNetworkVisibility = ({
   const getRequiredActions = (setting: UserSetting, value: UserPrivacyLevel) =>
     consentRequirementsV2?.[setting]?.[optionToString(value)];
 
-  const updateSocialLinksVisibility = async (newPrivacyLevel: UserPrivacyLevel) => {
+  const updateSocialLinksVisibility = async (
+    newPrivacyLevel: UserPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     const updateBody: TUpdateUserSettingValueRequest = {
       childUserId,
       setting: UserSetting.whoCanSeeMySocialNetworks,
       value: newPrivacyLevel,
+      ...(usePrologue && { usePrologue: true }),
     };
     try {
       if (onUpdateSetting) {

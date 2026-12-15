@@ -256,5 +256,3 @@ export const selectSettingConsentRequirementsV2 = (
     (settingConsentRequirementsMap: TSettingConsentRequirementsMapV2 | undefined) =>
       settingConsentRequirementsMap?.[childUserId],
   );
-
-export default parentalConsentSlice.reducer;

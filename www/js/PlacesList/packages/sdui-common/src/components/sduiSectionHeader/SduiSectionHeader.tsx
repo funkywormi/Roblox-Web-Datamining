@@ -29,6 +29,8 @@ export interface SduiSectionHeaderProps extends SduiRendererInjectedProps {
   titleGap?: SduiTokenOrLiteral;
   /** Optional right-side slot (e.g. info tooltip). */
   iconComponent?: ReactNode;
+  /** Optional trailing slot after the icon component. */
+  rightComponent?: ReactNode;
 }
 
 /** Matches Lua: hide only when nil or exact "". Whitespace-only is real content. */
@@ -47,6 +49,7 @@ export function SduiSectionHeader({
   titleIconWidth,
   titleGap,
   iconComponent,
+  rightComponent,
 }: SduiSectionHeaderProps) {
   const verticalGapToken =
     verticalGap == null ? SDUI_SECTION_HEADER_DEFAULTS.verticalGap : getSduiToken(verticalGap);
@@ -105,7 +108,14 @@ export function SduiSectionHeader({
           {subtitleRow}
         </ActionWrapper>
       </div>
-      {iconComponent}
+      {rightComponent != null ? (
+        <div className="flex shrink-0 items-center gap-small">
+          {iconComponent}
+          {rightComponent}
+        </div>
+      ) : (
+        iconComponent
+      )}
     </div>
   );
 }

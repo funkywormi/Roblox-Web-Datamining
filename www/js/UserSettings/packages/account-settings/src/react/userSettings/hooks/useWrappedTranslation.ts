@@ -1,32 +1,9 @@
 import { useTranslation } from "react-utilities";
 import { useCallback } from "react";
-import {
-  useGetSettingsUiPolicyQuery,
-  useGetVPCLaunchStatusQuery,
-} from "../../apis/universalAppConfigurationApi";
-import parentalControlsTranslationConstants from "../constants/contentConstants/parentalControlsTranslationConstants";
-
-import privacyTranslationConstants from "../constants/contentConstants/privacyTranslationConstants";
+import { useGetSettingsUiPolicyQuery } from "../../apis/universalAppConfigurationApi";
 
 const privacyTabRenameKeyMap: Record<string, string> = {
   "Heading.Tab.PrivacyContentMaturity": "Heading.Tab.PrivacyContentRestrictions",
-};
-const { addParentLink, contentMaturity } = parentalControlsTranslationConstants;
-const parentLinkEntrypointKeyMap: Record<string, string> = {
-  [addParentLink.description]: addParentLink.descriptionForU13,
-};
-
-const experienceChatTCBreakthroughKeyMap: Record<string, string> = {
-  [privacyTranslationConstants.experienceChatSettingDescriptionV2]:
-    privacyTranslationConstants.experienceChatSettingDescriptionV3,
-  [privacyTranslationConstants.directChatDescriptionV2]:
-    privacyTranslationConstants.directChatDescriptionV3,
-  [privacyTranslationConstants.parentSideExperienceChatDescriptionV2]:
-    privacyTranslationConstants.parentSideExperienceChatDescriptionV3,
-  [privacyTranslationConstants.parentSideExperienceChatSettingDescriptionV2]:
-    privacyTranslationConstants.parentSideExperienceChatSettingDescriptionV3,
-  [privacyTranslationConstants.parentSideDirectChatDescriptionV2]:
-    privacyTranslationConstants.parentSideDirectChatDescriptionV3,
 };
 
 const connectionsToFriendsKeyMap: Record<string, string> = {
@@ -51,7 +28,6 @@ const connectionsToFriendsKeyMap: Record<string, string> = {
   "Action.LearnAboutTrustedConnections": "Action.LearnAboutTrustedFriends",
   "Description.TrustedConnectionAddApproved": "Description.TrustedFriendAddApproved",
   "Description.TrustedConnectionAddDenied": "Description.TrustedFriendAddDenied",
-  "Description.AddLinkedParent": "Description.AddLinkedParent.FriendsRename",
   "Description.BlockedUsers": "Description.BlockedUsers.FriendsRename",
   "Description.ShareActivityUpdatesV2": "Description.ShareActivityUpdatesV2.FriendsRename",
   "Description.ParentSide.ShareActivityUpdatesV2":
@@ -65,13 +41,10 @@ const connectionsToFriendsKeyMap: Record<string, string> = {
   "Description.ChildSide.DirectChat": "Description.ChildSide.DirectChat.FriendsRename",
   "Description.ChildSide.DirectChatSettingV3":
     "Description.ChildSide.DirectChatSettingV3.FriendsRename",
-  "Description.ChildSide.DirectChatV2": "Description.ChildSide.DirectChatV2.FriendsRename",
   "Description.ChildSide.ExperienceChatV3": "Description.ChildSide.ExperienceChatV3.FriendsRename",
   "Description.ConnectWithContactsWeb": "Description.ConnectWithContactsWeb.FriendsRename",
   "Description.ParentSide.DesktopNotifications":
     "Description.ParentSide.DesktopNotifications.FriendsRename",
-  "Description.ParentSide.DirectChatSetting":
-    "Description.ParentSide.DirectChatSetting.FriendsRename",
   "Description.ParentSide.DirectChatSettingV3":
     "Description.ParentSide.DirectChatSettingV3.FriendsRename",
   "Description.ParentSide.DirectChatV2": "Description.ParentSide.DirectChatV2.FriendsRename",
@@ -103,19 +76,10 @@ export const useWrappedTranslation = (): {
 } & Omit<ReturnType<typeof useTranslation>, "translate"> => {
   const { translate: baseTranslate, ...rest } = useTranslation();
   const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
-  const { data: vpcLaunchStatus } = useGetVPCLaunchStatusQuery();
   const transformationRules: TransformationRule[] = [
     {
       isActive: () => uiPolicy?.renamePrivacyToPrivacyContentRestrictionsTab ?? false,
       map: privacyTabRenameKeyMap,
-    },
-    {
-      isActive: () => vpcLaunchStatus?.isTeenLaunchEnabled ?? false,
-      map: parentLinkEntrypointKeyMap,
-    },
-    {
-      isActive: () => uiPolicy?.experienceChatTCBreakthroughEnabled ?? false,
-      map: experienceChatTCBreakthroughKeyMap,
     },
     {
       isActive: () => true,
@@ -139,7 +103,7 @@ export const useWrappedTranslation = (): {
       return baseTranslate(finalResourceId, params, fallbackString);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseTranslate, uiPolicy, vpcLaunchStatus],
+    [baseTranslate, uiPolicy],
   );
 
   return {

@@ -13,6 +13,9 @@ export const SSO_COMPLETE_EVENT = "ssoComplete" as const;
  */
 export const SSO_FAILED_EVENT = "ssoFailed" as const;
 
+/** The provider returned a user cancellation to the popup. */
+export const SSO_CANCELLED_EVENT = "ssoCancelled" as const;
+
 /**
  * The provider identity matches existing accounts, so the opening tab shows the picker. A
  * separate event, not a status on ssoComplete, so login pages without the listener don't treat a
@@ -26,6 +29,10 @@ export const SSO_LINK_CANDIDATE_EVENT = "ssoLinkCandidate" as const;
  */
 export const SSO_LINK_CANDIDATE_ACK_EVENT = "ssoLinkCandidateAck" as const;
 
+/** The opening tab must finish the pending sign-in through the login challenge. */
+export const SSO_CHALLENGE_REQUIRED_EVENT = "ssoChallengeRequired" as const;
+export const SSO_CHALLENGE_REQUIRED_ACK_EVENT = "ssoChallengeRequiredAck" as const;
+
 /** Whether the handshake created the account; `null` when auth-api didn't say. */
 export type SsoType = "signup" | "login";
 
@@ -37,11 +44,15 @@ export type SsoCompleteMessage = {
 
 export type SsoFailedMessage = { msg: typeof SSO_FAILED_EVENT };
 
-/** The sender and receiver share a deadline so delayed deliveries cannot claim an expired handoff. */
-export const SSO_LINK_CANDIDATE_ACK_TIMEOUT_MS = 5000;
+export type SsoCancelledMessage = { msg: typeof SSO_CANCELLED_EVENT };
 
-export type SsoLinkCandidateMessage = {
-  msg: typeof SSO_LINK_CANDIDATE_EVENT;
+/** The sender and receiver share a deadline so delayed deliveries cannot claim an expired handoff. */
+export const SSO_HANDOFF_ACK_TIMEOUT_MS = 5000;
+
+export type SsoHandoffEvent = typeof SSO_LINK_CANDIDATE_EVENT | typeof SSO_CHALLENGE_REQUIRED_EVENT;
+
+export type SsoHandoffMessage = {
+  msg: SsoHandoffEvent;
   expiresAt: number;
 };
 
@@ -51,8 +62,8 @@ export type SsoLinkCandidateAckMessage = { msg: typeof SSO_LINK_CANDIDATE_ACK_EV
 export const isSsoMessage = (data: unknown, msg: string): boolean =>
   typeof data === "object" && data !== null && (data as { msg?: unknown }).msg === msg;
 
-export const isLiveSsoLinkCandidateMessage = (data: unknown): data is SsoLinkCandidateMessage => {
-  if (!isSsoMessage(data, SSO_LINK_CANDIDATE_EVENT)) return false;
+export const isLiveSsoHandoffMessage = (data: unknown, msg: SsoHandoffEvent): boolean => {
+  if (!isSsoMessage(data, msg)) return false;
   const { expiresAt } = data as { expiresAt?: unknown };
   return typeof expiresAt === "number" && Number.isFinite(expiresAt) && expiresAt > Date.now();
 };

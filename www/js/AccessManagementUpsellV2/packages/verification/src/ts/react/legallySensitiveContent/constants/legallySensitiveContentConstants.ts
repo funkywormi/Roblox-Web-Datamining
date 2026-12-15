@@ -79,6 +79,16 @@ const legallySensitiveContentConstants = {
     labelDescriptionTranslationKey: 'Description.LSC.TurnOnEmail',
     labelDescriptionSourceContentId: '8125768'
   },
+  [ConsentName.parentUpdatesOptInGeneralMarketing]: {
+    titleTranslationKey: 'Heading.ParentUpdatesOptIn.GeneralMarketing',
+    titleSourceContentId: '13247560',
+    descriptionTranslationKey: 'Description.ParentUpdatesOptIn.GeneralMarketing',
+    descriptionSourceContentId: '13247816',
+    yesOptionTranslationKey: 'Action.ParentUpdatesOptIn.Yes',
+    yesOptionSourceContentId: '13248072',
+    skipOptionTranslationKey: 'Action.ParentUpdatesOptIn.Skip',
+    skipOptionSourceContentId: '13248328'
+  },
   [ConsentName.voiceDataConsentSetting]: {
     titleTranslationKey: 'Heading.VoiceDataConsent',
     titleSourceContentId: '4565320',

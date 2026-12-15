@@ -63,11 +63,25 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     groupId,
     publishedAnnouncement
   );
-  const editorSource = useMemo(() => editorSourceFromMode(mode), [mode]);
+  const { features, isLoading: isFeaturesLoading } = useCommunityProductFeatures();
+  // The editor type depends on the features, so the editor waits for their first load (null until
+  // then). Latched so a later refetch can't unmount the editor or switch its type mid-edit.
+  const [loadedRichTextWrite, setLoadedRichTextWrite] = useState<boolean | null>(
+    isFeaturesLoading ? null : !!features.AnnouncementsRichTextWrite
+  );
+  if (!isFeaturesLoading && loadedRichTextWrite === null) {
+    setLoadedRichTextWrite(!!features.AnnouncementsRichTextWrite);
+  }
+  const haveFeaturesLoaded = loadedRichTextWrite !== null;
+  const isRichTextWriteEnabled = !!loadedRichTextWrite;
+  const isEditorLoading = mode.kind === 'loading' || !haveFeaturesLoaded;
+  const editorSource = useMemo(() => editorSourceFromMode(mode, isRichTextWriteEnabled), [
+    mode,
+    isRichTextWriteEnabled
+  ]);
   const isEditingPublished = mode.kind === 'editPublished';
 
   const isPollsEnabled = useAnnouncementPollsEnabled();
-  const { features } = useCommunityProductFeatures();
   const existingFormId = getExistingFormId(mode);
   const initialFormId: number | null = existingFormId ?? null;
   const [formId, setFormId] = useState<number | null>(initialFormId);
@@ -127,13 +141,12 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     }
   });
 
-  // When mode resolves asynchronously (loading -> editDraft / newDraft) we hydrate the editor
-  // mirrors from the freshly resolved source AND re-pin the dirty-tracking baseline so the
-  // initial values do not register as "changes".
-  const hydratedRef = useRef<boolean>(mode.kind !== 'loading');
+  // Mode and features resolve asynchronously. Hydrate the mirrors and re-pin the dirty-tracking
+  // baseline once both have, so the loaded values don't register as changes.
+  const hydratedRef = useRef<boolean>(!isEditorLoading);
   useEffect(() => {
     if (hydratedRef.current) return;
-    if (mode.kind === 'loading') return;
+    if (isEditorLoading) return;
     hydratedRef.current = true;
     setCurrentTitle(editorSource.title);
     setCurrentContent(editorSource.content);
@@ -145,7 +158,7 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
       formId: initialFormId
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode.kind, editorSource, dirty]);
+  }, [isEditorLoading, editorSource, dirty]);
 
   const { pathname } = useLocation();
 
@@ -454,7 +467,7 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     publishIntent
   });
 
-  const editorKey = editorKeyFromMode(mode);
+  const editorKey = editorKeyFromMode(mode, haveFeaturesLoaded);
 
   const defaultContentValue = useMemo(() => editorSource.content, [editorSource.content]);
 
@@ -537,13 +550,13 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
         onSubmit={onSave}
         onChange={onChange}
         onBack={onBack}
-        isLoading={mode.kind === 'loading'}
+        isLoading={isEditorLoading}
         getTitleValidationErrorKey={getTitleError}
         getContentValidationErrorKey={getContentError}
         useInlineProgressIndicator
         inlineProgressVisible={isModerationPolling && !isModerationTimedOut}
         inlineProgressText={translate('Label.AnnouncementProcessing')}
-        isRichTextEnabled={features.AnnouncementsRichTextWrite}
+        isRichTextEnabled={isRichTextWriteEnabled}
         footerControls={composerControls}>
         <div className='announcement-composer-file-upload'>
           <h5 className='text-content-editor-label'>{translate('Label.Image')}</h5>

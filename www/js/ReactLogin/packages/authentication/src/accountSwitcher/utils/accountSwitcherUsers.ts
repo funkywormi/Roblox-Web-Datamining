@@ -4,7 +4,7 @@
  * Don't import `@rbx/experimentation` here. The Next.js account switcher imports this file, and
  * the experimentation client is browser-only, so callers pass in the experiment lookup instead.
  */
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { postUsersInfo } from "@rbx/authentication-common/services/usersService";
 import { TUserData } from "@rbx/authentication-common/types/userTypes";
 import {

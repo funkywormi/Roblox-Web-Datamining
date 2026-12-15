@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { withTranslations, TranslateFunction } from "@rbx/core-scripts/react";
 import { useAgeRecommendationDataForUniverseId } from "@rbx/game-play-button";
 import gameGuidelinesTranslationsConfig from "../translation.config";
 import metadataConstants from "../../gameDetails/constants/metadataConstants";
 import gameGuidelinesConstants from "../constants/gameGuidelinesConstants";
 import assetTextFilterSettingsService from "../services/assetTextFilterSettingsService";
-import IgrsRatingLabel from "../components/IgrsRatingLabel";
 import ContentMaturityLabel from "../components/ContentMaturityLabel";
 import { ExperienceGuidelines } from "../types";
 
@@ -82,8 +81,6 @@ export const AgeRecommendationTitle = ({
       descriptorDisplayNames,
       ageRecommendationBracket:
         ageRecommendation.displayNameWithHeaderShort ?? ageRecommendation.displayName,
-      igrsRating: ageRecommendation.igrsRating,
-      igrsRatingDisplayMessage: ageRecommendation.igrsRatingDisplayMessage,
     };
   }, [ageRecommendationDetails]);
 
@@ -95,33 +92,20 @@ export const AgeRecommendationTitle = ({
     );
   }, [ageRecommendationDetails]);
 
-  const igrsRating = experienceGuidelines?.igrsRating;
   const isBusy = isLoadingCommunicationStrongLanguage || isLoadingAgeRecommendationData;
 
   return (
-    <React.Fragment>
-      {isDisplayAgeRecommendationDetails && igrsRating && (igrsRating as string) !== "" && (
-        <div data-testid="igrs-rating-label-container">
-          <IgrsRatingLabel
-            igrsRating={igrsRating}
-            igrsRatingDisplayMessage={experienceGuidelines?.igrsRatingDisplayMessage}
-            translate={translate}
-          />
-        </div>
-      )}
-      <div data-testid="content-maturity-label-container">
-        <ContentMaturityLabel
-          isDisplayAgeRecommendationDetails={isDisplayAgeRecommendationDetails}
-          experienceGuidelines={experienceGuidelines}
-          isBusy={isBusy}
-          headerDisplayName={headerDisplayName}
-          communicationContainsStrongLanguage={communicationContainsStrongLanguage}
-          contentContainsStrongLanguage={contentContainsStrongLanguage}
-          hideAgeBracket={!!igrsRating} // when an IGRS rating is present, only display any content descriptors without the age bracket display name, to avoid duplication/obfuscation of content ratings
-          translate={translate}
-        />
-      </div>
-    </React.Fragment>
+    <div data-testid="content-maturity-label-container">
+      <ContentMaturityLabel
+        isDisplayAgeRecommendationDetails={isDisplayAgeRecommendationDetails}
+        experienceGuidelines={experienceGuidelines}
+        isBusy={isBusy}
+        headerDisplayName={headerDisplayName}
+        communicationContainsStrongLanguage={communicationContainsStrongLanguage}
+        contentContainsStrongLanguage={contentContainsStrongLanguage}
+        translate={translate}
+      />
+    </div>
   );
 };
 

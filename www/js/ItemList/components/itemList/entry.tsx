@@ -8,6 +8,13 @@ import itemListConstants, {
 } from "@rbx/catalog/itemList/constants/itemListConstants";
 import { TItemCardSource } from "@rbx/catalog/analytics/axTrackingEvents";
 import "@rbx/catalog/css/itemList/itemList.scss";
+import { TranslationProviderSCC } from "@rbx/www-common/i18n/scc";
+import type { Namespace } from "@rbx/www-common/i18n";
+import { translations } from "./component.json";
+
+// The Personalized recommendations menu reads its label through @rbx/www-common/i18n.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- CI narrows Namespace; component.json is always valid
+const intlNamespaces = translations as unknown as readonly Namespace[];
 
 const getEventIdentifier = (containerElement: HTMLElement) => {
   const eventIdentifier = containerElement.getAttribute("data-event-identifier");
@@ -32,20 +39,22 @@ function renderItemListUsingOptions(options: TItemListEventOptions) {
   );
   if (entryElement !== null && getEventIdentifier(entryElement) === options.eventIdentifier) {
     renderWithErrorBoundary(
-      <ItemListContainer
-        items={options.items}
-        purchasable={options.purchasable}
-        selectable={options.selectable}
-        backgroundVisualContainer={options.backgroundVisualContainer}
-        titleText={options.titleText}
-        wrapItems={options.wrapItems}
-        showCreatorName={options.showCreatorName}
-        showPrice={options.showPrice}
-        showItemType={options.showItemType}
-        checkOwnership={options.checkOwnership}
-        defaultPermanentTimedOption={options.defaultPermanentTimedOption}
-        source={getItemCardSource(options.eventIdentifier)}
-      />,
+      <TranslationProviderSCC namespaces={intlNamespaces}>
+        <ItemListContainer
+          items={options.items}
+          purchasable={options.purchasable}
+          selectable={options.selectable}
+          backgroundVisualContainer={options.backgroundVisualContainer}
+          titleText={options.titleText}
+          wrapItems={options.wrapItems}
+          showCreatorName={options.showCreatorName}
+          showPrice={options.showPrice}
+          showItemType={options.showItemType}
+          checkOwnership={options.checkOwnership}
+          defaultPermanentTimedOption={options.defaultPermanentTimedOption}
+          source={getItemCardSource(options.eventIdentifier)}
+        />
+      </TranslationProviderSCC>,
       entryElement,
     );
   }

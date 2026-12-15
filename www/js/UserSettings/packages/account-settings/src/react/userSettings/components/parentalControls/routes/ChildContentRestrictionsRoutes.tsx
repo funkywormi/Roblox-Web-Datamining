@@ -110,7 +110,11 @@ export const ChildContentRestrictionsRoutes = ({
 
   return (
     <React.Fragment>
-      <SettingsList subPages={pagesWithCurrentValues} routingPath={contentRestrictionsPage.path} />
+      <SettingsList
+        subPages={pagesWithCurrentValues}
+        routingPath={contentRestrictionsPage.path}
+        isGrouped
+      />
       {displayContentMaturity && subpages[PrivacySettingName.ContentMaturity] && (
         <Route path={subpages[PrivacySettingName.ContentMaturity]?.path}>
           <ContentMaturitySlider childUserId={child.userId} onUpdateSetting={onUpdateSetting} />

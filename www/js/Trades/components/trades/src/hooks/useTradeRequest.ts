@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatNumber } from "@rbx/core-scripts/format/number";
-import { authenticatedUser, isBlackbirdUser } from "@rbx/core-scripts/meta/user";
+import { authenticatedUser } from "@rbx/core-scripts/meta/user";
 import { useTranslation } from "@rbx/core-scripts/react";
 import tradesConstants from "../constants/tradesConstants";
 import {
@@ -457,7 +457,7 @@ export const useTradeRequest = (systemFeedbackService: SystemFeedbackService): U
           });
           return;
         }
-        if (action === "upsell" && !isBlackbirdUser()) {
+        if (action === "upsell") {
           setPlusUpsellTitleKey(undefined);
           setPlusUpsellOpen(true);
           return;

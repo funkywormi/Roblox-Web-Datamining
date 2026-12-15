@@ -528,5 +528,6 @@
     "Label.LicensingOfficial": "Official",
     "Label.LicensingLicensed": "Licensed",
     "Label.LicensedBy": "Licensed by",
-    "Label.EndsDate": "Ends {date}"
+    "Label.EndsDate": "Ends {date}",
+    "LabelOffSale": "Offsale"
 }

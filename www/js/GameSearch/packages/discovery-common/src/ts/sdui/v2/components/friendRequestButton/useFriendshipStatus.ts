@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getCurrentUser, parseUserId, type UserId } from "@rbx/www-common/user";
+import { useCurrentUser, parseUserId, type UserId } from "@rbx/www-common/user";
 import { requestFriendshipStatus } from "./friendshipStatusBatcher";
 import type { FriendshipStatus } from "./friendshipStatus";
 
@@ -19,7 +19,7 @@ type UseFriendshipStatusResult = {
 };
 
 export function useFriendshipStatus(userId: string | undefined): UseFriendshipStatusResult {
-  const viewerUserId = getCurrentUser()?.id;
+  const viewerUserId = useCurrentUser()?.id;
   const targetUserId = userId == null ? null : parseUserId(userId.trim());
   const isSelf = viewerUserId != null && viewerUserId === targetUserId;
   const canFetchFriendshipStatus = viewerUserId != null && targetUserId != null && !isSelf;

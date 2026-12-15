@@ -1,4 +1,4 @@
-import { CurrentUser, ExperimentationService } from 'Roblox';
+import { CurrentUser, DeviceMeta, ExperimentationService } from 'Roblox';
 import groupsModule from '../groupsModule';
 
 function groupExperimentsService(groupsConstants) {
@@ -123,31 +123,31 @@ function groupExperimentsService(groupsConstants) {
       }
     },
 
-    isAnnouncementArchiveExperimentEnabled: async () => {
-      if (!CurrentUser.isAuthenticated) {
-        return undefined;
+    /**
+     * Call when a Communities page loads. The app's Communities redesign experiment logs its layer
+     * when Communities opens: in Lua for its native pages, and here where the app shows Communities
+     * as a webview. Logs in both arms, since control's Communities is this webview on desktop. Only
+     * enrolled users log: both arms of the layer define `logOverviewRedesignExposure`.
+     */
+    exposeOverviewRedesignExperiment: async () => {
+      const deviceMeta = DeviceMeta?.();
+      if (!CurrentUser.isAuthenticated || !deviceMeta?.isInApp || deviceMeta.isConsole) {
+        return;
       }
 
       try {
         const experimentConfig = await getExperimentLayer(
-          groupsConstants.announcementArchiveExperimentLayer
+          groupsConstants.overviewRedesignExperimentLayer
         );
 
         if (
           experimentConfig != null &&
-          Object.prototype.hasOwnProperty.call(experimentConfig, 'isAnnouncementArchiveEnabled')
+          Object.prototype.hasOwnProperty.call(experimentConfig, 'logOverviewRedesignExposure')
         ) {
-          return experimentConfig.isAnnouncementArchiveEnabled === true;
+          ExperimentationService.logLayerExposure(groupsConstants.overviewRedesignExperimentLayer);
         }
       } catch (e) {
-        // no-op, return no assignment
-      }
-      return undefined;
-    },
-
-    exposeAnnouncementArchiveExperiment: () => {
-      if (CurrentUser.isAuthenticated) {
-        ExperimentationService.logLayerExposure(groupsConstants.announcementArchiveExperimentLayer);
+        // no-op, nothing to log
       }
     },
 

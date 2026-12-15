@@ -1,6 +1,8 @@
 /* eslint-disable camelcase -- EventStream guidance suggest camel_case for parameters */
+import type { ClientActionName } from "@rbx/abuse-report-config-types";
 import { EventStream } from "@rbx/core-scripts/legacy/Roblox";
 import { httpService } from "@rbx/core-scripts/legacy/core-utilities";
+import type { SubmissionTargetFailureReason } from "../submission/dispatchSubmission";
 import { getNewRunId } from "../util/runId";
 import { getErrorMessage, getHttpStatus, getResponseBody } from "../util/errorMsg";
 import { CLIENT_VERSION } from "../version";
@@ -50,7 +52,7 @@ export type CommonAnalyticsProps = {
    */
   run_id: string;
   abuse_vector: string;
-  target_id: string;
+  target_id?: string;
   /** milliseconds since dialog opened */
   total_duration: number;
   /** array of nodeIds with current nodeId being the last */
@@ -59,6 +61,20 @@ export type CommonAnalyticsProps = {
 
 /** Convenience type for events with no additional properties. */
 type EmptyEventProps = Record<string, never>;
+
+export type SubmissionTargetTelemetry =
+  | {
+      target_type: "default";
+      client_action_name?: never;
+    }
+  | {
+      target_type: "clientAction";
+      client_action_name: ClientActionName;
+    }
+  | {
+      target_type?: never;
+      client_action_name?: never;
+    };
 
 /**
  * Type mapping from EventName to its corresponding event-specific props.
@@ -77,15 +93,16 @@ export type EventNameToProps = {
   };
   [EventName.EarlyClose]: EmptyEventProps;
   [EventName.Close]: EmptyEventProps;
-  [EventName.Submit]: EmptyEventProps;
-  [EventName.SubmitSuccess]: {
+  [EventName.Submit]: SubmissionTargetTelemetry;
+  [EventName.SubmitSuccess]: SubmissionTargetTelemetry & {
     /** milliseconds spent submitting e.g. submit API latency */
     submit_api_duration: number;
-    report_id: string;
+    report_id?: string;
   };
-  [EventName.SubmitFail]: {
+  [EventName.SubmitFail]: SubmissionTargetTelemetry & {
     /** milliseconds spent submitting e.g. submit API latency */
     submit_api_duration: number;
+    target_failure_reason?: SubmissionTargetFailureReason;
   };
   [EventName.BackAction]: EmptyEventProps;
   [EventName.SelectItem]: {
@@ -164,7 +181,7 @@ export const sendConfigApiErrorEvent = (
     target_id,
   }: {
     abuse_vector: string;
-    target_id: string;
+    target_id?: string;
   },
 ): void => {
   sendAnalyticsEvent(
@@ -172,9 +189,9 @@ export const sendConfigApiErrorEvent = (
     {
       run_id: getNewRunId(),
       abuse_vector,
-      target_id,
       total_duration: 0,
       path: [],
+      ...(target_id !== undefined ? { target_id } : {}),
     },
     {
       error_message: getApiErrorMessage("config", error, "Failed to fetch config"),
@@ -193,7 +210,7 @@ export const sendRuntimeErrorEvent = (
     target_id,
   }: {
     abuse_vector: string;
-    target_id: string;
+    target_id?: string;
   },
 ): void => {
   const fullErrorMessage = getErrorMessage(error, "Unknown error");
@@ -206,9 +223,9 @@ export const sendRuntimeErrorEvent = (
     {
       run_id: getNewRunId(),
       abuse_vector,
-      target_id,
       total_duration: 0,
       path: [],
+      ...(target_id !== undefined ? { target_id } : {}),
     },
     {
       error_message: `Error: ${errorMessage}\nStack: ${trimmedStack}`,

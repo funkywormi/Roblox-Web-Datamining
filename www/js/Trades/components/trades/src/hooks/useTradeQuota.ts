@@ -30,7 +30,7 @@ export type TradeQuota = {
  *
  * `/v2/users/me/can-trade` omits the allowance when none caps the user, which
  * hides the remaining-trades counter. The Plus card is independent of that cap
- * and is shown to every non-member.
+ * and is shown to every non-member, and to any member the server still caps.
  */
 export const useTradeQuota = (): TradeQuota => {
   // `undefined` while the request is in flight, `null` once it is known that no
@@ -61,9 +61,12 @@ export const useTradeQuota = (): TradeQuota => {
   }, []);
 
   const isCapped = isCappedByFreeTrades(allowance);
-  // Plus already includes unlimited trades, so neither the remaining-trades
-  // counter, the list-page pitch, nor the out-of-trades sheet should fire for a
-  // member — even if the allowance endpoint still reports a cap.
+  // The server is the authority on whether a cap applies: `can-trade` omits the
+  // allowance for real members. A membership that does not lift the cap (e.g.
+  // a Plus Days grant for a user in the free-trades experiment) still gets an
+  // allowance back, and the backend still counts and enforces it, so the
+  // counter and out-of-trades sheet follow the allowance rather than a
+  // client-side membership guess.
   const isPlus = isBlackbirdUser();
 
   return {
@@ -71,9 +74,9 @@ export const useTradeQuota = (): TradeQuota => {
     remaining: allowance?.remaining ?? 0,
     total: allowance?.limit ?? 0,
     window: allowance?.window ?? "",
-    shouldShowQuota: isCapped && !isPlus,
-    shouldShowUpsell: !isPlus,
-    isOutOfTrades: isSpentFreeTradesAllowance(allowance) && !isPlus,
+    shouldShowQuota: isCapped,
+    shouldShowUpsell: !isPlus || isCapped,
+    isOutOfTrades: isSpentFreeTradesAllowance(allowance),
   };
 };
 

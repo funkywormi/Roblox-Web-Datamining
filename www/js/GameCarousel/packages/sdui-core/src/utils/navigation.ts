@@ -25,3 +25,8 @@ export function resolveValidHttpUrl(url: string | undefined): string | undefined
     return undefined;
   }
 }
+
+/** Returns true when a URL uses the Roblox app deep-link scheme (`roblox://`). */
+export function isDeepLinkUrl(url: string | undefined): url is string {
+  return typeof url === "string" && /^roblox:\/\//i.test(url);
+}

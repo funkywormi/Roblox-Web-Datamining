@@ -260,7 +260,6 @@ const PostMenu = ({
       groupId: post.groupId,
       categoryId: post.categoryId,
       postId: post.id,
-      threadId: post.categoryId,
       commentId: rootCommentId,
       onHideSuccess: onHidePost
     });

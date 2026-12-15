@@ -10,6 +10,7 @@ type TGameTileHiddenProps = {
   topicId?: string;
   page?: PageContext;
   onUndo?: () => void;
+  isSaveRenameEnabled?: boolean;
 };
 
 const GameTileHidden = ({
@@ -19,6 +20,7 @@ const GameTileHidden = ({
   topicId,
   page,
   onUndo,
+  isSaveRenameEnabled,
 }: TGameTileHiddenProps): JSX.Element | null => {
   switch (reason) {
     case GameTileHiddenReason.RemovedFromFavorites:
@@ -30,6 +32,7 @@ const GameTileHidden = ({
             topicId={topicId}
             page={page}
             onUndo={onUndo}
+            isSaveRenameEnabled={isSaveRenameEnabled}
           />
         </div>
       );

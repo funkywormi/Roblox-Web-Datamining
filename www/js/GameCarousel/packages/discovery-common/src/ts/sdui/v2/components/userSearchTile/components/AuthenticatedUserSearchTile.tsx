@@ -1,10 +1,12 @@
 "use client";
 
 import Presence from "@rbx/presence";
+import { useFullRatingIcon } from "@rbx/friends-common/rating-display";
 import type { AnalyticsContext, SduiResolvedAction } from "@rbx/sdui-core";
 import { useSduiTranslateWithFallback } from "@rbx/sdui-core/client";
 import type { UserId } from "@rbx/www-common/user";
 import { useFriendshipStatus } from "../../friendRequestButton/useFriendshipStatus";
+import { friendshipStatuses } from "../../friendRequestButton/friendshipStatus";
 import { getContextText } from "../getContextText";
 import { getShouldDisplayUserSearchTileCta } from "../getShouldDisplayUserSearchTileCta";
 import { useFollowingStatus } from "../hooks/useFollowingStatus";
@@ -51,6 +53,10 @@ export function AuthenticatedUserSearchTile({
   });
   const renameFriendsToConnections = useRenameFriendsPolicy();
   const isInGame = presence.userPresenceType === IN_GAME_PRESENCE_TYPE;
+  const isFriend = friendshipStatus === friendshipStatuses.friends;
+  const ratingIcon = useFullRatingIcon(presence.universeId);
+  // After global rollout, remove this rating-based gate and its hook; retain friend/in-game/unblocked menu eligibility.
+  const isFriendMenuEnabled = isFriend && ratingIcon != null;
   const userSearchContext = selectUserSearchContext({
     friendshipStatus,
     isFollowing,
@@ -69,19 +75,25 @@ export function AuthenticatedUserSearchTile({
     <UserSearchTileAction
       analyticsContext={analyticsContext}
       friendshipStatus={ctaState.friendshipStatus}
+      isFriendMenuEnabled={isFriendMenuEnabled}
       presence={presence}
       source={source}
       targetUserId={targetUserId}
     />
   ) : undefined;
+  // After global rollout, remove only isFriendMenuEnabled from this condition.
+  const canOpenFriendMenu = isFriendMenuEnabled && isFriend && isInGame && !isBlocked;
 
   return (
     <BaseUserSearchTile
+      isFriendMenuEnabled={canOpenFriendMenu}
+      targetUserId={targetUserId}
+      presence={presence}
       analyticsContext={analyticsContext}
       contextText={getContextText(translate, userSearchContext)}
       displayName={displayName}
       image={image}
-      isOnline={ONLINE_PRESENCE_TYPES.has(presence.userPresenceType)}
+      showLegacyOnlineIndicator={ONLINE_PRESENCE_TYPES.has(presence.userPresenceType)}
       name={name}
       onActivated={onActivated}
       actionComponent={actionComponent}

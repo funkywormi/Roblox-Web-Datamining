@@ -10,7 +10,6 @@ import useSettingsModal, { useSettingsInfoModal } from "./useSettingsModal";
 import { TChildInfo } from "../../../../types/childrenInfoTypes";
 import { ParentConsentType, TConsentData } from "../../../../types/parentConsentsTypes";
 import accountInfoTranslationConstants from "../../../userSettings/constants/contentConstants/accountInfoTranslationConstants";
-import { useGetSettingsUiPolicyQuery } from "../../../apis/universalAppConfigurationApi";
 
 const useChangeChildBirthdateModal = (child: TChildInfo): [JSX.Element, IModalService] => {
   const { snackbarService } = useSnackbar();
@@ -33,7 +32,6 @@ const useChangeChildBirthdateModal = (child: TChildInfo): [JSX.Element, IModalSe
     commonTranslationConstants.modal.error.body,
   );
 
-  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
   useEffect(() => {
     if (selectedBirthdate) {
       const isSameDate = birthdayUtils.isSelectingTheSameDate(selectedBirthdate, birthdate);
@@ -94,11 +92,11 @@ const useChangeChildBirthdateModal = (child: TChildInfo): [JSX.Element, IModalSe
   });
 
   const loading = isLoading ? <Loading /> : null;
-  const warningText = uiPolicy?.enableVPCBirthdateUpdateLifetimeCap ? (
+  const warningText = (
     <div className="update-child-birthday-warning-description">
       {translate(accountInfoTranslationConstants.birthdate.updateChildBirthdayWarningDescription)}
     </div>
-  ) : null;
+  );
   const body = (
     <div>
       {warningText}

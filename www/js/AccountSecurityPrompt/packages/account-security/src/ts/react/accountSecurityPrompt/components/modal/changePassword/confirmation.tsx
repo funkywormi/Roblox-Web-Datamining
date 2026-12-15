@@ -1,6 +1,9 @@
 import React from "react";
 import { DialogBody } from "@rbx/foundation-ui";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../../common/challengeDialogHeader";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../../common/accountSecurityDialogHeader";
 import { ModalFragmentProps } from "../../../constants/types";
 import useAccountSecurityPromptContext from "../../../hooks/useAccountSecurityPromptContext";
 
@@ -20,7 +23,7 @@ const ModalChangePasswordConfirmation: React.FC<ModalFragmentProps> = ({
 
   return (
     <React.Fragment>
-      <ChallengeDialogHeader
+      <AccountSecurityDialogHeader
         headerText={resources.Header.Success}
         buttonType={HeaderButtonType.CLOSE}
         buttonAction={closeModal}

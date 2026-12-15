@@ -63,10 +63,7 @@ export const NotApprovedPagePunishmentProvider = ({
   const { data: commutationEligibility, isLoading: isLoadingCommutation } =
     useCommutationEligibility();
 
-  const isKidsTreatment =
-    ageExperience === AgeExperience.Kids &&
-    enableIxp &&
-    ixpData?.FFlagKidsNotApprovedPageTreatment2 === true;
+  const isKidsTreatment = ageExperience === AgeExperience.Kids;
 
   /**
    * The user-moderation API can return a 200 with a "cleared" / partially-shaped

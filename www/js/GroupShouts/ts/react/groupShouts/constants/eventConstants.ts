@@ -3,8 +3,7 @@ export enum EventType {
 }
 
 export enum EventContext {
-  NotificationBell = 'notificationBell',
-  NotificationUpsell = 'notificationUpsell'
+  NotificationBell = 'notificationBell'
 }
 
 export enum EventDialogType {

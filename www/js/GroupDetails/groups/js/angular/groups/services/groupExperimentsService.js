@@ -1,4 +1,4 @@
-import { CurrentUser, ExperimentationService } from 'Roblox';
+import { CurrentUser, DeviceMeta, ExperimentationService } from 'Roblox';
 import groupsModule from '../groupsModule';
 
 function groupExperimentsService(groupsConstants) {
@@ -120,6 +120,34 @@ function groupExperimentsService(groupsConstants) {
         }
       } catch (e) {
         // no-op, return control
+      }
+    },
+
+    /**
+     * Call when a Communities page loads. The app's Communities redesign experiment logs its layer
+     * when Communities opens: in Lua for its native pages, and here where the app shows Communities
+     * as a webview. Logs in both arms, since control's Communities is this webview on desktop. Only
+     * enrolled users log: both arms of the layer define `logOverviewRedesignExposure`.
+     */
+    exposeOverviewRedesignExperiment: async () => {
+      const deviceMeta = DeviceMeta?.();
+      if (!CurrentUser.isAuthenticated || !deviceMeta?.isInApp || deviceMeta.isConsole) {
+        return;
+      }
+
+      try {
+        const experimentConfig = await getExperimentLayer(
+          groupsConstants.overviewRedesignExperimentLayer
+        );
+
+        if (
+          experimentConfig != null &&
+          Object.prototype.hasOwnProperty.call(experimentConfig, 'logOverviewRedesignExposure')
+        ) {
+          ExperimentationService.logLayerExposure(groupsConstants.overviewRedesignExperimentLayer);
+        }
+      } catch (e) {
+        // no-op, nothing to log
       }
     },
 

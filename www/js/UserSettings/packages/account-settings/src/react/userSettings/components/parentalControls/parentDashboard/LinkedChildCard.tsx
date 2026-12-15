@@ -83,14 +83,6 @@ export const LinkedChildCard = ({
   const numPendingConsents = allConsents?.length || 0;
   const pendingConsentsDisplay = hasMore ? `${numPendingConsents}+` : numPendingConsents;
 
-  const openRequestDetailsPage = () => {
-    // If there is only 1 request, go directly to that consent's detail page instead of the consent center
-    if (allConsents.length === 1) {
-      const consentDetailsUrl = getConsentDetailsPageUrl(allConsents[0]?.id ?? "");
-      window.location.href = consentDetailsUrl;
-    }
-  };
-
   const pendingRequestsIcon = (
     <div className="pending-requests-counter small">{pendingConsentsDisplay}</div>
   );
@@ -158,6 +150,22 @@ export const LinkedChildCard = ({
     </div>
   );
 
+  const pendingRequestsLinkContent = (
+    <div className="child-card-action-button">
+      <div className="settings-list-item-container">
+        <div className="settings-list-item-info">
+          <span className="setting-name font-body">
+            {translate(parentalControlsTranslationConstants.parentalConsents.pendingRequests)}
+          </span>
+        </div>
+        {pendingRequestsIcon}
+        <div className="font-body settings-list-item-value-arrow">
+          <span className="icon-chevron-heavy-right" />
+        </div>
+      </div>
+    </div>
+  );
+
   const cardClassNames = classNames("linked-profile-card", {
     "section-content": isMultiChildView,
     "linked-profile-card-deletion-requested": showDeletionTombstone,
@@ -180,17 +188,9 @@ export const LinkedChildCard = ({
           <div className="rbx-divider" />
           {/* If there is only 1 request, go directly to that consent's detail page instead of the consent center */}
           {allConsents.length === 1 ? (
-            <span
-              onClick={openRequestDetailsPage}
-              role="button"
-              aria-label={translate(
-                parentalControlsTranslationConstants.parentalConsents.pendingRequests,
-              )}
-              tabIndex={0}
-              onKeyPress={openRequestDetailsPage}
-            >
-              {pendingRequestsButton}
-            </span>
+            <a href={getConsentDetailsPageUrl(allConsents[0]?.id ?? "")}>
+              {pendingRequestsLinkContent}
+            </a>
           ) : (
             <NavLink to={childPages.consentCenterPage.path}>{pendingRequestsButton}</NavLink>
           )}

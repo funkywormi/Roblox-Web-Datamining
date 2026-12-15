@@ -123,7 +123,7 @@ export const InlineBirthday = (): JSX.Element => {
         </span>
       );
     }
-    if (uiPolicy?.displayVPCAgeVerifiedMetadata && uiPolicy?.enableVPCBirthdateUpdateLifetimeCap) {
+    if (uiPolicy?.displayVPCAgeVerifiedMetadata) {
       return (
         <Badge
           icon="icon-filled-circle-check"
@@ -134,7 +134,7 @@ export const InlineBirthday = (): JSX.Element => {
       );
     }
     return null;
-  }, [pendingBirthdateConsent, verifiedAge, birthdate]);
+  }, [pendingBirthdateConsent, verifiedAge, birthdate, uiPolicy?.displayVPCAgeVerifiedMetadata]);
 
   return (
     <React.Fragment>

@@ -1,16 +1,16 @@
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
-import getPurchaseWarningAction from '../../api/getPurchaseWarningAction';
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
+import getPurchaseWarningAction from "../../api/getPurchaseWarningAction";
 import type {
   ItemDetailElementDataset,
   UpsellProduct,
-  UpsellTranslationProvider
-} from '../../constants/serviceTypeDefinitions';
+  UpsellTranslationProvider,
+} from "../../constants/serviceTypeDefinitions";
 import {
   PURCHASE_WARNING_ACTION_TYPES,
-  UPSELL_COUNTER_NAMES
-} from '../../constants/upsellConstants';
-import openPurchaseWarningModal from '../../modals/openPurchaseWarningModal';
-import reportCounter from '../common/reportCounter';
+  UPSELL_COUNTER_NAMES,
+} from "../../constants/upsellConstants";
+import openPurchaseWarningModal from "../../modals/openPurchaseWarningModal";
+import reportCounter from "../common/reportCounter";
 
 function sendUserPurchaseFlowEvent(viewMessage: string) {
   paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
@@ -18,7 +18,7 @@ function sendUserPurchaseFlowEvent(viewMessage: string) {
     isMidPurchaseStep: true,
     viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.PURCHASE_WARNING,
     purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.VIEW_SHOWN,
-    viewMessage
+    viewMessage,
   });
 }
 
@@ -27,7 +27,7 @@ export default async function checkOrStartPurchaseWarning(
   isPurchaseWarningModalEnabled: boolean,
   onAcknowledgedOrFailedCallback: () => void,
   intlProvider: UpsellTranslationProvider,
-  itemPurchaseObj?: ItemDetailElementDataset
+  itemPurchaseObj?: ItemDetailElementDataset,
 ) {
   if (!isPurchaseWarningModalEnabled) {
     onAcknowledgedOrFailedCallback();
@@ -51,29 +51,29 @@ export default async function checkOrStartPurchaseWarning(
         purchaseWarningAction === PURCHASE_WARNING_ACTION_TYPES.U13MonthlyThreshold1Modal
       ) {
         sendUserPurchaseFlowEvent(
-          paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.U13_MONTHLY_THRESHOLD_1_MODAL
+          paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.U13_MONTHLY_THRESHOLD_1_MODAL,
         );
         reportCounter(
           UPSELL_COUNTER_NAMES.ShowU13MonthlyThreshold1Modal,
-          itemPurchaseObj?.assetType
+          itemPurchaseObj?.assetType,
         );
       } else if (
         purchaseWarningAction === PURCHASE_WARNING_ACTION_TYPES.U13MonthlyThreshold2Modal
       ) {
         sendUserPurchaseFlowEvent(
-          paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.U13_MONTHLY_THRESHOLD_2_MODAL
+          paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.U13_MONTHLY_THRESHOLD_2_MODAL,
         );
         reportCounter(
           UPSELL_COUNTER_NAMES.ShowU13MonthlyThreshold2Modal,
-          itemPurchaseObj?.assetType
+          itemPurchaseObj?.assetType,
         );
       } else {
         sendUserPurchaseFlowEvent(
-          paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.PAYMENT_MODAL_13_TO_17
+          paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.PAYMENT_MODAL_13_TO_17,
         );
         reportCounter(
           UPSELL_COUNTER_NAMES.ShowParentalConsentWarningPaymentModal13To17Modal,
-          itemPurchaseObj?.assetType
+          itemPurchaseObj?.assetType,
         ); // something went wrong on web
       }
       openPurchaseWarningModal(
@@ -81,7 +81,7 @@ export default async function checkOrStartPurchaseWarning(
         purchaseWarningAction,
         onAcknowledgedOrFailedCallback,
         intlProvider,
-        itemPurchaseObj
+        itemPurchaseObj,
       );
     } else {
       reportCounter(UPSELL_COUNTER_NAMES.U13PaymentModalNoAction, itemPurchaseObj?.assetType);

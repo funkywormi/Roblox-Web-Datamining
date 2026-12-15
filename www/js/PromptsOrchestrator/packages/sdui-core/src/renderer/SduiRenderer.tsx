@@ -97,6 +97,9 @@ function addListItemAnalytics(childConfig: SduiComponentConfig, index: number): 
     itemPosition,
     itemComponentType: componentTypeName(childConfig.componentType),
   });
+  childConfig.analyticsContext?.setLayoutCellPosition?.(
+    (childConfig.poolPlacement?.cellIndex ?? index) + 1,
+  );
 }
 
 function createManagedChildList(

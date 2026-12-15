@@ -146,6 +146,11 @@ type TLayoutDataBySort = {
 };
 
 export type TGameData = {
+  ageRatingDisplayText?: string;
+  ratingFullIconContentId?: string;
+  ratingFullIconAspectRatio?: number;
+  ratingMinimizedIconContentId?: string;
+  ratingMinimizedIconAspectRatio?: number;
   totalUpVotes: number | undefined;
   totalDownVotes: number | undefined;
   universeId: number;

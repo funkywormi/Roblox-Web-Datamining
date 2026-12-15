@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from "react";
-import { Route, useLocation } from "react-router-dom";
+import { Redirect, Route, useLocation } from "react-router-dom";
 import { authenticatedUser } from "header-scripts";
 import { LegallySensitiveContentService } from "Roblox";
 import { Access } from "../../../types/accessManagementTypes";
@@ -13,6 +13,7 @@ import {
   allPrivacyPages,
   basePrivacyPath,
   screentimePages,
+  accountDataRequestPages,
   legallySensitivePageTitleMap,
 } from "../constants/privacy/privacyConstants";
 import SettingsList from "../../common/components/routing/SettingsList";
@@ -32,6 +33,7 @@ import InventoryTradePrivacy from "../components/privacy/InventoryTradePrivacy";
 import AdPreferences from "../components/privacy/AdPreferences";
 import FriendsAndContacts from "../components/privacy/FriendsAndContacts";
 import AccountDeactivationAndDeletion from "../components/privacy/AccountDeactivationAndDeletion";
+import CreateDataRequest from "../components/privacy/CreateDataRequest";
 import TopGames from "../components/parentalControls/parentDashboard/TopGames";
 import { useGetFeatureAccessQuery } from "../../apis/accessManagementApi";
 import AMPFeaturesConstants from "../constants/AMPFeaturesConstants";
@@ -92,6 +94,10 @@ export const PrivacySettingsContainer = (): JSX.Element => {
   const displayAccountDeactivationAndDeletion = useMemo(() => {
     return uiPolicy?.displayAccountDeletion || uiPolicy?.displayAccountDeactivation;
   }, [uiPolicy]);
+
+  const accountDeactivationAndDeletionPath = displaySelfServeAccountDeletionPage
+    ? privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion].path
+    : privacySettingCategoryPages[PrivacySettingName.AccountDeactivationAndDeletion].path;
 
   const displayFriendsAndContacts = useMemo(() => {
     return uiPolicy?.displayPhoneNumber && userSettingsMetadata?.isDiscoverabilitySettingsEnabled;
@@ -220,15 +226,18 @@ export const PrivacySettingsContainer = (): JSX.Element => {
       </Route>
 
       {displayAccountDeactivationAndDeletion && (
-        <Route
-          path={
-            displaySelfServeAccountDeletionPage
-              ? privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion]
-                  .path
-              : privacySettingCategoryPages[PrivacySettingName.AccountDeactivationAndDeletion].path
-          }
-        >
+        <Route exact path={accountDeactivationAndDeletionPath}>
           <AccountDeactivationAndDeletion />
+        </Route>
+      )}
+
+      {displayAccountDeactivationAndDeletion && (
+        <Route path={accountDataRequestPages[PrivacySettingName.CreateDataRequest].path}>
+          {uiPolicy?.selfServeDataAccessEnabled && uiPolicy?.selfServeGroupSelectionEnabled ? (
+            <CreateDataRequest />
+          ) : (
+            <Redirect to={accountDeactivationAndDeletionPath} />
+          )}
         </Route>
       )}
 

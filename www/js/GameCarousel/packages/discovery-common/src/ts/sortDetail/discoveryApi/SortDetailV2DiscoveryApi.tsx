@@ -48,10 +48,14 @@ export const SortDetailV2DiscoveryApi = ({
     bedev2Services
       .getOmniRecommendations(TPageType.Home, homePageSessionInfo, deviceFeatures)
       .then(omniRecommendations => {
-        const selectedSort = omniRecommendations.sorts.find(
-          // Do not consider SDUI sorts (which do not have the .topic field) for matching
-          sortItem => !isOmniRecommendationSduiSort(sortItem) && sortItem.topic === sortName,
-        );
+        const selectedSort = omniRecommendations.sorts.find(sortItem => {
+          // Do not consider SDUI sorts (which do not have the .topic field) for matching.
+          // See All sends the numeric topic id when its template has no collectionName.
+          if (isOmniRecommendationSduiSort(sortItem)) {
+            return false;
+          }
+          return sortItem.topic === sortName || String(sortItem.topicId) === sortName;
+        });
         if (
           selectedSort === undefined ||
           homePage.topicIdsWithoutSeeAll.includes(selectedSort.topicId)

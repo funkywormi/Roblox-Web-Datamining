@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Button, DialogBody, DialogFooter, DialogTitle } from "@rbx/foundation-ui";
+import { getFoldedAncestors } from "../../commonHelpers";
 import { ModalFragmentProps } from "../../constants/types";
 import useSessionManagementContext from "../../hooks/useSessionManagementContext";
 import { SessionManagementActionType } from "../../store/action";
@@ -39,23 +40,24 @@ const ModalLogOutConfirmation: React.FC<ModalFragmentProps> = ({
       session: selectedSession,
     });
 
-    if (selectedSession.parent != null) {
-      const logOutParentResult = await requestService.sessionManagement.logoutSession(
-        selectedSession.parent.token,
+    for (const ancestor of getFoldedAncestors(selectedSession)) {
+      // eslint-disable-next-line no-await-in-loop
+      const logOutAncestorResult = await requestService.sessionManagement.logoutSession(
+        ancestor.token,
       );
-      if (logOutParentResult.isError) {
-        // Display parent session if logging it out fails but child is
-        // successfully logged out.
+      if (logOutAncestorResult.isError) {
+        // Display the ancestor, with any older sessions still folded into it,
+        // if logging it out fails but the child is successfully logged out.
         dispatch({
           type: SessionManagementActionType.SHOW_MORE,
           hasMore,
           nextCursor,
-          sessionsToAdd: [selectedSession.parent],
+          sessionsToAdd: [ancestor],
           amountToShowMore: 0,
         });
-      } else {
-        eventService.sendSignedOutOfSessionEvent(selectedSession.parent.token);
+        break;
       }
+      eventService.sendSignedOutOfSessionEvent(ancestor.token);
     }
     setRequestError(null);
     closeModal();

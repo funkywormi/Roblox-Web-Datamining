@@ -117,12 +117,12 @@ export const deserializeUntyped = (
  *
  * ```
  * import * as z from "zod/mini";
- * import { jsonDeserialize } from "@rbx/core-lib";
+ * import * as json from "@rbx/core-lib/json";
  *
  * const MySchema = z.object({ foo: z.string() });
  * type MyType = z.infer<typeof MySchema>;
  *
- * const result = jsonDeserialize(MySchema, '{ foo: "" }');
+ * const result = json.deserialize(MySchema, '{ "foo": "" }');
  * const value: MyType | null = result.getOrNull();
  * ```
  */
@@ -165,7 +165,7 @@ type NonCircular =
  * Note that if the type of {@link value} can be statically inferred to not be circular,
  * then you can access the resulting value directly:
  * ```
- * const str = jsonSerialize({ foo: "bar" }).value;
+ * const str = json.serialize({ foo: "bar" }).value;
  * ```
  */
 export const serialize = <T extends JsonSerializable>(

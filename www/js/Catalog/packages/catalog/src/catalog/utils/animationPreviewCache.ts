@@ -1,4 +1,4 @@
-import { httpService } from "core-utilities";
+import { get } from "@rbx/core-scripts/http";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 
 export type TAnimationThumbnailMeta = {
@@ -41,12 +41,11 @@ export const prefetchAnimationThumbnailMeta = (
     return cached;
   }
 
-  const request = httpService
-    .get<TAnimationThumbnailMeta>({
-      url: animationMetaUrl(assetId),
-      withCredentials: true,
-      retryable: true,
-    })
+  const request = get<TAnimationThumbnailMeta>({
+    url: animationMetaUrl(assetId),
+    withCredentials: true,
+    retryable: true,
+  })
     .then(response => {
       // Pending / failed thumbs should be retried on the next hover.
       if (response.data.state !== COMPLETED) {

@@ -1,11 +1,11 @@
-import * as httpService from '@rbx/core-scripts/http';
-import { userId } from '../../utils/currentUser';
-import urlConstants from '../constants/urlConstants';
+import * as httpService from "@rbx/core-scripts/http";
+import { userId } from "../../utils/currentUser";
+import urlConstants from "../constants/urlConstants";
 
 const {
   getTwoStepVerificationConfig,
   postGenerateTwoStepVerificationToken,
-  postRedeemTwoStepVerificationChallenge
+  postRedeemTwoStepVerificationChallenge,
 } = urlConstants;
 
 type TTwoStepVerificationConfigMethod = {
@@ -20,9 +20,9 @@ type TTwoStepVerificationConfigRes = {
 
 export const checkTwoStepVerificationEnabled = async (): Promise<boolean> => {
   const urlConfig = {
-    url: getTwoStepVerificationConfig(userId() ?? ''),
+    url: getTwoStepVerificationConfig(userId() ?? ""),
     retryable: true,
-    withCredentials: true
+    withCredentials: true,
   };
   try {
     const res = await httpService.get<TTwoStepVerificationConfigRes>(urlConfig);
@@ -35,9 +35,9 @@ export const checkTwoStepVerificationEnabled = async (): Promise<boolean> => {
 
 export const generateTwoStepVerificationToken = async (): Promise<string | null> => {
   const urlConfig = {
-    url: postGenerateTwoStepVerificationToken('spend-friction'),
+    url: postGenerateTwoStepVerificationToken("spend-friction"),
     retryable: true,
-    withCredentials: true
+    withCredentials: true,
   };
   try {
     const res = await httpService.post<string | null | undefined>(urlConfig);
@@ -49,16 +49,16 @@ export const generateTwoStepVerificationToken = async (): Promise<string | null>
 
 export const redeemTwoStepVerificationChallenge = async (
   challengeToken: string,
-  verificationToken: string
+  verificationToken: string,
 ): Promise<boolean> => {
   const urlConfig = {
-    url: postRedeemTwoStepVerificationChallenge('spend-friction'),
+    url: postRedeemTwoStepVerificationChallenge("spend-friction"),
     retryable: true,
-    withCredentials: true
+    withCredentials: true,
   };
   const params = {
     challengeToken,
-    verificationToken
+    verificationToken,
   };
   try {
     const res = await httpService.post<boolean>(urlConfig, params);

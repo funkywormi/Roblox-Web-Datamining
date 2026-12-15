@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
-import { useTranslations, type Namespace, type Translator } from '@rbx/www-common/i18n';
-import type { UpsellTranslationProvider } from '../../core/services/itemPurchaseUpsellService/constants/serviceTypeDefinitions';
+import { useMemo } from "react";
+import { useTranslations, type Namespace, type Translator } from "@rbx/www-common/i18n";
+import type { UpsellTranslationProvider } from "../../core/services/itemPurchaseUpsellService/constants/serviceTypeDefinitions";
 
 /**
  * The `translate` shim itemPurchase components consume. Signature-compatible with the legacy
@@ -9,10 +9,7 @@ import type { UpsellTranslationProvider } from '../../core/services/itemPurchase
  * when no namespace has it — matching `TranslationResource.get`, which returns `resourceMap[key]
  * || ''`, so the `translate(key) || 'English fallback'` guards throughout keep working.
  */
-export type PurchaseTranslate = (
-  key: string,
-  params?: Record<string, unknown>
-) => string;
+export type PurchaseTranslate = (key: string, params?: Record<string, unknown>) => string;
 
 // CI narrows `Namespace` to the generated Next.js locale catalogue (locally it stays `string`),
 // which does not yet include these legacy .NET namespaces. They are valid at runtime — the .NET
@@ -43,20 +40,22 @@ type LooseTranslator = {
 // `[IAPExperience.PurchaseError, Feature.NotApproved, Feature.RobloxSubscription,
 // Authentication.TwoStepVerification]` → precedence high→low below.
 const PURCHASING_NAMESPACES: readonly Namespace[] = [
-  'Purchasing.PurchaseDialog',
-  'Authentication.TwoStepVerification',
-  'Feature.RobloxSubscription',
-  'Feature.NotApproved',
-  'IAPExperience.PurchaseError',
+  "Purchasing.PurchaseDialog",
+  "Authentication.TwoStepVerification",
+  "Feature.RobloxSubscription",
+  "Feature.NotApproved",
+  "IAPExperience.PurchaseError",
   // Offer expiration badge (`Label.EndsDate`); last so it does not steal other keys.
-  'Feature.Catalog',
+  "Feature.Catalog",
   // Upsell Personalized recommendations menu (`Action.ContentPersonalization`); last for the same reason.
-  'Feature.BuyRobux'
+  "Feature.BuyRobux",
 ].map(asNamespace);
 
-const ITEM_NAMESPACES: readonly Namespace[] = ['Feature.Item', 'CommonUI.Messages'].map(asNamespace);
+const ITEM_NAMESPACES: readonly Namespace[] = ["Feature.Item", "CommonUI.Messages"].map(
+  asNamespace,
+);
 
-const ITEM_MODEL_NAMESPACES: readonly Namespace[] = ['Feature.ItemModel'].map(asNamespace);
+const ITEM_MODEL_NAMESPACES: readonly Namespace[] = ["Feature.ItemModel"].map(asNamespace);
 
 /** The `component.json` `translations` a `TranslationProviderSCC` must seed for each config. */
 export const purchasingNamespaces: readonly Namespace[] = PURCHASING_NAMESPACES;
@@ -71,7 +70,7 @@ const compose =
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- see LooseTranslator
     const loose = translators as unknown as readonly LooseTranslator[];
     const translator = loose.find(candidate => candidate.has(key));
-    return translator ? translator(key, params) : '';
+    return translator ? translator(key, params) : "";
   };
 
 // The `useTranslations` calls below must be spelled out one per line rather than mapped over the
@@ -83,25 +82,32 @@ const compose =
 export const usePurchasingTranslate = (): PurchaseTranslate =>
   compose([
     // Highest-precedence first — mirrors PURCHASING_NAMESPACES (feature, then commons reversed).
-    useTranslations(asNamespace('Purchasing.PurchaseDialog')),
-    useTranslations(asNamespace('Authentication.TwoStepVerification')),
-    useTranslations(asNamespace('Feature.RobloxSubscription')),
-    useTranslations(asNamespace('Feature.NotApproved')),
-    useTranslations(asNamespace('IAPExperience.PurchaseError')),
-    useTranslations(asNamespace('Feature.Catalog')),
-    useTranslations(asNamespace('Feature.BuyRobux'))
+    useTranslations(asNamespace("Purchasing.PurchaseDialog")),
+    useTranslations(asNamespace("Authentication.TwoStepVerification")),
+    useTranslations(asNamespace("Feature.RobloxSubscription")),
+    useTranslations(asNamespace("Feature.NotApproved")),
+    useTranslations(asNamespace("IAPExperience.PurchaseError")),
+    useTranslations(asNamespace("Feature.Catalog")),
+    useTranslations(asNamespace("Feature.BuyRobux")),
   ]);
 
 /** `.NET`-path `translate` for `translation.config.itemResources`. Requires a provider ancestor. */
 export const useItemTranslate = (): PurchaseTranslate =>
-  compose([useTranslations(asNamespace('Feature.Item')), useTranslations(asNamespace('CommonUI.Messages'))]);
+  compose([
+    useTranslations(asNamespace("Feature.Item")),
+    useTranslations(asNamespace("CommonUI.Messages")),
+  ]);
 
 /** `.NET`-path `translate` for `translation.config.itemModelResources`. Requires a provider ancestor. */
 export const useItemModelTranslate = (): PurchaseTranslate =>
-  compose([useTranslations(asNamespace('Feature.ItemModel'))]);
+  compose([useTranslations(asNamespace("Feature.ItemModel"))]);
 
 /** The namespaces the itemPurchaseUpsell service reads, keyed the way it asks for them. */
-const UPSELL_NAMESPACES = ['Purchasing.PurchaseDialog', 'Feature.Premium', 'CommonUI.Controls'] as const;
+const UPSELL_NAMESPACES = [
+  "Purchasing.PurchaseDialog",
+  "Feature.Premium",
+  "CommonUI.Controls",
+] as const;
 
 /** The page's messages for the itemPurchaseUpsell service. The page must load `UPSELL_NAMESPACES`. */
 export const useUpsellTranslationProvider = (): UpsellTranslationProvider => {
@@ -112,12 +118,12 @@ export const useUpsellTranslationProvider = (): UpsellTranslationProvider => {
     const byNamespace: Record<string, PurchaseTranslate> = {
       [UPSELL_NAMESPACES[0]]: compose([purchaseDialog]),
       [UPSELL_NAMESPACES[1]]: compose([premium]),
-      [UPSELL_NAMESPACES[2]]: compose([controls])
+      [UPSELL_NAMESPACES[2]]: compose([controls]),
     };
     return {
       getTranslationResource: namespace => ({
-        get: (key, params) => byNamespace[namespace]?.(key, params) ?? ''
-      })
+        get: (key, params) => byNamespace[namespace]?.(key, params) ?? "",
+      }),
     };
   }, [purchaseDialog, premium, controls]);
 };

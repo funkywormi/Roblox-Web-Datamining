@@ -271,7 +271,7 @@ export const invalidateInvitationQueries = (
         (query.queryKey[0] === `${ORGANIZATIONS_ROLES_KEY_PREFIX}invitationsWithRole` ||
           query.queryKey[0] === `${ORGANIZATIONS_ROLES_KEY_PREFIX}invitationsByRole`) &&
         query.queryKey[1] === organizationId &&
-        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- queryKey[3] is the isDefault flag; when false we still want to fall through to the role-id match
+        // queryKey[3] is the isDefault flag; when false we still want to fall through to the role-id match
         (query.queryKey[3] || (typeof keyRoleId === 'string' && roleIds?.includes(keyRoleId)))
       );
     },

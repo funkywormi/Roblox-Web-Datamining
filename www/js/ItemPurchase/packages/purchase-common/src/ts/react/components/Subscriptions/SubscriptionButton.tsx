@@ -1,7 +1,7 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { constants as upsellConstants } from '@rbx/core-scripts/util/upsell';
-import type { DeviceMeta } from '@rbx/core-scripts/meta/device';
-import { Button } from '@rbx/foundation-ui';
+import React, { useCallback, useMemo, useState } from "react";
+import { constants as upsellConstants } from "@rbx/core-scripts/util/upsell";
+import type { DeviceMeta } from "@rbx/core-scripts/meta/device";
+import { Button } from "@rbx/foundation-ui";
 
 type SubscriptionButtonProps = {
   productType: string;
@@ -24,7 +24,7 @@ const SubscriptionButton: React.FC<SubscriptionButtonProps> = ({
   upsellUuid,
   paymentSessionId,
   redirectUrl,
-  trackSubscriptionButtonClick
+  trackSubscriptionButtonClick,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -37,27 +37,27 @@ const SubscriptionButton: React.FC<SubscriptionButtonProps> = ({
 
   const purchaseUrl = useMemo(() => {
     if (deviceMeta?.isDesktop) {
-      const url = new URL('/upgrades/paymentmethods', window.location.origin);
-      url.searchParams.append('ctx', 'subscription');
-      url.searchParams.append('type', productType);
-      url.searchParams.append('id', productId);
+      const url = new URL("/upgrades/paymentmethods", window.location.origin);
+      url.searchParams.append("ctx", "subscription");
+      url.searchParams.append("type", productType);
+      url.searchParams.append("id", productId);
       if (redirectUrl) {
-        url.searchParams.append('returnUrl', redirectUrl);
+        url.searchParams.append("returnUrl", redirectUrl);
       }
       if (upsellUuid) {
         url.searchParams.append(upsellConstants.UPSELL_QUERY_PARAM_KEY, upsellUuid);
       }
       if (paymentSessionId) {
-        url.searchParams.append('paymentSessionId', paymentSessionId);
+        url.searchParams.append("paymentSessionId", paymentSessionId);
       }
       return url.toString();
     }
 
     if (deviceMeta?.isAndroidApp || deviceMeta?.isIosApp) {
-      const url = new URL('/mobile-app-upgrades/buy', window.location.origin);
-      url.searchParams.append('ctx', 'subscription');
-      url.searchParams.append('type', productType);
-      url.searchParams.append('id', productId);
+      const url = new URL("/mobile-app-upgrades/buy", window.location.origin);
+      url.searchParams.append("ctx", "subscription");
+      url.searchParams.append("type", productType);
+      url.searchParams.append("id", productId);
       return url.toString();
     }
 
@@ -70,17 +70,18 @@ const SubscriptionButton: React.FC<SubscriptionButtonProps> = ({
     productId,
     upsellUuid,
     paymentSessionId,
-    redirectUrl
+    redirectUrl,
   ]);
 
   return (
     <Button
-      as='a'
+      as="a"
       href={purchaseUrl}
       isDisabled={isDisabled || !purchaseUrl}
       isLoading={isLoading}
-      variant='Emphasis'
-      onClick={onClick}>
+      variant="Emphasis"
+      onClick={onClick}
+    >
       {children}
     </Button>
   );

@@ -5,7 +5,6 @@ import {
   useTranslation,
   type WithTranslationsProps,
 } from "@rbx/core-scripts/legacy/react-utilities";
-import { dataStores } from "@rbx/core-scripts/legacy/core-roblox-utilities";
 import { AppStoreContainer } from "@rbx/app-store-links";
 import { landingTranslationConfig } from "../translation.config";
 import ActionBar from "../components/ActionBar";
@@ -20,6 +19,7 @@ import { getReturnUrl, isVerifiedParentConsentSignup } from "../utils/signupUtil
 import { isMobileWebSignup } from "../utils/mobileWebSignupUtils";
 import { navigateToPage } from "@rbx/authentication-common/utils/browserUtils";
 import useExperiments from "@rbx/authentication-common/hooks/useExperiments";
+import { saveSignupGameIntent } from "../utils/saveSignupGameIntent";
 import useLandingBackground from "../hooks/useLandingBackground";
 import { SignUpV2Treatment } from "../signupV2/utils/signupV2ExperimentUtils";
 import SsoCompleteHandler from "../../shared/components/SsoCompleteHandler";
@@ -101,14 +101,7 @@ export const LandingPageContainer = ({
   };
 
   useEffect(() => {
-    try {
-      const {
-        authIntentDataStore: { saveGameIntentFromReturnUrl },
-      } = dataStores;
-      saveGameIntentFromReturnUrl();
-    } catch (e) {
-      console.error("intent saving error: ", e);
-    }
+    saveSignupGameIntent();
     // eslint-disable-next-line no-void
     void handleContentRatingLogoPolicy();
   }, []);

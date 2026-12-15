@@ -11,15 +11,6 @@ type TranslateFn = (key: string, params?: Record<string, unknown>) => string;
 
 const MARKETPLACE_FEE = 0.3;
 
-const bankersRound = (n: number): number => {
-  const x = n;
-  const r = Math.round(x);
-  if (Math.abs(x) % 1 !== 0.5) {
-    return r;
-  }
-  return r % 2 === 0 ? r : r - 1;
-};
-
 export const isInRange = (value: number): boolean => {
   const number = parseInt(String(value), 10);
   return number >= tradesConstants.minRobux && number <= tradesConstants.maxRobux;
@@ -29,11 +20,15 @@ export const isInteger = (value: number): boolean => Number.isInteger(parseInt(S
 
 export const getFeeAsPercent = (): number => MARKETPLACE_FEE * 100;
 
+/**
+ * Robux the other user receives after the trade fee. Matches the trades
+ * backend payout, which rounds the fee up: `robux - ceil(robux * fee)`.
+ */
 export const calculateRobuxMinusFee = (robux: number): number => {
   if (!isInRange(robux)) {
     return 0;
   }
-  return bankersRound(robux * (1 - MARKETPLACE_FEE));
+  return robux - Math.ceil(robux * MARKETPLACE_FEE);
 };
 
 export const calculateOfferValue = (offer: TradeOffer | DraftOffer): number => {
@@ -128,9 +123,3 @@ export const isMobile = (): boolean => Boolean(getDeviceMeta()?.isPhone);
 
 export const localizeDate = (date: string): string =>
   new Intl().getDateTimeFormatter().getShortDate(new Date(date));
-
-/** Abbreviated month and day, e.g. `Dec 31`. */
-export const formatShortMonthDate = (date: string): string =>
-  new Intl()
-    .getDateTimeFormatter()
-    .getCustomDateTime(new Date(date), { month: "short", day: "numeric" });

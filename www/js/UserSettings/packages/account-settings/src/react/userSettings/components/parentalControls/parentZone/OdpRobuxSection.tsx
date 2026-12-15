@@ -25,23 +25,20 @@ export const OdpRobuxSection = (): React.JSX.Element | null => {
   }
 
   return (
-    <React.Fragment>
-      <div className="rbx-divider" />
-      <RobuxBalanceCard
-        robuxBalance={robuxBalance}
-        linkText={
-          robuxSettingsPath === undefined ? undefined : translate(commonTranslationConstants.manage)
-        }
-        linkPath={robuxSettingsPath}
-        action={
-          robuxBalance !== undefined && (
-            <Button as="a" href={buyRobuxUrl} variant="Standard" size="Medium" className="shrink-0">
-              {translate(parentalControlsTranslationConstants.giftRobux.addRobuxAction)}
-            </Button>
-          )
-        }
-      />
-    </React.Fragment>
+    <RobuxBalanceCard
+      robuxBalance={robuxBalance}
+      linkText={
+        robuxSettingsPath === undefined ? undefined : translate(commonTranslationConstants.manage)
+      }
+      linkPath={robuxSettingsPath}
+      action={
+        robuxBalance !== undefined && (
+          <Button as="a" href={buyRobuxUrl} variant="Standard" size="Small" className="shrink-0">
+            {translate(parentalControlsTranslationConstants.giftRobux.addRobuxAction)}
+          </Button>
+        )
+      }
+    />
   );
 };
 

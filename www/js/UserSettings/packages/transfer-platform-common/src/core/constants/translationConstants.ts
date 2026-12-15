@@ -19,18 +19,17 @@ const translationConstants = {
   pendingBadge: "Label.Pending",
   cancelRequest: "Header.CancelRequest",
   transferApprovalsHeading: "Heading.TransferApprovals",
+  transferApprovalsChildDescription: "Description.ChildSide.RobuxTransferApprovals",
   transactionHistory: "Label.TransactionHistory",
   loadingError: "Message.Error.Default",
   childControlTransferApprovals: {
     [RobuxTransferApprovalMode.AlwaysAsk]: {
       title: "Label.ApprovalNeededForEveryone",
       cardDescription: "Description.ParentApprovesEachTransfer",
-      pageDescription: "Description.ParentApprovesEveryRobuxTransfer",
     },
     [RobuxTransferApprovalMode.TrustedFriendsAutoApproved]: {
       title: "Label.NoApprovalNeededForTrustedFriends",
       cardDescription: "Label.ParentAllowedTrustedFriendsTransfers",
-      pageDescription: "Label.ParentAllowedTrustedFriendsTransfers",
     },
   },
 };

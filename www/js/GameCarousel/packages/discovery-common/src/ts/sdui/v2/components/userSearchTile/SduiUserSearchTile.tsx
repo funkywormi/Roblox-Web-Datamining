@@ -2,7 +2,7 @@
 
 import type { SduiRendererInjectedProps, SduiResolvedAction } from "@rbx/sdui-core";
 import { useSduiTranslateWithFallback } from "@rbx/sdui-core/client";
-import { getCurrentUser, parseUserId } from "@rbx/www-common/user";
+import { useCurrentUser, parseUserId } from "@rbx/www-common/user";
 import { AuthenticatedUserSearchTile } from "./components/AuthenticatedUserSearchTile";
 import { BaseUserSearchTile } from "./components/BaseUserSearchTile";
 import { getContextText } from "./getContextText";
@@ -29,9 +29,8 @@ export function SduiUserSearchTile({
 }: SduiUserSearchTileProps): React.JSX.Element | null {
   const translate = useSduiTranslateWithFallback();
   const targetUserId = userId == null ? null : parseUserId(userId.trim());
+  const viewerUserId = useCurrentUser()?.id;
   if (targetUserId == null) return null;
-
-  const viewerUserId = getCurrentUser()?.id;
   if (viewerUserId == null) {
     return (
       <BaseUserSearchTile
@@ -43,7 +42,7 @@ export function SduiUserSearchTile({
         }
         displayName={displayName}
         image={image}
-        isOnline={false}
+        showLegacyOnlineIndicator={false}
         name={name}
         onActivated={onActivated}
       />
@@ -57,7 +56,7 @@ export function SduiUserSearchTile({
         contextText={getContextText(translate, { kind: "you" })}
         displayName={displayName}
         image={image}
-        isOnline={false}
+        showLegacyOnlineIndicator={false}
         name={name}
         onActivated={onActivated}
       />

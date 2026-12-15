@@ -1,6 +1,8 @@
 import React, { useEffect, useCallback, useState, useRef, useMemo, useLayoutEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { TranslateFunction } from "@rbx/core-scripts/react";
 import { Loading } from "@rbx/core-ui";
+import { useManualScrollRestore } from "@rbx/sdui-core/client";
 import bedev2Services from "../common/services/bedev2Services";
 import { CommonGameSorts, CommonUIFeatures } from "../common/constants/translationConstants";
 import ErrorContainer from "../common/components/ErrorContainer";
@@ -20,7 +22,8 @@ import {
 import SentinelTile from "../common/components/SentinelTile";
 import { PageContext } from "../common/types/pageContext";
 import { useVerticalScrollTracker } from "../common/components/useVerticalScrollTracker";
-import { usePageSession, withPageSession } from "../common/utils/PageSessionContext";
+import { usePageSession } from "../common/utils/PageSessionContext";
+import { getChartsFilterResetKeyFromSearch } from "../gameCarousel/sduiV2/chartsPageConfiguration";
 import { getNumTilesPerRow } from "../common/components/GameTileUtils";
 import { isWideTileComponentType } from "../common/utils/parsingUtils";
 import configConstants from "../common/constants/configConstants";
@@ -206,7 +209,12 @@ const GamesOmniFeed = ({ translate }: TGamesOmniFeedProps): JSX.Element => {
     [sortsData, isLoadingMoreBySort, discoverPageSessionInfo, deviceFeatures, filters],
   );
 
-  useVerticalScrollTracker(PageContext.GamesPage);
+  const { search } = useLocation();
+  const scrollResetKey = getChartsFilterResetKeyFromSearch(search);
+  // Reset first. The tracker's effect reads scrollY as its start, so a reset
+  // that runs after it is logged as an upward feedScroll.
+  useManualScrollRestore(scrollResetKey);
+  useVerticalScrollTracker(PageContext.GamesPage, scrollResetKey);
 
   const gamesFeedRef = useRef<HTMLDivElement>(null);
 
@@ -316,4 +324,4 @@ const GamesOmniFeed = ({ translate }: TGamesOmniFeedProps): JSX.Element => {
   );
 };
 
-export default withPageSession(GamesOmniFeed);
+export default GamesOmniFeed;

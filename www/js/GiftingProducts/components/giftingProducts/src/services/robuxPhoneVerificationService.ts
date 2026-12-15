@@ -1,5 +1,5 @@
 import { EnvironmentUrls } from "@rbx/environment-urls";
-import { httpService } from "@rbx/core-scripts/legacy/core-utilities";
+import { post } from "@rbx/core-scripts/http";
 import type { AxiosResponse } from "@rbx/core-scripts/http";
 
 const initiatePhoneVerificationServiceConfig = () => ({
@@ -32,7 +32,7 @@ export const initiatePhoneVerificationSession = async (
     phoneNumber,
   };
 
-  return httpService.post(urlConfig, requestBody);
+  return post(urlConfig, requestBody);
 };
 
 export const verifyPhoneVerificationSession = async (
@@ -45,5 +45,5 @@ export const verifyPhoneVerificationSession = async (
     verificationCode,
   };
 
-  return httpService.post(urlConfig, requestBody);
+  return post(urlConfig, requestBody);
 };

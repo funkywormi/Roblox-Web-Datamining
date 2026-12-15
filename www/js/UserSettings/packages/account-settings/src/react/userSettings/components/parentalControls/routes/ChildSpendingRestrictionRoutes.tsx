@@ -135,6 +135,7 @@ export const ChildSpendingRestrictionRoutes = ({
       <SettingsList
         subPages={pagesWithCurrentValues}
         routingPath={spendingPage?.path}
+        isGrouped
         description={
           <span
             dangerouslySetInnerHTML={{

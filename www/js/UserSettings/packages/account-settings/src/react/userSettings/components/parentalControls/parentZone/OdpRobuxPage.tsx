@@ -101,7 +101,7 @@ export const OdpRobuxPage = (): React.JSX.Element => {
     robuxTransferLimits,
   ]);
 
-  return <SettingsList subPages={pagesWithCurrentValues} />;
+  return <SettingsList subPages={pagesWithCurrentValues} isGrouped />;
 };
 
 export default OdpRobuxPage;

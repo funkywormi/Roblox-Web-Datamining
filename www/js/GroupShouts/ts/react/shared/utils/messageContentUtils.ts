@@ -53,16 +53,15 @@ export const getDisplayContent = (
   return translated.plainText != null ? { plainText: translated.plainText } : original;
 };
 
+// The inverse of `getPlaintext`, which puts each block on its own line.
 export const createSimpleSlateContent = (text: string): MessageContent => {
   return {
     slate: {
       type: 'document',
-      children: [
-        {
-          type: DEFAULT_BLOCK_TYPE,
-          children: [{ text }]
-        }
-      ]
+      children: text.split(/\r?\n/).map(line => ({
+        type: DEFAULT_BLOCK_TYPE,
+        children: [{ text: line }]
+      }))
     }
   };
 };
@@ -80,4 +79,22 @@ export const getPlainText = (content: MessageContent): string => {
   }
   const document = parseDocument(content);
   return document ? getPlaintext(document) : '';
+};
+
+// The API format follows the rich text read feature, which can differ from the editor the rich text
+// write feature selects.
+// Drops the Slate: groups-api rejects Slate from callers without rich text write.
+export const toPlainTextEditorContent = (content: MessageContent): MessageContent => ({
+  plainText: getPlainText(content)
+});
+
+export const toRichTextEditorContent = (content: MessageContent): MessageContent => {
+  const slate = parseDocument(content);
+  if (slate) {
+    return { slate };
+  }
+  if (content.plainText) {
+    return createSimpleSlateContent(content.plainText);
+  }
+  return content;
 };

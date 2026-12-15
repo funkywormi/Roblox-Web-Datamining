@@ -1,7 +1,7 @@
 /* eslint-disable no-void */
 import { useEffect, useState } from "react";
 import { captureException } from "@rbx/payments/error";
-import { getCurrentUser, userIdToNumber } from "@rbx/www-common/user";
+import { useCurrentUser, userIdToNumber } from "@rbx/www-common/user";
 import * as friendsService from "@rbx/friends-common/services/friends";
 import { TFriend } from "@rbx/friends-common/types/friendsCarousel";
 import { trackCounter } from "../observability";
@@ -22,7 +22,7 @@ export function useMyFriends(): UseMyFriendsResult {
   const [friends, setFriends] = useState<TFriend[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const userId = getCurrentUser()?.id;
+  const userId = useCurrentUser()?.id;
   const isLoggedIn = userId !== undefined;
 
   useEffect(() => {

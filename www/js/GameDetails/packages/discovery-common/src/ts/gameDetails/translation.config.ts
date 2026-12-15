@@ -5,6 +5,7 @@ type TConfig = {
 
 export const aboutTabTranslationConfig: TConfig = {
   common: [
+    "Feature.UserLibrary",
     "CommonUI.Controls",
     "CommonUI.Features",
     "Common.GameSorts",

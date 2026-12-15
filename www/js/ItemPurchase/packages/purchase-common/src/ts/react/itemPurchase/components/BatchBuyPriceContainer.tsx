@@ -5,7 +5,11 @@ import itemDetailsService from "../services/itemDetailsService";
 import { BatchBuyItemsButton } from "./BatchBuyItems";
 import type { TButtonVariant, TButtonSize } from "./BatchBuyItems";
 import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
-import { purchasingNamespaces, usePurchasingTranslate, type PurchaseTranslate } from "../useTranslate";
+import {
+  purchasingNamespaces,
+  usePurchasingTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
 import type {
   BatchPurchaseItem,
   BatchPurchaseItemResult,

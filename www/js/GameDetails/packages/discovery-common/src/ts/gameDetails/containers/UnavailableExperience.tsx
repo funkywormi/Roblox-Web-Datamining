@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { authenticatedUser } from "@rbx/core-scripts/meta/user";
 import { withTranslations, WithTranslationsProps } from "@rbx/core-scripts/react";
 import { sendEvent } from "@rbx/core-scripts/event-stream";
-import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { Button } from "@rbx/foundation-ui";
 import { getPlayButtonContextualMessage, usePlayabilityStatus } from "@rbx/game-play-button";
 import {
@@ -40,9 +40,7 @@ export const UnavailableExperience = ({ translate }: WithTranslationsProps): JSX
   });
 
   const isAuthenticated = Boolean(authenticatedUser()?.isAuthenticated);
-  const ctaHref = isAuthenticated
-    ? urlService.getAbsoluteUrl("/home")
-    : urlService.getAbsoluteUrl("/charts");
+  const ctaHref = isAuthenticated ? getAbsoluteUrl("/home") : getAbsoluteUrl("/charts");
   const ctaLabel = isAuthenticated
     ? translate(CommonUIMessages.ActionReturnHome)
     : translate(CommonUIFeatures.LabelCharts);

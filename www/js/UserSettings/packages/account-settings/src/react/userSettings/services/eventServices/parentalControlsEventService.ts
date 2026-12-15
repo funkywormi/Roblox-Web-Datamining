@@ -651,7 +651,7 @@ export const sendParentalControlsParentPageloadEvent = (
       case ParentalControlsPageName.EditChildProfile:
         parentalControlsEventService.authPageloadSettingsPControlsEditProfile(state);
         break;
-      case ParentalControlsPageName.ScreentimeLimit:
+      case ParentalControlsPageName.ScreentimeManagement:
         parentalControlsEventService.authPageloadSettingsPControlsScreentime(state);
         break;
       case ParentalControlsPageName.TopGames:

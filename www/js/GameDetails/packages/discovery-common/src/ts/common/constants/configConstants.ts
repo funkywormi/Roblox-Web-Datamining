@@ -101,15 +101,10 @@ export const gameTile = {
     "ReportAdDisabledDueToMissingEncryptedAdTrackingData",
 };
 
-export const gameGuidelines = {
-  UnexpectedIgrsRatingCounterEvent: "UnexpectedIgrsRating",
-};
-
 export default {
   homePage,
   gamesPage,
   gameDetailsPage,
   errorContainer,
   common,
-  gameGuidelines,
 };

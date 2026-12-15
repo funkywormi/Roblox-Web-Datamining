@@ -1,6 +1,6 @@
 enum ItemType {
-  Asset = 'asset',
-  Bundle = 'bundle'
+  Asset = "asset",
+  Bundle = "bundle",
 }
 
 export default ItemType;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import classNames from "classnames";
 import { window } from "@rbx/core-lib/browser";
 import type { Category, Subcategory } from "../constants/types";
+import { readContentDirection } from "../hooks/useContentDirection";
 import { useItemsTranslate } from "../hooks/useItemsTranslate";
 import { categoryRoute, subcategoryRoute } from "../utils/categoryRoutes";
 import { buildHashRoute } from "../utils/hashRoute";
@@ -57,7 +58,8 @@ const CategoryMenu = ({ categories, currentCategory, currentSubcategory }: Categ
 
   const onOptionHover = (category: Category) => {
     hoveredRef.current = category.name;
-    if (dirRef.current === 1) {
+    const towardFlyout = readContentDirection(menuRef.current) === "rtl" ? -1 : 1;
+    if (dirRef.current === towardFlyout) {
       schedule(() => {
         setOpenCategoryName(hoveredRef.current);
       }, SUBMENU_DELAY_MS);
@@ -69,7 +71,7 @@ const CategoryMenu = ({ categories, currentCategory, currentSubcategory }: Categ
   const onMenuMouseMove = (event: MouseEvent) => {
     const oldX = currentXRef.current;
     currentXRef.current = event.pageX;
-    dirRef.current = oldX < currentXRef.current ? 1 : -1;
+    dirRef.current = Math.sign(currentXRef.current - oldX);
   };
 
   const onMenuMouseLeave = () => {

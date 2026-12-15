@@ -1,11 +1,11 @@
-import { fireEvent } from '@rbx/www-common/event-tracker';
+import { fireEvent } from "@rbx/www-common/event-tracker";
 import {
   ASSET_TYPE_ENUM,
   UPSELL_COUNTER_BUNDLE_PREFIX,
   UPSELL_COUNTER_CATALOG_PREFIX,
   UPSELL_COUNTER_GAME_PASS_PREFIX,
-  UPSELL_COUNTER_NAMES
-} from '../../constants/upsellConstants';
+  UPSELL_COUNTER_NAMES,
+} from "../../constants/upsellConstants";
 
 function reportCatalogCounter(eventName: string) {
   fireEvent(UPSELL_COUNTER_CATALOG_PREFIX + eventName);

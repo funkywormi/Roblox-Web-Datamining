@@ -1,12 +1,15 @@
+import { window as browserWindow } from "@rbx/core-lib/browser";
 import {
   ActionType as ActionTypeEnum,
   AUTH_CONTENT_TYPE,
   clientOnly,
+  isDeepLinkUrl,
   readParam,
   resolveValidHttpUrl,
   type ActionType,
   type SduiActionHandlerConfig,
 } from "@rbx/sdui-core";
+import { resolveDeepLinkNavigator } from "@rbx/www-common/deep-link";
 import {
   actionSequenceHandler,
   resolveActionSequenceHref,
@@ -25,6 +28,19 @@ const OpenBehavior = {
   NewTab: "NewTab",
 } as const;
 
+const navigateToDeepLinkHandler = clientOnly(async actionConfig => {
+  const url = readParam(actionConfig.actionParams, "url");
+  if (!isDeepLinkUrl(url)) {
+    return;
+  }
+
+  const navigator = resolveDeepLinkNavigator();
+  const handled = navigator ? await navigator.navigateToDeepLink(url) : false;
+  if (!handled && browserWindow != null) {
+    browserWindow.location.href = url;
+  }
+});
+
 /**
  * Default action handlers shared by all SDUI pages.
  *
@@ -38,17 +54,19 @@ const OpenBehavior = {
  */
 export const DEFAULT_ACTION_HANDLERS: Partial<Record<ActionType, SduiActionHandlerConfig>> = {
   [ActionTypeEnum.LINK]: {
+    handler: navigateToDeepLinkHandler,
     resolveHref: params => {
       const url = readParam(params, "url");
-      if (!url) return undefined;
+      if (!url || isDeepLinkUrl(url)) return undefined;
       return url;
     },
   },
 
-  // Currently only http(s) URLs are supported. Deeplinks should also be supported in the future.
   [ActionTypeEnum.OPEN_EXTERNAL_LINK]: {
     // Web navigates directly: there is no leave-Roblox confirmation, so
     // onContinue is intentionally not executed (and no `continue` event is sent).
+    // `roblox://` deep links are routed through `resolveDeepLinkNavigator()` on click.
+    handler: navigateToDeepLinkHandler,
     resolveHref: params => resolveValidHttpUrl(readParam(params, "url")),
     resolveTarget: params =>
       readParam(params, "openBehavior", "open_behavior") === OpenBehavior.Default

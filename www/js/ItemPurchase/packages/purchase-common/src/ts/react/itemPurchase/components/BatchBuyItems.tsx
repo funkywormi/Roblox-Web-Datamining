@@ -1,24 +1,24 @@
-import React, { useEffect, useState } from 'react';
-import { Button, Icon, ProgressCircle } from '@rbx/foundation-ui';
-import { getUrlWithQueries } from '@rbx/core-scripts/util/url';
-import { formatNumber } from '@rbx/core-scripts/format/number';
-import * as httpService from '@rbx/core-scripts/http';
-import { purchasableTimedOption } from '@rbx/www-common/timed-option-purchases';
-import { isAuthenticated, isPremiumUser } from '../../utils/currentUser';
-import createMultiItemPurchaseModal from '../factories/createMultiItemPurchaseModal';
-import { InsufficientFundsModal } from '../factories/createInsufficientFundsModal';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import createLeaveRobloxWarningModal from '../factories/createLeaveRobloxWarningModal';
-import urlConstants from '../constants/urlConstants';
-import universalAppConfigurationService from '../services/universalAppConfigurationService';
-import { type PurchaseTranslate } from '../useTranslate';
-import type { ParsedItemDetail } from '../types/itemDetails';
+import React, { useEffect, useState } from "react";
+import { Button, Icon, ProgressCircle } from "@rbx/foundation-ui";
+import { getUrlWithQueries } from "@rbx/core-scripts/util/url";
+import { formatNumber } from "@rbx/core-scripts/format/number";
+import * as httpService from "@rbx/core-scripts/http";
+import { purchasableTimedOption } from "@rbx/marketplace-common/timed-option-purchases";
+import { isAuthenticated, isPremiumUser } from "../../utils/currentUser";
+import createMultiItemPurchaseModal from "../factories/createMultiItemPurchaseModal";
+import { InsufficientFundsModal } from "../factories/createInsufficientFundsModal";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import createLeaveRobloxWarningModal from "../factories/createLeaveRobloxWarningModal";
+import urlConstants from "../constants/urlConstants";
+import universalAppConfigurationService from "../services/universalAppConfigurationService";
+import { type PurchaseTranslate } from "../useTranslate";
+import type { ParsedItemDetail } from "../types/itemDetails";
 import type {
   BatchPurchaseItem,
   BatchPurchaseItemResult,
   MarketplaceOfferPricing,
-  SystemFeedbackService
-} from '../types/batchPurchase';
+  SystemFeedbackService,
+} from "../types/batchPurchase";
 
 const { resources } = itemPurchaseConstants;
 
@@ -27,15 +27,15 @@ const LeaveRobloxWarningModal = createLeaveRobloxWarningModal();
 
 function ButtonPrice({ price }: { price: number }) {
   return (
-    <span className='inline-flex items-center gap-xsmall'>
-      <Icon name='icon-regular-robux' size='Medium' />
+    <span className="inline-flex items-center gap-xsmall">
+      <Icon name="icon-regular-robux" size="Medium" />
       <span>{formatNumber(price)}</span>
     </span>
   );
 }
 
-export type TButtonVariant = React.ComponentProps<typeof Button>['variant'];
-export type TButtonSize = React.ComponentProps<typeof Button>['size'];
+export type TButtonVariant = React.ComponentProps<typeof Button>["variant"];
+export type TButtonSize = React.ComponentProps<typeof Button>["size"];
 
 interface BatchBuyItemsProps {
   currentUserBalance: number | undefined;
@@ -69,8 +69,8 @@ export function BatchBuyItems({
   displayPriceOnButton,
   systemFeedbackService,
   translate,
-  variant = 'Emphasis',
-  size = 'Large'
+  variant = "Emphasis",
+  size = "Large",
 }: BatchBuyItemsProps) {
   let shouldDisplayBuyButton = false;
   let price = 0;
@@ -87,9 +87,9 @@ export function BatchBuyItems({
 
   const getLoginUrl = () => {
     const parsedParams = {
-      ReturnUrl: window.location.pathname
+      ReturnUrl: window.location.pathname,
     };
-    const loginRedirUrl = getUrlWithQueries('/login', parsedParams);
+    const loginRedirUrl = getUrlWithQueries("/login", parsedParams);
     return loginRedirUrl;
   };
 
@@ -114,14 +114,15 @@ export function BatchBuyItems({
 
   if (!isAuthenticated()) {
     return (
-      <div className='sign-in'>
+      <div className="sign-in">
         <Button
-          className='action-button batch-buy-purchase-button sign-in-button'
+          className="action-button batch-buy-purchase-button sign-in-button"
           variant={variant}
           size={size}
           onClick={() => {
             window.location.href = getLoginUrl();
-          }}>
+          }}
+        >
           {translate(resources.buyAction)}
         </Button>
       </div>
@@ -134,12 +135,13 @@ export function BatchBuyItems({
     currentUserBalance === undefined
   ) {
     return (
-      <div className='loading'>
+      <div className="loading">
         <Button
-          className='action-button batch-buy-purchase-button'
+          className="action-button batch-buy-purchase-button"
           variant={variant}
           size={size}
-          isDisabled>
+          isDisabled
+        >
           <ProgressCircle variant="Indeterminate" size="Small" ariaLabel="Loading" />
         </Button>
       </div>
@@ -149,10 +151,11 @@ export function BatchBuyItems({
   if (itemDetails.length === 0 || (itemDetails[0] && itemDetails[0].loadFailure)) {
     return (
       <Button
-        className='action-button batch-buy-purchase-button'
+        className="action-button batch-buy-purchase-button"
         variant={variant}
         size={size}
-        isDisabled>
+        isDisabled
+      >
         {displayPriceOnButton ? (
           <ButtonPrice price={price} />
         ) : (
@@ -225,23 +228,23 @@ export function BatchBuyItems({
     if (shouldRedirectToVng) {
       setIsLeaveRobloxModalOpen(true);
     } else {
-      window.location.href = urlConstants.getRobuxUpgradesUrl('');
+      window.location.href = urlConstants.getRobuxUpgradesUrl("");
     }
   };
 
   const handleLeaveRobloxWarningButtonClick = () => {
     const urlConfig = {
       url: urlConstants.getVngShopUrl(),
-      withCredentials: true
+      withCredentials: true,
     };
 
     httpService
       .get<{ vngShopRedirectUrl: string }>(urlConfig)
       .then(({ data: { vngShopRedirectUrl } }) => {
-        window.open(vngShopRedirectUrl, '_blank')?.focus();
+        window.open(vngShopRedirectUrl, "_blank")?.focus();
       })
       .catch(() => {
-        window.open(urlConstants.getVngShopFallbackUrl(), '_blank')?.focus();
+        window.open(urlConstants.getVngShopFallbackUrl(), "_blank")?.focus();
       });
 
     setIsLeaveRobloxModalOpen(false);
@@ -249,18 +252,19 @@ export function BatchBuyItems({
 
   return (
     <React.Fragment>
-      <div className='batch-buy-purchase-button-container'>
+      <div className="batch-buy-purchase-button-container">
         <Button
-          className='action-button batch-buy-purchase-button'
+          className="action-button batch-buy-purchase-button"
           variant={variant}
           size={size}
           onClick={handleButtonClick}
-          isDisabled={!shouldDisplayBuyButton}>
+          isDisabled={!shouldDisplayBuyButton}
+        >
           {innerButton}
         </Button>
       </div>
       {robuxNeeded > 0 && (
-        <div id='insufficient-funds-modal'>
+        <div id="insufficient-funds-modal">
           <InsufficientFundsModal
             open={isInsufficientFundsOpen}
             robuxNeeded={robuxNeeded}
@@ -270,7 +274,7 @@ export function BatchBuyItems({
         </div>
       )}
       {shouldRedirectToVng && (
-        <div id='leave-roblox-warning-modal'>
+        <div id="leave-roblox-warning-modal">
           <LeaveRobloxWarningModal
             open={isLeaveRobloxModalOpen}
             onContinueToPayment={handleLeaveRobloxWarningButtonClick}
@@ -279,7 +283,7 @@ export function BatchBuyItems({
         </div>
       )}
       {hasMultiItemModalMounted && (
-        <div id='multi-item-purchase-modal'>
+        <div id="multi-item-purchase-modal">
           <MultiItemPurchaseModal
             open={isMultiItemModalOpen}
             title={translate(resources.buyNowAction)}
@@ -311,8 +315,6 @@ export function BatchBuyItems({
     </React.Fragment>
   );
 }
-
-
 
 // BatchBuyPriceContainer always passes `translate` as a prop, so the withTranslations
 // HOC is redundant here (and would clobber that prop on Next).

@@ -3,20 +3,19 @@ import { useRelayEnvironment } from "react-relay";
 import { commitLocalUpdate, createOperationDescriptor, fetchQuery } from "relay-runtime";
 import { useTranslation } from "react-utilities";
 import { UserSetting, useSnackbar } from "@rbx/user-settings";
-import { TChildInfo } from "../../../../../types/childrenInfoTypes";
-import { useUpdateUserSettingValueV2Mutation } from "../../../../apis/userSettingsApi";
 import {
   SettingSaveContext,
   type TSaveSetting,
-} from "../../../../settingsSurface/SettingSaveContext";
-import SettingsSurfaceQueryNode, {
+  SettingsSurfaceQueryNode,
   type SettingsSurfaceKey,
   type SettingsSurfaceQuery,
-} from "../../../../settingsSurface/__generated__/SettingsSurfaceQuery.graphql";
+} from "@rbx/account-settings-entry-points/settingsSurface";
+import { TChildInfo } from "../../../../../types/childrenInfoTypes";
+import { useUpdateUserSettingValueV2Mutation } from "../../../../apis/userSettingsApi";
 import { getLinkedChildDetailsPath } from "../../../constants/parentalControls/parentalControlsConstants";
 import commonTranslationConstants from "../../../constants/contentConstants/commonTranslationConstants";
 import { handleChildSettingsUpdateError } from "../../../utils/successMessageUtils";
-import ManageRecommendationsLoader from "../../manageRecommendations/ManageRecommendationsLoader";
+import SettingsSurfaceLoader from "../../settingsSurface/SettingsSurfaceLoader";
 
 /**
  * The surface a parent sees for their child. It's read as Parent: only a linked parent of the
@@ -138,7 +137,7 @@ const ChildManageRecommendations = ({ child }: { child: TChildInfo }): React.JSX
   const saveSetting = useSaveChildSetting(child, childManageRecommendationsSurfaceKey);
   return (
     <SettingSaveContext.Provider value={saveSetting}>
-      <ManageRecommendationsLoader
+      <SettingsSurfaceLoader
         surfaceKey={childManageRecommendationsSurfaceKey}
         userId={String(child.userId)}
         // The page header (BackLink) already shows the title.

@@ -1,13 +1,15 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { BatchBuyPriceContainer } from "roblox-item-purchase";
-import { numberFormat } from "core-utilities";
-import {
-  ItemDetailsHydrationService,
-  TDetailEntry,
-  TItemDetailRequestEntry,
-} from "@rbx/legacy-webapp-types/Roblox";
+import { formatNumber } from "@rbx/www-common/intl/number";
+import { TDetailEntry, TItemDetailRequestEntry } from "@rbx/legacy-webapp-types/Roblox";
+import { getItemDetails } from "@rbx/catalog/itemDetailsHydrationService/services/itemDetailsHydrationService";
 import { isAuthenticated, isPremiumUser, userId } from "@rbx/core-scripts/meta/user";
+import {
+  PersonalizedRecommendationsMenu,
+  PERSONALIZED_RECOMMENDATIONS_SURFACE_KEYS,
+  usePersonalizedRecommendationsGate,
+} from "@rbx/personalized-recommendations-menu";
 import itemListService from "../services/itemListService";
 import translationConfig from "../translation.config";
 import SelectableItemCard from "./SelectableItemCard";
@@ -90,6 +92,12 @@ export const ItemListCarousel = ({
   const [totalPrice, setTotalPrice] = useState<number>();
   const [ownershipRecord, setOwnershipRecord] = useState<Record<string, boolean>>({});
   const [loadFailure, setLoadFailure] = useState<boolean>(false);
+  const isRecommendationsList = itemCardSource === TItemCardSource.ItemDetailsRecommendations;
+  const personalizedRecommendationsGate = usePersonalizedRecommendationsGate(
+    isRecommendationsList ? "itemDetails" : undefined,
+  );
+  const showPersonalizedRecommendationsMenu =
+    isRecommendationsList && personalizedRecommendationsGate;
 
   const getItemKey = (id: number, itemType: string) => {
     return `${itemType.toLowerCase()}${id}`;
@@ -97,7 +105,7 @@ export const ItemListCarousel = ({
 
   const purchaseMetadata = new Map<string, string | undefined>();
   const postItemDetails = useCallback(() => {
-    return ItemDetailsHydrationService.getItemDetails(items, false, true);
+    return getItemDetails(items, false, true);
   }, [items]);
 
   const getItemOwnership = useCallback(
@@ -420,6 +428,10 @@ export const ItemListCarousel = ({
       {titleText !== "" && (
         <div className="item-list-carousel-title">
           <h1 className="font-header-1">{titleText}</h1>
+          <PersonalizedRecommendationsMenu
+            surfaceKey={PERSONALIZED_RECOMMENDATIONS_SURFACE_KEYS.itemDetails}
+            show={showPersonalizedRecommendationsMenu}
+          />
         </div>
       )}
       <div className="item-list-carousel">
@@ -465,9 +477,7 @@ export const ItemListCarousel = ({
             <div className="text-robux-tile">
               {translate("Label.Total")}
               <span className="icon-robux-16x16" />
-              <span className="text-robux-tile">
-                {numberFormat.getNumberFormat(totalPrice || 0)}
-              </span>
+              <span className="text-robux-tile">{formatNumber(totalPrice || 0)}</span>
             </div>
           </span>
         </div>

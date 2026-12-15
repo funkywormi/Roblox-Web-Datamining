@@ -6,7 +6,11 @@ import { authenticatedUser } from "@rbx/core-scripts/meta/user";
 import { TGetGameDetails, TGetUniverseVoiceStatus } from "../../common/types/bedev1Types";
 import { getNumberFormat, getDateTimeFormatter } from "../../common/utils/parsingUtils";
 import { gameDetailsPage } from "../../common/constants/configConstants";
-import { FeatureGameDetails } from "../../common/constants/translationConstants";
+import {
+  FeatureGameDetails,
+  FeatureUserLibrary,
+} from "../../common/constants/translationConstants";
+import useIsSaveRenameEnabled from "../../common/hooks/useIsSaveRenameEnabled";
 import useSortIdMapping from "../hooks/useSortIdMapping";
 import { TSortIdMapping } from "../../common/types/bedev2Types";
 
@@ -73,6 +77,7 @@ const GameDescriptionTable = ({
 }: TGameDescriptionTableProps): JSX.Element => {
   const { sortIdMapping } = useSortIdMapping();
   const shouldRemoveCreatedDate = !authenticatedUser()?.isAuthenticated;
+  const isSaveRenameEnabled = useIsSaveRenameEnabled(Boolean(shouldShowFavoritesCount));
 
   const descriptionTable: TDescriptionLabel[] = [
     {
@@ -82,7 +87,9 @@ const GameDescriptionTable = ({
     ...(shouldShowFavoritesCount
       ? [
           {
-            label: translate(FeatureGameDetails.LabelFavorites),
+            label: isSaveRenameEnabled
+              ? translate(FeatureUserLibrary.LabelSaves)
+              : translate(FeatureGameDetails.LabelFavorites),
             value: (
               <GameDescriptionTableValueText
                 dataTestId="game-favorites-count"

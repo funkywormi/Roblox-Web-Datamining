@@ -1,4 +1,5 @@
-import { type AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise } from "core-utilities";
+import { get } from "@rbx/core-scripts/http";
 import urlConfigs from "../constants/urlConfigs";
 
 const itemListService = {
@@ -8,7 +9,7 @@ const itemListService = {
       retryable: true,
       withCredentials: true,
     };
-    return httpService.get(urlConfig);
+    return get(urlConfig);
   },
 };
 export default itemListService;

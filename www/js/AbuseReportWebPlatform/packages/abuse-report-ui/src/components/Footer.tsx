@@ -1,16 +1,18 @@
 import React from "react";
 import { useArTranslation } from "../util/translate/arTranslation";
-import { TranslateInputOrString } from "../util/translate/translate";
+import type { ListNode } from "../hooks/abuseSheetFlow/types";
 
-const Footer = ({ items }: { items?: TranslateInputOrString[] }): React.ReactElement | null => {
+/** Single footer entry from the resolved config schema — list item `{ id, label, … }`. */
+export type FooterItem = NonNullable<ListNode["footerItems"]>[number];
+
+const Footer = ({ items }: { items?: readonly FooterItem[] | null }): React.ReactElement | null => {
   const { translate } = useArTranslation();
   if (!items || items.length === 0) return null;
   return (
     <div>
-      {items.map((item, idx) => (
-        // eslint-disable-next-line react/no-array-index-key
-        <div key={idx} className="text-body-small">
-          {translate(item)}
+      {items.map(item => (
+        <div key={item.id} className="text-body-small">
+          {translate(item.label)}
         </div>
       ))}
     </div>

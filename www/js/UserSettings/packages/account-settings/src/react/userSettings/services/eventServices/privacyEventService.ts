@@ -237,6 +237,12 @@ const privacyEventService = {
       eventStreamService.sendEventWithTarget(params.type, params.context, params.params);
     },
   ),
+  authButtonClickSettingsRequestAccountDataGroupsUnavailable: wrapEventServiceWithTryCatch(
+    (): void => {
+      const params = getEventParams.authButtonClickSettingsRequestAccountDataGroupsUnavailable();
+      eventStreamService.sendEventWithTarget(params.type, params.context, params.params);
+    },
+  ),
 
   // PerExperienceScreentime events - Child side
   authPageLoadSettingsTopExperiences: wrapEventServiceWithTryCatch((): void => {

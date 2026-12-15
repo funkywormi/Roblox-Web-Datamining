@@ -3,6 +3,10 @@ import { QueryStatus } from "@reduxjs/toolkit/dist/query";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { Toggle } from "@rbx/foundation-ui";
 import {
+  SettingsList,
+  SettingsToggleRow,
+} from "@rbx/account-settings-entry-points/settingsComponents";
+import {
   DigestEmailCadence,
   ParentLinkSettingName,
   SettingControlItem,
@@ -12,9 +16,11 @@ import {
   useGetParentLinkSettingsQuery,
   useUpdateParentLinkSettingsMutation,
 } from "../../../../apis/parentalControlsApi";
+import { useGetSettingsUiPolicyQuery } from "../../../../apis/universalAppConfigurationApi";
 import { TChildInfo } from "../../../../../types/childrenInfoTypes";
 import parentalControlsTranslationConstants from "../../../constants/contentConstants/parentalControlsTranslationConstants";
 import commonTranslationConstants from "../../../constants/contentConstants/commonTranslationConstants";
+import ParentalControlsPageName from "../../../../../enums/parentalControls/ParentalControlsPageName";
 
 const ACTIVITY_UPDATES_TOGGLE_ID = "activity-updates-toggle";
 
@@ -29,6 +35,8 @@ const toggleStateToDigestEmailCadence = (
 const ChildActivityUpdates = ({ child }: { child: TChildInfo }): React.JSX.Element => {
   const { translate } = useTranslation();
   const { snackbarService } = useSnackbar();
+  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
+  const isHintTextEnabled = uiPolicy?.isSettingsHintTextEnabledForAllSettings ?? false;
 
   const { data: parentLinkSettings, isFetching: isParentLinkSettingsFetching } =
     useGetParentLinkSettingsQuery(child.userId);
@@ -64,6 +72,25 @@ const ChildActivityUpdates = ({ child }: { child: TChildInfo }): React.JSX.Eleme
   const activityUpdatesLabel = translate(
     parentalControlsTranslationConstants.activityUpdates.description,
   );
+
+  if (isHintTextEnabled) {
+    return (
+      <SettingsList>
+        <SettingsToggleRow
+          idPrefix={ACTIVITY_UPDATES_TOGGLE_ID}
+          label={translate(
+            parentalControlsTranslationConstants.pageTitles[
+              ParentalControlsPageName.ActivityUpdates
+            ],
+          )}
+          description={activityUpdatesLabel}
+          isChecked={isToggleOn}
+          onCheckedChange={toggleActivityUpdatesHandler}
+          isDisabled={!parentLinkSettings}
+        />
+      </SettingsList>
+    );
+  }
 
   return (
     <SettingControlItem

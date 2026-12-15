@@ -1,6 +1,6 @@
 /* eslint-disable no-void */
 import { useCallback, useEffect, useState } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { getThumbnails, ThumbnailState } from "../services/thumbnailsService";
 
 type Thumbnails = {

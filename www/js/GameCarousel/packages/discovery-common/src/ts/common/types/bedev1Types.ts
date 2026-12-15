@@ -146,6 +146,11 @@ type TLayoutDataBySort = {
 };
 
 export type TGameData = {
+  ageRatingDisplayText?: string;
+  ratingFullIconContentId?: string;
+  ratingFullIconAspectRatio?: number;
+  ratingMinimizedIconContentId?: string;
+  ratingMinimizedIconAspectRatio?: number;
   totalUpVotes: number | undefined;
   totalDownVotes: number | undefined;
   universeId: number;
@@ -282,6 +287,10 @@ export type TGetGameDetails = {
   sourceName?: string;
   sourceDescription?: string;
   licenseDescription?: string;
+  /** Official brand license, from games hydration. */
+  isOfficiallyLicensed?: boolean;
+  /** Community (third-party) brand license, from games hydration. */
+  isCommunityLicensed?: boolean;
   refundLink?: string;
   localizedFiatPrice?: string;
   refundPolicy?: TRefundPolicy;

@@ -8,7 +8,7 @@ import HomePageUpsellCardContainerEntry from "../../../js/homePageUpsellCard/App
 import { SessionInfoType } from "../../common/constants/eventStreamConstants";
 import { usePageSession } from "../../common/utils/PageSessionContext";
 import { GameTileFeedbackErrorSnackbar } from "../../sdui/v2/components/gameTileFeedback/GameTileFeedbackErrorSnackbar";
-import { HOME_PAGE_FEED_IDENTIFIER } from "./homePageConfiguration";
+import { HOME_PAGE_ENABLED_CAPABILITIES, HOME_PAGE_FEED_IDENTIFIER } from "./homePageConfiguration";
 import { buildHomePageRequestConfig } from "./fetchHomePageData";
 import { buildHomePageEntryPointMessages } from "./homePageEntryPointMessages";
 import { getHomePageSduiServices } from "./homePageSduiServices";
@@ -33,6 +33,9 @@ export const HomePageContainerV2 = ({ translate }: HomePageContainerV2Props): Re
       buildHomePageRequestConfig({
         sessionId,
         contextualFeatures: { request_intent: "logIn" },
+        clientCapabilities: {
+          enabledCapabilities: [...HOME_PAGE_ENABLED_CAPABILITIES],
+        },
       }),
     [sessionId],
   );

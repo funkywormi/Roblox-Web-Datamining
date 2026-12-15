@@ -6,6 +6,8 @@ export type TAppPolicyResponse = {
   ExcludeExternalIdentityLogin?: boolean;
   ExcludeExternalIdentityOtherSignInOptions?: boolean;
   IsSsoLinkCandidateEnabled?: boolean;
+  /** Opts web SSO sign-ins into the SSO login challenge (an EPP account's passkey). */
+  IsSsoLoginChallengeEnabled?: boolean;
 };
 
 let pendingPolicy: Promise<TAppPolicyResponse> | undefined;

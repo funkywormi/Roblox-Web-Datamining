@@ -1,6 +1,7 @@
 import React from "react";
 import classNames from "classnames";
 import { useTranslation } from "@rbx/core-scripts/react";
+import { PersonalizedRecommendationsMenu } from "@rbx/personalized-recommendations-menu";
 import RecommendationsItemCard from "./RecommendationsItemCard";
 // Type-only: a value import evaluates RecommendationsService, whose EnvironmentUrls read throws on a
 // non-Roblox host.
@@ -19,6 +20,10 @@ export type RecommendationsCarouselProps = {
   numberOfItems?: number;
   isPremiumIconOnItemTilesEnabled?: boolean;
   isPremiumPriceOnItemTilesEnabled?: boolean;
+  // Surface key for the Personalized recommendations settings entrypoint (EU DSA Article 38).
+  personalizedRecommendationsSurfaceKey?: string;
+  // The surface's AMP gate; the menu renders only when this is true.
+  showPersonalizedRecommendationsMenu?: boolean;
 };
 
 const RecommendationsCarousel = ({
@@ -33,8 +38,17 @@ const RecommendationsCarousel = ({
   numberOfItems,
   isPremiumIconOnItemTilesEnabled,
   isPremiumPriceOnItemTilesEnabled,
+  personalizedRecommendationsSurfaceKey,
+  showPersonalizedRecommendationsMenu,
 }: RecommendationsCarouselProps): JSX.Element => {
   const { translate } = useTranslation();
+  const showMenu = !!showPersonalizedRecommendationsMenu && !!personalizedRecommendationsSurfaceKey;
+
+  const seeAllButton = showSeeAllButton && (
+    <a className="see-all-button see-all-link-icon btn-secondary-xs" href={seeAllHref}>
+      {translate("Action.SeeAll")}
+    </a>
+  );
 
   return (
     <div>
@@ -51,10 +65,16 @@ const RecommendationsCarousel = ({
             <h2>
               <span>{translate("Heading.RecommendedTitle")}</span>
             </h2>
-            {showSeeAllButton && (
-              <a className="see-all-button see-all-link-icon btn-secondary-xs" href={seeAllHref}>
-                {translate("Action.SeeAll")}
-              </a>
+            {showMenu ? (
+              <div className="recommendations-header-actions flex items-center gap-small">
+                {seeAllButton}
+                <PersonalizedRecommendationsMenu
+                  surfaceKey={personalizedRecommendationsSurfaceKey}
+                  show={showMenu}
+                />
+              </div>
+            ) : (
+              seeAllButton
             )}
           </div>
           <div className="recommended-items-slider">

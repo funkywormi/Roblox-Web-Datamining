@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import { type WithTranslationsProps, withTranslations } from "react-utilities";
+import { PersonalizedRecommendationsMenu } from "@rbx/personalized-recommendations-menu";
 import {
   Category,
   Subcategory,
@@ -12,6 +13,7 @@ import {
 import { SearchOptionsData } from "../../hooks/searchOptions/searchOptions.types";
 import { CatalogQuery } from "../../hooks/catalogQuery/catalogQuery.types";
 import { DisplayedQuery } from "../../hooks/useDisplayedQuery";
+import { useCatalogPersonalizedRecommendationsMenu } from "../../hooks/useCatalogPersonalizedRecommendationsMenu";
 import { translationConfig } from "../../translation.config";
 import CategoryDropdown from "./CategoryDropdown";
 import SalesTypeDropdown from "./SalesTypeDropdown";
@@ -92,6 +94,10 @@ function SearchOptionsTopBar({
     subcategory,
   } = catalogQuery;
 
+  const personalizedRecommendationsMenu = useCatalogPersonalizedRecommendationsMenu(
+    catalogQuery.keyword,
+  );
+
   const showCurrencyType = useCallback(
     (currencyTypeToShow: CurrencyType) => {
       if (!category || !currencyTypeToShow) {
@@ -112,70 +118,77 @@ function SearchOptionsTopBar({
   }
 
   return (
-    <div className="catalog-search-options-top-bar">
-      <CategoryDropdown
-        currentCategory={category}
-        currentSubcategory={subcategory}
-        categories={categories}
-        updateCategory={updateCategory}
-        defaultCategory={searchOptions.defaultCategory}
-      />
-      {creators && (
-        <CreatorDropdown
-          creators={creators}
-          creatorNameInputValue={displayedQuery.creatorName}
-          setCreatorNameInputValue={setCreatorNameForDisplay}
-          selectedCreator={creator}
-          selectedCreatorName={creatorName}
-          onCreatorChanged={onCreatorChanged}
-          applyCreatorNameToQuery={applyCreatorNameToQuery}
-          customText={customText}
-          defaultCreator={searchOptions.defaultCreatorFilter}
+    <div className="catalog-search-options-top-bar min-width-0">
+      <div className="catalog-search-options-filters flex items-center gap-medium min-width-0">
+        <CategoryDropdown
+          currentCategory={category}
+          currentSubcategory={subcategory}
+          categories={categories}
+          updateCategory={updateCategory}
+          defaultCategory={searchOptions.defaultCategory}
         />
-      )}
-      {currencyTypes && (
-        <PriceDropdown
-          currencyTypes={currencyTypes}
-          selectedCurrencyType={currencyType}
-          maxPrice={maxPrice}
-          maxPriceInputValue={displayedQuery.maxPrice}
-          setMaxPriceInputValue={setMaxPriceForDisplay}
-          minPrice={minPrice}
-          minPriceInputValue={displayedQuery.minPrice}
-          setMinPriceInputValue={setMinPriceForDisplay}
-          showCurrencyType={showCurrencyType}
-          robuxFilterId={robuxFilterId}
-          customRobuxFilterId={customRobuxFilterId}
-          applyMinPriceToQuery={applyMinPriceToQuery}
-          applyMaxPriceToQuery={applyMaxPriceToQuery}
-          onCurrencyTypeChanged={onCurrencyTypeChanged}
-          searchOptions={searchOptions}
-          catalogQuery={catalogQuery}
-          defaultCurrencyType={searchOptions.defaultCurrencyType}
+        {creators && (
+          <CreatorDropdown
+            creators={creators}
+            creatorNameInputValue={displayedQuery.creatorName}
+            setCreatorNameInputValue={setCreatorNameForDisplay}
+            selectedCreator={creator}
+            selectedCreatorName={creatorName}
+            onCreatorChanged={onCreatorChanged}
+            applyCreatorNameToQuery={applyCreatorNameToQuery}
+            customText={customText}
+            defaultCreator={searchOptions.defaultCreatorFilter}
+          />
+        )}
+        {currencyTypes && (
+          <PriceDropdown
+            currencyTypes={currencyTypes}
+            selectedCurrencyType={currencyType}
+            maxPrice={maxPrice}
+            maxPriceInputValue={displayedQuery.maxPrice}
+            setMaxPriceInputValue={setMaxPriceForDisplay}
+            minPrice={minPrice}
+            minPriceInputValue={displayedQuery.minPrice}
+            setMinPriceInputValue={setMinPriceForDisplay}
+            showCurrencyType={showCurrencyType}
+            robuxFilterId={robuxFilterId}
+            customRobuxFilterId={customRobuxFilterId}
+            applyMinPriceToQuery={applyMinPriceToQuery}
+            applyMaxPriceToQuery={applyMaxPriceToQuery}
+            onCurrencyTypeChanged={onCurrencyTypeChanged}
+            searchOptions={searchOptions}
+            catalogQuery={catalogQuery}
+            defaultCurrencyType={searchOptions.defaultCurrencyType}
+          />
+        )}
+        {!!sortMenus?.sortOptions?.length && (
+          <SortsDropdown
+            sortMenus={sortMenus}
+            selectedSortType={sortType}
+            selectedSortAggregation={sortAggregation}
+            onSortTypeChanged={onSortTypeChanged}
+            onSortAggregationChanged={onSortAggregationChanged}
+            defaultSortValue={searchOptions.defaultSortValue}
+            defaultSortAggregationValue={searchOptions.defaultSortAggregationValue}
+          />
+        )}
+        {!!salesTypeFilters?.length && (
+          <SalesTypeDropdown
+            salesTypeFilters={salesTypeFilters}
+            salesTypeFilter={salesTypeFilter}
+            onSalesTypeFilterChanged={onSalesTypeFilterChanged}
+            defaultSalesType={searchOptions.defaultSalesType}
+          />
+        )}
+        <UnavailableItemsDropdown
+          includeNotForSale={!!includeNotForSale}
+          onUnavailableFilterChanged={onUnavailableFilterChanged}
         />
-      )}
-      {!!sortMenus?.sortOptions?.length && (
-        <SortsDropdown
-          sortMenus={sortMenus}
-          selectedSortType={sortType}
-          selectedSortAggregation={sortAggregation}
-          onSortTypeChanged={onSortTypeChanged}
-          onSortAggregationChanged={onSortAggregationChanged}
-          defaultSortValue={searchOptions.defaultSortValue}
-          defaultSortAggregationValue={searchOptions.defaultSortAggregationValue}
-        />
-      )}
-      {!!salesTypeFilters?.length && (
-        <SalesTypeDropdown
-          salesTypeFilters={salesTypeFilters}
-          salesTypeFilter={salesTypeFilter}
-          onSalesTypeFilterChanged={onSalesTypeFilterChanged}
-          defaultSalesType={searchOptions.defaultSalesType}
-        />
-      )}
-      <UnavailableItemsDropdown
-        includeNotForSale={!!includeNotForSale}
-        onUnavailableFilterChanged={onUnavailableFilterChanged}
+      </div>
+      <PersonalizedRecommendationsMenu
+        className="catalog-personalized-recommendations-menu"
+        surfaceKey={personalizedRecommendationsMenu.surfaceKey}
+        show={personalizedRecommendationsMenu.show}
       />
     </div>
   );

@@ -45,12 +45,16 @@ export const InventoryTradePrivacy = ({
     Boolean(uiPolicy?.isTradeQualityFilterInSettingsRolledOut) &&
     Boolean(settingsAndOptions?.[UserSetting.tradeQualityFilter]);
 
-  const updateInventoryVisibility = async (newPrivacyLevel: UserPrivacyLevel) => {
+  const updateInventoryVisibility = async (
+    newPrivacyLevel: UserPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     try {
       const updateBody: TUpdateUserSettingValueRequest = {
         childUserId,
         setting: UserSetting.whoCanSeeMyInventory,
         value: newPrivacyLevel,
+        ...(usePrologue && { usePrologue: true }),
       };
       if (onUpdateSetting) {
         await onUpdateSetting(updateBody);
@@ -76,12 +80,16 @@ export const InventoryTradePrivacy = ({
     }
   };
 
-  const updateTradePrivacy = async (newPrivacyLevel: UserPrivacyLevel) => {
+  const updateTradePrivacy = async (
+    newPrivacyLevel: UserPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     try {
       const updateBody: TUpdateUserSettingValueRequest = {
         childUserId,
         setting: UserSetting.whoCanTradeWithMe,
         value: newPrivacyLevel,
+        ...(usePrologue && { usePrologue: true }),
       };
       if (onUpdateSetting) {
         await onUpdateSetting(updateBody);
@@ -107,12 +115,16 @@ export const InventoryTradePrivacy = ({
     }
   };
 
-  const updateTradeQualityFilter = async (newTradeQuality: TradeQualityFilterValue) => {
+  const updateTradeQualityFilter = async (
+    newTradeQuality: TradeQualityFilterValue,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     try {
       const updateBody: TUpdateUserSettingValueRequest = {
         childUserId,
         setting: UserSetting.tradeQualityFilter,
         value: newTradeQuality,
+        ...(usePrologue && { usePrologue: true }),
       };
       const result = await updateSettingValue(updateBody).unwrap();
       const successMessageKey = getSuccessMessageKeyForUserSettingsUpdate(updateBody, result);
@@ -160,17 +172,11 @@ export const InventoryTradePrivacy = ({
     return options;
   }, [settingsAndOptions]);
 
-  const description = (
-    <span>
-      {translate(privacyTranslationConstants.tradingAndInventoryDescription)}
-      {settingsAndOptions?.[UserSetting.whoCanTradeWithMe] && (
-        <span>
-          &nbsp;
-          {translate(privacyTranslationConstants.inheritedSettingsDescription)}
-        </span>
-      )}
-    </span>
-  );
+  // Trading is no longer Plus-only, so the section has no general description. The inherited
+  // settings note is shown only when the trade setting is, since inventory visibility caps it.
+  const description = settingsAndOptions?.[UserSetting.whoCanTradeWithMe]
+    ? translate(privacyTranslationConstants.inheritedSettingsDescription)
+    : undefined;
 
   return (
     <SettingsSection description={description}>

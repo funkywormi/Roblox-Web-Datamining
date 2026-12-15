@@ -743,8 +743,9 @@ export default {
     groupId: number,
     categoryId: string,
     postId: string,
-    threadId: string,
-    commentId: string
+    commentId: string,
+    // Reply thread channel id; omit for a post's root comment or a top-level comment.
+    threadId?: string
   ): Promise<void> => {
     const urlConfig: UrlConfig = {
       url: groupForumsConstants.urls.hideForumCommentEndpoint(
@@ -755,10 +756,7 @@ export default {
       ),
       withCredentials: true
     };
-    const data = {
-      threadId
-    };
-    await httpService.post(urlConfig, data);
+    await httpService.post(urlConfig, threadId ? { threadId } : undefined);
   },
   unhideForumComment: async (
     groupId: number,

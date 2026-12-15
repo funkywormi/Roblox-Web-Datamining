@@ -38,7 +38,7 @@ const ScreentimePreview = ({
           : undefined
       }
     >
-      <ScreentimeChart userId={childUserId} />
+      <ScreentimeChart userId={childUserId} isCard />
     </PreviewCard>
   );
 };

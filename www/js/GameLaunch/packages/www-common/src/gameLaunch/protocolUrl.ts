@@ -14,6 +14,12 @@ export type LaunchMode = "play" | "edit" | "asset" | "plugin";
 
 export const isStudioLaunchMode = (launchMode: LaunchMode): boolean => launchMode !== "play";
 
+/**
+ * Returns the Play on Web action for the install dialog to offer if the client doesn't start, or
+ * `undefined` when Play on Web isn't available. The dialog calls it at its last read.
+ */
+export type GetPlayOnWeb = () => (() => void) | undefined;
+
 export type GameLaunchParams = {
   protocolName: string;
   launchMode: LaunchMode;
@@ -24,7 +30,12 @@ export type GameLaunchParams = {
   launchData?: ParamValue;
   eventId?: ParamValue;
   conversationId?: ParamValue;
-  getPlayOnWeb?: () => (() => void) | undefined;
+  getPlayOnWeb?: GetPlayOnWeb;
+  /**
+   * The magic Play button's launch: if the client hasn't started by the install dialog's last
+   * read, the dialog offers Play on Web and Download, rather than Play on Web alone.
+   */
+  offersDownload?: boolean;
 };
 
 const sitetestDomains = [

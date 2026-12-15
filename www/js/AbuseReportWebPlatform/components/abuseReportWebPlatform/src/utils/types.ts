@@ -144,6 +144,7 @@ export type AbuseReportLegacyPayloadModel = {
   ForumPostId?: string;
   AssetType?: string; // This is for the item asset type in the report
   AssetTypeId?: string; // This is for the item asset type id in the report where name doesn't work
+  AssetVersion?: string; // Asset version number the reporter viewed
 };
 
 export type Tag = {

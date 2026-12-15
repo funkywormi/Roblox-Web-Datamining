@@ -1,4 +1,5 @@
-import { type AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise } from "core-utilities";
+import { get } from "@rbx/core-scripts/http";
 import catalogConstants from "../constants/catalogConstants";
 
 export type GetVngShopUrlResponse = {
@@ -7,7 +8,7 @@ export type GetVngShopUrlResponse = {
 
 class VngPaymentsService {
   static getVngShopSignedUrl(): AxiosPromise<GetVngShopUrlResponse> {
-    return httpService.get<GetVngShopUrlResponse>(catalogConstants.endpoints.getSignedVngShopUrl);
+    return get<GetVngShopUrlResponse>(catalogConstants.endpoints.getSignedVngShopUrl);
   }
 }
 

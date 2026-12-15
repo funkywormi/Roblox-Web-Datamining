@@ -1,5 +1,5 @@
 import React from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { ItemStatus } from "react-style-guide";
 
 export function ItemRestrictionRibbon({

@@ -3,10 +3,12 @@ import { Button, TextArea } from "@rbx/foundation-ui";
 import { useArTranslation } from "../../util/translate/arTranslation";
 import { mergeTranslationParams, TranslateInputOrString } from "../../util/translate/translate";
 import Eyebrow from "../Eyebrow";
-import Footer from "../Footer";
+import Footer, { type FooterItem } from "../Footer";
+import Subtitle, { type SubtitleValue } from "../Subtitle";
 import { useLayoutSlots } from "../LayoutSlots";
 
 /** Counts Unicode code points (runes), not UTF-16 code units */
+// eslint-disable-next-line e18e/prefer-spread-syntax
 export const getCodePointLength = (str: string): number => Array.from(str).length;
 
 // React 17 has no `useId`; use a process-local counter for stable per-mount ids.
@@ -21,6 +23,7 @@ const CommentNode = ({
   onNext,
   isSubmitting,
   title,
+  subtitle,
   eyebrow,
   textAreaLabel,
   textAreaAriaLabel,
@@ -34,6 +37,7 @@ const CommentNode = ({
   onNext?: (userNote?: string) => void;
   isSubmitting?: boolean;
   title: TranslateInputOrString;
+  subtitle?: SubtitleValue;
   eyebrow?: TranslateInputOrString;
   textAreaLabel?: TranslateInputOrString;
   textAreaAriaLabel?: TranslateInputOrString;
@@ -42,7 +46,7 @@ const CommentNode = ({
   nextButtonText: TranslateInputOrString;
   maxLength?: number;
   helperText?: TranslateInputOrString;
-  footerItems?: TranslateInputOrString[];
+  footerItems?: FooterItem[];
 }): React.ReactElement => {
   const [textValue, setTextValue] = useState(initialValue ?? "");
   const { translate, translateToStringOnly } = useArTranslation();
@@ -78,9 +82,12 @@ const CommentNode = ({
       <Body>
         <Eyebrow eyebrow={eyebrow} />
         <Description>
-          <h3 className="text-heading-medium margin-top-none margin-bottom-small">
-            {translate(title)}
-          </h3>
+          <div>
+            <h3 className="text-heading-medium margin-top-none margin-bottom-small">
+              {translate(title)}
+            </h3>
+            <Subtitle subtitle={subtitle} />
+          </div>
         </Description>
         <div className="flex flex-col gap-xsmall">
           {textAreaLabel && (

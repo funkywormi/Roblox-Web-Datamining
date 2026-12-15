@@ -27,8 +27,10 @@ const BUILDER_ICONS: Record<string, ComponentProps<typeof ListItemLeadingIcon>["
   PersonWithSmallerPerson: "icon-regular-person-with-smaller-person",
 };
 
+/* eslint-disable @rbx/urls/no-hardcoded-hosts -- Match the hrefs in the service's legalText. */
 const TERMS_URL = "https://www.roblox.com/info/terms";
 const PRIVACY_URL = "https://www.roblox.com/info/privacy";
+/* eslint-enable @rbx/urls/no-hardcoded-hosts */
 
 function asBullets(input: unknown): AgreementBullet[] {
   if (!Array.isArray(input)) {

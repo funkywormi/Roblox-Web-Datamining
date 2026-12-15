@@ -527,9 +527,9 @@ export const SsoLinkStepUpContent = ({
   }
 
   const title = t.dynamic(
-    "Header.SignInToAddProvider",
+    "Action.ContinueWithProvider",
     { provider: providerName },
-    `Sign in to add ${providerName}`,
+    `Continue with ${providerName}`,
   );
   const types = view.allowedTypes;
   const hasPassword = types.includes("Password");

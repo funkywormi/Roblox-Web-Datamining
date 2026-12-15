@@ -6,6 +6,7 @@ import {
   C3ChatMessageType,
   C3ChatMetadataPayload,
   C3ContentResponse,
+  C3EndReason,
   C3Interaction,
 } from "../core/types/c3Chat";
 import { useGetChatMessage, usePostChatMessage } from "./c3ChatServices";
@@ -55,6 +56,7 @@ const useChat = (
   /** `response` answers a control on the latest bot message; `message` is its label. */
   handleSendMessage: (message: string, response?: C3ContentResponse) => void;
   isChatEnded: boolean;
+  endReason?: C3EndReason;
   waitingForResponse: boolean;
 } => {
   const [messages, setMessages] = useState(() => {
@@ -79,6 +81,7 @@ const useChat = (
     isTurnAnsweredRef.current = answered;
     setTurnAnsweredState(answered);
   };
+  const [endReason, setEndReason] = useState<C3EndReason>();
   const { resetChatTimeout, clearChatTimeout } = useChatTimeout(() => {
     setWaitingForResponse(false);
   });
@@ -128,10 +131,12 @@ const useChat = (
         setWaitingForResponse(false);
         setLastMessageOrdinal(c3GetMessageResponse[c3GetMessageResponse.length - 1]!.ordinal);
         // conversation ended
-        if (
-          c3GetMessageResponse.some(message => message.type === C3ChatMessageType.EndConversation)
-        ) {
+        const endMessage = c3GetMessageResponse.find(
+          message => message.type === C3ChatMessageType.EndConversation,
+        );
+        if (endMessage) {
           setChatEnded(true);
+          setEndReason(endMessage.endReason);
         }
       }
 
@@ -211,6 +216,7 @@ const useChat = (
       handleSendMessage(message, lastMessageOrdinal, response);
     },
     isChatEnded,
+    endReason,
     waitingForResponse,
   };
 };

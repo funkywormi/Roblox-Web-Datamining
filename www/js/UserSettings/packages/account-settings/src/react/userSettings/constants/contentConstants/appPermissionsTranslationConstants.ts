@@ -8,7 +8,7 @@ export default {
   reportLabel: "Action.Report",
   noAuthorizations: "Message.NoAuthorizations",
   errorLoadingAuthorizations: "Message.ErrorLoadingAuthorizations",
-  scopeDescriptionLabel: "Label.ScopeDescriptionMessage",
+  appHasAccessToLabel: "Label.AppHasAccessTo",
   descriptionV2: "Description.ThirdPartyApps",
   parentSideDescription: "Description.ParentSide.ThirdPartyApps",
   thirdPartyApplications: "Label.ThirdPartyApplications",

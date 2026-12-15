@@ -1,8 +1,8 @@
 import { Intl } from "Roblox";
 import React from "react";
-import { Button } from "react-style-guide";
 import { UserProfileField, useUserProfiles } from "@rbx/user-profile-api-client";
-import { IconButton, ListItem, type TListItemDivider } from "@rbx/foundation-ui";
+import { Button, IconButton, ListItem, type TListItemDivider } from "@rbx/foundation-ui";
+import { SettingsRow } from "@rbx/account-settings-entry-points/settingsComponents";
 import useCancelConsentRequestModal from "../../../../common/hooks/modals/useCancelConsentRequestModal";
 import {
   ParentConsentType,
@@ -131,12 +131,6 @@ const PendingRequestPreviewListItem = ({
       translatedBody: <p>{translate(parentalConsents.cancelRequestDescription)}</p>,
     });
 
-  const openRequestDetailsPage = () => {
-    const consentId = consent.id;
-    const consentDetailsUrl = getConsentDetailsPageUrl(consentId);
-    window.location.href = consentDetailsUrl;
-  };
-
   const formattedCreatedTime = consent.createdTime
     ? intl.getDateTimeFormatter().getFullDate(consent.createdTime)
     : undefined;
@@ -164,21 +158,21 @@ const PendingRequestPreviewListItem = ({
           }
         />
       ) : (
-        <div className="settings-list-item-container">
-          <div className="settings-list-item-info">
-            <span className="setting-name font-body">{getConsentTitle()}</span>
-            {formattedCreatedTime && (
-              <span className="text-description">{formattedCreatedTime}</span>
-            )}
-          </div>
-          <Button
-            size={Button.sizes.small}
-            variant={Button.variants.secondary}
-            onClick={openRequestDetailsPage}
-          >
-            {getButtonText()}
-          </Button>
-        </div>
+        <SettingsRow
+          idPrefix={`pending-request-${consent.id}`}
+          label={getConsentTitle() ?? ""}
+          value={formattedCreatedTime}
+          trailing={
+            <Button
+              as="a"
+              href={getConsentDetailsPageUrl(consent.id)}
+              size="Small"
+              variant="Standard"
+            >
+              {getButtonText()}
+            </Button>
+          }
+        />
       )}
       {cancelConsentRequestModal}
     </React.Fragment>

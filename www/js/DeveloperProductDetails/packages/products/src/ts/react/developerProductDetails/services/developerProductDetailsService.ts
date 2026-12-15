@@ -21,8 +21,8 @@ export const getDeveloperProductDetails = async (
     CreatorName: result.Creator?.Name ?? null,
     CreatorType: result.Creator?.CreatorType ?? null,
     StorePageEnabled: result.StorePageEnabled ?? false,
-    TargetId: result.TargetId,
     UniverseId: result.UniverseId ?? null,
+    DisplayIconImageAssetId: result.DisplayIconImageAssetId ?? null,
     PriceDiscountDetails: result.PriceDiscountDetails ?? null,
     UserBasePriceInRobux: result.UserBasePriceInRobux ?? null,
   };

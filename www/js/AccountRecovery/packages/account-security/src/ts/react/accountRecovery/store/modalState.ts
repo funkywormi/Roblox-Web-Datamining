@@ -19,6 +19,9 @@ enum ModalState {
 
   // No Changes Made modal, confirming the credentials were kept:
   NO_CHANGES_MADE = "NO_CHANGES_MADE",
+
+  // Recovery No Longer Active modal, ending the flow for a superseded session:
+  RECOVERY_NO_LONGER_ACTIVE = "RECOVERY_NO_LONGER_ACTIVE",
 }
 
 export default ModalState;

@@ -28,6 +28,7 @@ function getChartsSduiServices(
     actionHandlerRegistry: chartsRegistries.actionHandlerRegistry,
     telemetryHandlerNameRegistry: chartsRegistries.telemetryHandlerNameRegistry,
     impressionHandlerRegistry: chartsRegistries.impressionHandlerRegistry,
+    clientHintHandlerRegistry: chartsRegistries.clientHintHandlerRegistry,
     analyticsReporter: telemetry.analyticsReporter,
     errorReporter: telemetry.errorReporter,
     observeWebVitals: telemetry.observeWebVitals,

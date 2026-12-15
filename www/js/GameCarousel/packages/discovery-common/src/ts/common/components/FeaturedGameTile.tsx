@@ -34,6 +34,7 @@ import {
 } from "../utils/gameTileLayoutUtils";
 import { TComponentType } from "../types/bedev2Types";
 import type { PageContext } from "../types/pageContext";
+import IarcRatingIcon from "./IarcRatingIcon";
 
 const FeaturedGameTileFooter = ({
   gameLayoutData,
@@ -142,6 +143,7 @@ export const FeaturedGridTile = forwardRef(
     >;
 
     const isWideTile = isWideTileComponentType(componentType);
+    const hasRating = Boolean(gameData.ageRatingDisplayText?.trim());
 
     const thumbnailComponent = useMemo(() => {
       if (isWideTileComponentType(componentType)) {
@@ -182,7 +184,22 @@ export const FeaturedGridTile = forwardRef(
       >
         <Link url={linkUrl} className="game-card-link" id={gameData.universeId.toString()}>
           <GameTileOverlayPill gameLayoutData={gameLayoutData} isFocused={isFocused} />
-          {thumbnailComponent}
+          {hasRating ? (
+            <div className="game-card-rating-thumbnail">
+              {thumbnailComponent}
+              <IarcRatingIcon
+                className="search-iarc-rating-icon"
+                maxWidth="none"
+                contentId={gameData.ratingFullIconContentId}
+                fallbackContentId={gameData.ratingMinimizedIconContentId}
+                displayText={gameData.ageRatingDisplayText}
+                aspectRatio={gameData.ratingFullIconAspectRatio}
+                fallbackAspectRatio={gameData.ratingMinimizedIconAspectRatio}
+              />
+            </div>
+          ) : (
+            thumbnailComponent
+          )}
           <div className="game-card-name-info">
             <div>
               <div className="game-card-name game-name-title" title={gameData.name}>

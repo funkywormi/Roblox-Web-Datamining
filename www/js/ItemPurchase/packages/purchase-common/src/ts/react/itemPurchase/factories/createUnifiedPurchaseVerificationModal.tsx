@@ -1,20 +1,24 @@
-import React from 'react';
-import { renderToString } from 'react-dom/server';
-import { getUrlWithLocale } from '@rbx/core-scripts/util/url';
-import { escapeHtml } from '@rbx/core-scripts/format/string';
-import { getLocaleFromDocument } from '@rbx/www-common/intl';
-import { localeToLowercaseUnderscore } from '@rbx/www-common/locale';
-import type { SubscriptionProductInfo } from '@rbx/client-subscriptions-api/v2';
-import type { DiscountInformation } from '../../components/discountInformation';
-import type { UnifiedPurchaseActionParams } from '../../components/UnifiedPurchaseModal';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import { ROBLOX_TERMS_OF_USE_URL } from '../../../core/services/itemPurchaseUpsellService/constants/upsellConstants';
-import PriceLabel from '../components/PriceLabel';
-import AssetName from '../components/AssetName';
-import UnifiedPurchaseModal from '../../components/UnifiedPurchaseModal';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { purchasingNamespaces, usePurchasingTranslate, type PurchaseTranslate } from '../useTranslate';
-import type { ModalService } from '../types/modal';
+import React from "react";
+import { renderToString } from "react-dom/server";
+import { getUrlWithLocale } from "@rbx/core-scripts/util/url";
+import { escapeHtml } from "@rbx/core-scripts/format/string";
+import { getLocaleFromDocument } from "@rbx/www-common/intl";
+import { localeToLowercaseUnderscore } from "@rbx/www-common/locale";
+import type { SubscriptionProductInfo } from "@rbx/client-subscriptions-api/v2";
+import type { DiscountInformation } from "../../components/discountInformation";
+import type { UnifiedPurchaseActionParams } from "../../components/UnifiedPurchaseModal";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import { ROBLOX_TERMS_OF_USE_URL } from "../../../core/services/itemPurchaseUpsellService/constants/upsellConstants";
+import PriceLabel from "../components/PriceLabel";
+import AssetName from "../components/AssetName";
+import UnifiedPurchaseModal from "../../components/UnifiedPurchaseModal";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import {
+  purchasingNamespaces,
+  usePurchasingTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
+import type { ModalService } from "../types/modal";
 
 const { resources } = itemPurchaseConstants;
 
@@ -46,7 +50,7 @@ export interface UnifiedPurchaseVerificationModalProps {
 
 export default function createUnifiedPurchaseVerificationModal(): [
   React.ComponentType<UnifiedPurchaseVerificationModalProps>,
-  ModalService
+  ModalService,
 ] {
   let setOpenRef: React.Dispatch<React.SetStateAction<boolean>> | null = null;
   const modalService: ModalService = {
@@ -59,24 +63,24 @@ export default function createUnifiedPurchaseVerificationModal(): [
       if (setOpenRef) {
         setOpenRef(false);
       }
-    }
+    },
   };
   function UnifiedPurchaseVerificationModalInner({
     translate,
-    title = '',
+    title = "",
     expectedPrice,
-    displayPrice = '',
+    displayPrice = "",
     thumbnail,
     assetName,
     assetType,
-    assetTypeDisplayName = '',
+    assetTypeDisplayName = "",
     sellerName,
     isPlace = false,
     onAction,
     onSecondaryAction,
-    primaryActionButtonText = '',
-    secondaryActionButtonText = '',
-    footerDisclaimerText = '',
+    primaryActionButtonText = "",
+    secondaryActionButtonText = "",
+    footerDisclaimerText = "",
     priceSuffix,
     loading = false,
     currentRobuxBalance,
@@ -84,7 +88,7 @@ export default function createUnifiedPurchaseVerificationModal(): [
     subscriptionProductInfo = null,
     discountInformation = null,
     collectibleItemId = null,
-    isLimited = false
+    isLimited = false,
   }: UnifiedPurchaseVerificationModalProps & { translate: PurchaseTranslate }) {
     const [open, setOpen] = React.useState(false);
     React.useEffect(() => {
@@ -102,17 +106,17 @@ export default function createUnifiedPurchaseVerificationModal(): [
       assetType: assetTypeDisplayName || assetType,
       seller: escapeHtml(sellerName),
       robux: renderToString(
-        <PriceLabel translate={translate} price={expectedPrice} color='' useFreeText={false} />
-      )
+        <PriceLabel translate={translate} price={expectedPrice} color="" useFreeText={false} />,
+      ),
     };
     let bodyMessageResource = isPlace
       ? resources.promptBuyAccessMessage
       : resources.promptBuyMessage;
-    if (!isPlace && assetInfo.seller === '') {
+    if (!isPlace && assetInfo.seller === "") {
       bodyMessageResource = resources.promptBuySimplifiedMessage;
     }
 
-    const isFiatSubscription = !!(assetType === 'Subscription' && displayPrice);
+    const isFiatSubscription = !!(assetType === "Subscription" && displayPrice);
 
     if (isFiatSubscription) {
       defaultTitle = translate(resources.buyItemHeading);
@@ -130,26 +134,27 @@ export default function createUnifiedPurchaseVerificationModal(): [
     }
 
     let resolvedFooterText: React.ReactNode = footerDisclaimerText || undefined;
-    if (assetType === 'Subscription') {
+    if (assetType === "Subscription") {
       const termsUrl = getUrlWithLocale(
         ROBLOX_TERMS_OF_USE_URL,
-        localeToLowercaseUnderscore(getLocaleFromDocument())
+        localeToLowercaseUnderscore(getLocaleFromDocument()),
       );
-      const linkStartMarker = '{{LINK_START}}';
-      const linkEndMarker = '{{LINK_END}}';
-      const rawText = translate('Description.SubscribeTermsAgreement', {
+      const linkStartMarker = "{{LINK_START}}";
+      const linkEndMarker = "{{LINK_END}}";
+      const rawText = translate("Description.SubscribeTermsAgreement", {
         linkStart: linkStartMarker,
-        linkEnd: linkEndMarker
+        linkEnd: linkEndMarker,
       });
       const parts = rawText.split(new RegExp(`${linkStartMarker}|${linkEndMarker}`));
       resolvedFooterText = (
         <React.Fragment>
           {parts[0]}
           <a
-            style={{ color: 'inherit', textDecoration: 'underline' }}
-            target='_blank'
-            rel='noreferrer'
-            href={termsUrl}>
+            style={{ color: "inherit", textDecoration: "underline" }}
+            target="_blank"
+            rel="noreferrer"
+            href={termsUrl}
+          >
             {parts[1]}
           </a>
           {parts[2]}
@@ -184,12 +189,15 @@ export default function createUnifiedPurchaseVerificationModal(): [
           subscriptionProductInfo: subscriptionProductInfo ?? undefined,
           discountInformation: discountInformation ?? undefined,
           collectibleItemId: collectibleItemId ?? undefined,
-          isLimited
+          isLimited,
         }}
       />
     );
   }
-  function UnifiedPurchaseVerificationModal({ translate, ...props }: UnifiedPurchaseVerificationModalProps) {
+  function UnifiedPurchaseVerificationModal({
+    translate,
+    ...props
+  }: UnifiedPurchaseVerificationModalProps) {
     return (
       <SelfProvidedTranslate
         translate={translate}

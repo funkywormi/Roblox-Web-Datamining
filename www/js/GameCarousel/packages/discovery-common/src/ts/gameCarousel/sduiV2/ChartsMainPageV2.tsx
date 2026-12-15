@@ -5,7 +5,6 @@ import { useManualScrollRestore } from "@rbx/sdui-core/client";
 import { CommonUIFeatures } from "../../common/constants/translationConstants";
 import { useVerticalScrollTracker } from "../../common/components/useVerticalScrollTracker";
 import { PageContext } from "../../common/types/pageContext";
-import { withPageSession } from "../../common/utils/PageSessionContext";
 import gameCarouselTranslationConfig from "../translation.config";
 import { getChartsFilterResetKeyFromSearch } from "./chartsPageConfiguration";
 import { ChartsMainPageContainerV2 } from "./ChartsMainPageContainerV2";
@@ -17,9 +16,12 @@ import { ChartsMainPageContainerV2 } from "./ChartsMainPageContainerV2";
 export const ChartsMainPageV2 = (): React.JSX.Element => {
   const { translate } = useTranslation();
   const { search } = useLocation();
+  const scrollResetKey = getChartsFilterResetKeyFromSearch(search);
 
-  useVerticalScrollTracker(PageContext.GamesPage);
-  useManualScrollRestore(getChartsFilterResetKeyFromSearch(search));
+  // Reset first. The tracker's effect reads scrollY as its start, so a reset
+  // that runs after it is logged as an upward feedScroll.
+  useManualScrollRestore(scrollResetKey);
+  useVerticalScrollTracker(PageContext.GamesPage, scrollResetKey);
 
   return (
     <div className="games-page-container">
@@ -39,4 +41,4 @@ const ChartsMainPageV2Entry = (_props: RouteComponentProps): React.JSX.Element =
   </TranslationProvider>
 );
 
-export default withPageSession(ChartsMainPageV2Entry);
+export default ChartsMainPageV2Entry;

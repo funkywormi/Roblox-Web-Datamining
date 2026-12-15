@@ -3,7 +3,11 @@ import {
   SduiCollectionGridWrapperV2,
   type SduiCollectionGridWrapperV2Props,
 } from "@rbx/sdui-client";
-import { UiComponentType, type SduiRegistryModule } from "@rbx/sdui-core";
+import {
+  makeTokenOrLiteralPropParser,
+  UiComponentType,
+  type SduiRegistryModule,
+} from "@rbx/sdui-core";
 
 // Legacy Home game grids space rows 24px apart vertically while keeping the responsive column gap.
 export const HOME_COLLECTION_GRID_ROW_GAP = 24;
@@ -23,6 +27,7 @@ export const HomeSduiModule = {
     [UiComponentType.COLLECTION_GRID]: {
       component: HomeCollectionGrid,
       doesManageChildren: true,
+      propParsers: { gapBeforeLoadMoreButton: makeTokenOrLiteralPropParser() },
     },
   },
 } satisfies SduiRegistryModule;

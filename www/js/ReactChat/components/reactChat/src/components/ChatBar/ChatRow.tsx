@@ -29,6 +29,7 @@ const ChatRow = ({
   return (
     <button
       type="button"
+      tabIndex={0}
       className={classNames(
         "react-chat-row flex width-full shrink-0 items-center gap-medium padding-x-medium padding-y-xsmall text-align-x-left bg-none stroke-none cursor-pointer hover:bg-shift-100",
         { "react-chat-row-selected": isSelected },

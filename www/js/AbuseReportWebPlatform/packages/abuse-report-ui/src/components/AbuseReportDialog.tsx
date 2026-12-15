@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { SheetRoot, SheetContent, SheetTitle, IconButton } from "@rbx/foundation-ui";
 import { Intl } from "@rbx/core-scripts/legacy/Roblox";
 import useAbuseSheetFlow from "../hooks/abuseSheetFlow/useAbuseSheetFlow";
-import { RawConfig } from "../hooks/abuseSheetFlow/types";
+import type { RawConfig, NodeRendererRegistry } from "../hooks/abuseSheetFlow/types";
 import { ArTranslationProvider, useArTranslation } from "../util/translate/arTranslation";
 import { AbuseReportAnalyticsProvider } from "../analytics/AbuseReportAnalyticsContext";
 import { fetchCachedConfig } from "../api/fetchConfig";
@@ -13,42 +13,93 @@ import { sendConfigApiErrorEvent, sendRuntimeErrorEvent } from "../analytics/ana
 import ErrorBoundary from "./ErrorBoundary";
 import { LayoutSlotsProvider, sheetSlots } from "./LayoutSlots";
 import { LoaderProvider, type LoaderRegistry } from "../loaders/LoaderContext";
+import type { ClientActionRegistry } from "../submission/dispatchSubmission";
+import {
+  type AbuseReportAttributes,
+  type AbuseReportRequestInput,
+  getRequestAttributes,
+  serializeAbuseReportAttributes,
+} from "../api/abuseReportRequest";
 
 const EMPTY_LOADERS: LoaderRegistry = {};
 
-export interface AbuseReportDialogProps {
+type AbuseReportDialogRequestInput =
+  | {
+      attributes?: AbuseReportAttributes;
+      analyticsTargetId?: string;
+      targetIdStr?: never;
+    }
+  | {
+      attributes?: never;
+      analyticsTargetId?: never;
+      /** @deprecated Use attributes and analyticsTargetId instead. */
+      targetIdStr: string;
+    };
+
+type AbuseReportDialogBaseProps = {
   abuseVector: string;
-  targetIdStr: string;
   open: boolean;
   onClose: () => void;
   onCloseAutoFocus?: () => void;
   loaders?: LoaderRegistry;
-}
+  clientActions?: ClientActionRegistry;
+};
 
-export interface AbuseReportDialogWithConfigProps {
+export type AbuseReportDialogProps = AbuseReportDialogBaseProps & AbuseReportDialogRequestInput;
+
+type AnalyticsTargetInput =
+  | {
+      analyticsTargetId?: string;
+      targetIdStr?: never;
+    }
+  | {
+      analyticsTargetId?: never;
+      targetIdStr: string;
+    };
+
+type AbuseReportDialogWithConfigBaseProps = {
   config: RawConfig;
   abuseVector: string;
-  targetIdStr: string;
   open: boolean;
   onClose: () => void;
   onCloseAutoFocus?: () => void;
   loaders?: LoaderRegistry;
-}
+  clientActions?: ClientActionRegistry;
+  nodeRenderers?: NodeRendererRegistry;
+};
+
+export type AbuseReportDialogWithConfigProps = AbuseReportDialogWithConfigBaseProps &
+  AnalyticsTargetInput;
+
+export type PrefetchAbuseUIOptions = {
+  abuseVector: string;
+} & AbuseReportRequestInput;
+
+const getAnalyticsTargetId = ({
+  analyticsTargetId,
+  targetIdStr,
+}: {
+  analyticsTargetId?: string;
+  targetIdStr?: string;
+}): string | undefined => {
+  if (analyticsTargetId !== undefined && targetIdStr !== undefined) {
+    throw new Error("analyticsTargetId and targetIdStr are mutually exclusive");
+  }
+
+  return targetIdStr ?? analyticsTargetId;
+};
 
 /**
  * If we expect there is a decent chance that the AbuseReportDialog will be shown,
  * We can prefetch the config to provide a better user experience.
  * We'll rely on the cache system to avoid making duplicate requests.
  */
-export const prefetchAbuseUI = ({
-  abuseVector,
-  targetIdStr,
-}: {
-  abuseVector: string;
-  targetIdStr: string;
-}): void => {
+export const prefetchAbuseUI = (options: PrefetchAbuseUIOptions): void => {
+  const { abuseVector } = options;
+  const attributes = getRequestAttributes(options);
+  const serializedAttributes = serializeAbuseReportAttributes(attributes);
   const locale = new Intl().getRobloxLocale();
-  fetchCachedConfig(targetIdStr, abuseVector, locale)
+  fetchCachedConfig(abuseVector, locale, serializedAttributes)
     .then(() => {
       // do nothing, but make eslint happy
     })
@@ -65,17 +116,21 @@ const AbuseReportDialogInner = ({
   onClose,
   config,
   abuseVector,
-  targetIdStr,
+  analyticsTargetId,
   onCloseAutoFocus,
   loaders,
+  clientActions,
+  nodeRenderers,
 }: {
   open: boolean;
   onClose: () => void;
   config: RawConfig;
   abuseVector: string;
-  targetIdStr: string;
+  analyticsTargetId?: string;
   onCloseAutoFocus?: () => void;
   loaders?: LoaderRegistry;
+  clientActions?: ClientActionRegistry;
+  nodeRenderers?: NodeRendererRegistry;
 }): React.ReactElement => {
   const {
     currentPageElement,
@@ -90,7 +145,9 @@ const AbuseReportDialogInner = ({
     onClose,
     open,
     abuseVector,
-    targetId: targetIdStr,
+    analyticsTargetId,
+    clientActions,
+    nodeRenderers,
   });
 
   const { translateToStringOnly } = useArTranslation();
@@ -116,10 +173,13 @@ const AbuseReportDialogInner = ({
               mobilePortraitClassName="height-[90vh]"
               largeScreenClassName="height-[calc(min(700px,50vh))] min-height-[500px]"
               onCloseAutoFocus={onCloseAutoFocus}
-              onOpenAutoFocus={evt => {
-                // TODO: [future] handle this better. Currently needed to avoid closing the DisclosureInfoButton early (abech).
-                evt.preventDefault();
-              }}
+              onOpenAutoFocus={
+                disclosure?.openByDefault
+                  ? event => {
+                      event.preventDefault();
+                    }
+                  : undefined
+              }
             >
               <SheetTitle
                 navigation={
@@ -174,7 +234,8 @@ const AbuseReportDialogInner = ({
  *     <Button onClick={() => setOpen(true)}>Report Abuse</Button>
  *     <AbuseReportDialog
  *       abuseVector="user-profile"
- *       targetIdStr="123"
+ *       attributes={{ targetId: "123" }}
+ *       analyticsTargetId="123"
  *       open={open}
  *       onClose={() => setOpen(false)}
  *       onCloseAutoFocus={() =>
@@ -189,14 +250,14 @@ const AbuseReportDialogInner = ({
  * e.g. do NOT do  `{ open && <AbuseReportDialog open={open} onClose={onClose} /> }`
  *
  */
-const AbuseReportDialog = ({
-  abuseVector,
-  targetIdStr,
-  open,
-  onClose,
-  onCloseAutoFocus,
-  loaders,
-}: AbuseReportDialogProps): React.ReactElement | null => {
+const AbuseReportDialog = (props: AbuseReportDialogProps): React.ReactElement | null => {
+  const { abuseVector, open, onClose, onCloseAutoFocus, loaders, clientActions } = props;
+  const requestAttributes = getRequestAttributes(props);
+  const serializedAttributes = serializeAbuseReportAttributes(requestAttributes);
+  const analyticsTargetId = getAnalyticsTargetId(props);
+  const analyticsTargetIdRef = useRef(analyticsTargetId);
+  analyticsTargetIdRef.current = analyticsTargetId;
+
   const [config, setConfig] = useState<RawConfig | null>(null);
   const [hasError, setHasError] = useState(false);
 
@@ -207,7 +268,7 @@ const AbuseReportDialog = ({
       const locale = new Intl().getRobloxLocale();
       setConfig(null);
       setHasError(false);
-      retryNTimes(3, () => fetchCachedConfig(targetIdStr, abuseVector, locale))
+      retryNTimes(3, () => fetchCachedConfig(abuseVector, locale, serializedAttributes))
         .then(data => {
           if (isActive) {
             setConfig(data);
@@ -220,7 +281,7 @@ const AbuseReportDialog = ({
           }
           sendConfigApiErrorEvent(err, {
             abuse_vector: abuseVector,
-            target_id: targetIdStr,
+            target_id: analyticsTargetIdRef.current,
           });
         });
     }
@@ -228,7 +289,7 @@ const AbuseReportDialog = ({
     return () => {
       isActive = false;
     };
-  }, [open, abuseVector, targetIdStr]);
+  }, [open, abuseVector, serializedAttributes]);
 
   if (hasError) {
     return <ErrorSheet open={open} onClose={onClose} onCloseAutoFocus={onCloseAutoFocus} />;
@@ -246,7 +307,7 @@ const AbuseReportDialog = ({
       onError={(err, componentStack) => {
         sendRuntimeErrorEvent(err, componentStack, {
           abuse_vector: abuseVector,
-          target_id: targetIdStr,
+          target_id: analyticsTargetId,
         });
       }}
     >
@@ -256,9 +317,10 @@ const AbuseReportDialog = ({
           onClose={onClose}
           config={config}
           abuseVector={abuseVector}
-          targetIdStr={targetIdStr}
+          analyticsTargetId={analyticsTargetId}
           onCloseAutoFocus={onCloseAutoFocus}
           loaders={loaders}
+          clientActions={clientActions}
         />
       </ArTranslationProvider>
     </ErrorBoundary>
@@ -269,26 +331,36 @@ const AbuseReportDialog = ({
  * AbuseReportDialogWithConfig component.
  * Config-based component that accepts config directly (useful for storybook/testing).
  */
-export const AbuseReportDialogWithConfig = ({
-  config,
-  abuseVector,
-  targetIdStr,
-  open,
-  onClose,
-  onCloseAutoFocus,
-  loaders,
-}: AbuseReportDialogWithConfigProps): React.ReactElement => (
-  <ArTranslationProvider translations={config.translations}>
-    <AbuseReportDialogInner
-      open={open}
-      onClose={onClose}
-      config={config}
-      abuseVector={abuseVector}
-      targetIdStr={targetIdStr}
-      onCloseAutoFocus={onCloseAutoFocus}
-      loaders={loaders}
-    />
-  </ArTranslationProvider>
-);
+export const AbuseReportDialogWithConfig = (
+  props: AbuseReportDialogWithConfigProps,
+): React.ReactElement => {
+  const {
+    config,
+    abuseVector,
+    open,
+    onClose,
+    onCloseAutoFocus,
+    loaders,
+    clientActions,
+    nodeRenderers,
+  } = props;
+  const analyticsTargetId = getAnalyticsTargetId(props);
+
+  return (
+    <ArTranslationProvider translations={config.translations}>
+      <AbuseReportDialogInner
+        open={open}
+        onClose={onClose}
+        config={config}
+        abuseVector={abuseVector}
+        analyticsTargetId={analyticsTargetId}
+        onCloseAutoFocus={onCloseAutoFocus}
+        loaders={loaders}
+        clientActions={clientActions}
+        nodeRenderers={nodeRenderers}
+      />
+    </ArTranslationProvider>
+  );
+};
 
 export default AbuseReportDialog;

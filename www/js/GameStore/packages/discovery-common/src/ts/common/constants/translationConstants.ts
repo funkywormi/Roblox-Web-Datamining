@@ -170,6 +170,12 @@ export const PlayerFeedbacksVoteForm = {
   PromptBannerTitleOnly: "PromptBanner.TitleOnly",
 };
 
+export const FeatureUserLibrary = {
+  ActionRemoveFromSaved: "Action.RemoveFromSaved",
+  MessageRemovedFromSaved: "Message.RemovedFromSaved",
+  LabelSaves: "Label.Saves",
+};
+
 export default {
   CommonGameSorts,
   CommonUIFeatures,

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-floating-promises */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "@rbx/core-scripts/react";
-import { uuidService } from "@rbx/core-scripts/legacy/core-utilities";
+import { generateRandomUuid } from "@rbx/core-lib/uuid";
 import { getUsers, OmniSearchUser } from "../services/userSearchService";
 import {
   USER_SEARCH_DEBOUNCE_TIME_MS,
@@ -23,7 +23,7 @@ export default function useUserSearch(): UseUserSearchResult {
   const [users, setUsers] = useState<OmniSearchUser[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const requestId = useRef("");
-  const sessionId = useMemo(() => uuidService.generateRandomUuid(), []);
+  const sessionId = useMemo(() => generateRandomUuid(), []);
 
   useEffect(() => {
     if (searchText !== debouncedSearchText) {
@@ -44,7 +44,7 @@ export default function useUserSearch(): UseUserSearchResult {
         return;
       }
 
-      const id = uuidService.generateRandomUuid();
+      const id = generateRandomUuid();
       requestId.current = id;
 
       try {

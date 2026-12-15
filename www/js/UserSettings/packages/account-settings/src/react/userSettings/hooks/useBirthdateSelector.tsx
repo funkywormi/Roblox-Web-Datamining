@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
-import ClassNames from "classnames";
-import { NativeDropdown } from "react-style-guide";
 import { useTranslation } from "react-utilities";
+import { Dropdown, Menu, MenuItem, MenuSection } from "@rbx/foundation-ui";
 import buildBirthdateDropdownOptions from "./buildBirthdateDropdownOptions";
 import accountInfoTranslationConstants from "../constants/contentConstants/accountInfoTranslationConstants";
 import { TUserBirthdate } from "../../../types/accountInformationTypes";
@@ -47,14 +46,19 @@ const useBirthdateSelector = (): [TUserBirthdate, JSX.Element, () => void, boole
   );
 
   const handleBirthdateSelection = (partName: string, value: string) => {
-    const newBirthdate = { ...selectedBirthdate };
-    newBirthdate[partName] = Number(value);
+    const updatedBirthdate = { ...selectedBirthdate };
+    updatedBirthdate[partName] = Number(value);
+    // Once the date is complete the day options only cover the selected month, so a day past its
+    // end (Jan 31 -> Feb) is clamped; otherwise the day dropdown has no matching option.
+    const isSelectionCompleted = birthdayUtils.birthdateSeletionCompleted(updatedBirthdate);
+    const newBirthdate = isSelectionCompleted
+      ? birthdayUtils.getClosestValidDay(updatedBirthdate)
+      : updatedBirthdate;
     setSelectedBirthdate(newBirthdate);
 
-    if (birthdayUtils.birthdateSeletionCompleted(newBirthdate)) {
+    if (isSelectionCompleted) {
       // user has all three parts of the birthdate selected
-      const validNewBirthdate = birthdayUtils.getClosestValidDay(newBirthdate);
-      const isSameDate = birthdayUtils.isSelectingTheSameDate(validNewBirthdate, birthdate);
+      const isSameDate = birthdayUtils.isSelectingTheSameDate(newBirthdate, birthdate);
       const newAge = birthdayUtils.calculateAge(newBirthdate);
       // We consider new age out of bound as false birthdate
       if (
@@ -91,33 +95,55 @@ const useBirthdateSelector = (): [TUserBirthdate, JSX.Element, () => void, boole
   };
   const isBirthdayValid = !errorMessage;
 
+  const calendarLabels: Record<string, string> = {
+    day: translate(birthdateTranslation.calendar.day),
+    month: translate(birthdateTranslation.calendar.month),
+    year: translate(birthdateTranslation.calendar.year),
+  };
+  // errorMessage starts as " " so Save stays disabled until a selection is made, but only real
+  // messages are shown.
+  const visibleErrorMessage = errorMessage?.trim();
+
   const birthdateSelector = (
-    <React.Fragment>
-      <div id="birthdate-dropdown" className="birthday-container form-group fake-input-lg">
-        <div className="birth-day-dropdown">
-          {dropdownOptions.map(option => {
-            const classNames = ClassNames(option.class, "rbx-select-group date select-group");
-            return (
-              <NativeDropdown
-                selectedItemvalue={option.currentValue as unknown as string}
-                selectionItems={option.options}
-                className={classNames}
-                key={option.id}
-                onChange={e => {
-                  const { value } = e.target;
-                  handleBirthdateSelection(option.name, value);
-                  accountInfoEventService.birthdayUpdateModalInteration(
-                    verifiedAge?.isVerified ?? false,
-                    accountInfo?.UserAbove13 ?? false,
-                  );
-                }}
-              />
-            );
-          })}
-        </div>
+    <div id="birthdate-dropdown" className="flex flex-col gap-small">
+      <div className="flex gap-small">
+        {dropdownOptions.map(option => (
+          <Dropdown
+            key={option.id}
+            className="basis-0 grow-1"
+            size="Medium"
+            ariaLabel={calendarLabels[option.class]}
+            placeholder={calendarLabels[option.class] ?? ""}
+            value={option.currentValue ? String(option.currentValue) : ""}
+            hasError={Boolean(visibleErrorMessage)}
+            onValueChange={value => {
+              handleBirthdateSelection(option.name, value);
+              accountInfoEventService.birthdayUpdateModalInteration(
+                verifiedAge?.isVerified ?? false,
+                accountInfo?.UserAbove13 ?? false,
+              );
+            }}
+          >
+            <Menu>
+              <MenuSection>
+                {option.options
+                  .filter(item => Boolean(item.value))
+                  .map(item => (
+                    <MenuItem
+                      key={`${option.id}-${String(item.value)}`}
+                      value={String(item.value)}
+                      title={item.label}
+                    />
+                  ))}
+              </MenuSection>
+            </Menu>
+          </Dropdown>
+        ))}
       </div>
-      <p className="text-error form-control-label modal-error-message">{errorMessage}</p>
-    </React.Fragment>
+      {visibleErrorMessage && (
+        <p className="text-caption-small text-alert">{visibleErrorMessage}</p>
+      )}
+    </div>
   );
 
   return [selectedBirthdate, birthdateSelector, clearSelectedBirthdate, isBirthdayValid];

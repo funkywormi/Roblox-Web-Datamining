@@ -2,10 +2,13 @@ import React, { useState } from "react";
 import { DialogBody, ProgressCircle } from "@rbx/foundation-ui";
 import { PromptType } from "../../../../../common/request/types/promptAssignments";
 import {
-  ChallengeDialogFooter,
+  AccountSecurityDialogFooter,
   FooterButtonConfig,
-} from "../../../../common/challengeDialogFooter";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../../common/challengeDialogHeader";
+} from "../../../../common/accountSecurityDialogFooter";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../../common/accountSecurityDialogHeader";
 import { ModalFragmentProps } from "../../../constants/types";
 import useAccountSecurityPromptContext from "../../../hooks/useAccountSecurityPromptContext";
 import { AccountSecurityPromptActionType } from "../../../store/action";
@@ -85,7 +88,7 @@ const ModalChangePasswordIntro: React.FC<ModalFragmentProps> = ({
 
   return (
     <React.Fragment>
-      <ChallengeDialogHeader
+      <AccountSecurityDialogHeader
         headerText={resources.Header.ChangeYourPassword}
         buttonType={HeaderButtonType.CLOSE}
         buttonAction={closeModal}
@@ -97,7 +100,7 @@ const ModalChangePasswordIntro: React.FC<ModalFragmentProps> = ({
         <p className="modal-margin-bottom">{bodyText}</p>
         <p className="text-caption-small content-system-alert xsmall">{requestError}</p>
       </DialogBody>
-      <ChallengeDialogFooter positiveButton={positiveButton} negativeButton={null} />
+      <AccountSecurityDialogFooter positiveButton={positiveButton} negativeButton={null} />
     </React.Fragment>
   );
 };

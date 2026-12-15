@@ -1,5 +1,5 @@
 import { Icon } from "@rbx/foundation-ui";
-import type { ThumbnailFormat } from "@rbx/www-common/components/thumbnail";
+import type { ThumbnailFormat } from "@rbx/thumbnail-common";
 
 import { useThumbnail } from "../hooks/useThumbnail";
 

@@ -96,6 +96,12 @@ const constructTags = ({
         valueList: [{ data: payload.StringId }],
       },
     }),
+    ...(metadata.versionTag &&
+      payload.AssetVersion && {
+        [metadata.versionTag]: {
+          valueList: [{ data: payload.AssetVersion }],
+        },
+      }),
   };
   return tags;
 };

@@ -2,7 +2,8 @@ import { EnvironmentUrls } from "@rbx/environment-urls";
 
 export const urlConfigs = {
   getAvatar: {
-    url: `${EnvironmentUrls.avatarApi}/v2/avatar/avatar`,
+    // `AvatarModel` is the selection that replaces `GET /v2/avatar/avatar` (assets, colors, scales, type).
+    url: `${EnvironmentUrls.avatarApi}/v4/avatar?selectionTypes=AvatarModel`,
     retryable: true,
     withCredentials: true,
   },

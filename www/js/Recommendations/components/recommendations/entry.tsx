@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import ready from "@rbx/core-scripts/util/ready";
 import { renderWithErrorBoundary, TranslationProvider } from "@rbx/core-scripts/react";
 import Recommendations from "@rbx/catalog/recommendations/Recommendations";
+import { TranslationProviderSCC } from "@rbx/www-common/i18n/scc";
+import type { Namespace } from "@rbx/www-common/i18n";
 import { translations } from "./component.json";
 import ComplimentaryItemRecommendationsContainer from "@rbx/catalog/complimentaryItemRecommendations/containers/ComplimentaryItemRecommendationsContainer";
 import complimentaryItemRecommendationsConstants, {
@@ -12,6 +14,11 @@ import "@rbx/catalog/css/recommendations/recommendations.scss";
 import "@rbx/catalog/css/complimentaryItemRecommendations/complimentaryItemRecommendations.scss";
 
 const CONTAINER_ID = "item-recommendations-container";
+
+// The Personalized recommendations menu reads its label through @rbx/www-common/i18n, which needs
+// this provider; the carousel's own strings still go through the legacy provider.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- CI narrows Namespace; component.json is always valid
+const intlNamespaces = translations as unknown as readonly Namespace[];
 
 type MountState = {
   recommendationType: number;
@@ -77,7 +84,9 @@ function renderRecommendations() {
 
   renderWithErrorBoundary(
     <TranslationProvider config={translations}>
-      <RecommendationsIsland element={containerElement} />
+      <TranslationProviderSCC namespaces={intlNamespaces}>
+        <RecommendationsIsland element={containerElement} />
+      </TranslationProviderSCC>
     </TranslationProvider>,
     containerElement,
   );

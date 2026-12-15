@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { readParam } from "@rbx/sdui-core";
 import { getAbuseReportRevampUrl } from "../../../common/constants/abuseReportConstants";
 

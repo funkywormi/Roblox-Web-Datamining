@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export type GamepassItemPurchaseWrapperProps = {
   ItemPurchase: React.FC<any>;
@@ -11,7 +11,7 @@ export type GamepassItemPurchaseWrapperProps = {
 const GamepassItemPurchaseWrapper: React.FC<GamepassItemPurchaseWrapperProps> = ({
   ItemPurchase,
   itemPurchaseService,
-  innerProps
+  innerProps,
 }) => {
   React.useEffect(() => {
     // Add a small delay to ensure the component is mounted before starting the purchase flow.

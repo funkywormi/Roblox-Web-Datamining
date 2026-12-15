@@ -2,10 +2,13 @@ import React, { useState } from "react";
 import { DialogBody, ProgressCircle } from "@rbx/foundation-ui";
 import * as PromptAssignments from "../../../../../common/request/types/promptAssignments";
 import {
-  ChallengeDialogFooter,
+  AccountSecurityDialogFooter,
   FooterButtonConfig,
-} from "../../../../common/challengeDialogFooter";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../../common/challengeDialogHeader";
+} from "../../../../common/accountSecurityDialogFooter";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../../common/accountSecurityDialogHeader";
 import { LOG_PREFIX } from "../../../app.config";
 import { ModalFragmentProps } from "../../../constants/types";
 import useAccountSecurityPromptContext from "../../../hooks/useAccountSecurityPromptContext";
@@ -92,7 +95,7 @@ const ModalAuthenticatorUpsellIntro: React.FC<ModalFragmentProps> = ({
 
   return (
     <React.Fragment>
-      <ChallengeDialogHeader
+      <AccountSecurityDialogHeader
         headerText={resources.Header.AuthenticatorUpsellWelcomeMessage}
         buttonType={HeaderButtonType.CLOSE}
         buttonAction={closeModalAndDismissTemporary}
@@ -127,7 +130,7 @@ const ModalAuthenticatorUpsellIntro: React.FC<ModalFragmentProps> = ({
         </div>
         <p className="text-caption-small content-system-alert xsmall">{requestError}</p>
       </DialogBody>
-      <ChallengeDialogFooter positiveButton={positiveButton} negativeButton={null} />
+      <AccountSecurityDialogFooter positiveButton={positiveButton} negativeButton={null} />
     </React.Fragment>
   );
 };

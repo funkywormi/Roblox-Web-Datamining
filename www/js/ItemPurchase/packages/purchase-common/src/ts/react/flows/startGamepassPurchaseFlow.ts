@@ -1,10 +1,11 @@
-import React from 'react';
-import { render, unmountComponentAtNode } from 'react-dom';
-import { Thumbnail2d } from '@rbx/www-common/components/thumbnail';
-import { ASSET_TYPE_ENUM } from '../../core/services/itemPurchaseUpsellService/constants/upsellConstants';
-import createItemPurchase from '../itemPurchase/factories/createItemPurchase';
-import GamepassItemPurchaseWrapper from '../components/GamepassItemPurchaseWrapper';
-import type { DiscountInformation } from '../components/discountInformation';
+import React from "react";
+import { render, unmountComponentAtNode } from "react-dom";
+import { Thumbnail2d } from "@rbx/thumbnail-common";
+import { ASSET_TYPE_ENUM } from "../../core/services/itemPurchaseUpsellService/constants/upsellConstants";
+import createItemPurchase from "../itemPurchase/factories/createItemPurchase";
+import GamepassItemPurchaseWrapper from "../components/GamepassItemPurchaseWrapper";
+import type { DiscountInformation } from "../components/discountInformation";
+import type { PurchaseSurface } from "../itemPurchase/types/purchase";
 
 type TGamePassDiscount = {
   discountCampaign?: string;
@@ -30,8 +31,8 @@ const toDiscountInformation = (raw: TGamePassDiscountInformation): DiscountInfor
     discountAmount: d.robuxDiscountAmount,
     discountPercentage: d.robuxDiscountPercentage,
     discountCampaign: d.discountCampaign,
-    localizedDiscountAttribution: d.localizedDiscountAttribution ?? undefined
-  }))
+    localizedDiscountAttribution: d.localizedDiscountAttribution ?? undefined,
+  })),
 });
 
 export type TStartGamepassPurchaseFlowArgs = {
@@ -45,28 +46,29 @@ export type TStartGamepassPurchaseFlowArgs = {
   iconAssetId: number;
   discountInformation?: TGamePassDiscountInformation | null;
   onPurchaseSuccess?: () => void;
+  surface?: PurchaseSurface;
 };
 
 export function startGamepassPurchaseFlow(args: TStartGamepassPurchaseFlowArgs): () => void {
-  const containerId = 'rbx-gamepass-purchase-root';
+  const containerId = "rbx-gamepass-purchase-root";
   let container = document.getElementById(containerId);
   if (!container) {
-    container = document.createElement('div');
+    container = document.createElement("div");
     container.id = containerId;
     document.body.appendChild(container);
   }
 
   const thumbnail = React.createElement(Thumbnail2d, {
-    type: 'Asset',
+    type: "Asset",
     targetId: args.iconAssetId,
-    size: '150x150',
-    format: 'webp',
-    altName: args.assetName
+    size: "150x150",
+    format: "webp",
+    altName: args.assetName,
   });
 
   const [ItemPurchase, itemPurchaseService] = createItemPurchase() as [
     React.FC<any>,
-    { start: () => void }
+    { start: () => void },
   ];
 
   render(
@@ -85,10 +87,11 @@ export function startGamepassPurchaseFlow(args: TStartGamepassPurchaseFlowArgs):
         discountInformation: args.discountInformation
           ? toDiscountInformation(args.discountInformation)
           : null,
-        onPurchaseSuccess: args.onPurchaseSuccess
-      }
+        onPurchaseSuccess: args.onPurchaseSuccess,
+        surface: args.surface,
+      },
     }),
-    container
+    container,
   );
 
   return () => {

@@ -1,34 +1,38 @@
-import { escapeHtml } from '@rbx/core-scripts/format/string';
-import { getAbsoluteUrl } from '@rbx/core-scripts/endpoints';
-import { getUrlWithLocale } from '@rbx/core-scripts/util/url';
-import { getCurrentUser } from '@rbx/www-common/user';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
-import type { UpsellIntl, UpsellTranslationProvider, UpsellTranslationResource } from '../constants/serviceTypeDefinitions';
+import { escapeHtml } from "@rbx/core-scripts/format/string";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
+import { getUrlWithLocale } from "@rbx/core-scripts/util/url";
+import { getCurrentUser } from "@rbx/www-common/user";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
+import type {
+  UpsellIntl,
+  UpsellTranslationProvider,
+  UpsellTranslationResource,
+} from "../constants/serviceTypeDefinitions";
 import {
   InsufficientFundsErrorObject,
   ItemDetailElementDataset,
   ItemDetailObject,
   ItemPurchaseAjaxDataObject,
-  UpsellProduct
-} from '../constants/serviceTypeDefinitions';
-import formattingRobux from '../utils/common/formattingRobux';
+  UpsellProduct,
+} from "../constants/serviceTypeDefinitions";
+import formattingRobux from "../utils/common/formattingRobux";
 import {
   LANG_KEYS,
   ROBLOX_TERMS_OF_USE_URL,
   UPGRADES_PAYMENT_METHODS_URL,
-  UPSELL_COUNTER_NAMES
-} from '../constants/upsellConstants';
-import generateCookieForAutoPurchase from '../utils/startItemUpsell/generateCookieForAutoPurchase';
-import checkOrStartPurchaseWarning from '../utils/startItemUpsell/checkOrStartPurchaseWarning';
-import fetchAvailableUpsellProduct from '../utils/startItemUpsell/fetchAvailableUpsellProduct';
-import reportCounter from '../utils/common/reportCounter';
+  UPSELL_COUNTER_NAMES,
+} from "../constants/upsellConstants";
+import generateCookieForAutoPurchase from "../utils/startItemUpsell/generateCookieForAutoPurchase";
+import checkOrStartPurchaseWarning from "../utils/startItemUpsell/checkOrStartPurchaseWarning";
+import fetchAvailableUpsellProduct from "../utils/startItemUpsell/fetchAvailableUpsellProduct";
+import reportCounter from "../utils/common/reportCounter";
 import openUnifiedRobuxUpsellModal, {
   UnifiedRobuxUpsellModalHandle,
-  UnifiedRobuxUpsellOfferActionParams
-} from './openUnifiedRobuxUpsellModal';
-import initiateDirectCollectiblePurchase from '../utils/autoPurchase/initiateDirectCollectiblePurchase';
-import openDialog from './openDialog';
-import ItemPreviewThumbnail from '../../../../react/components/ItemPreviewThumbnail';
+  UnifiedRobuxUpsellOfferActionParams,
+} from "./openUnifiedRobuxUpsellModal";
+import initiateDirectCollectiblePurchase from "../utils/autoPurchase/initiateDirectCollectiblePurchase";
+import openDialog from "./openDialog";
+import ItemPreviewThumbnail from "../../../../react/components/ItemPreviewThumbnail";
 
 function prepareAndStartAutoPurchaseFlow(
   upsellProduct: UpsellProduct,
@@ -38,7 +42,7 @@ function prepareAndStartAutoPurchaseFlow(
   // price rides the existing cookie's expectedPrice field; offerIds persist in a
   // self-contained store keyed by the returned upsellUuid.
   discountedPrice?: number,
-  offerIds?: string[]
+  offerIds?: string[],
 ) {
   const datasetForCookie =
     itemPurchaseObj && discountedPrice != null
@@ -47,7 +51,7 @@ function prepareAndStartAutoPurchaseFlow(
   const upsellUuid = generateCookieForAutoPurchase(
     itemPurchaseAjaxData,
     datasetForCookie,
-    offerIds
+    offerIds,
   );
 
   reportCounter(UPSELL_COUNTER_NAMES.UpsellContinued, itemPurchaseObj?.assetType);
@@ -56,18 +60,18 @@ function prepareAndStartAutoPurchaseFlow(
     isMidPurchaseStep: true,
     viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL,
     purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-    viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.GO_TO_ROBUX_PURCHASE_PAGE
+    viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.GO_TO_ROBUX_PURCHASE_PAGE,
   });
 
   window.location.href = getAbsoluteUrl(
-    `${UPGRADES_PAYMENT_METHODS_URL}?ap=${upsellProduct.roblox_product_id}&UpsellUuid=${upsellUuid}`
+    `${UPGRADES_PAYMENT_METHODS_URL}?ap=${upsellProduct.roblox_product_id}&UpsellUuid=${upsellUuid}`,
   );
 }
 function insufficientRobuxModalSendPurchaseFlowEvent(
   viewMessage: string,
   modalStartTime: number,
   itemPurchaseAjaxData: ItemPurchaseAjaxDataObject,
-  itemDetail: ItemDetailObject
+  itemDetail: ItemDetailObject,
 ) {
   const modalEndTime = Date.now();
   const elapsedTime = modalEndTime - modalStartTime;
@@ -82,8 +86,8 @@ function insufficientRobuxModalSendPurchaseFlowEvent(
       itemCost: itemDetail.expectedItemPrice.toString(),
       modalImpressionTimeInMs: elapsedTime.toString(),
       modalStartTimeInMs: modalStartTime.toString(),
-      modalEndTimeInMs: modalEndTime.toString()
-    }
+      modalEndTimeInMs: modalEndTime.toString(),
+    },
   });
 }
 
@@ -96,33 +100,33 @@ function autoPurchaseFlow(
   intl: UpsellIntl,
   translationResource: UpsellTranslationResource,
   intlProvider: UpsellTranslationProvider,
-  shouldShowUnifiedPurchaseModal = false
+  shouldShowUnifiedPurchaseModal = false,
 ) {
   const modalStartTime = Date.now();
   const termsOfUseTag = `<a class='text-link-secondary terms-of-use-link' target='_blank' href='${getUrlWithLocale(
     ROBLOX_TERMS_OF_USE_URL,
-    intl.getRobloxLocale()
+    intl.getRobloxLocale(),
   )}'>`;
   const robuxNeeded = formattingRobux(errorObj.shortfallPrice, false);
   const robuxPackageAmount = formattingRobux(upsellProduct.robux_amount);
   const originalRobuxPackageAmount = upsellProduct.robux_amount_before_bonus
     ? formattingRobux(upsellProduct.robux_amount_before_bonus, false, true)
-    : '';
+    : "";
   const dialogBodyNew =
     avatarPreview +
     translationResource.get(LANG_KEYS.insufficientRobuxMessageNew, {
       divTagStart: "<div class='modal-message-block text-center border-top'>",
-      divTagEnd: '</div>',
+      divTagEnd: "</div>",
       robuxNeeded,
       robuxPackageAmount,
       originalRobuxPackageAmount,
-      sentenceSplit: '<br>',
-      lineBreak: '',
+      sentenceSplit: "<br>",
+      lineBreak: "",
       aTagStart: termsOfUseTag,
-      aTagEnd: '</a>',
+      aTagEnd: "</a>",
       divTagFooterStart:
         "<div class='modal-message-block text-center border-top modal-legal-footer'>",
-      divTagFooterEnd: '</div>'
+      divTagFooterEnd: "</div>",
     });
   const titleText = translationResource.get(LANG_KEYS.insufficientRobuxHeadingNew, {});
   function onAccept() {
@@ -130,7 +134,7 @@ function autoPurchaseFlow(
       paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX_AND_ITEM,
       modalStartTime,
       itemPurchaseAjaxData,
-      itemDetail
+      itemDetail,
     );
     checkOrStartPurchaseWarning(
       // no await here, so that this modal field validation will be valid, and the current modal won't disappear until the next modal show up
@@ -143,19 +147,19 @@ function autoPurchaseFlow(
         prepareAndStartAutoPurchaseFlow(
           upsellProduct,
           itemPurchaseAjaxData,
-          itemDetail.buyButtonElementDataset
+          itemDetail.buyButtonElementDataset,
         ),
       intlProvider,
-      itemDetail.buyButtonElementDataset
+      itemDetail.buyButtonElementDataset,
     ).catch(() => {
       reportCounter(
         UPSELL_COUNTER_NAMES.U13PaymentModalFailedToShow,
-        itemDetail.buyButtonElementDataset?.assetType
+        itemDetail.buyButtonElementDataset?.assetType,
       );
       prepareAndStartAutoPurchaseFlow(
         upsellProduct,
         itemPurchaseAjaxData,
-        itemDetail.buyButtonElementDataset
+        itemDetail.buyButtonElementDataset,
       ); // failed purchase warning request, but we want to continue
     });
     return false;
@@ -165,21 +169,21 @@ function autoPurchaseFlow(
       paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL,
       modalStartTime,
       itemPurchaseAjaxData,
-      itemDetail
+      itemDetail,
     );
     reportCounter(
       UPSELL_COUNTER_NAMES.UpsellCancelled,
-      itemDetail.buyButtonElementDataset?.assetType
+      itemDetail.buyButtonElementDataset?.assetType,
     );
   }
 
   if (shouldShowUnifiedPurchaseModal) {
-    const isSubscription = itemDetail.buyButtonElementDataset?.assetType === 'Subscription';
+    const isSubscription = itemDetail.buyButtonElementDataset?.assetType === "Subscription";
     const thumbnailNode =
       isSubscription && itemDetail.thumbnail
         ? itemDetail.thumbnail
         : ItemPreviewThumbnail({
-            thumbnailImageUrl: itemPurchaseAjaxData.thumbnailImageUrl ?? ''
+            thumbnailImageUrl: itemPurchaseAjaxData.thumbnailImageUrl ?? "",
           });
 
     const collectibleItemId = itemDetail.buyButtonElementDataset?.collectibleItemId ?? null;
@@ -226,7 +230,7 @@ function autoPurchaseFlow(
         paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX_AND_ITEM,
         modalStartTime,
         itemPurchaseAjaxData,
-        itemDetail
+        itemDetail,
       );
       const offerIdsToPersist = offerIds.length ? offerIds : undefined;
       checkOrStartPurchaseWarning(
@@ -238,21 +242,21 @@ function autoPurchaseFlow(
             itemPurchaseAjaxData,
             itemDetail.buyButtonElementDataset,
             purchasePrice,
-            offerIdsToPersist
+            offerIdsToPersist,
           ),
         intlProvider,
-        itemDetail.buyButtonElementDataset
+        itemDetail.buyButtonElementDataset,
       ).catch(() => {
         reportCounter(
           UPSELL_COUNTER_NAMES.U13PaymentModalFailedToShow,
-          itemDetail.buyButtonElementDataset?.assetType
+          itemDetail.buyButtonElementDataset?.assetType,
         );
         prepareAndStartAutoPurchaseFlow(
           activeUpsellProduct,
           itemPurchaseAjaxData,
           itemDetail.buyButtonElementDataset,
           purchasePrice,
-          offerIdsToPersist
+          offerIdsToPersist,
         );
       });
       // Keep the modal up until the redirect / next modal appears, mirroring onAccept.
@@ -264,7 +268,7 @@ function autoPurchaseFlow(
         paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX_AND_ITEM,
         modalStartTime,
         itemPurchaseAjaxData,
-        itemDetail
+        itemDetail,
       );
       initiateDirectCollectiblePurchase({
         itemDetail,
@@ -272,16 +276,16 @@ function autoPurchaseFlow(
         purchasePrice,
         offerIds,
         userBalance,
-        translationResource
+        translationResource,
       }).catch(() => undefined);
     };
 
     modalHandle = openUnifiedRobuxUpsellModal({
-      variant: 'standard',
+      variant: "standard",
       expectedPrice: itemDetail.expectedItemPrice,
       upsellProduct,
       assetName: itemDetail.assetName,
-      assetType: itemDetail.buyButtonElementDataset?.assetType || '',
+      assetType: itemDetail.buyButtonElementDataset?.assetType || "",
       thumbnail: thumbnailNode,
       currentRobuxBalance: userBalance,
       onAccept,
@@ -296,14 +300,14 @@ function autoPurchaseFlow(
       isLimited: itemDetail.isLimited,
       onRefetchPackage,
       onAcceptOffers,
-      onDirectPurchase
+      onDirectPurchase,
     });
     return;
   }
   openDialog({
     titleText,
     bodyContent: dialogBodyNew,
-    footerText: '',
+    footerText: "",
     declineText: translationResource.get(LANG_KEYS.cancelAction, {}),
     acceptText: translationResource.get(LANG_KEYS.buyRobuxAndItemAction, {}),
     onAccept,
@@ -312,18 +316,18 @@ function autoPurchaseFlow(
         paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL,
         modalStartTime,
         itemPurchaseAjaxData,
-        itemDetail
+        itemDetail,
       );
       reportCounter(
         UPSELL_COUNTER_NAMES.UpsellCancelled,
-        itemDetail.buyButtonElementDataset?.assetType
+        itemDetail.buyButtonElementDataset?.assetType,
       );
     },
     onCancel,
     allowHtmlContentInBody: true,
     allowHtmlContentInFooter: false,
     fieldValidationRequired: true,
-    xToCancel: true
+    xToCancel: true,
   });
 }
 
@@ -335,12 +339,12 @@ export default function openNewInsufficientRobuxModal(
   intl: UpsellIntl,
   translationResource: UpsellTranslationResource,
   intlProvider: UpsellTranslationProvider,
-  shouldShowUnifiedPurchaseModal = false
+  shouldShowUnifiedPurchaseModal = false,
 ): void {
   const robuxItemPrice = formattingRobux(itemDetail.expectedItemPrice);
   const avatarPreview = `<div class='item-card-container item-preview'>
         <div class='item-card-thumb'>
-          <img alt='item preview' src='${itemPurchaseAjaxData.thumbnailImageUrl ?? ''}' />
+          <img alt='item preview' src='${itemPurchaseAjaxData.thumbnailImageUrl ?? ""}' />
         </div>
         <div class='item-info text-name'>
         <div class='text-overflow item-card-name'>${escapeHtml(itemDetail.assetName)}</div>
@@ -352,7 +356,7 @@ export default function openNewInsufficientRobuxModal(
     triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
     isMidPurchaseStep: true,
     viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL,
-    purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.VIEW_SHOWN
+    purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.VIEW_SHOWN,
   });
 
   autoPurchaseFlow(
@@ -364,6 +368,6 @@ export default function openNewInsufficientRobuxModal(
     intl,
     translationResource,
     intlProvider,
-    shouldShowUnifiedPurchaseModal
+    shouldShowUnifiedPurchaseModal,
   );
 }

@@ -59,6 +59,14 @@ type Action =
       };
     }
   | {
+      /** Replace the current stack frame (Lua `goto.replace` semantics). Preserves frame store. */
+      type: "replaceAndGotoNode";
+      payload: {
+        nodeId: string;
+        enterTime: number;
+      };
+    }
+  | {
       type: "goBack";
     }
   | {
@@ -103,6 +111,25 @@ export const reducer = (state: State, action: Action): State => {
           {
             nodeId: action.payload.nodeId,
             store: {},
+            enterTime: action.payload.enterTime,
+          },
+        ],
+      };
+      break;
+    }
+    case "replaceAndGotoNode": {
+      const currentFrame = state.stack.at(-1);
+      if (!currentFrame) {
+        throw new Error("Stack is empty, cannot replace and go to node");
+      }
+      nextState = {
+        ...state,
+        navigationState: "idle",
+        stack: [
+          ...state.stack.slice(0, -1),
+          {
+            nodeId: action.payload.nodeId,
+            store: currentFrame.store,
             enterTime: action.payload.enterTime,
           },
         ],

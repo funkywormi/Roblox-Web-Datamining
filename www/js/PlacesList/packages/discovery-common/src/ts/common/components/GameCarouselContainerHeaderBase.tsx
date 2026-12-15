@@ -159,6 +159,7 @@ const GameCarouselContainerHeaderBase = ({
         titleLinkComponent={getRouterLink(seeAllLink)}
         subtitleLinkComponent={getRouterLink(subtitleLink)}
         permitLinkClickPropagation={permitLinkClickPropagation}
+        trailingComponent={trailingComponent}
       />
     );
   }

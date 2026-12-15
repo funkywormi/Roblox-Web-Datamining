@@ -16,6 +16,8 @@ import type {
 } from "../types";
 import { UiComponentTypeSchema } from "../types";
 import { actionTypeName, jsonEnumToString } from "../utils/protoEnum";
+import { pickParamsInSchema } from "../utils/pickParamsInSchema";
+import { ITEM_ACTION_PARAMETER_NAMES } from "./itemEventSchemaParams";
 
 type EventParamValue =
   | number
@@ -110,9 +112,10 @@ export interface ReportActionAnalyticsOptions {
  * analytics data is available.
  *
  * Action-specific dimensions on `actionConfig.actionParams` (e.g. `placeId`,
- * `universeId`) are merged into the event under their own keys so downstream
- * consumers can read them off the default itemAction event. Canonical
+ * `universeId`) are merged into the event under their own keys. Canonical
  * metadata keys (collection / item / ActionType) always win on collision.
+ * The default `itemAction` event then keeps only the keys in
+ * `ITEM_ACTION_PARAMETER_NAMES`; an `eventNameOverride` event keeps all of them.
  */
 export function reportActionAnalytics(
   actionConfig: ActionConfig,
@@ -198,7 +201,13 @@ export function reportActionAnalytics(
     normalizedActionParams.interactionUuid ?? options?.interactionUuid ?? createInteractionUuid();
 
   const eventName = options?.eventNameOverride ?? EventNames.ItemAction;
-  const parsedParams = parseEventParams(params);
+  // Only the default `itemAction` event has the schema in `ITEM_ACTION_PARAMETER_NAMES`.
+  // An override name is a different event with its own schema, so it keeps every field.
+  const parsedParams = parseEventParams(
+    options?.eventNameOverride === undefined
+      ? pickParamsInSchema(params, ITEM_ACTION_PARAMETER_NAMES)
+      : params,
+  );
   const descriptor = {
     name: eventName,
     type: eventName,

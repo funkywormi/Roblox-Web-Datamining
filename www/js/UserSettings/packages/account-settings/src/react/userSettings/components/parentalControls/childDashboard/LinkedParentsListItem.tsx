@@ -14,7 +14,6 @@ import {
 import { TParentInfo } from "../../../../../types/parentInfoTypes";
 import { getProfileUrl } from "../../../constants/urlConstants";
 import parentalControlsTranslationConstants from "../../../constants/contentConstants/parentalControlsTranslationConstants";
-import { useGetSettingsUiPolicyQuery } from "../../../../apis/universalAppConfigurationApi";
 import { useGetParentInfoQuery } from "../../../../apis/parentalControlsApi";
 import { btnClickLinkedParents } from "../../../services/eventServices/odpFamilyEventService";
 
@@ -26,7 +25,6 @@ export const LinkedParentListItem = ({
   divider: TListItemDivider;
 }): JSX.Element => {
   const { translate } = useTranslation();
-  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
   const { data: parentInfo } = useGetParentInfoQuery();
 
   return (
@@ -37,7 +35,7 @@ export const LinkedParentListItem = ({
       title={parent.displayName}
       metadata={parent.email}
       description={
-        uiPolicy?.enableChildSideParentDigestEmails && parent.isReceivingDigestEmails
+        parent.isReceivingDigestEmails
           ? translate(parentalControlsTranslationConstants.parentReceivingDigestEmails)
           : undefined
       }

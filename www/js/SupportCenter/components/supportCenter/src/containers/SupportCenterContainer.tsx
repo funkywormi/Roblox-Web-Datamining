@@ -11,7 +11,6 @@ import TicketList from "./TicketList";
 import TicketDetails from "./TicketDetails";
 
 const BREADCRUMB_SEPARATOR = " / ";
-
 const SOURCE_LINK_LABEL_TRANSLATION_KEYS: Record<string, string> = {
   [ReturnLinkSourceType.ForumPost]: "Action.BackToForumPost",
 };
@@ -31,6 +30,13 @@ const SupportCenterTicket: React.FC<TicketRouteParams> = ({ universeId, ticketId
           {translate("Label.SupportCenter2")}
         </span>
       </Link>
+      {/* Temporary RTBF legacy ticket cutover notice. Remove after Jan 12 deletion is verified. */}
+      <FeedbackBanner
+        className="margin-bottom-medium"
+        variant="Emphasis"
+        severity="Warning"
+        title={translate("Message.LegacyTicketCutoverNotice")}
+      />
       <TicketDetails universeId={Number.parseInt(universeId, 10)} ticketId={ticketId} />
     </div>
   );
@@ -68,6 +74,13 @@ const SupportCenterHome: React.FC = () => {
         </div>
         <p className="text-body-medium">{translate("Description.SupportCenterIntro")}</p>
       </div>
+      {/* Temporary RTBF legacy ticket cutover notice. Remove after Jan 12 deletion is verified. */}
+      <FeedbackBanner
+        className="margin-top-medium"
+        variant="Emphasis"
+        severity="Warning"
+        title={translate("Message.LegacyTicketCutoverNotice")}
+      />
       {isTicketInaccessible && sourceUrl && sourceType && (
         <FeedbackBanner
           className="margin-top-medium"

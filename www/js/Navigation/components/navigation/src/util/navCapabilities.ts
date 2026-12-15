@@ -18,6 +18,9 @@ export type NavigationHeaderBehavior = {
 
 export type UserCurrency = { robux: number };
 
+/** One page's read of the User.Communication.Inbox arm. A failed read is control and logs no exposure. */
+export type InboxNameRead = { ok: true; isInboxName: boolean } | { ok: false };
+
 export type CreditBalanceForNavigation = {
   creditDisplayConfig: ValueOf<typeof layoutConstants.creditDisplayConfigVariants> | null;
   creditBalance: number | null;
@@ -67,6 +70,8 @@ export type NavCapabilities = {
   usePlusNavEntries: (currentPath: string) => PlusNavEntries;
   logLeftNavExposure: () => Promise<void>;
   logTopNavDownloadExposure: () => Promise<void>;
+  readInboxName: () => Promise<InboxNameRead>;
+  logInboxNameExposure: () => Promise<void>;
   trackOpenToVisible: (variant: Variant) => void;
   getGamesAutocompleteSuggestions: (search: string) => Promise<TGamesAutocompleteSuggestion>;
   getAvatarAutocompleteSuggestions: (

@@ -1,6 +1,6 @@
 /* eslint-disable no-void */
 import { useCallback, useContext, useEffect, useState } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { useTranslations } from "@rbx/www-common/i18n";
 import { RequirementType } from "@rbx/user-settings/enums/userSettingsEnums";
 import { useToast } from "@rbx/payments/components";

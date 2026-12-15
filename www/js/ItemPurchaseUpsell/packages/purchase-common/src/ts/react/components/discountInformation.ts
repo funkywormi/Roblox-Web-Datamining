@@ -46,7 +46,7 @@ export type NormalizedDiscountInformation = {
 
 /** Maps API variants (marketplace, game pass, developer product) to a single display shape. */
 export function normalizeDiscountInformation(
-  discountInformation: DiscountInformation
+  discountInformation: DiscountInformation,
 ): NormalizedDiscountInformation {
   const rawOriginal = discountInformation.originalPrice ?? 0;
   const savedAmount =
@@ -64,7 +64,7 @@ export function normalizeDiscountInformation(
         discountType: d.discountType,
         label,
         localizedAttribution,
-        discountPercent: d.discountPercentage ?? d.robuxDiscountPercentage
+        discountPercent: d.discountPercentage ?? d.robuxDiscountPercentage,
       };
     }) ?? [];
 
@@ -72,6 +72,6 @@ export function normalizeDiscountInformation(
     savedAmount,
     originalPrice: rawOriginal,
     totalPrice,
-    discountLines
+    discountLines,
   };
 }

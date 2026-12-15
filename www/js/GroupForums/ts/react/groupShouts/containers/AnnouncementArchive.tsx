@@ -12,6 +12,7 @@ import AnnouncementArchiveCard from '../components/AnnouncementArchiveCard';
 import PostPreviewSkeleton from '../../groupPosts/components/PostPreviewSkeleton';
 import SectionDisclaimer from '../../shared/components/SectionDisclaimer';
 import { logGroupForumsClickEvent } from '../../shared/utils/logging';
+import { hasRichTextContent } from '../../shared/utils/messageContentUtils';
 import { useAnnouncementTracking } from '../hooks/useAnnouncementTracking';
 import NativeFooter from '../../shared/components/NativeFooter';
 import updateReaction from '../../shared/utils/reactionUtils';
@@ -56,20 +57,22 @@ const AnnouncementArchive = ({
     history.push(announcementRoutes.announcementCreateRoute);
   }, [history]);
   const trackAnnouncementOpen = useCallback(
-    (announcementId: string) => {
-      trackAnnouncementClicked({ announcementId });
+    (announcement: AnnouncementModel) => {
+      const hasRichText = hasRichTextContent(announcement.originalContent);
+      trackAnnouncementClicked({ announcementId: announcement.id, hasRichText });
       logGroupForumsClickEvent({
         groupId,
         clickTargetType: 'openAnnouncement',
-        clickTargetId: announcementId
+        clickTargetId: announcement.id,
+        hasRichText
       });
     },
     [groupId, trackAnnouncementClicked]
   );
   const openAnnouncement = useCallback(
-    (announcementId: string) => {
-      trackAnnouncementOpen(announcementId);
-      history.push(announcementRoutes.getAnnouncementRoute(announcementId));
+    (announcement: AnnouncementModel) => {
+      trackAnnouncementOpen(announcement);
+      history.push(announcementRoutes.getAnnouncementRoute(announcement.id));
     },
     [history, trackAnnouncementOpen]
   );
@@ -99,6 +102,7 @@ const AnnouncementArchive = ({
       emoteId: string,
       togglingOn: boolean
     ): Promise<boolean> => {
+      const hasRichText = hasRichTextContent(announcement.originalContent);
       try {
         if (togglingOn) {
           await announcementsService.addReaction(
@@ -118,12 +122,14 @@ const AnnouncementArchive = ({
         logGroupForumsClickEvent({
           groupId,
           clickTargetType: togglingOn ? 'shoutReactionAdded' : 'shoutReactionRemoved',
-          clickTargetId: announcement.id
+          clickTargetId: announcement.id,
+          hasRichText
         });
         trackReactionToggled({
           announcementId: announcement.id,
           emoteId,
-          isReactionAdded: togglingOn
+          isReactionAdded: togglingOn,
+          hasRichText
         });
         queryClient.setQueryData<InfiniteData<AnnouncementsPageResponse<AnnouncementModel>>>(
           queryKeys.getAnnouncementArchiveKey(groupId),

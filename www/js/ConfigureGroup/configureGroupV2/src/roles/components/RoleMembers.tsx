@@ -74,33 +74,29 @@ const RoleMembers: FunctionComponent<RoleMembersProps> = ({ role }) => {
   return (
     <Grid container gap={2} paddingTop={2}>
       {role.id !== undefined && <EarlyTesterRoleBanner roleId={role.id} />}
-      <Grid container item alignItems='center' justifyContent='space-between'>
-        <Grid container item gap={1} alignItems='center' style={{ flex: '1 0 0' }}>
-          {invitationRoles && invitationRoles.length > 0 && (
-            <>
-              <Chip
-                text={translate(`Label.Members`)}
-                isChecked={effectiveMenuState === GroupMembersMenuState.Members}
-                onCheckedChange={setMenuStateMembers}
-                size='Medium'
-                variant='Standard'
-              />
-              <Chip
-                text={translate(`Label.Invited`)}
-                isChecked={effectiveMenuState === GroupMembersMenuState.Invited}
-                onCheckedChange={setMenuStateInvited}
-                size='Medium'
-                variant='Standard'
-              />
-            </>
-          )}
+      {invitationRoles && invitationRoles.length > 0 && (
+        <Grid container item gap={1} alignItems='center'>
+          <Chip
+            text={translate(`Label.Members`)}
+            isChecked={effectiveMenuState === GroupMembersMenuState.Members}
+            onCheckedChange={setMenuStateMembers}
+            size='Medium'
+            variant='Standard'
+          />
+          <Chip
+            text={translate(`Label.Invited`)}
+            isChecked={effectiveMenuState === GroupMembersMenuState.Invited}
+            onCheckedChange={setMenuStateInvited}
+            size='Medium'
+            variant='Standard'
+          />
         </Grid>
-        {canAddToRole && <AddUserToRoleButton role={role} />}
-      </Grid>
+      )}
       <GroupMembersTable
         menuState={effectiveMenuState}
         roleFilter={role}
         isRoleMembersPage
+        toolbarEnd={canAddToRole ? <AddUserToRoleButton role={role} size='Medium' /> : undefined}
         emptyStateAction={
           canAddToRole ? (
             <AddUserToRoleButton role={role} variant='Emphasis' size='Medium' />

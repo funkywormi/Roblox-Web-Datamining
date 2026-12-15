@@ -45,20 +45,21 @@ export const VisibilitySettings = ({
   const shouldShowGenericShareActivityUpdatesCopy = child?.userId
     ? child.shouldShowGenericShareActivityUpdatesCopy
     : uiPolicy?.shouldShowGenericShareActivityUpdatesCopy;
-  const isTrustedFriendsInVisibilitySettingsRolledOut = childUserId
-    ? child?.isTrustedFriendsInVisibilitySettingsRolledOut
-    : uiPolicy?.isTrustedFriendsInVisibilitySettingsRolledOut;
   const { snackbarService } = useSnackbar();
   const [updateSettingValue] = useUpdateUserSettingValueMutation();
 
   const [settingsAndOptions] = useGetSettingsAndOptions(childUserId);
   const [settingsAndOptionsV2] = useGetSettingsAndOptionsV2(childUserId);
 
-  const updateJoinExperiencePrivacy = async (newPrivacyLevel: CommunicationPrivacyLevel) => {
+  const updateJoinExperiencePrivacy = async (
+    newPrivacyLevel: CommunicationPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     const updateBody: TUpdateUserSettingValueRequest = {
       childUserId,
       setting: UserSetting.whoCanJoinMeInExperiences,
       value: newPrivacyLevel,
+      ...(usePrologue && { usePrologue: true }),
     };
     try {
       if (onUpdateSetting) {
@@ -82,11 +83,15 @@ export const VisibilitySettings = ({
     }
   };
 
-  const updateOnlineStatusPrivacy = async (newPrivacyLevel: UserPrivacyLevel) => {
+  const updateOnlineStatusPrivacy = async (
+    newPrivacyLevel: UserPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     const updateBody: TUpdateUserSettingValueRequest = {
       childUserId,
       setting: UserSetting.whoCanSeeMyOnlineStatus,
       value: newPrivacyLevel,
+      ...(usePrologue && { usePrologue: true }),
     };
     try {
       if (onUpdateSetting) {
@@ -111,28 +116,18 @@ export const VisibilitySettings = ({
   };
 
   const onlineStatusOptions = useMemo(() => {
-    let options = getOnlineStatusOptions();
-    if (!isTrustedFriendsInVisibilitySettingsRolledOut) {
-      options = options.filter(o => o.value !== UserPrivacyLevel.TrustedFriends);
-    }
-    options = filterRadioButtonOptions(
-      options,
+    return filterRadioButtonOptions(
+      getOnlineStatusOptions(),
       settingsAndOptions?.whoCanSeeMyOnlineStatus?.options || [],
     );
-    return options;
-  }, [settingsAndOptions, isTrustedFriendsInVisibilitySettingsRolledOut]);
+  }, [settingsAndOptions]);
 
   const joinExperiencePrivacyOptions = useMemo(() => {
-    let options = getJoinPrivacyOptions();
-    if (!isTrustedFriendsInVisibilitySettingsRolledOut) {
-      options = options.filter(o => o.value !== CommunicationPrivacyLevel.TrustedFriends);
-    }
-    options = filterRadioButtonOptions(
-      options,
+    return filterRadioButtonOptions(
+      getJoinPrivacyOptions(),
       settingsAndOptions?.whoCanJoinMeInExperiences?.options || [],
     );
-    return options;
-  }, [settingsAndOptions, isTrustedFriendsInVisibilitySettingsRolledOut]);
+  }, [settingsAndOptions]);
 
   return (
     <SettingsSection

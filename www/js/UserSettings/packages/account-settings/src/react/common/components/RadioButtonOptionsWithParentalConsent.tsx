@@ -21,6 +21,9 @@ import {
 import parentalControlsTranslationConstants from "../../userSettings/constants/contentConstants/parentalControlsTranslationConstants";
 import privacyEventService from "../../userSettings/services/eventServices/privacyEventService";
 import useWrappedTranslation from "../../userSettings/hooks/useWrappedTranslation";
+import commonTranslationConstants from "../../userSettings/constants/contentConstants/commonTranslationConstants";
+import { useGetSettingsUiPolicyQuery } from "../../apis/universalAppConfigurationApi";
+import RadioSettingCard, { TRadioSettingCardOption } from "./RadioSettingCard";
 
 export type TRadioButtonOptionV2 = {
   label: string;
@@ -45,7 +48,7 @@ export const RadioButtonOptionsWithParentalConsent = ({
 }: {
   options: TRadioButtonOptionV2[];
   settingName: UserSetting;
-  onOptionSelected: (value: any) => void;
+  onOptionSelected: (value: any, options?: { usePrologue?: boolean }) => void;
   className?: string;
   childUserId?: number | undefined;
   title?: string | undefined;
@@ -53,6 +56,8 @@ export const RadioButtonOptionsWithParentalConsent = ({
   id?: string | undefined;
 }): JSX.Element => {
   const { translate } = useWrappedTranslation();
+  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
+  const isHintTextEnabled = uiPolicy?.isSettingsHintTextEnabledForAllSettings ?? false;
   const [settingsAndOptions, settingsAndOptionsStatus, settingConsentRequirements] =
     useGetSettingsAndOptions(childUserId);
 
@@ -99,6 +104,12 @@ export const RadioButtonOptionsWithParentalConsent = ({
       cancelConsentRequestModalService.open();
       return;
     }
+    // Like the V2 radios: the prologue asks the parent, and the saved option stays selected.
+    if (isHintTextEnabled && parentalConsentRequired) {
+      privacyEventService.authButtonClickSettingsAskMyParent(settingName);
+      onOptionSelected(selectedValue, { usePrologue: true });
+      return;
+    }
     setSelectedOption(selectedValue);
     if (parentalConsentRequired) {
       setDisplayAskParentButton(true);
@@ -115,6 +126,78 @@ export const RadioButtonOptionsWithParentalConsent = ({
       onOptionSelected(selectedValue);
     }
   };
+
+  const consentButtons = (
+    <div className="request-consent-button-container">
+      {/* Ask parent button */}
+      {displayAskParentButton && !pendingConsentValue && (
+        <Button
+          className="ask-parent-button"
+          variant={Button.variants.primary}
+          onClick={() => {
+            privacyEventService.authButtonClickSettingsAskMyParent(settingName);
+            onOptionSelected(selectedOption);
+          }}
+        >
+          {translate(parentalControlsTranslationConstants.parentalConsents.askMyParent)}
+        </Button>
+      )}
+
+      {/* Cancel request button */}
+      {pendingConsentValue && (
+        <Button
+          className="cancel-request-button"
+          variant={Button.variants.secondary}
+          onClick={() => cancelConsentRequestModalService.open()}
+        >
+          {translate(parentalControlsTranslationConstants.parentalConsents.cancelRequest)}
+        </Button>
+      )}
+    </div>
+  );
+
+  if (isHintTextEnabled) {
+    const radioOptions: TRadioSettingCardOption[] = options.map(option => {
+      const parentalConsentRequired = isOptionBlockedByParentalConsent(
+        settingConsentRequirements,
+        settingName,
+        option.value,
+      );
+      const optionHasPendingConsentRequest = pendingConsentValue === option.value;
+      let hint = option.description;
+      if (optionHasPendingConsentRequest) {
+        hint = translate(commonTranslationConstants.hintText.vpcPending);
+      } else if (parentalConsentRequired && !childUserId) {
+        hint = translate(commonTranslationConstants.hintText.vpcRequired);
+      }
+      return {
+        id: option.id,
+        label: translate(option.label),
+        value: option.value as string,
+        hint,
+        isDisabled: isOptionBlockedByConflictingInheritance(
+          settingConsentRequirements,
+          settingName,
+          option.value,
+        ),
+      };
+    });
+
+    return (
+      <React.Fragment>
+        <RadioSettingCard
+          options={radioOptions}
+          value={selectedOption}
+          onValueChange={setNewSettingValue}
+          title={title}
+          description={description}
+          className={className}
+          id={id}
+        />
+        {cancelConsentRequestModal}
+      </React.Fragment>
+    );
+  }
 
   const radioButtons = options.map(option => {
     const parentalConsentRequired = isOptionBlockedByParentalConsent(
@@ -172,32 +255,7 @@ export const RadioButtonOptionsWithParentalConsent = ({
         </RadioGroup>
         {description && <div className={descriptionClassName}>{description}</div>}
 
-        <div className="request-consent-button-container">
-          {/* Ask parent button */}
-          {displayAskParentButton && !pendingConsentValue && (
-            <Button
-              className="ask-parent-button"
-              variant={Button.variants.primary}
-              onClick={() => {
-                privacyEventService.authButtonClickSettingsAskMyParent(settingName);
-                onOptionSelected(selectedOption);
-              }}
-            >
-              {translate(parentalControlsTranslationConstants.parentalConsents.askMyParent)}
-            </Button>
-          )}
-
-          {/* Cancel request button */}
-          {pendingConsentValue && (
-            <Button
-              className="cancel-request-button"
-              variant={Button.variants.secondary}
-              onClick={() => cancelConsentRequestModalService.open()}
-            >
-              {translate(parentalControlsTranslationConstants.parentalConsents.cancelRequest)}
-            </Button>
-          )}
-        </div>
+        {consentButtons}
       </div>
       {cancelConsentRequestModal}
     </React.Fragment>

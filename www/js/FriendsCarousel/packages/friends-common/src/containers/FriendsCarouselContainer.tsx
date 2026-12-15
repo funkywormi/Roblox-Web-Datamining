@@ -12,7 +12,10 @@ import FriendsList from "../components/FriendsList";
 import FriendCarouselNames from "../constants/friendCarouselNames";
 import { mustHideConnectionsDueToAMP, isBlockingViewer } from "../utils/osa";
 
-const FRIENDSHIP_EVENT_TYPE = "FriendshipNotifications";
+const FRIEND_REQUEST_COUNT_EVENT_TYPES = [
+  "FriendshipNotifications",
+  "TrustedConnectionNotifications",
+] as const;
 const BADGING_EXPERIMENT_LAYER = "Social.Friends";
 const FULFILLED_PROMISE_STATUS = "fulfilled";
 
@@ -21,8 +24,6 @@ const { userDataStore } = dataStores;
 type ExperimentationConfig = {
   isBadgeEnabled: boolean;
   isAddFriendsTileEnabledWeb: boolean;
-  isIARCJoinCardRedesignEnabled: boolean;
-  isIARCJoinCardGameRowClickableEnabled: boolean;
 };
 
 const mustHideConnectionsCheck = async (profileUserId: number, isMyProfile: boolean) => {
@@ -44,6 +45,7 @@ const FriendsCarouselContainer = ({
   homePageSessionInfo,
   sortId,
   sortPosition,
+  onVisibilityResolved,
 }: {
   profileUserId: number;
   isOwnUser: boolean;
@@ -52,17 +54,18 @@ const FriendsCarouselContainer = ({
   homePageSessionInfo: string | undefined;
   sortId: number | undefined;
   sortPosition: number | undefined;
+  /** Called with the carousel's visibility once the friends data has loaded. */
+  onVisibilityResolved?: (isVisible: boolean) => void;
 }): JSX.Element => {
   const [friendsCount, setFriendsCount] = useState<number | null>(null);
   const [friends, setFriends] = useState<TFriend[] | null>(null);
   const [canChat, setCanChat] = useState<boolean>(false);
   const [newFriendRequestsCount, setNewFriendRequestsCount] = useState<number | null>(null);
   const [showFriendsCarousel, setShowFriendsCarousel] = useState<boolean>(false);
+  const [isVisibilityResolved, setIsVisibilityResolved] = useState<boolean>(false);
   const [experimentationConfig, setExperimentationConfig] = useState<ExperimentationConfig>({
     isBadgeEnabled: false,
     isAddFriendsTileEnabledWeb: false,
-    isIARCJoinCardRedesignEnabled: false,
-    isIARCJoinCardGameRowClickableEnabled: false,
   });
 
   const { translate } = useTranslation();
@@ -73,17 +76,12 @@ const FriendsCarouselContainer = ({
       return {
         isBadgeEnabled: ixpResult.enableNewFriendRequestsBadge === true,
         isAddFriendsTileEnabledWeb: ixpResult.enableAddFriendsTileOnWeb === true,
-        isIARCJoinCardRedesignEnabled: ixpResult.isIARCJoinCardRedesignEnabled === true,
-        isIARCJoinCardGameRowClickableEnabled:
-          ixpResult.isIARCJoinCardGameRowClickableEnabled === true,
       };
     } catch (error) {
       console.error("Error fetching experimentation config:", error);
       return {
         isBadgeEnabled: false,
         isAddFriendsTileEnabledWeb: false,
-        isIARCJoinCardRedesignEnabled: false,
-        isIARCJoinCardGameRowClickableEnabled: false,
       };
     }
   };
@@ -109,7 +107,8 @@ const FriendsCarouselContainer = ({
     userDataStore.clearUserDataStoreCache();
   }, []);
 
-  // Listen to friend events if carousel is visible
+  // Refresh the badge when friendship or trusted-friend events arrive.
+  // The new-friend-requests count includes unseen trusted friend requests.
   useEffect(() => {
     if (!showFriendsCarousel) return undefined;
 
@@ -121,13 +120,16 @@ const FriendsCarouselContainer = ({
         console.error("Error fetching friend request count:", error);
       }
     };
-    // Subscribe to friending events
     const realTimeClient = RealTime.GetClient();
 
-    realTimeClient.Subscribe(FRIENDSHIP_EVENT_TYPE, handleFriendEvent);
+    FRIEND_REQUEST_COUNT_EVENT_TYPES.forEach(eventType => {
+      realTimeClient.Subscribe(eventType, handleFriendEvent);
+    });
 
     return () => {
-      realTimeClient.Unsubscribe(FRIENDSHIP_EVENT_TYPE, handleFriendEvent);
+      FRIEND_REQUEST_COUNT_EVENT_TYPES.forEach(eventType => {
+        realTimeClient.Unsubscribe(eventType, handleFriendEvent);
+      });
     };
   }, [showFriendsCarousel]);
 
@@ -165,8 +167,6 @@ const FriendsCarouselContainer = ({
           : {
               isBadgeEnabled: false,
               isAddFriendsTileEnabledWeb: false,
-              isIARCJoinCardRedesignEnabled: false,
-              isIARCJoinCardGameRowClickableEnabled: false,
             };
       const mustHideConnections =
         mustHideFriends.status === FULFILLED_PROMISE_STATUS ? mustHideFriends.value : true;
@@ -186,12 +186,19 @@ const FriendsCarouselContainer = ({
           experimentationConfigValue.isAddFriendsTileEnabledWeb,
         ),
       );
+      setIsVisibilityResolved(true);
     };
 
     getData().catch((e: unknown) => {
       console.error(e);
     });
   }, [profileUserId, isOwnUser, carouselName]);
+
+  useEffect(() => {
+    if (isVisibilityResolved) {
+      onVisibilityResolved?.(showFriendsCarousel);
+    }
+  }, [isVisibilityResolved, showFriendsCarousel, onVisibilityResolved]);
 
   return !showFriendsCarousel ? (
     <div className="friends-carousel-0-friends" />
@@ -202,6 +209,7 @@ const FriendsCarouselContainer = ({
         translate={translate}
         profileUserId={profileUserId}
         isOwnUser={isOwnUser}
+        carouselName={carouselName}
       />
       <FriendsList
         badgeCount={experimentationConfig.isBadgeEnabled ? (newFriendRequestsCount ?? 0) : 0}
@@ -215,10 +223,6 @@ const FriendsCarouselContainer = ({
         sortId={sortId}
         sortPosition={sortPosition}
         isAddFriendsTileEnabled={experimentationConfig.isAddFriendsTileEnabledWeb}
-        isIARCJoinCardRedesignEnabled={experimentationConfig.isIARCJoinCardRedesignEnabled}
-        isIARCJoinCardGameRowClickableEnabled={
-          experimentationConfig.isIARCJoinCardGameRowClickableEnabled
-        }
       />
     </div>
   );

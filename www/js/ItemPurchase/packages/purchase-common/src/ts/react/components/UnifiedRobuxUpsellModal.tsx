@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo } from "react";
 import {
   Button,
   Checkbox,
@@ -6,27 +6,27 @@ import {
   DialogBody,
   DialogContent,
   DialogFooter,
-  TCheckboxCheckState
-} from '@rbx/foundation-ui';
-import UnifiedPurchaseHeading from './UnifiedPurchaseHeading';
-import UnifiedProductDetails from './UnifiedProductDetails';
-import DiscountPriceDetail from './DiscountPriceDetail';
-import EmbeddableText from './EmbeddableText';
-import OfferExpirationBadge from './OfferExpirationBadge';
-import RobuxUpsellPersonalizedRecommendationsMenu from './RobuxUpsellPersonalizedRecommendationsMenu';
-import RobuxUpsellPackageDetails from '../itemPurchase/components/RobuxUpsellPackageDetails';
-import { LANG_KEYS } from '../../core/services/itemPurchaseUpsellService/constants/upsellConstants';
-import useTermsOfUseText from '../hooks/useTermsOfUseText';
-import useModalShownTracking from '../hooks/useModalShownTracking';
-import useMarketplaceOffers from '../hooks/useMarketplaceOffers';
-import { normalizeDiscountInformation } from './discountInformation';
-import type { DiscountInformation } from './discountInformation';
-import { SelfProvidedTranslate } from '../itemPurchase/SelfProvidedTranslate';
+  TCheckboxCheckState,
+} from "@rbx/foundation-ui";
+import UnifiedPurchaseHeading from "./UnifiedPurchaseHeading";
+import UnifiedProductDetails from "./UnifiedProductDetails";
+import DiscountPriceDetail from "./DiscountPriceDetail";
+import EmbeddableText from "./EmbeddableText";
+import OfferExpirationBadge from "./OfferExpirationBadge";
+import RobuxUpsellPersonalizedRecommendationsMenu from "./RobuxUpsellPersonalizedRecommendationsMenu";
+import RobuxUpsellPackageDetails from "../itemPurchase/components/RobuxUpsellPackageDetails";
+import { LANG_KEYS } from "../../core/services/itemPurchaseUpsellService/constants/upsellConstants";
+import useTermsOfUseText from "../hooks/useTermsOfUseText";
+import useModalShownTracking from "../hooks/useModalShownTracking";
+import useMarketplaceOffers from "../hooks/useMarketplaceOffers";
+import { normalizeDiscountInformation } from "./discountInformation";
+import type { DiscountInformation } from "./discountInformation";
+import { SelfProvidedTranslate } from "../itemPurchase/SelfProvidedTranslate";
 import {
   purchasingNamespaces,
   usePurchasingTranslate,
-  type PurchaseTranslate
-} from '../itemPurchase/useTranslate';
+  type PurchaseTranslate,
+} from "../itemPurchase/useTranslate";
 
 export type UnifiedRobuxUpsellActionParams = {
   purchasePrice: number;
@@ -86,13 +86,13 @@ const UnifiedRobuxUpsellModalInner: React.FC<
   packageLoading = false,
   onRefetchPackage,
   onAcceptOffers,
-  onDirectPurchase
+  onDirectPurchase,
 }) => {
   const handlePriceResolved = useCallback(
     (priceInRobux: number | undefined) => {
       onRefetchPackage?.(priceInRobux ?? expectedPrice);
     },
-    [onRefetchPackage, expectedPrice]
+    [onRefetchPackage, expectedPrice],
   );
 
   const {
@@ -102,14 +102,14 @@ const UnifiedRobuxUpsellModalInner: React.FC<
     resolvedSavingsSummary,
     isPricingLoading,
     selectedOfferIds,
-    handleOfferCheckedChange
+    handleOfferCheckedChange,
   } = useMarketplaceOffers({
     collectibleItemId,
     rentalOptionDays,
     expectedPrice,
     isLimitedItem: isLimited,
     open,
-    onPriceResolved: handlePriceResolved
+    onPriceResolved: handlePriceResolved,
   });
 
   const effectiveExpectedPrice = resolvedPrice ?? expectedPrice;
@@ -121,7 +121,7 @@ const UnifiedRobuxUpsellModalInner: React.FC<
       effectiveDiscountInformation
         ? normalizeDiscountInformation(effectiveDiscountInformation)
         : null,
-    [effectiveDiscountInformation]
+    [effectiveDiscountInformation],
   );
 
   // When the discount drops the price to at/below the user's balance, the user
@@ -130,7 +130,7 @@ const UnifiedRobuxUpsellModalInner: React.FC<
   const isAffordableWithDiscount =
     currentRobuxBalance != null && effectiveExpectedPrice <= currentRobuxBalance;
 
-  useModalShownTracking('UnifiedRobuxUpsellModal', open);
+  useModalShownTracking("UnifiedRobuxUpsellModal", open);
   const titleText = title ?? translate(LANG_KEYS.buyRobuxAndItemAction);
   const actionButtonText = translate(LANG_KEYS.buy);
   const termsOfUseText = useTermsOfUseText(translate);
@@ -138,7 +138,7 @@ const UnifiedRobuxUpsellModalInner: React.FC<
   const handleAction = useCallback(() => {
     const params: UnifiedRobuxUpsellActionParams = {
       purchasePrice: effectiveExpectedPrice,
-      offerIds: selectedOfferIds
+      offerIds: selectedOfferIds,
     };
     if (isAffordableWithDiscount && onDirectPurchase) {
       onDirectPurchase(params);
@@ -155,7 +155,7 @@ const UnifiedRobuxUpsellModalInner: React.FC<
     isAffordableWithDiscount,
     onDirectPurchase,
     onAcceptOffers,
-    onAction
+    onAction,
   ]);
 
   return (
@@ -167,21 +167,22 @@ const UnifiedRobuxUpsellModalInner: React.FC<
         }
       }}
       isModal
-      size='Large'
-      type='Default'
-      closeLabel={translate('Action.Close') || 'Close'}
-      hasCloseAffordance>
-      <DialogContent className='relative width-full'>
-        <DialogBody className='gap-large flex flex-col'>
-          <div className='margin-bottom-xsmall'>
+      size="Large"
+      type="Default"
+      closeLabel={translate("Action.Close") || "Close"}
+      hasCloseAffordance
+    >
+      <DialogContent className="relative width-full">
+        <DialogBody className="gap-large flex flex-col">
+          <div className="margin-bottom-xsmall">
             <UnifiedPurchaseHeading
               translate={translate}
               titleText={titleText}
               currentRobuxBalance={currentRobuxBalance}
             />
           </div>
-          <div className='flex flex-row items-start gap-small'>
-            <div className='min-w-0 grow-1'>
+          <div className="flex flex-row items-start gap-small">
+            <div className="min-w-0 grow-1">
               <UnifiedProductDetails
                 translate={translate}
                 thumbnail={thumbnail}
@@ -191,7 +192,10 @@ const UnifiedRobuxUpsellModalInner: React.FC<
                 discountInformation={effectiveDiscountInformation}
               />
             </div>
-            <RobuxUpsellPersonalizedRecommendationsMenu translate={translate} assetType={assetType} />
+            <RobuxUpsellPersonalizedRecommendationsMenu
+              translate={translate}
+              assetType={assetType}
+            />
           </div>
           {offerSelections.map(offer => {
             const offerLabelId = `upsell-offer-label-${offer.offerId}`;
@@ -202,12 +206,13 @@ const UnifiedRobuxUpsellModalInner: React.FC<
               <label
                 key={offer.offerId}
                 htmlFor={`upsell-offer-checkbox-${offer.offerId}`}
-                className='flex flex-row items-start gap-x-small self-start cursor-pointer'>
+                className="flex flex-row items-start gap-x-small self-start cursor-pointer"
+              >
                 <Checkbox
                   id={`upsell-offer-checkbox-${offer.offerId}`}
                   aria-labelledby={`${offerLabelId} ${offerExpirationId}`}
-                  placement='Start'
-                  size='Small'
+                  placement="Start"
+                  size="Small"
                   isChecked={offer.selected}
                   onCheckedChange={(checked: TCheckboxCheckState) => {
                     handleOfferCheckedChange(offer.offerId, checked === true);
@@ -215,11 +220,11 @@ const UnifiedRobuxUpsellModalInner: React.FC<
                   isDisabled={isPricingLoading || packageLoading}
                   data-testid={`upsell-promo-checkbox-${offer.offerId}`}
                 />
-                <span className='flex flex-row items-center wrap gap-x-small gap-y-xsmall'>
+                <span className="flex flex-row items-center wrap gap-x-small gap-y-xsmall">
                   <EmbeddableText
                     id={offerLabelId}
                     text={offer.localizedText}
-                    className='text-body-medium content-default'
+                    className="text-body-medium content-default"
                   />
                   <OfferExpirationBadge
                     id={offerExpirationId}
@@ -242,17 +247,18 @@ const UnifiedRobuxUpsellModalInner: React.FC<
           )}
         </DialogBody>
 
-        <DialogFooter className='gap-small flex flex-col mt-[40px]'>
-          <div className='flex flex-col items-center text-center width-full gap-medium'>
+        <DialogFooter className="gap-small flex flex-col mt-[40px]">
+          <div className="flex flex-col items-center text-center width-full gap-medium">
             <Button
-              variant='Emphasis'
-              className='width-full shrink-0'
+              variant="Emphasis"
+              className="width-full shrink-0"
               onClick={handleAction}
               isDisabled={loading || isPricingLoading || packageLoading}
-              data-testid='purchase-confirm-button'>
+              data-testid="purchase-confirm-button"
+            >
               {actionButtonText}
             </Button>
-            <div className='text-body-small'>{termsOfUseText}</div>
+            <div className="text-body-small">{termsOfUseText}</div>
           </div>
         </DialogFooter>
       </DialogContent>
@@ -263,7 +269,10 @@ const UnifiedRobuxUpsellModalInner: React.FC<
 // Dual-path translation boundary. Rendered into a detached root by openUnifiedRobuxUpsellModal,
 // so on .NET it must self-wrap in TranslationProviderSCC (no ancestor provider to inherit); a
 // Next.js host passes `translate` directly.
-const UnifiedRobuxUpsellModal: React.FC<UnifiedRobuxUpsellModalProps> = ({ translate, ...props }) => (
+const UnifiedRobuxUpsellModal: React.FC<UnifiedRobuxUpsellModalProps> = ({
+  translate,
+  ...props
+}) => (
   <SelfProvidedTranslate
     translate={translate}
     namespaces={purchasingNamespaces}

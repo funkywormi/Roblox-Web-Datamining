@@ -1,7 +1,6 @@
 import { sendEventWithTarget } from "@rbx/core-scripts/event-stream";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
 import { confirmationModalOrigins } from "../constants/accountSwitcherConstants";
-import type { AccountSwitcherListVariant } from "../components/FoundationAccountSwitcherList";
 
 type Context = (typeof EVENT_CONSTANTS.context)[keyof typeof EVENT_CONSTANTS.context];
 type Btn = (typeof EVENT_CONSTANTS.btn)[keyof typeof EVENT_CONSTANTS.btn];
@@ -11,7 +10,7 @@ export type ConfirmationModalOrigins =
   (typeof confirmationModalOrigins)[keyof typeof confirmationModalOrigins];
 
 type AccountSwitcherVariantEventParams = {
-  accountSwitcherComponentVariant?: AccountSwitcherListVariant;
+  accountSwitcherComponentVariant?: "foundation" | "legacy";
 };
 
 type AccountSwitcherShownEventParams = AccountSwitcherVariantEventParams & {

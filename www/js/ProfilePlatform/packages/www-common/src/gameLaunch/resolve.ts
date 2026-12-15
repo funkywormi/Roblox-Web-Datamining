@@ -30,6 +30,7 @@ type DotNetGameLauncher = {
     joinData?: { launchData?: string; eventId?: string; getPlayOnWeb?: GetPlayOnWeb },
     referredByPlayerId?: Id,
     isEarlyTesting?: boolean,
+    showedMaturityRating?: boolean,
   ) => PromiseLike<void> | void;
   joinGameInstance: (
     placeId: Id,
@@ -113,6 +114,7 @@ const toDotNet = (legacy: DotNetGameLauncher): PageGameLauncher => ({
       { launchData: text(params.launchData), eventId: text(params.eventId), getPlayOnWeb },
       id(params.referredByPlayerId),
       params.isEarlyTesting === "true" || params.isEarlyTesting === true,
+      params.showedMaturityRating === "true" || params.showedMaturityRating === true,
     );
   },
   // Team Create is checked in Studio, so share link errors show there, as the .NET callers did.

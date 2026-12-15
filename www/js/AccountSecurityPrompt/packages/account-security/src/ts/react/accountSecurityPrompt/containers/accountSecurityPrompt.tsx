@@ -1,6 +1,6 @@
 import React from "react";
 import { PromptType } from "../../../common/request/types/promptAssignments";
-import ChallengeDialog from "../../common/challengeDialog";
+import AccountSecurityDialog from "../../common/accountSecurityDialog";
 import BannerAccountSecurity from "../components/bannerAccountSecurity";
 import ModalAccountRestoresPolicyUpsell from "../components/modal/accountRestoresPolicyUpsell/upsell";
 import ModalAuthenticatorUpsellDownload from "../components/modal/authenticatorUpsell/download";
@@ -107,7 +107,7 @@ const AccountSecurityPromptContainer: React.FC = () => {
     <React.Fragment>
       {!isFlowComplete && !showModalDirectly && <BannerAccountSecurity />}
       {modalSchema && (
-        <ChallengeDialog
+        <AccountSecurityDialog
           open
           onClose={closeModal}
           isBackdropDismissible={modalSchema.canClickBackdropToClose}
@@ -115,7 +115,7 @@ const AccountSecurityPromptContainer: React.FC = () => {
           className="account-security-prompt-dialog content-default"
         >
           <modalSchema.innerFragment closeModal={closeModal} />
-        </ChallengeDialog>
+        </AccountSecurityDialog>
       )}
     </React.Fragment>
   );

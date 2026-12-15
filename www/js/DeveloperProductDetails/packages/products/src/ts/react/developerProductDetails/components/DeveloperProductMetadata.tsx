@@ -1,5 +1,5 @@
 import React from "react";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import { Divider, Grid, Link, Typography } from "@rbx/ui";
 import { CurrentUser } from "@rbx/core-scripts/legacy/Roblox";
 import { Icon } from "@rbx/foundation-ui";

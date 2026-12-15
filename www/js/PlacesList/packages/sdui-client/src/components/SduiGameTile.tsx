@@ -1,4 +1,4 @@
-import React, { isValidElement, useCallback, useEffect, useMemo, useRef } from "react";
+import React, { isValidElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clsx } from "clsx";
 import {
   ActionType,
@@ -29,6 +29,7 @@ import {
 import { useHoverIntent, useOptionalSduiServices } from "@rbx/sdui-core/client";
 import "./css/sduiGameTile.css";
 import { SDUI_GAME_TILE_DEFAULTS } from "../consts/defaults";
+import { useHasEnteredViewport } from "../hooks/useHasEnteredViewport";
 import { useIsEligibleForVideoPreview } from "../hooks/useIsEligibleForVideoPreview";
 import { useIsTouchVideoAutoplay } from "../hooks/useIsTouchVideoAutoplay";
 import { useViewportVideoAutoplay } from "../hooks/useViewportVideoAutoplay";
@@ -217,9 +218,27 @@ export function SduiGameTile({
   // A coarse primary pointer cannot hover, so the video plays while the tile is in the viewport.
   const isTouchInput = useIsTouchVideoAutoplay();
   const isHoverPlaybackEnabled = hasVideo && !isTouchInput;
+  const universeScopeKey = normalizedUniverseId ?? "";
+  const hasEnteredViewport = useHasEnteredViewport(
+    tileRef,
+    hasVideo && isTouchInput,
+    universeScopeKey,
+  );
+  const isEligibilityCheckRequested = isTouchInput ? hasEnteredViewport : isHovered;
+  // Latched so that un-hovering does not disable the queries: enabling a stale query again
+  // refetches it, which would send a new request on every re-hover. Scoped to the universe so a
+  // tile reused in place for another universe has to be hovered or seen again.
+  const [requestedUniverseKey, setRequestedUniverseKey] = useState<string | undefined>(undefined);
+  const hasRequestedEligibilityCheck = requestedUniverseKey === universeScopeKey;
+  if (isEligibilityCheckRequested && !hasRequestedEligibilityCheck) {
+    setRequestedUniverseKey(universeScopeKey);
+  } else if (requestedUniverseKey !== undefined && !hasRequestedEligibilityCheck) {
+    // Forget a request for another universe, so returning to it later needs a new hover or view.
+    setRequestedUniverseKey(undefined);
+  }
   const { isEligibleForVideoPreview, isLoadingEligibility } = useIsEligibleForVideoPreview(
     normalizedUniverseId ?? "",
-    hasVideo,
+    hasVideo && hasRequestedEligibilityCheck,
   );
   // The menu and hidden state take local props, so both must arrive unrendered.
   const feedbackConfig =

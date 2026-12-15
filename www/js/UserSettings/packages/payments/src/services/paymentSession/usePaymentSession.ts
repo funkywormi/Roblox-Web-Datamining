@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { getItem, setItem } from "@rbx/core-lib/local-storage";
-import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
+import { getQueryParam } from "@rbx/core-scripts/util/url";
 import { createPaymentSession, getPaymentSession, PaymentSession } from "./paymentSessionService";
 
 const PAYMENT_SESSION_LOCAL_STORAGE_KEY_V2 =
@@ -20,7 +20,7 @@ const isExpired = (paymentSession: PaymentSession) =>
   new Date(paymentSession.expiresAt) < new Date();
 
 const getUrlPaymentSessionId = () =>
-  urlService.getQueryParam(PAYMENT_SESSION_ID_URL_PARAM)?.toString() || undefined;
+  getQueryParam(PAYMENT_SESSION_ID_URL_PARAM)?.toString() || undefined;
 
 type PageSessionCreation = {
   request: Promise<PaymentSession | undefined>;

@@ -15,6 +15,7 @@ import { USER_DISPLAY_AVATAR_USERNAME_LINK_CLASS } from '../../shared/components
 import ContentPreviewCard from '../../shared/components/ContentPreviewCard';
 import announcementRoutes from '../constants/announcementRoutes';
 import { ANNOUNCEMENT_MENU_CLASS } from './AnnouncementMenu';
+import { hasRichTextContent } from '../../shared/utils/messageContentUtils';
 
 type AnnouncementArchiveCardProps = {
   announcement: AnnouncementModel;
@@ -22,8 +23,8 @@ type AnnouncementArchiveCardProps = {
   canCreateAnnouncements: boolean;
   onDelete: (announcement: AnnouncementModel) => Promise<void>;
   onEdit: (announcement: AnnouncementModel) => void;
-  onModifiedOpen: (announcementId: string) => void;
-  onOpen: (announcementId: string) => void;
+  onModifiedOpen: (announcement: AnnouncementModel) => void;
+  onOpen: (announcement: AnnouncementModel) => void;
   onToggleReaction: (
     announcement: AnnouncementModel,
     emoteId: string,
@@ -65,7 +66,8 @@ const AnnouncementArchiveCard = ({
     groupId,
     announcement.id,
     'posts',
-    'archiveAnnouncement'
+    'archiveAnnouncement',
+    hasRichTextContent(announcement.originalContent)
   );
 
   return (
@@ -73,8 +75,8 @@ const AnnouncementArchiveCard = ({
       ref={cardRef}
       href={announcementRoutes.getAnnouncementUrl(groupId, announcement.id)}
       blockedSelector={ANNOUNCEMENT_NAV_BLOCK_SELECTOR}
-      onNavigate={() => onOpen(announcement.id)}
-      onModifiedClick={() => onModifiedOpen(announcement.id)}
+      onNavigate={() => onOpen(announcement)}
+      onModifiedClick={() => onModifiedOpen(announcement)}
       className='group-announcement-archive-card group-posts-preview'>
       <AnnouncementHeader
         announcement={announcement}

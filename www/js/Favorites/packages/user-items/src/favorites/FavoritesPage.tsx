@@ -5,6 +5,7 @@ import type { AssetItem, Category, CurrentData, PageResponse } from "../constant
 import AssetsExplorer from "../components/AssetsExplorer";
 import useCursorPager, { isPagerNoOp } from "../hooks/useCursorPager";
 import useHashRoute from "../hooks/useHashRoute";
+import useIsSaveRenameEnabled from "../hooks/useIsSaveRenameEnabled";
 import { useItemsTranslate } from "../hooks/useItemsTranslate";
 import {
   getAssetToCategoryMappings,
@@ -103,6 +104,9 @@ const FavoritesPage = ({ canViewInventory }: FavoritesPageProps) => {
   );
   const [showCreatorName, setShowCreatorName] = useState(false);
   const route = useHashRoute(DEFAULT_CATEGORY_ROUTE_NAME);
+  const saveRenameFlag = useIsSaveRenameEnabled();
+  const isSaveRenameEnabled = saveRenameFlag === true;
+  const isLoaded = loadedData !== null && saveRenameFlag !== undefined;
   const isOwnFavoritesRef = useRef(isOwnFavorites);
 
   const pageLoaded = (items: AssetItem[]) => {
@@ -213,11 +217,15 @@ const FavoritesPage = ({ canViewInventory }: FavoritesPageProps) => {
 
   return (
     <div className="row page-content">
-      {isOwnFavorites && <h1>{translate("Heading.MyFavorites")}</h1>}
-      {!isOwnFavorites && loadedData && (
+      {isOwnFavorites && !isSaveRenameEnabled && <h1>{translate("Heading.MyFavorites")}</h1>}
+      {!isOwnFavorites && isLoaded && !isSaveRenameEnabled && (
         <h1>{translate("Heading.UserFavorites", { username: nameForTitle })}</h1>
       )}
-      {loadedData && (
+      {isOwnFavorites && isSaveRenameEnabled && <h1>{translate("Label.MyLibrary")}</h1>}
+      {!isOwnFavorites && isLoaded && isSaveRenameEnabled && (
+        <h1>{translate("Heading.UserLibrary", { username: nameForTitle || String(userId) })}</h1>
+      )}
+      {loadedData && isLoaded && (
         <AssetsExplorer
           pageType={PAGE_TYPE}
           assets={assets}
@@ -227,6 +235,7 @@ const FavoritesPage = ({ canViewInventory }: FavoritesPageProps) => {
           showCreatorName={showCreatorName}
           canViewInventory={canViewInventory}
           isOwnPage={isOwnFavorites}
+          isSaveRenameEnabled={isSaveRenameEnabled}
         />
       )}
     </div>

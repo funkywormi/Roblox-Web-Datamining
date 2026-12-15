@@ -1,7 +1,8 @@
 import { useCallback, useState, useEffect, useMemo } from "react";
 import { UrlSearchParams } from "@rbx/core-lib/url";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
-import { getCurrentUser, userIdToNumber } from "@rbx/www-common/user";
+import { userIdToNumber } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { DeviceMeta } from "@rbx/www-common/device/types";
 import { PaymentSession } from "../types/buyRobuxPageData";
 import { EXP_FLOW_QUERY_PARAM, EXP_FLOW_QUERY_VALUE } from "../constants/loginRedirect";

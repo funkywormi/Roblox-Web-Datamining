@@ -1,4 +1,5 @@
 import environmentUrls from "@rbx/environment-urls";
+import * as PageNames from "@rbx/page-names/names";
 import { forViewer } from "../util/searchLinks";
 import linkConstants from "./linkConstants";
 
@@ -27,7 +28,13 @@ export default {
     withCredentials: true,
   },
   englishLanguageCode: "en",
-  avatarAutocompleteUrlLocations: ["Catalog", "Trades", "Inventory", "Avatar", "CatalogItem"],
+  avatarAutocompleteUrlLocations: [
+    PageNames.Catalog,
+    PageNames.Trades,
+    PageNames.Inventory,
+    PageNames.Avatar,
+    PageNames.CatalogItem,
+  ],
   avatarAutocompleteSuggestionLimit: 5,
   isSpecialTreatmentAutocompleteRestricted: (pathname: string, isAuthenticated: boolean): boolean =>
     forViewer(linkConstants.miscSearchLink, isAuthenticated)

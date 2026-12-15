@@ -6,7 +6,6 @@ import eventStreamConstants, {
   SessionInfoType,
 } from "../common/constants/eventStreamConstants";
 import usePageReferralTracker from "../common/hooks/usePageReferralTracker";
-import { withPageSession } from "../common/utils/PageSessionContext";
 
 export const SortDetailV2 = ({ match }: RouteComponentProps<{ sortName: string }>): JSX.Element => {
   const sortName = decodeURIComponent(match.params.sortName);
@@ -31,4 +30,4 @@ export const SortDetailV2 = ({ match }: RouteComponentProps<{ sortName: string }
   return <SortDetailV2DiscoveyApi sortName={sortName} />;
 };
 
-export default withPageSession(SortDetailV2);
+export default SortDetailV2;

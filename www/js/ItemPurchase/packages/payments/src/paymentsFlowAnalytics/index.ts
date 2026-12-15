@@ -399,6 +399,7 @@ export class PaymentFlowAnalyticsService implements PaymentFlowAnalytics {
       purchaseEventType,
       viewMessage,
       eventMetadata = {},
+      eventOnlyMetadata,
       isTerminalView = false,
     }: SendUserPurchaseFlowEventParams,
     transport: EventTransport,
@@ -428,6 +429,7 @@ export class PaymentFlowAnalyticsService implements PaymentFlowAnalytics {
           viewName,
           purchaseEventType,
           viewMessage,
+          eventOnlyMetadata,
         },
         transport,
       );
@@ -537,12 +539,14 @@ export class PaymentFlowAnalyticsService implements PaymentFlowAnalytics {
       purchaseEventType,
       viewMessage,
       status,
+      eventOnlyMetadata,
     }: {
       eventName: EventName;
       viewName?: ViewName;
       purchaseEventType?: PurchaseEventType;
       viewMessage?: string;
       status?: PurchaseStatus;
+      eventOnlyMetadata?: Record<string, string>;
     },
     requestedTransport: EventTransport,
   ): void {
@@ -563,6 +567,7 @@ export class PaymentFlowAnalyticsService implements PaymentFlowAnalytics {
       requestedTransport === "fetch" && canSendEventViaFetch() ? "fetch" : "img";
     const metadata = JSON.stringify({
       ...this.eventMetadata,
+      ...eventOnlyMetadata,
       ...(this.webStack === undefined ? {} : { webStack: this.webStack }),
       eventTransport,
     });

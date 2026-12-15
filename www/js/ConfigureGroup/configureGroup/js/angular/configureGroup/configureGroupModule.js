@@ -17,7 +17,6 @@ const configureGroup = angular
     'fileUpload',
     'infiniteScroll',
     'verticalMenu',
-    'revenue',
     'searchDropdown'
   ])
   .config([

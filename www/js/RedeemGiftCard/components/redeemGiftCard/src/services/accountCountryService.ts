@@ -1,5 +1,5 @@
-import { EnvironmentUrls } from "Roblox";
-import { httpService } from "core-utilities";
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import { get } from "@rbx/core-scripts/http";
 
 type TAccountCountryValue = {
   countryName: string;
@@ -16,7 +16,7 @@ const getAccountCountryConfig = () => ({
 
 const getAccountCountry = async () => {
   const urlConfig = getAccountCountryConfig();
-  return httpService.get<{ value: TAccountCountryValue }>(urlConfig);
+  return get<{ value: TAccountCountryValue }>(urlConfig);
 };
 
 export default getAccountCountry;

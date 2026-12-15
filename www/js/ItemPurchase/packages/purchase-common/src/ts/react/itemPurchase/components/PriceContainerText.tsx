@@ -1,14 +1,18 @@
-import React from 'react';
-import { ProgressCircle } from '@rbx/foundation-ui';
-import { renderToString } from 'react-dom/server';
-import { formatNumber } from '@rbx/core-scripts/format/number';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import PriceLabel from './PriceLabel';
-import PriceLabelText from './PriceLabelText';
-import urlConstants from '../constants/urlConstants';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { itemModelNamespaces, useItemModelTranslate, type PurchaseTranslate } from '../useTranslate';
+import React from "react";
+import { ProgressCircle } from "@rbx/foundation-ui";
+import { renderToString } from "react-dom/server";
+import { formatNumber } from "@rbx/core-scripts/format/number";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import PriceLabel from "./PriceLabel";
+import PriceLabelText from "./PriceLabelText";
+import urlConstants from "../constants/urlConstants";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import {
+  itemModelNamespaces,
+  useItemModelTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
 
 const { resources, errorMessages } = itemPurchaseConstants;
 const { getPremiumConversionUrl } = urlConstants;
@@ -48,11 +52,11 @@ function PriceContainerText({
   resellerAvailable,
   priceStatus,
   offSaleDeadline,
-  isMarketPlaceEnabled
+  isMarketPlaceEnabled,
 }: PriceContainerTextProps & { translate: PurchaseTranslate }) {
   const showRenderRobuxIcon = premiumPriceInRobux == null && price == null;
   let itemFirstLineDisplayEnabled = true;
-  let firstLineText = '';
+  let firstLineText = "";
 
   const sendPaymentFlowEvent = (event: React.MouseEvent<HTMLAnchorElement>) => {
     paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
@@ -60,7 +64,7 @@ function PriceContainerText({
       isMidPurchaseStep: false,
       viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.PREMIUM_UPSELL,
       purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-      viewMessage: (event.target as HTMLElement).innerText
+      viewMessage: (event.target as HTMLElement).innerText,
     });
   };
   const renderPremiumPrice = () => {
@@ -70,13 +74,13 @@ function PriceContainerText({
     if (price == null) {
       if (userQualifiesForPremiumPrices) {
         return (
-          <span className='small text field-content empty-label wait-for-i18n-format-render'>
+          <span className="small text field-content empty-label wait-for-i18n-format-render">
             {translate(resources.premiumExclusiveEligiblePromptLabel)}
           </span>
         );
       }
       return (
-        <span className='small text field-content empty-label wait-for-i18n-format-render'>
+        <span className="small text field-content empty-label wait-for-i18n-format-render">
           {translate(resources.premiumExclusiveIneligiblePromptLabel)}
         </span>
       );
@@ -84,18 +88,18 @@ function PriceContainerText({
     const assetInfo = {
       originalPrice: renderToString(<PriceLabel {...{ price }} />),
       discountPercentage: premiumDiscountPercentage,
-      premiumDiscountedPrice: renderToString(<PriceLabel {...{ price: premiumPriceInRobux }} />)
+      premiumDiscountedPrice: renderToString(<PriceLabel {...{ price: premiumPriceInRobux }} />),
     };
     return (
       <React.Fragment>
-        <div className='text-label field-label empty-label'>&nbsp;</div>
-        <span className='premium-prompt small text field-content empty-label wait-for-i18n-format-render'>
+        <div className="text-label field-label empty-label">&nbsp;</div>
+        <span className="premium-prompt small text field-content empty-label wait-for-i18n-format-render">
           {userQualifiesForPremiumPrices ? (
             <a
-              aria-label=' '
+              aria-label=" "
               href={getPremiumConversionUrl(itemDetailItemId, itemType)}
               dangerouslySetInnerHTML={{
-                __html: translate(resources.premiumDiscountSavingsLabel, assetInfo)
+                __html: translate(resources.premiumDiscountSavingsLabel, assetInfo),
               }}
               onClick={event => {
                 sendPaymentFlowEvent(event);
@@ -104,10 +108,10 @@ function PriceContainerText({
             />
           ) : (
             <a
-              aria-label=' '
+              aria-label=" "
               href={getPremiumConversionUrl(itemDetailItemId, itemType)}
               dangerouslySetInnerHTML={{
-                __html: translate(resources.premiumDiscountOpportunityPromptLabel, assetInfo)
+                __html: translate(resources.premiumDiscountOpportunityPromptLabel, assetInfo),
               }}
               onClick={event => {
                 sendPaymentFlowEvent(event);
@@ -129,7 +133,10 @@ function PriceContainerText({
     // TODO(WEB-3440): `resources.offSale` has never existed on itemPurchaseConstants, so this
     // branch is dead (unchanged from the legacy .jsx). Point it at the real price-status constant
     // in a follow-up rather than reviving it silently here.
-  } else if (priceStatus === (resources as { offSale?: string }).offSale && offSaleDeadline === null) {
+  } else if (
+    priceStatus === (resources as { offSale?: string }).offSale &&
+    offSaleDeadline === null
+  ) {
     firstLineText = translate(resources.itemNoLongerForSaleLabel);
   } else if (!isMarketPlaceEnabled && !isOwned) {
     firstLineText = translate(resources.purchasingTemporarilyUnavailableLabel);
@@ -148,40 +155,39 @@ function PriceContainerText({
   // checks if item is owned: owned item displays both itemFirstLine message
   if (itemFirstLineDisplayEnabled && !isOwned) {
     return (
-      <div className='price-container-text'>
-        <div className='item-first-line'> {firstLineText} </div>
+      <div className="price-container-text">
+        <div className="item-first-line"> {firstLineText} </div>
       </div>
     );
   }
 
   return (
-    <div className='price-container-text'>
-        {itemFirstLineDisplayEnabled ? (
-          <div className='item-first-line'> {firstLineText} </div>
-        ) : null}
-        {/* PriceLabelText self-sources its own (itemResources) namespaces; forwarding this
+    <div className="price-container-text">
+      {itemFirstLineDisplayEnabled ? (
+        <div className="item-first-line"> {firstLineText} </div>
+      ) : null}
+      {/* PriceLabelText self-sources its own (itemResources) namespaces; forwarding this
             component's itemModelResources translate would look its keys up in the wrong
             namespace. This mirrors the legacy HOC, which re-sourced per component. */}
-        <PriceLabelText {...{ isLimited, resellerAvailable }} />
-        <div className='price-info'>
-          <div className='icon-text-wrapper clearfix icon-robux-price-container'>
-            {showRenderRobuxIcon ? (
-              <span className='icon-robux-16x16 icon-robux-gray-16x16 wait-for-i18n-format-render' />
-            ) : (
-              <span className='icon-robux-16x16 wait-for-i18n-format-render' />
-            )}
-            <span className='text-robux-lg wait-for-i18n-format-render'>
-              {userQualifiesForPremiumPrices && premiumPriceInRobux != null
-                ? formatNumber(premiumPriceInRobux)
-                : formatNumber(price ?? 0)}
-            </span>
-          </div>
+      <PriceLabelText {...{ isLimited, resellerAvailable }} />
+      <div className="price-info">
+        <div className="icon-text-wrapper clearfix icon-robux-price-container">
+          {showRenderRobuxIcon ? (
+            <span className="icon-robux-16x16 icon-robux-gray-16x16 wait-for-i18n-format-render" />
+          ) : (
+            <span className="icon-robux-16x16 wait-for-i18n-format-render" />
+          )}
+          <span className="text-robux-lg wait-for-i18n-format-render">
+            {userQualifiesForPremiumPrices && premiumPriceInRobux != null
+              ? formatNumber(premiumPriceInRobux)
+              : formatNumber(price ?? 0)}
+          </span>
         </div>
-        {renderPremiumPrice()}
       </div>
+      {renderPremiumPrice()}
+    </div>
   );
 }
-
 
 export default function PriceContainerTextWithTranslations({
   translate,

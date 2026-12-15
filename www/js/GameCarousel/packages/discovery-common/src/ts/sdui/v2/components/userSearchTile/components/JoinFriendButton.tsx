@@ -32,7 +32,6 @@ export function JoinFriendButton({
     [joinFriendIntoGame, targetUserId],
   );
 
-  console.log("test");
   if (playabilityStatus !== PlayabilityStatus.Playable) {
     return null;
   }

@@ -2,6 +2,7 @@ import { window as browserWindow } from "@rbx/core-lib/browser";
 
 const HISTORY_SESSION_FIELDS = {
   robloxSearchSessions: ["omniSearchSessionId", "top", "games"],
+  sharedSession: ["sharedSessionId"],
 } as const;
 
 type HistorySessionStateKey = keyof typeof HISTORY_SESSION_FIELDS;
@@ -23,8 +24,53 @@ type HistorySessionStore<StateKey extends string, Fields extends readonly string
   getHistoryState: () => HistoryState<StateKey, Fields> | null;
 }>;
 
+const HISTORY_SESSION_STATE_KEYS = Object.keys(HISTORY_SESSION_FIELDS);
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readHistoryState(): Record<string, unknown> | undefined {
+  try {
+    const state: unknown = browserWindow?.history.state;
+    return isRecord(state) ? state : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function restoreHistorySessionGroups(savedGroups: Record<string, unknown>): void {
+  if (Object.keys(savedGroups).length === 0 || browserWindow === undefined) {
+    return;
+  }
+  try {
+    const next = readHistoryState();
+    browserWindow.history.replaceState(next ? { ...next, ...savedGroups } : savedGroups, "");
+  } catch {
+    // Sessions remain usable when history persistence is unavailable.
+  }
+}
+
+/**
+ * Runs a history update that replaces `history.state` (history v4 push/replace)
+ * and puts the registered session groups back on the new state. Groups the
+ * entry did not have are left unset.
+ */
+export function preserveHistorySessionGroups(updateHistory: () => void): void {
+  const current = readHistoryState();
+  const savedGroups: Record<string, unknown> = {};
+  HISTORY_SESSION_STATE_KEYS.forEach(key => {
+    const group = current?.[key];
+    if (isRecord(group)) {
+      savedGroups[key] = group;
+    }
+  });
+
+  try {
+    updateHistory();
+  } finally {
+    restoreHistorySessionGroups(savedGroups);
+  }
 }
 
 export function createHistorySessionStore<const StateKey extends HistorySessionStateKey>(

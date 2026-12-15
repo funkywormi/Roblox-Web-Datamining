@@ -1,6 +1,5 @@
 import type { EventContext } from "@rbx/unified-logging";
 import { PlayabilityStatus } from "../constants/playabilityStatus";
-import { IgrsRating } from "../constants/igrsRating";
 
 export type ValueOf<T> = T[keyof T];
 export type TPlayabilityStatuses = typeof PlayabilityStatus;
@@ -168,8 +167,6 @@ export type TAgeRecommendationDetails = {
       displayName: string;
       displayNameWithHeaderShort: string;
       minimumAge: number;
-      igrsRating?: IgrsRating;
-      igrsRatingDisplayMessage?: string;
       contentMaturity?: TContentMaturityRating;
     } | null;
   };
@@ -201,11 +198,14 @@ export type TPlayButtonActionTypes = "DemoPlayButtonClick" | "PlayOnWebButtonCli
  * - `None` - Play on Web is not shown.
  * - `OneButton` - Play on Web replaces the Play button.
  * - `TwoButton` - Play on Web is stacked under the Play button.
+ * - `MagicButton` - Desktop only. One Play button that launches the app; if the app hasn't
+ *   started by the install dialog's last read, the dialog offers Play on Web and Download.
  */
 export const PlayOnWebVariant = {
   None: "None",
   OneButton: "OneButton",
   TwoButton: "TwoButton",
+  MagicButton: "MagicButton",
 } as const;
 
 export type TPlayOnWebVariant = (typeof PlayOnWebVariant)[keyof typeof PlayOnWebVariant];

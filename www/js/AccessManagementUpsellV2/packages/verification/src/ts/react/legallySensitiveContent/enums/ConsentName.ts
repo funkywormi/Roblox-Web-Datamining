@@ -20,6 +20,7 @@ export enum ConsentName {
   whoCanUsePartyVoiceWithMeParentSide = 'whoCanUsePartyVoiceWithMeParentSide',
   whoCanUsePartyVoiceWithMeParentSideV2 = 'whoCanUsePartyVoiceWithMeParentSideV2',
   allowMarketingEmailNotifications = 'allowMarketingEmailNotifications',
+  parentUpdatesOptInGeneralMarketing = 'parentUpdatesOptInGeneralMarketing',
   receiveRobuxTransferConsentCard = 'receiveRobuxTransferConsentCard',
   sendRobuxTransferConsentCard = 'sendRobuxTransferConsentCard',
   vpcRequestLinkSubjectToPC = 'vpcRequestLinkSubjectToPC',

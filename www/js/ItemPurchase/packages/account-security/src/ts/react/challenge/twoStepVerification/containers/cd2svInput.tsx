@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Button, DialogBody } from "@rbx/foundation-ui";
+import environmentUrls from "@rbx/environment-urls";
 import * as TwoStepVerification from "../../../../common/request/types/twoStepVerification";
 import InlineChallengeBody from "../../../common/inlineChallengeBody";
 import { TIMEOUT_BEFORE_CALLBACK_MILLISECONDS } from "../app.config";
@@ -12,7 +13,7 @@ import useTwoStepVerificationContext from "../hooks/useTwoStepVerificationContex
 import { TwoStepVerificationActionType } from "../store/action";
 import { useDelayedVerificationBodyText } from "../delay/text";
 
-const HELP_PAGE_URL = "https://www.roblox.com/info/2sv";
+const HELP_PAGE_URL = `${environmentUrls.websiteUrl}/info/2sv`;
 const DEBOUNCE_INTERVAL_MILLISECONDS = 3000;
 const POLLING_INTERVAL_MILLISECONDS = 3000;
 

@@ -187,6 +187,11 @@ function convertHydrationDataSpec(rawSpec: unknown): InternalHydrationDataSpec {
         `unknown:${spec.contentType}`
       : "";
   const alias = asString(spec.alias) ?? "";
+  const hints = asArray(spec.clientHints).filter(
+    (hint): hint is string => typeof hint === "string" && hint !== "",
+  );
+  const base =
+    hints.length > 0 ? { contentType, alias, clientHints: hints } : { contentType, alias };
 
   // Top-level template decoding runs before `normalizeProtoValue`, so oneOfs
   // are still in bufbuild's raw `{ case, value }` shape. The same converter
@@ -198,22 +203,20 @@ function convertHydrationDataSpec(rawSpec: unknown): InternalHydrationDataSpec {
 
   if (oneOfCase === "literal") {
     return {
-      contentType,
-      alias,
+      ...base,
       idSource: "literal",
       literalId: asString(idBindingKind?.value) ?? "",
     };
   }
   if (oneOfCase === "inputPath") {
     return {
-      contentType,
-      alias,
+      ...base,
       idSource: "inputPath",
       inputPath: asString(idBindingKind?.value) ?? "",
     };
   }
 
-  return { contentType, alias, idSource: "none" };
+  return { ...base, idSource: "none" };
 }
 
 /**

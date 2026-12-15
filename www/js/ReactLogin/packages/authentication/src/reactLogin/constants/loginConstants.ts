@@ -106,6 +106,7 @@ export const errorCodes = {
   magicLinkInvalid: 39,
   magicLinkExpired: 40,
   magicLinkAlreadyRedeemed: 41,
+  networkChanged: 49,
 };
 
 export const retryAttempts = {

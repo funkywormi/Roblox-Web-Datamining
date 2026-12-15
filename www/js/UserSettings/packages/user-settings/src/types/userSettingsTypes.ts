@@ -285,6 +285,7 @@ export type TUpdateChildSettingsRequest = {
 export enum UpdateChildSettingsErrorCode {
   SettingsUpdateInheritanceViolation = "SettingsUpdateInheritanceViolation",
   ParentNotVerified = "ParentNotVerified",
+  ChildIneligibleForConsent = "ChildIneligibleForConsent",
 }
 
 export type TUpdateChildSettingsError = {

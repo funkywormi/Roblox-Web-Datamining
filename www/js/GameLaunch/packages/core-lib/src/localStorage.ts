@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-globals */
+/* eslint-disable no-restricted-globals, @rbx/browser/no-browser-globals */
 import { ok, err, Result } from "./result";
 import { deserializeUntyped, serialize, JsonPrimitive } from "./json";
 import { ValueOf } from "./commonTypes";
@@ -156,12 +156,7 @@ const setItemIgnoreExpiry = <T extends keyof LocalStorageRegistry>(
     localStorage.setItem(key, jsonStr.value);
     return ok(null);
   } catch (error: unknown) {
-    return err(
-      new LocalStorageWriteError({
-        code: "Unknown",
-        error,
-      }),
-    );
+    return err(new LocalStorageWriteError({ code: "Unknown", error }));
   }
 };
 

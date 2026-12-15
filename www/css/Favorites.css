@@ -138,12 +138,143 @@
     margin-right: 6px
 }
 
+.rbx-tabs-vertical .tab-content-group>.rbx-tab-content,
 .category-tabs {
     float: left
 }
 
+.category-tabs .menu-vertical .menu-option:before {
+    content: none;
+    width: 4px;
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0
+}
+
+.category-tabs .menu-vertical .menu-option:hover,
+.category-tabs .menu-vertical .menu-option:focus,
+.category-tabs .menu-vertical .menu-option:active,
+.category-tabs .menu-vertical .menu-option.active {
+    box-shadow: none
+}
+
+.category-tabs .menu-vertical .menu-option:hover:before,
+.category-tabs .menu-vertical .menu-option:focus:before,
+.category-tabs .menu-vertical .menu-option:active:before,
+.category-tabs .menu-vertical .menu-option.active:before {
+    content: "";
+    background-color: var(--color-extended-blue-500)
+}
+
+.category-tabs .menu-vertical .menu-option .menu-secondary-option:before {
+    content: none;
+    width: 4px;
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0
+}
+
+.category-tabs .menu-vertical .menu-option .menu-secondary-option:focus,
+.category-tabs .menu-vertical .menu-option .menu-secondary-option.active {
+    box-shadow: none
+}
+
+.category-tabs .menu-vertical .menu-option .menu-secondary-option:focus:before,
+.category-tabs .menu-vertical .menu-option .menu-secondary-option.active:before {
+    content: "";
+    background-color: var(--color-extended-blue-500)
+}
+
+.category-tabs .menu-vertical .menu-option .menu-option-content {
+    padding-left: 9px;
+    padding-right: 5px;
+    position: relative
+}
+
+.category-tabs .menu-vertical .menu-option .menu-option-content span[class^=icon-] {
+    float: right;
+    margin: auto 0 auto auto
+}
+
+.category-tabs .menu-vertical .menu-option .menu-option-content:before {
+    content: none;
+    width: 4px;
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0
+}
+
+.category-tabs .menu-vertical .menu-option .menu-option-content:hover,
+.category-tabs .menu-vertical .menu-option .menu-option-content:focus,
+.category-tabs .menu-vertical .menu-option .menu-option-content:active {
+    box-shadow: none
+}
+
+.category-tabs .menu-vertical .menu-option .menu-option-content:hover:before,
+.category-tabs .menu-vertical .menu-option .menu-option-content:focus:before,
+.category-tabs .menu-vertical .menu-option .menu-option-content:active:before {
+    content: "";
+    background-color: var(--color-extended-blue-500)
+}
+
+.category-tabs .menu-vertical .menu-option .menu-secondary-container {
+    padding-left: 3px;
+    left: 160px
+}
+
+.light-theme .category-tabs .menu-vertical .menu-option:hover,
+.light-theme .category-tabs .menu-vertical .menu-option.active,
+.light-theme .category-tabs .menu-vertical .menu-option .menu-option-content:hover {
+    box-shadow: none
+}
+
+.light-theme .category-tabs .menu-vertical .menu-option:hover:before,
+.light-theme .category-tabs .menu-vertical .menu-option .menu-option-content:hover:before {
+    background-color: var(--color-extended-gray-500)
+}
+
+.light-theme .category-tabs .menu-vertical .menu-option.active:before {
+    background-color: var(--color-content-emphasis)
+}
+
+.light-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option:hover:before,
+.light-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option:focus:before,
+.light-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option:active:before,
+.light-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option.active:before {
+    content: none
+}
+
+.dark-theme .category-tabs .menu-vertical .menu-option:hover,
+.dark-theme .category-tabs .menu-vertical .menu-option.active,
+.dark-theme .category-tabs .menu-vertical .menu-option .menu-option-content:hover {
+    box-shadow: none
+}
+
+.dark-theme .category-tabs .menu-vertical .menu-option:hover:before,
+.dark-theme .category-tabs .menu-vertical .menu-option .menu-option-content:hover:before {
+    background-color: var(--color-extended-gray-700)
+}
+
+.dark-theme .category-tabs .menu-vertical .menu-option.active:before {
+    background-color: var(--color-content-emphasis)
+}
+
+.dark-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option:hover:before,
+.dark-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option:focus:before,
+.dark-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option:active:before,
+.dark-theme .category-tabs .menu-vertical .menu-option .menu-secondary-option.active:before {
+    content: none
+}
+
 .category-tabs .menu-vertical .menu-option .menu-secondary-option {
-    padding: 0
+    padding: 0;
+    position: relative
 }
 
 .category-tabs .menu-vertical .menu-option .menu-secondary-option>a {
@@ -230,6 +361,10 @@
     left: -2px
 }
 
+.assets-explorer-main-content .item-cards .item-card-thumb-container .item-serial-number {
+    right: 6px
+}
+
 .assets-explorer-main-content .item-cards .item-license-badge-container {
     z-index: 1;
     max-width: calc(100% - 24px);
@@ -287,13 +422,22 @@
     padding: 0 1%
 }
 
-.container-header .assets-explorer-title {
+.container-header .assets-explorer-title,
+.container-header .assets-explorer-title .breadcrumb-container li {
     float: left
+}
+
+.container-header .assets-explorer-title .breadcrumb-container li span[class^=icon-] {
+    margin: 0 3px 0 0
 }
 
 .container-header .header-content {
     float: right;
     margin-top: -15px
+}
+
+.container-header .header-content .btn-more {
+    float: right
 }
 
 .container-header .header-content .get-more {
@@ -402,6 +546,118 @@
 
 .hide-items {
     opacity: 0
+}
+
+[dir=rtl] .rbx-tabs-vertical .category-tabs .menu-vertical {
+    margin-left: 6px;
+    margin-right: 0
+}
+
+[dir=rtl] .rbx-tabs-vertical .tab-content-group>.rbx-tab-content {
+    float: right
+}
+
+[dir=rtl] .category-tabs {
+    float: right
+}
+
+[dir=rtl] .category-tabs .menu-vertical .menu-option:before {
+    left: auto;
+    right: 0
+}
+
+[dir=rtl] .category-tabs .menu-vertical .menu-option .menu-secondary-option:before {
+    left: auto;
+    right: 0
+}
+
+[dir=rtl] .category-tabs .menu-vertical .menu-option .menu-option-content:before {
+    left: auto;
+    right: 0
+}
+
+[dir=rtl] .category-tabs .menu-vertical .menu-option .menu-option-content {
+    padding-left: 5px;
+    padding-right: 9px
+}
+
+[dir=rtl] .category-tabs .menu-vertical .menu-option .menu-option-content span[class^=icon-] {
+    float: left;
+    margin: auto auto auto 0;
+    transform: scaleX(-1)
+}
+
+[dir=rtl] .category-tabs .menu-vertical .menu-option .menu-secondary-container {
+    padding-left: 0;
+    padding-right: 3px;
+    left: auto;
+    right: 160px
+}
+
+[dir=rtl] .assets-explorer-main-content .item-cards.hlist>.list-item.item-card {
+    float: right
+}
+
+[dir=rtl] .assets-explorer-main-content .item-cards .item-card-container .item-card-name .icon-premium-small {
+    float: right;
+    margin-left: 4px;
+    margin-right: 0
+}
+
+[dir=rtl] .assets-explorer-main-content .item-cards .item-card-container .item-price-struck {
+    margin-left: 4px;
+    margin-right: 0
+}
+
+[dir=rtl] .assets-explorer-main-content .item-cards .item-card-thumb-container .item-serial-number {
+    left: 6px;
+    right: auto
+}
+
+[dir=rtl] .assets-explorer-main-content .item-cards .item-license-badge-container {
+    left: auto;
+    right: 12px
+}
+
+[dir=rtl] .assets-explorer-main-content .item-cards .item-unavailable-badge {
+    -webkit-clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+    border-bottom-right-radius: 8px;
+    border-bottom-left-radius: 0;
+    padding: 4px 8px 4px 16px;
+    left: auto;
+    right: 0
+}
+
+[dir=rtl] .container-header .assets-explorer-title {
+    float: right
+}
+
+[dir=rtl] .container-header .assets-explorer-title .breadcrumb-container li {
+    float: right
+}
+
+[dir=rtl] .container-header .assets-explorer-title .breadcrumb-container li span[class^=icon-] {
+    margin: 0 0 0 3px;
+    transform: scaleX(-1)
+}
+
+[dir=rtl] .container-header .header-content {
+    float: left
+}
+
+[dir=rtl] .container-header .header-content .btn-more {
+    float: left
+}
+
+[dir=rtl] .container-header .header-content .get-more {
+    float: left;
+    text-align: left;
+    margin: 2px 0 0 6px
+}
+
+[dir=rtl] .recommendations-container {
+    float: left
 }
 
 .inset-\[0\] {

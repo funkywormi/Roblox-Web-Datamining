@@ -24,7 +24,7 @@ const GiftRobuxActionFallback = ({ onRetry }: GiftRobuxActionFallbackProps): Rea
 
   return (
     <div className="flex flex-col gap-xsmall items-end">
-      <Button variant="Standard" size="Medium" className="shrink-0" onClick={onRetry}>
+      <Button variant="Standard" size="Small" className="shrink-0" onClick={onRetry}>
         {translate(tryAgainTranslationKey)}
       </Button>
       <span className="text-body-small content-system-alert" role="alert">

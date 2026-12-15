@@ -115,6 +115,7 @@ export type TTopicLayoutData = {
   sponsoredFooterIncludeRatingContent?: "true" | "false";
   ampUpsellFeatureName?: string;
   ampUpsellNamespace?: string;
+  personalizedRecommendationsSurfaceKey?: string;
 };
 
 type TSharedGameSort = {
@@ -345,6 +346,11 @@ export type TOmniSearchContentDataModel = {
 };
 
 export type TOmniSearchGameDataModel = {
+  ageRatingDisplayText?: string;
+  ratingFullIconContentId?: string;
+  ratingFullIconAspectRatio?: number;
+  ratingMinimizedIconContentId?: string;
+  ratingMinimizedIconAspectRatio?: number;
   contentType: string; // 'Game'
   contentId: number; // universeId
   universeId: number;

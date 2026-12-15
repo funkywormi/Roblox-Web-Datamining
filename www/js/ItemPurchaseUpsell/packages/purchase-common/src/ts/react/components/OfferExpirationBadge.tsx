@@ -1,7 +1,7 @@
-import React from 'react';
-import { Badge } from '@rbx/foundation-ui';
-import { formatOfferExpirationLabel } from '@rbx/www-common/offer-expiration';
-import type { PurchaseTranslate } from '../itemPurchase/useTranslate';
+import React from "react";
+import { Badge } from "@rbx/foundation-ui";
+import { formatOfferExpirationLabel } from "@rbx/marketplace-common/offer-expiration";
+import type { PurchaseTranslate } from "../itemPurchase/useTranslate";
 
 export type OfferExpirationBadgeProps = {
   expirationTimeUtc?: string;
@@ -17,11 +17,11 @@ export type OfferExpirationBadgeProps = {
 export function OfferExpirationBadge({
   expirationTimeUtc,
   translate,
-  id
+  id,
 }: OfferExpirationBadgeProps): React.ReactElement | null {
   const label = formatOfferExpirationLabel(
     expirationTimeUtc,
-    date => translate('Label.EndsDate', { date }) || `Ends ${date}`
+    date => translate("Label.EndsDate", { date }) || `Ends ${date}`,
   );
 
   if (!label) {
@@ -31,12 +31,12 @@ export function OfferExpirationBadge({
   return (
     <Badge
       id={id}
-      variant='Neutral'
-      size='Small'
-      icon='icon-regular-clock'
-      className='bg-surface-0 shrink-0'
+      variant="Neutral"
+      size="Small"
+      icon="icon-regular-clock"
+      className="bg-surface-0 shrink-0"
       label={label}
-      data-testid='offer-expiration-badge'
+      data-testid="offer-expiration-badge"
     />
   );
 }

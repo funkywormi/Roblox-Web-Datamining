@@ -8,7 +8,6 @@ import eventStreamConstants, {
 } from "../../common/constants/eventStreamConstants";
 import { useVerticalScrollTracker } from "../../common/components/useVerticalScrollTracker";
 import { usePageReferralTracker } from "../../common/hooks/usePageReferralTracker";
-import { withPageSession } from "../../common/utils/PageSessionContext";
 import { PageContext } from "../../common/types/pageContext";
 import gameCarouselTranslationConfig from "../translation.config";
 import { CHARTS_FILTER_KEYS, getChartsFilterResetKeyFromSearch } from "./chartsPageConfiguration";
@@ -42,16 +41,19 @@ export const ChartsSeeAllPageV2 = ({
     history,
   );
 
-  useManualScrollRestore(
-    JSON.stringify([sortId, getChartsFilterResetKeyFromSearch(location.search)]),
-  );
-  useVerticalScrollTracker(PageContext.SortDetailPageDiscover);
+  const scrollResetKey = JSON.stringify([
+    sortId,
+    getChartsFilterResetKeyFromSearch(location.search),
+  ]);
+  // Reset first. The tracker's effect reads scrollY as its start, so a reset
+  // that runs after it is logged as an upward feedScroll.
+  useManualScrollRestore(scrollResetKey);
+  useVerticalScrollTracker(PageContext.SortDetailPageDiscover, scrollResetKey);
 
   return <ChartsSeeAllContainerV2 translate={translate} sortId={sortId} />;
 };
 
-export default withPageSession(
-  withTranslations(ChartsSeeAllPageV2, gameCarouselTranslationConfig) as unknown as React.FC<
-    RouteComponentProps<{ sortName: string }>
-  >,
-);
+export default withTranslations(
+  ChartsSeeAllPageV2,
+  gameCarouselTranslationConfig,
+) as unknown as React.FC<RouteComponentProps<{ sortName: string }>>;

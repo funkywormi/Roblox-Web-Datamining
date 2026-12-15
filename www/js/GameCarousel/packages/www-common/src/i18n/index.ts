@@ -59,6 +59,12 @@ export const useFullKeyTranslations = (): FullKeyTranslations => {
 
 export { adaptTranslator, type FullKeyTranslations, type Translator } from "./adaptor";
 export type { HtmlTag } from "./html";
+export {
+  type LegacyTranslateFunction,
+  type MergeableTranslator,
+  mergeTranslators,
+  toTranslationValues,
+} from "./mergeTranslators";
 export type { Messages, Namespace, TranslationKeyInternal, TranslationsInternal } from "./types";
 export {
   type FromColonToPeriodDelimited,

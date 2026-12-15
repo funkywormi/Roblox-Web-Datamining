@@ -245,7 +245,7 @@ const CommentMenu = ({
       groupId,
       categoryId,
       postId,
-      threadId: channelId,
+      threadId: isReply ? channelId : undefined,
       commentId,
       onHideSuccess
     });
@@ -320,7 +320,7 @@ const CommentMenu = ({
               {showBlockUser && (
                 <DropdownMenuItem translateKey='Label.BlockUser' action={onBlockUser} />
               )}
-              {showSubscribe && (
+              {showSubscribe ? (
                 <DropdownMenuItem
                   translateKey={
                     isSubscribed ? 'Label.UnsubscribeFromComment' : 'Label.SubscribeToComment'
@@ -328,7 +328,7 @@ const CommentMenu = ({
                   action={onSubscribe}
                   disabled={!isSubscriptionLoaded}
                 />
-              )}
+              ) : null}
               {showHidePost && (
                 <DropdownMenuItem translateKey='Action.HideComment' action={handleHideComment} />
               )}

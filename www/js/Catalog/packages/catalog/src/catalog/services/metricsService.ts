@@ -1,4 +1,4 @@
-import { httpService } from "core-utilities";
+import { post } from "@rbx/core-scripts/http";
 import { isGoogleAnalyticsCookieConsentOptIn } from "core-roblox-utilities";
 import { AxiosError } from "axios";
 import catalogConstants from "../constants/catalogConstants";
@@ -30,7 +30,7 @@ function useMetricsService(): MetricsService {
   function sendErrorCount(data: ErrorCountMeasurement[]) {
     const { endpoints } = catalogConstants;
     const url = endpoints.performanceMeasurements;
-    return httpService.post(url, data);
+    return post(url, data);
   }
 
   function getUserAgent(): string {

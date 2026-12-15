@@ -1,23 +1,35 @@
 "use client";
 
 import React, { Children, useMemo, useState } from "react";
+import { VisuallyHidden } from "@rbx/foundation-ui";
 import {
   capCollectionItemConfigs,
   expandManagedList,
   parseCollectionItemSize,
+  renderSduiNestedChild,
   resolveCollectionColumnCount,
   type SduiDim,
   type SduiManagedChildList,
   type SduiRendererInjectedProps,
+  type SduiResolvedAction,
+  type SduiTokenOrLiteral,
 } from "@rbx/sdui-core";
+import { useSduiLoadMorePagination } from "@rbx/sdui-core/client";
+import { Loading, LoadMoreSentinel } from "@rbx/sdui-common";
 import { useSduiCollectionItems } from "../useSduiCollectionItems";
 import { SduiCollectionGridV2 } from "./SduiCollectionGridV2";
+import { buildLoadMoreButtonStyles } from "./collectionGridStyleUtils";
 
 const COLLECTION_COMPONENT_TYPE = "COLLECTION_GRID";
 const STANDARD_COLLECTION_ITEM_SIZE = "Small";
 const LARGE_GAP = "var(--gap-large)";
 
 export interface SduiCollectionGridWrapperV2Props extends SduiRendererInjectedProps {
+  onReachedThresholdFromEnd?: SduiResolvedAction;
+  loadMoreButtonComponent?: React.ReactNode | SduiManagedChildList;
+  loadingIndicatorAriaLabel?: string;
+  /** Space above the Load More button in px or a Foundation padding token path. */
+  gapBeforeLoadMoreButton?: SduiTokenOrLiteral;
   headerComponent?: React.ReactNode | SduiManagedChildList;
   items?: SduiManagedChildList;
   collectionItemSize?: string;
@@ -32,7 +44,11 @@ export interface SduiCollectionGridWrapperV2Props extends SduiRendererInjectedPr
 
 export function SduiCollectionGridWrapperV2({
   analyticsContext,
+  onReachedThresholdFromEnd,
   headerComponent,
+  loadMoreButtonComponent,
+  loadingIndicatorAriaLabel,
+  gapBeforeLoadMoreButton,
   items,
   collectionItemSize,
   itemHeightFromWidth,
@@ -42,6 +58,13 @@ export function SduiCollectionGridWrapperV2({
   startRowNumber,
   rowGap,
 }: SduiCollectionGridWrapperV2Props): React.JSX.Element | null {
+  const isButtonMode = loadMoreButtonComponent != null;
+  const loadingAriaLabel = loadingIndicatorAriaLabel ?? "Loading more content";
+  const { triggerLoadMore, hasNextPage, dataUpdatedTimestamp, isLoadingMore } =
+    useSduiLoadMorePagination({
+      onLoadMore: onReachedThresholdFromEnd,
+      isEnabled: isButtonMode || onReachedThresholdFromEnd != null,
+    });
   const resolvedCollectionItemSize =
     parseCollectionItemSize(collectionItemSize) ?? STANDARD_COLLECTION_ITEM_SIZE;
   const initialItemsPerRow =
@@ -70,7 +93,12 @@ export function SduiCollectionGridWrapperV2({
   });
 
   const resolvedHeader = headerComponent ? expandManagedList(headerComponent) : null;
-  if (itemConfigs.length === 0 && Children.count(resolvedHeader) === 0) {
+  if (
+    itemConfigs.length === 0 &&
+    Children.count(resolvedHeader) === 0 &&
+    !hasNextPage &&
+    !isLoadingMore
+  ) {
     return null;
   }
 
@@ -89,6 +117,21 @@ export function SduiCollectionGridWrapperV2({
         rowGap={rowGap}
         onItemsPerRowChange={setItemsPerRow}
       />
+      {isButtonMode && (
+        <VisuallyHidden role="status">{isLoadingMore ? loadingAriaLabel : ""}</VisuallyHidden>
+      )}
+      {isLoadingMore && !isButtonMode && <Loading ariaLabel={loadingAriaLabel} />}
+      {isButtonMode && hasNextPage ? (
+        <div {...buildLoadMoreButtonStyles({ gapBeforeLoadMoreButton })}>
+          {renderSduiNestedChild(loadMoreButtonComponent, { isLoading: isLoadingMore })}
+        </div>
+      ) : null}
+      {!isButtonMode && hasNextPage ? (
+        <LoadMoreSentinel
+          onLoadMore={triggerLoadMore}
+          dataUpdatedTimestamp={dataUpdatedTimestamp}
+        />
+      ) : null}
     </div>
   );
 }

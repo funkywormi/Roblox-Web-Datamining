@@ -10,9 +10,12 @@ import FriendTilePopover from "./FriendTilePopover";
 import useFriendsCarouselClickTracker from "../hooks/useFriendsCarouselClickTracker";
 import FriendCarouselNames from "../constants/friendCarouselNames";
 import { unavailableFriendName } from "../constants/friendsCarouselConstants";
+import { useFullRatingIcon } from "../ratingDisplay";
 
 const DROPDOWN_WIDTH = 240;
 const DROPDOWN_WIDTH_INGAME = 260;
+// The app join card widens from 260 to 300 to fit the rating logo.
+const DROPDOWN_WIDTH_INGAME_WITH_LOGO = 300;
 
 const FriendTile = ({
   friend,
@@ -44,6 +47,7 @@ const FriendTile = ({
 
   const presence = Presence.usePresence(friend.id, undefined);
   const isInGame = presence.gameId != null;
+  const ratingIcon = useFullRatingIcon(isInGame ? presence.universeId : null);
   const userPresenceFull = isInGame ? presence.lastLocation : null;
 
   const userPresence =
@@ -119,7 +123,13 @@ const FriendTile = ({
             <div />
           )
         }
-        dropdownWidth={userPresence == null ? DROPDOWN_WIDTH : DROPDOWN_WIDTH_INGAME}
+        dropdownWidth={
+          userPresence == null
+            ? DROPDOWN_WIDTH
+            : ratingIcon != null
+              ? DROPDOWN_WIDTH_INGAME_WITH_LOGO
+              : DROPDOWN_WIDTH_INGAME
+        }
       />
     </div>
   );

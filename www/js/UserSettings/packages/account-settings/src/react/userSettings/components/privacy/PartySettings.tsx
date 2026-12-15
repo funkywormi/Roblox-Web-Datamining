@@ -44,11 +44,15 @@ export const PartySettings = ({
     ? child.shouldShowRemovedCommsCopy
     : uiPolicy?.shouldShowRemovedCommsCopy;
 
-  const updatePartySetting = async (newPartySetting: UserPrivacyLevel) => {
+  const updatePartySetting = async (
+    newPartySetting: UserPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     const updateBody: TUpdateUserSettingValueRequest = {
       childUserId: child?.userId,
       setting: UserSetting.whoCanOneOnOnePartyWithMe,
       value: newPartySetting,
+      ...(usePrologue && { usePrologue: true }),
     };
     try {
       if (onUpdateSetting) {
@@ -72,11 +76,15 @@ export const PartySettings = ({
     }
   };
 
-  const updateGroupPartySetting = async (newPartySetting: UserPrivacyLevel) => {
+  const updateGroupPartySetting = async (
+    newPartySetting: UserPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     const updateBody: TUpdateUserSettingValueRequest = {
       childUserId: child?.userId,
       setting: UserSetting.whoCanGroupPartyWithMe,
       value: newPartySetting,
+      ...(usePrologue && { usePrologue: true }),
     };
     try {
       if (onUpdateSetting) {

@@ -9,9 +9,8 @@ import PolicyCard from "./PolicyCard";
 
 /**
  * The policies the violation broke, emphasized, named exactly as translated, and joined as a list
- * in the user's language ("A, B, and C"). Each policy with policy education opens its own card,
- * titled with the policy's name; the others link to their section of the Community Standards, as
- * the Not Approved Page links to the Community Standards when it has no education to show.
+ * in the user's language ("A, B, and C"). Each policy with asset policy education opens its own
+ * card, titled with the policy's name; the others link to their section of the Community Standards.
  */
 const PolicyNames = ({ violation }: { violation: EnrichedViolation }) => {
   const { translate, intl } = useTranslation();
@@ -48,9 +47,8 @@ const PolicyNames = ({ violation }: { violation: EnrichedViolation }) => {
         if (!policy) {
           return part.value;
         }
-        const { abuseType, translationKey } = policy;
-        // The Not Approved Page's registry is keyed by translation key, so this one lookup is too.
-        return getPolicyEducation(translationKey) ? (
+        const { abuseType } = policy;
+        return getPolicyEducation(abuseType) ? (
           <Link
             key={abuseType}
             as="button"
@@ -58,7 +56,7 @@ const PolicyNames = ({ violation }: { violation: EnrichedViolation }) => {
             variant="Inline"
             color="Emphasis"
             underline="always"
-            className="text-title-large"
+            className="text-title-medium"
             aria-haspopup="dialog"
             onClick={event => {
               triggerRef.current = event.currentTarget;
@@ -74,10 +72,11 @@ const PolicyNames = ({ violation }: { violation: EnrichedViolation }) => {
             href={getCommunityStandardsUrl(getCommunityStandardsSection(abuseType))}
             target="_blank"
             rel="noreferrer"
+            isExternal={false}
             variant="Inline"
             color="Emphasis"
             underline="always"
-            className="text-title-large"
+            className="text-title-medium"
           >
             {part.value}
           </Link>
@@ -90,7 +89,7 @@ const PolicyNames = ({ violation }: { violation: EnrichedViolation }) => {
           setCardOpen(false);
         }}
         policyName={selected?.name}
-        education={selected && getPolicyEducation(selected.translationKey)}
+        education={selected && getPolicyEducation(selected.abuseType)}
         communityStandardsSection={selected && getCommunityStandardsSection(selected.abuseType)}
       />
     </Fragment>

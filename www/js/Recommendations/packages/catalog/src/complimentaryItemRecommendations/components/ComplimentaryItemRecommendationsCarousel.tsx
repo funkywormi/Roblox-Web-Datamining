@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { useTranslation } from "@rbx/core-scripts/react";
 import React, { useState, useCallback, useEffect } from "react";
-import { AxiosResponse } from "@rbx/core-scripts/legacy/core-utilities";
+import type { AxiosResponse } from "@rbx/core-scripts/legacy/core-utilities";
 import { authenticatedUser } from "@rbx/core-scripts/legacy/header-scripts";
 import { BatchBuyPriceContainer } from "@rbx/legacy-webapp-types/roblox-item-purchase";
 import { ItemDetailsHydrationService } from "@rbx/legacy-webapp-types/Roblox";

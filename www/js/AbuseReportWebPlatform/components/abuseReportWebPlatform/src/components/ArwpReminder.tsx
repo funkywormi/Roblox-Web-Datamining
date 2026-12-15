@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Thumbnail2d, ThumbnailFormat } from "@rbx/thumbnails";
-import { arrayIncludes } from "@rbx/core-types";
-import { Skeleton } from "@rbx/ui";
+import { arrayIncludes } from "@rbx/core-lib";
+import { Skeleton } from "@rbx/foundation-ui";
 import { useSearchParams } from "../context/ArwpUrlParamProvider";
 import {
   ABUSE_VECTORS_WITH_REMINDERS,
@@ -34,10 +34,10 @@ const ArwpReminder = () => {
     <div className="items-center bg-surface-100 padding-small gap-small radius-medium flex flex-row">
       {isLoading ? (
         <div className="flex-row gap-small inline-flex items-center">
-          <Skeleton animate variant="circular" width={48} height={48} />
+          <Skeleton isAnimated variant="Circle" width={48} height={48} />
           <div className="flex flex-col">
-            <Skeleton animate variant="text" width={120} height={24} />
-            <Skeleton animate variant="text" width={100} height={20} />
+            <Skeleton isAnimated variant="Text" width={120} height={24} />
+            <Skeleton isAnimated variant="Text" width={100} height={20} />
           </div>
         </div>
       ) : null}

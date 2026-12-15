@@ -130,5 +130,3 @@ export const RobuxTransferApprovalsForm = ({
     </SettingsSection>
   );
 };
-
-export default RobuxTransferApprovalsForm;

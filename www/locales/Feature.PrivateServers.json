@@ -73,5 +73,6 @@
     "Label.StatusFilterActive": "Active",
     "Label.StatusFilterInactive": "Inactive",
     "Label.PerMonthAbbv": "{price}/mo",
-    "Label.ExpiresOnDate": "Expires {date}"
+    "Label.ExpiresOnDate": "Expires {date}",
+    "Description.PurchaseRenewalTerms": "By clicking \"{ctaText}\", you agree to the Terms of Use. You will be automatically charged each month and can cancel at any time"
 }

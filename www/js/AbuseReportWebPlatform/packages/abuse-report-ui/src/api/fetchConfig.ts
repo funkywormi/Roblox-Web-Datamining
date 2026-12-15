@@ -1,22 +1,25 @@
 import { EnvironmentUrls } from "@rbx/core-scripts/legacy/Roblox";
 import { httpService } from "@rbx/core-scripts/legacy/core-utilities";
 import { RawConfig } from "../hooks/abuseSheetFlow/types";
+import { SUPPORTED_CONFIG_VERSION } from "../configVersion";
 
 /**
  * Fetch the config object that describes the abuse report UI
  */
 const fetchConfig = async (
-  targetId: string,
   abuseVector: string,
   locale: string,
+  serializedAttributes?: string,
 ): Promise<RawConfig> => {
   const params = new URLSearchParams({
     abuseVector,
-    targetId,
     locale,
     entryPoint: "web",
-    version: "2",
+    version: String(SUPPORTED_CONFIG_VERSION),
   });
+  if (serializedAttributes) {
+    params.set("attributes", serializedAttributes);
+  }
 
   const response = await httpService.get<RawConfig>({
     url: `${EnvironmentUrls.apiGatewayUrl}/abuse-reporting/v1/dynamic-config?${params.toString()}`,
@@ -50,15 +53,19 @@ export const clearCache = (): void => {
 };
 
 /**
- * Cached config fetching. Caches only the last request (keyed by targetId, abuseVector, locale).
+ * Cached config fetching. Caches only the last request.
  * Errors are not cached.
  */
 export const fetchCachedConfig = (
-  targetId: string,
   abuseVector: string,
   locale: string,
+  serializedAttributes?: string,
 ): Promise<RawConfig> => {
-  const key = JSON.stringify({ targetId, abuseVector, locale });
+  const key = JSON.stringify({
+    abuseVector,
+    locale,
+    attributes: serializedAttributes,
+  });
 
   if (cache && cache.key === key) {
     return cache.promise;
@@ -68,7 +75,7 @@ export const fetchCachedConfig = (
     clearTimeout(cache.timeoutId);
   }
 
-  const promise = fetchConfig(targetId, abuseVector, locale)
+  const promise = fetchConfig(abuseVector, locale, serializedAttributes)
     .then(data => {
       if (cache && cache.key === key) {
         cache.data = data;

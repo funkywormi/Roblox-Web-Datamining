@@ -1,7 +1,9 @@
 import React, { useCallback } from "react";
 import classNames from "classnames";
 import { type WithTranslationsProps, withTranslations } from "react-utilities";
+import { PersonalizedRecommendationsMenu } from "@rbx/personalized-recommendations-menu";
 import translationConfig from "../../translation.config";
+import { useCatalogPersonalizedRecommendationsMenu } from "../../hooks/useCatalogPersonalizedRecommendationsMenu";
 import TopicsCarousel, { TopicCarouselProps } from "../itemsContainer/components/TopicsCarousel";
 
 export type MobileSearchBarProps = TopicCarouselProps & {
@@ -37,6 +39,11 @@ const MobileSearchBar = (props: MobileSearchBarProps & WithTranslationsProps) =>
     [searchInputValue, search],
   );
 
+  // At these widths the desktop filter row, and the menu in it, is hidden.
+  const personalizedRecommendationsMenu = useCatalogPersonalizedRecommendationsMenu(
+    catalogQuery.keyword,
+  );
+
   return (
     <div className={classNames("mobile-search-container")}>
       <div className="search-bar">
@@ -55,7 +62,7 @@ const MobileSearchBar = (props: MobileSearchBarProps & WithTranslationsProps) =>
         </button>
         <form
           name="forms.keywordForm"
-          className="form-horizontal search-form"
+          className="form-horizontal search-form min-width-0"
           onSubmit={executeSearch}
         >
           <div className="form-group">
@@ -84,6 +91,11 @@ const MobileSearchBar = (props: MobileSearchBarProps & WithTranslationsProps) =>
             </div>
           </div>
         </form>
+        <PersonalizedRecommendationsMenu
+          className="catalog-personalized-recommendations-menu-mobile self-center"
+          surfaceKey={personalizedRecommendationsMenu.surfaceKey}
+          show={personalizedRecommendationsMenu.show}
+        />
       </div>
       <TopicsCarousel
         topicBasedBrowsingEnabledForCategory={topicBasedBrowsingEnabledForCategory}

@@ -1,5 +1,6 @@
-import { type AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise } from "core-utilities";
 import { callBehaviour } from "@rbx/core-scripts/guac";
+import { getAppPolicy } from "@rbx/personalized-recommendations-menu";
 import catalogConstants from "../constants/catalogConstants";
 
 export type VngBuyRobuxPolicyResponse = {
@@ -7,7 +8,7 @@ export type VngBuyRobuxPolicyResponse = {
 };
 
 export type AppPolicyBehaviorResponse = {
-  EnableContinuousLoad: boolean;
+  EnableContinuousLoad?: unknown;
 };
 
 class UniversalAppConfigurationService {
@@ -15,8 +16,9 @@ class UniversalAppConfigurationService {
     return callBehaviour<VngBuyRobuxPolicyResponse>("vng-buy-robux");
   }
 
+  // Shares the request the personalized recommendations menu makes on the same page.
   static getAppPolicy(): Promise<AppPolicyBehaviorResponse> {
-    return callBehaviour<AppPolicyBehaviorResponse>("app-policy");
+    return getAppPolicy();
   }
 }
 

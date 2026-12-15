@@ -1,42 +1,42 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { Snackbar } from '@rbx/foundation-ui';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
-import * as AccountIntegrityChallengeService from '@rbx/account-security/challenge/runtime';
-import { generateRandomUuid } from '@rbx/core-lib/uuid';
-import { fireEvent } from '@rbx/www-common/event-tracker';
-import { toPurchasableRentalOptionDays } from '@rbx/www-common/timed-option-purchases';
-import { userId, isAuthenticated } from '../../utils/currentUser';
-import { getMetaData } from '../util/itemPurchaseUtil';
-import getSubscriptionProductInfoForModal from '../../utils/getSubscriptionProductInfoForModal';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import itemPurchaseService from '../services/itemPurchaseService';
-import itemDetailsService from '../services/itemDetailsService';
-import createPurchaseConfirmationModal from './createPurchaseConfirmationModal';
-import type { CustomPurchaseConfirmationModalProps } from './createPurchaseConfirmationModal';
-import createPurchaseVerificationModal from './createPurchaseVerificationModal';
-import createInsufficientFundsModal from './createInsufficientFundsModal';
-import createTransactionFailureModal from './createTransactionFailureModal';
-import createPriceChangedModal from './createPriceChangedModal';
-import TwoStepVerificationModal from '../components/TwoStepVerificationModal';
-import createUnifiedPurchaseVerificationModal from './createUnifiedPurchaseVerificationModal';
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { Snackbar } from "@rbx/foundation-ui";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
+import * as AccountIntegrityChallengeService from "@rbx/account-security/challenge/runtime";
+import { generateRandomUuid } from "@rbx/core-lib/uuid";
+import { fireEvent } from "@rbx/www-common/event-tracker";
+import { toPurchasableRentalOptionDays } from "@rbx/marketplace-common/timed-option-purchases";
+import { userId, isAuthenticated } from "../../utils/currentUser";
+import { getMetaData } from "../util/itemPurchaseUtil";
+import getSubscriptionProductInfoForModal from "../../utils/getSubscriptionProductInfoForModal";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import itemPurchaseService from "../services/itemPurchaseService";
+import itemDetailsService from "../services/itemDetailsService";
+import createPurchaseConfirmationModal from "./createPurchaseConfirmationModal";
+import type { CustomPurchaseConfirmationModalProps } from "./createPurchaseConfirmationModal";
+import createPurchaseVerificationModal from "./createPurchaseVerificationModal";
+import createInsufficientFundsModal from "./createInsufficientFundsModal";
+import createTransactionFailureModal from "./createTransactionFailureModal";
+import createPriceChangedModal from "./createPriceChangedModal";
+import TwoStepVerificationModal from "../components/TwoStepVerificationModal";
+import createUnifiedPurchaseVerificationModal from "./createUnifiedPurchaseVerificationModal";
 import {
   listAvailableSubscriptionProductsV2,
-  ProductType
-} from '../../services/subscriptionsApiV2Service';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
+  ProductType,
+} from "../../services/subscriptionsApiV2Service";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
 import {
   purchasingNamespaces,
   usePurchasingTranslate,
   useUpsellTranslationProvider,
-  type PurchaseTranslate
-} from '../useTranslate';
+  type PurchaseTranslate,
+} from "../useTranslate";
 import getItemPurchaseUpsellService, {
-  isNextJs
-} from '../../../core/services/itemPurchaseUpsellService/getItemPurchaseUpsellService';
-import { UpsellModalHost } from '../../../core/services/itemPurchaseUpsellService/modals/upsellModalHost';
-import type { UpsellHostTranslations } from '../../../core/services/itemPurchaseUpsellService/itemPurchaseUpsellService';
-import type { DiscountInformation } from '../../components/discountInformation';
+  isNextJs,
+} from "../../../core/services/itemPurchaseUpsellService/getItemPurchaseUpsellService";
+import { UpsellModalHost } from "../../../core/services/itemPurchaseUpsellService/modals/upsellModalHost";
+import type { UpsellHostTranslations } from "../../../core/services/itemPurchaseUpsellService/itemPurchaseUpsellService";
+import type { DiscountInformation } from "../../components/discountInformation";
 import type {
   DeveloperProductPurchaseErrorResponse,
   DeveloperProductPurchaseResponse,
@@ -46,8 +46,8 @@ import type {
   PrepareFiatSubscriptionPurchaseResponse,
   PurchaseErrorDetails,
   PurchaseErrorResponse,
-  SubscriptionWithRobuxPurchaseResponse
-} from '../types/purchase';
+  SubscriptionWithRobuxPurchaseResponse,
+} from "../types/purchase";
 
 const { resources, errorTypeIds, errorStatusText, events, violationLabels } = itemPurchaseConstants;
 
@@ -58,9 +58,9 @@ const queryClient = new QueryClient({
       retry: false,
       refetchOnMount: false,
       refetchOnWindowFocus: false,
-      refetchOnReconnect: false
-    }
-  }
+      refetchOnReconnect: false,
+    },
+  },
 });
 
 type HandleErrorArgs = PurchaseErrorDetails & { onDecline?: () => void };
@@ -117,7 +117,6 @@ interface UpsellItemDetail {
   discountInformation?: DiscountInformation | null;
 }
 
-
 // The service's types describe the .NET DOM datasets (strings); ItemPurchase passes React props.
 interface ItemPurchaseUpsellServiceRuntime {
   startItemUpsellProcess: (
@@ -125,18 +124,18 @@ interface ItemPurchaseUpsellServiceRuntime {
     itemDetail: UpsellItemDetail,
     startOriginalFlowCallback: () => void,
     itemPurchaseDataElementMap?: { userBalanceRobux: string; imageurl: string; alerturl: string },
-    shouldShowUnifiedPurchaseModal?: boolean
+    shouldShowUnifiedPurchaseModal?: boolean,
   ) => Promise<unknown>;
   showExceedLargestInsufficientRobuxModal: (
     shortfallPrice: number | undefined,
     targetData: UpsellTargetData,
     startOriginalFlowCallback: () => void,
     itemPurchaseDataElementMap: undefined,
-    shouldShowUnifiedPurchaseModal: boolean
+    shouldShowUnifiedPurchaseModal: boolean,
   ) => void;
 }
 
-type SnackbarIcon = React.ComponentProps<typeof Snackbar>['icon'];
+type SnackbarIcon = React.ComponentProps<typeof Snackbar>["icon"];
 
 interface Feedback {
   key: string;
@@ -171,7 +170,7 @@ export interface ItemPurchaseProps {
   saleLocationId?: number | null;
   /** Developer product purchases only. Defaults to ExperienceDetailPage. */
   requestLocationType?: DeveloperProductRequestLocationType;
-  /** Developer product purchases only. Sent as purchasePayload.surface. */
+  /** Developer product and game pass purchases only. Sent as purchasePayload.surface. */
   surface?: PurchaseSurface;
   discountInformation?: DiscountInformation | null;
   subscriptionTargetKey?: string | null;
@@ -209,24 +208,21 @@ export default function createItemPurchase({
   customPurchaseVerificationModal,
   customPurchaseConfirmationModal,
   customPurchaseVerificationModalService,
-  forceUnifiedModal = false
-}: CreateItemPurchaseOptions = {}): [React.ComponentType<ItemPurchaseProps>, { start: () => void }] {
+  forceUnifiedModal = false,
+}: CreateItemPurchaseOptions = {}): [
+  React.ComponentType<ItemPurchaseProps>,
+  { start: () => void },
+] {
   const { userRobuxBalance } = getMetaData();
-  const [
-    PurchaseVerificationModal,
-    purchaseVerificationModalService
-  ] = createPurchaseVerificationModal();
-  const [
-    UnifiedPurchaseVerificationModal,
-    unifiedPurchaseVerificationModalService
-  ] = createUnifiedPurchaseVerificationModal();
+  const [PurchaseVerificationModal, purchaseVerificationModalService] =
+    createPurchaseVerificationModal();
+  const [UnifiedPurchaseVerificationModal, unifiedPurchaseVerificationModalService] =
+    createUnifiedPurchaseVerificationModal();
   const [InsufficientFundsModal, insufficientFundsModalService] = createInsufficientFundsModal();
-  const [
-    PurchaseConfirmationModal,
-    purchaseConfirmationModalService
-  ] = createPurchaseConfirmationModal({
-    customPurchaseConfirmationModal
-  });
+  const [PurchaseConfirmationModal, purchaseConfirmationModalService] =
+    createPurchaseConfirmationModal({
+      customPurchaseConfirmationModal,
+    });
 
   const [PriceChangedModal, priceChangedModalService] = createPriceChangedModal();
 
@@ -240,7 +236,7 @@ export default function createItemPurchase({
   } = {
     errorObject: {},
     itemDetail: {},
-    startOriginalFlowCallback: () => null
+    startOriginalFlowCallback: () => null,
   };
   // Set while ItemPurchase renders, since that's where the page's translations are.
   let upsellHostTranslations: UpsellHostTranslations | undefined;
@@ -256,28 +252,30 @@ export default function createItemPurchase({
     paymentFlowAnalyticsService.startRobuxUpsellFlow({
       assetType: itemUpsellProcessParams.itemDetail.buyButtonElementDataset.assetType,
       isReseller: !!itemUpsellProcessParams.itemDetail.buyButtonElementDataset.userassetId,
-      itemId: itemUpsellProcessParams.itemDetail.buyButtonElementDataset.productId?.toString()
+      itemId: itemUpsellProcessParams.itemDetail.buyButtonElementDataset.productId?.toString(),
     });
     insufficientFundsModalService.open();
   };
-  const insufficientFundsModalServiceWrapper = (
-    shortfallPrice: number | undefined,
-    targetData: UpsellTargetData,
-    shouldShowUnifiedPurchaseModal: boolean
-  ) => () => {
-    const upsellService = getUpsellService();
-    if (upsellService) {
-      upsellService.showExceedLargestInsufficientRobuxModal(
-        shortfallPrice,
-        targetData,
-        startOriginalFlowWhenNewFlowFailed,
-        undefined,
-        shouldShowUnifiedPurchaseModal
-      );
-    } else {
-      startOriginalFlowWhenNewFlowFailed();
-    }
-  };
+  const insufficientFundsModalServiceWrapper =
+    (
+      shortfallPrice: number | undefined,
+      targetData: UpsellTargetData,
+      shouldShowUnifiedPurchaseModal: boolean,
+    ) =>
+    () => {
+      const upsellService = getUpsellService();
+      if (upsellService) {
+        upsellService.showExceedLargestInsufficientRobuxModal(
+          shortfallPrice,
+          targetData,
+          startOriginalFlowWhenNewFlowFailed,
+          undefined,
+          shouldShowUnifiedPurchaseModal,
+        );
+      } else {
+        startOriginalFlowWhenNewFlowFailed();
+      }
+    };
   const openInsufficientRobuxModal = () => {
     const upsellService = getUpsellService();
     if (upsellService && itemUpsellProcessParams?.itemDetail?.expectedItemPrice) {
@@ -287,24 +285,26 @@ export default function createItemPurchase({
       }
       try {
         const isSubscription =
-          itemUpsellProcessParams.itemDetail.buyButtonElementDataset?.assetType === 'Subscription';
+          itemUpsellProcessParams.itemDetail.buyButtonElementDataset?.assetType === "Subscription";
         const customAjaxData = isSubscription
           ? {
               userBalanceRobux: String(Number.isFinite(userRobuxBalance) ? userRobuxBalance : 0),
-              imageurl: '',
-              alerturl: ''
+              imageurl: "",
+              alerturl: "",
             }
           : undefined;
-        upsellService.startItemUpsellProcess(
-          itemUpsellProcessParams.errorObject,
-          itemUpsellProcessParams.itemDetail,
-          itemUpsellProcessParams.startOriginalFlowCallback,
-          customAjaxData,
-          itemUpsellProcessParams.shouldShowUnifiedPurchaseModal
-        ).catch(() => {
-          // startItemUpsellProcess invokes the fallback callback before
-          // rejecting; catch here to prevent unhandled promise rejection.
-        });
+        upsellService
+          .startItemUpsellProcess(
+            itemUpsellProcessParams.errorObject,
+            itemUpsellProcessParams.itemDetail,
+            itemUpsellProcessParams.startOriginalFlowCallback,
+            customAjaxData,
+            itemUpsellProcessParams.shouldShowUnifiedPurchaseModal,
+          )
+          .catch(() => {
+            // startItemUpsellProcess invokes the fallback callback before
+            // rejecting; catch here to prevent unhandled promise rejection.
+          });
         fireEvent(events.NEW_UPSELL_FROM_REACT_BUY_BUTTON);
       } catch (e) {
         fireEvent(events.NEW_UPSELL_FAILED_DUE_TO_ERROR);
@@ -318,26 +318,32 @@ export default function createItemPurchase({
   const getEconomicRestrictionErrorMsg = (
     translate: PurchaseTranslate,
     violation: string | undefined,
-    timeoutDurationInMinutes: number
+    timeoutDurationInMinutes: number,
   ) => {
     const timeoutInHours = Math.ceil(timeoutDurationInMinutes / 60);
     if (timeoutInHours > 24) {
       const timeoutInDays = Math.ceil(timeoutInHours / 24);
-      return translate('Text.EconomicRestrictionsDaysGeneral', {
-        violation: translate((violationLabels as Record<string, string>)[violation ?? ''] ?? 'Label.Sublabel.FraudPaymentAbuse'),
-        day: timeoutInDays
+      return translate("Text.EconomicRestrictionsDaysGeneral", {
+        violation: translate(
+          (violationLabels as Record<string, string>)[violation ?? ""] ??
+            "Label.Sublabel.FraudPaymentAbuse",
+        ),
+        day: timeoutInDays,
       });
     }
-    return translate('Text.EconomicRestrictionsHoursGeneral', {
-      violation: translate((violationLabels as Record<string, string>)[violation ?? ''] ?? 'Label.Sublabel.FraudPaymentAbuse'),
-      hour: timeoutInHours
+    return translate("Text.EconomicRestrictionsHoursGeneral", {
+      violation: translate(
+        (violationLabels as Record<string, string>)[violation ?? ""] ??
+          "Label.Sublabel.FraudPaymentAbuse",
+      ),
+      hour: timeoutInHours,
     });
   };
   function ItemPurchase({
     translate,
     assetName,
     assetType: assetTypeProp,
-    assetTypeDisplayName = '',
+    assetTypeDisplayName = "",
     productId = null,
     expectedCurrency,
     expectedPrice: expectedPriceProp,
@@ -365,16 +371,16 @@ export default function createItemPurchase({
     discountInformation = null,
     // for subscription purchase
     subscriptionTargetKey = null,
-    subscriptionPaymentProvider = '',
-    subscriptionSecondaryPaymentProvider = '',
-    subscriptionTitle = '',
-    primaryActionButtonText = '',
-    secondaryActionButtonText = '',
-    subscriptionFooterDisclaimer = '',
-    subscriptionCancelPath = '',
-    displayPrice = '',
-    priceSuffix = '',
-    deepLinkId = null
+    subscriptionPaymentProvider = "",
+    subscriptionSecondaryPaymentProvider = "",
+    subscriptionTitle = "",
+    primaryActionButtonText = "",
+    secondaryActionButtonText = "",
+    subscriptionFooterDisclaimer = "",
+    subscriptionCancelPath = "",
+    displayPrice = "",
+    priceSuffix = "",
+    deepLinkId = null,
   }: ItemPurchaseProps & { translate: PurchaseTranslate }) {
     const rentalOptionDays = toPurchasableRentalOptionDays(requestedRentalOptionDays);
     // Some callers (BuyItem) omit assetType or pass a nullish price; forwarded to children unchanged.
@@ -392,7 +398,9 @@ export default function createItemPurchase({
     // insufficient-funds gate (`robuxNeeded > 0`) stays false until the balance loads.
     const [robuxNeeded, setRobuxNeeded] = useState(expectedPrice - (userRobuxBalance ?? NaN));
     const [confirmData, setConfirmData] = useState<ConfirmationData | null>(null);
-    const [currentRobuxBalance, setCurrentRobuxBalance] = useState<number | undefined>(userRobuxBalance);
+    const [currentRobuxBalance, setCurrentRobuxBalance] = useState<number | undefined>(
+      userRobuxBalance,
+    );
     const [idempotencyKey] = useState(() => generateRandomUuid());
 
     const [isTwoStepVerificationActive, setIsTwoStepVerificationActive] = useState(false);
@@ -402,30 +410,44 @@ export default function createItemPurchase({
     const [shouldShowUnifiedPurchaseModal, setShouldShowUnifiedPurchaseModal] = useState(false);
 
     const [feedback, setFeedback] = useState<Feedback | null>(null);
-    const showFeedback = useCallback((type: string, message?: string) => setFeedback({ key: `${type}-${Date.now()}`, type, message }), []);
-    const systemFeedbackService = useMemo(() => ({
-      success: (message?: string) => showFeedback('success', message),
-      warning: (message?: string) => showFeedback('warning', message),
-      loading: (message?: string) => showFeedback('loading', message),
-      clear: () => setFeedback(null)
-    }), [showFeedback]);
+    const showFeedback = useCallback(
+      (type: string, message?: string) =>
+        setFeedback({ key: `${type}-${Date.now()}`, type, message }),
+      [],
+    );
+    const systemFeedbackService = useMemo(
+      () => ({
+        success: (message?: string) => showFeedback("success", message),
+        warning: (message?: string) => showFeedback("warning", message),
+        loading: (message?: string) => showFeedback("loading", message),
+        clear: () => setFeedback(null),
+      }),
+      [showFeedback],
+    );
 
     const [twoStepFeedback, setTwoStepFeedback] = useState<Feedback | null>(null);
-    const showTwoStepFeedback = useCallback((type: string, message?: string) => setTwoStepFeedback({ key: `${type}-${Date.now()}`, type, message }), []);
-    const twoStepVerificationSystemFeedbackService = useMemo(() => ({
-      success: (message?: string) => showTwoStepFeedback('success', message),
-      warning: (message?: string) => showTwoStepFeedback('warning', message),
-      loading: (message?: string) => showTwoStepFeedback('loading', message),
-      clear: () => setTwoStepFeedback(null)
-    }), [showTwoStepFeedback]);
+    const showTwoStepFeedback = useCallback(
+      (type: string, message?: string) =>
+        setTwoStepFeedback({ key: `${type}-${Date.now()}`, type, message }),
+      [],
+    );
+    const twoStepVerificationSystemFeedbackService = useMemo(
+      () => ({
+        success: (message?: string) => showTwoStepFeedback("success", message),
+        warning: (message?: string) => showTwoStepFeedback("warning", message),
+        loading: (message?: string) => showTwoStepFeedback("loading", message),
+        clear: () => setTwoStepFeedback(null),
+      }),
+      [showTwoStepFeedback],
+    );
 
     const { data: subscriptionProductInfo = null } = useQuery({
-      queryKey: ['list-available-subscription-products', userId()],
+      queryKey: ["list-available-subscription-products", userId()],
       queryFn: () => listAvailableSubscriptionProductsV2(ProductType.Blackbird, false),
       select: ({ products }) => products[0] ?? null,
       enabled: shouldShowUnifiedPurchaseModal,
       retry: 1,
-      retryDelay: 100
+      retryDelay: 100,
     });
 
     const getCurrentUserBalance = () => {
@@ -435,7 +457,7 @@ export default function createItemPurchase({
       }
       itemDetailsService
         .getCurrentUserBalance(currentUserId)
-        .then((result) => {
+        .then(result => {
           const { robux } = result.data;
           setCurrentRobuxBalance(robux);
           setRobuxNeeded(expectedPrice - robux);
@@ -480,7 +502,7 @@ export default function createItemPurchase({
 
     const generateNewItemUpsellProcessParams = (
       shortfallPrice: number | undefined,
-      price: number | undefined
+      price: number | undefined,
     ) => {
       const targetData: UpsellTargetData = {
         assetType,
@@ -499,13 +521,13 @@ export default function createItemPurchase({
         collectibleItemInstanceId,
         collectibleProductId,
         subscriptionTargetKey,
-        rentalOptionDays
+        rentalOptionDays,
       };
       itemUpsellProcessParams = {
         errorObject: {
           shortfallPrice,
           currentCurrency: expectedCurrency,
-          isPlace
+          isPlace,
         },
         itemDetail: {
           expectedItemPrice: price,
@@ -514,14 +536,14 @@ export default function createItemPurchase({
           buyButtonElementDataset: targetData,
           thumbnail,
           priceSuffix,
-          discountInformation
+          discountInformation,
         },
         startOriginalFlowCallback: insufficientFundsModalServiceWrapper(
           shortfallPrice,
           targetData,
-          shouldShowUnifiedPurchaseModal
+          shouldShowUnifiedPurchaseModal,
         ),
-        shouldShowUnifiedPurchaseModal
+        shouldShowUnifiedPurchaseModal,
       };
     };
 
@@ -531,7 +553,7 @@ export default function createItemPurchase({
       errorMsg: message,
       price: currentPrice,
       shortfallPrice,
-      onDecline
+      onDecline,
     }: HandleErrorArgs) => {
       if (showDivId === errorTypeIds.transactionFailure) {
         setError({ title, message, onDecline });
@@ -551,7 +573,7 @@ export default function createItemPurchase({
       handleError({
         title: translate(resources.errorOccuredHeading),
         errorMsg: translate(resources.purchasingUnavailableMessage),
-        showDivId: errorTypeIds.transactionFailure
+        showDivId: errorTypeIds.transactionFailure,
       });
     };
 
@@ -564,10 +586,10 @@ export default function createItemPurchase({
     const purchaseDeveloperProduct = (price: number) => {
       const request = {
         expectedPrice: price,
-        saleLocationType: 'Website',
+        saleLocationType: "Website",
         saleLocationId,
         idempotencyKey,
-        ...(surface && { purchasePayload: { surface } })
+        ...(surface && { purchasePayload: { surface } }),
       };
       if (productId === null) {
         handlePurchaseUnavailable();
@@ -577,7 +599,7 @@ export default function createItemPurchase({
       itemPurchaseService
         .purchaseDeveloperProduct(productId, request, requestLocationType)
         .then(response => {
-          const {data} = response;
+          const { data } = response;
           if (data.FailureReason !== undefined && data.ExpirationTimeInMinutes !== undefined) {
             // Economic Restrictions
             setLoading(false);
@@ -587,22 +609,22 @@ export default function createItemPurchase({
               errorMsg: getEconomicRestrictionErrorMsg(
                 translate,
                 data.FailureReason,
-                data.ExpirationTimeInMinutes
+                data.ExpirationTimeInMinutes,
               ),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
             return;
           }
 
           setLoading(false);
           closeAll();
-          if (!data.purchased && data.reason === 'TwoStepVerificationRequired') {
+          if (!data.purchased && data.reason === "TwoStepVerificationRequired") {
             startTwoStepVerification();
           } else if (!data.purchased) {
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.generalPurchaseErrorMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           } else {
             onPurchaseSuccess();
@@ -612,10 +634,10 @@ export default function createItemPurchase({
             }
             openConfirmation({
               assetIsWearable: false,
-              transactionVerb: '',
+              transactionVerb: "",
               onDecline: () => {
                 window.location.reload();
-              }
+              },
             });
           }
         })
@@ -632,20 +654,20 @@ export default function createItemPurchase({
             handleError({
               title: translate(resources.pendingDeveloperProductLimitReachedHeading),
               errorMsg: translate(resources.pendingDeveloperProductLimitReachedMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           } else if (!errorRes || errorRes?.status === 400) {
             // bad request
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.purchasingUnavailableMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           } else if (errorRes.status === 429) {
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.floodcheckFailureMessage, { throttleTime: 1 }),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
               // We dont reload here since it's already rate limited
             });
           } else {
@@ -653,7 +675,7 @@ export default function createItemPurchase({
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.generalPurchaseErrorMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           }
         });
@@ -663,7 +685,8 @@ export default function createItemPurchase({
     const purchaseGamePass = (price: number) => {
       const request = {
         expectedPrice: price,
-        idempotencyKey
+        idempotencyKey,
+        ...(surface && { purchasePayload: { surface } }),
       };
 
       if (productId === null) {
@@ -674,7 +697,7 @@ export default function createItemPurchase({
       itemPurchaseService
         .purchaseGamePass(productId, request)
         .then(response => {
-          const {data} = response;
+          const { data } = response;
           if (data.failureReason !== undefined && data.expirationTimeInMinutes !== undefined) {
             // Economic Restrictions
             setLoading(false);
@@ -684,22 +707,22 @@ export default function createItemPurchase({
               errorMsg: getEconomicRestrictionErrorMsg(
                 translate,
                 data.failureReason,
-                data.expirationTimeInMinutes
+                data.expirationTimeInMinutes,
               ),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
             return;
           }
 
           setLoading(false);
           closeAll();
-          if (!data.purchased && data.reason === 'TwoStepVerificationRequired') {
+          if (!data.purchased && data.reason === "TwoStepVerificationRequired") {
             startTwoStepVerification();
           } else if (!data.purchased) {
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.generalPurchaseErrorMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           } else {
             onPurchaseSuccess();
@@ -712,7 +735,7 @@ export default function createItemPurchase({
               transactionVerb: data.transactionVerb,
               onDecline: () => {
                 window.location.reload();
-              }
+              },
             });
           }
         })
@@ -725,13 +748,13 @@ export default function createItemPurchase({
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.purchasingUnavailableMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           } else if (errorRes.status === 429) {
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.floodcheckFailureMessage, { throttleTime: 1 }),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
               // We dont reload here since it's already rate limited
             });
           } else {
@@ -739,7 +762,7 @@ export default function createItemPurchase({
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.generalPurchaseErrorMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           }
         });
@@ -750,7 +773,7 @@ export default function createItemPurchase({
       const params: Record<string, unknown> = {
         expectedCurrency,
         expectedPrice: price,
-        expectedSellerId
+        expectedSellerId,
       };
       if (expectedPromoId > 0) {
         params.expectedPromoId = expectedPromoId;
@@ -781,9 +804,9 @@ export default function createItemPurchase({
               errorMsg: getEconomicRestrictionErrorMsg(
                 translate,
                 data.FailureReason,
-                data.ExpirationTimeInMinutes
+                data.ExpirationTimeInMinutes,
               ),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
             return;
           }
@@ -792,7 +815,7 @@ export default function createItemPurchase({
 
           setLoading(false);
           closeAll();
-          if (!data.purchased && data.reason === 'TwoStepVerificationRequired') {
+          if (!data.purchased && data.reason === "TwoStepVerificationRequired") {
             startTwoStepVerification();
           } else if (statusCode === 500) {
             handleError(data);
@@ -807,7 +830,7 @@ export default function createItemPurchase({
               transactionVerb,
               onDecline: () => {
                 window.location.reload();
-              }
+              },
             });
           }
         })
@@ -819,19 +842,19 @@ export default function createItemPurchase({
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.purchasingUnavailableMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           } else {
             if (errorRes.status === 429) {
               handleError({
                 title: translate(resources.errorOccuredHeading),
                 errorMsg: translate(resources.floodcheckFailureMessage, { throttleTime: 1 }),
-                showDivId: errorTypeIds.transactionFailure
+                showDivId: errorTypeIds.transactionFailure,
                 // We dont reload here since it's already rate limited
               });
             }
             try {
-              handleError(JSON.parse(errorRes?.statusText ?? '') as HandleErrorArgs);
+              handleError(JSON.parse(errorRes?.statusText ?? "") as HandleErrorArgs);
             } catch (err) {
               handleError({ errorMsg: errorRes?.statusText });
             }
@@ -846,18 +869,18 @@ export default function createItemPurchase({
     const purchaseCollectibleItem = async (
       targetCollectibleItemId: string,
       price: number,
-      offerIds?: string[]
+      offerIds?: string[],
     ) => {
       const params: Record<string, unknown> = {
         collectibleItemId,
         expectedCurrency,
         expectedPrice: price,
         expectedPurchaserId: userId(),
-        expectedPurchaserType: 'User',
+        expectedPurchaserType: "User",
         rentalOptionDays,
         expectedSellerId,
         expectedSellerType: sellerType,
-        idempotencyKey
+        idempotencyKey,
       };
       if (collectibleItemInstanceId) {
         params.collectibleItemInstanceId = collectibleItemInstanceId;
@@ -893,9 +916,9 @@ export default function createItemPurchase({
             errorMsg: getEconomicRestrictionErrorMsg(
               translate,
               data.failureReason,
-              data.expirationTimeInMinutes
+              data.expirationTimeInMinutes,
             ),
-            showDivId: errorTypeIds.transactionFailure
+            showDivId: errorTypeIds.transactionFailure,
           });
           return;
         }
@@ -905,17 +928,17 @@ export default function createItemPurchase({
         closeAll();
         // some APIs use different status code name
         const statusCode = data.statusCode ?? data.status;
-        if ((typeof statusCode === 'number' && statusCode >= 400) || data?.purchased === false) {
-          if (data?.purchased === false && data?.reason === 'TwoStepVerificationRequired') {
+        if ((typeof statusCode === "number" && statusCode >= 400) || data?.purchased === false) {
+          if (data?.purchased === false && data?.reason === "TwoStepVerificationRequired") {
             startTwoStepVerification();
-          } else if (data?.purchased === false && data?.purchaseResult === 'Flooded') {
+          } else if (data?.purchased === false && data?.purchaseResult === "Flooded") {
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.floodcheckFailureMessage, { throttleTime: 1 }),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
               // We dont reload here since it's already flooded
             });
-          } else if (data.errorMessage === 'InsufficientBalance') {
+          } else if (data.errorMessage === "InsufficientBalance") {
             insufficientFundsModalService.open();
           } else {
             handleError({
@@ -925,7 +948,7 @@ export default function createItemPurchase({
               // Reload the page so user can see latest state
               onDecline: () => {
                 window.location.reload();
-              }
+              },
             });
           }
         } else {
@@ -943,7 +966,7 @@ export default function createItemPurchase({
             expectedPrice: price ?? expectedPrice,
             onDecline: () => {
               window.location.reload();
-            }
+            },
           });
         }
       } catch (e) {
@@ -963,19 +986,19 @@ export default function createItemPurchase({
           handleError({
             title: translate(resources.errorOccuredHeading),
             errorMsg: translate(resources.purchasingUnavailableMessage),
-            showDivId: errorTypeIds.transactionFailure
+            showDivId: errorTypeIds.transactionFailure,
           });
         } else {
           if (errorRes.status === 429) {
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.floodcheckFailureMessage, { throttleTime: 1 }),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
               // We dont reload here since it's already rate limited
             });
           }
           try {
-            handleError(JSON.parse(errorRes?.statusText ?? '') as HandleErrorArgs);
+            handleError(JSON.parse(errorRes?.statusText ?? "") as HandleErrorArgs);
           } catch (err) {
             handleError({ errorMsg: errorRes?.statusText });
           }
@@ -993,7 +1016,7 @@ export default function createItemPurchase({
       }
       setLoading(true);
 
-      if (provider === 'Robux') {
+      if (provider === "Robux") {
         let balance = 0;
         if (Number.isFinite(currentRobuxBalance)) {
           balance = currentRobuxBalance ?? 0;
@@ -1012,10 +1035,10 @@ export default function createItemPurchase({
           .purchaseSubscriptionWithRobux(subscriptionTargetKey, {
             priceInRobux: price,
             // Stable idempotency key for retries — minted once per purchase intent.
-            idempotencyKey
+            idempotencyKey,
           })
           .then(response => {
-            const {data} = response;
+            const { data } = response;
             setLoading(false);
             closeAll();
             if (data.isSuccess) {
@@ -1025,17 +1048,17 @@ export default function createItemPurchase({
               } else {
                 openConfirmation({
                   assetIsWearable: false,
-                  transactionVerb: '',
+                  transactionVerb: "",
                   onDecline: () => {
                     window.location.reload();
-                  }
+                  },
                 });
               }
             } else {
               handleError({
                 title: translate(resources.errorOccuredHeading),
                 errorMsg: data.errorMessage || translate(resources.generalPurchaseErrorMessage),
-                showDivId: errorTypeIds.transactionFailure
+                showDivId: errorTypeIds.transactionFailure,
               });
             }
           })
@@ -1046,13 +1069,13 @@ export default function createItemPurchase({
               handleError({
                 title: translate(resources.errorOccuredHeading),
                 errorMsg: translate(resources.floodcheckFailureMessage, { throttleTime: 1 }),
-                showDivId: errorTypeIds.transactionFailure
+                showDivId: errorTypeIds.transactionFailure,
               });
             } else {
               handleError({
                 title: translate(resources.errorOccuredHeading),
                 errorMsg: translate(resources.generalPurchaseErrorMessage),
-                showDivId: errorTypeIds.transactionFailure
+                showDivId: errorTypeIds.transactionFailure,
               });
             }
           });
@@ -1063,35 +1086,35 @@ export default function createItemPurchase({
       itemPurchaseService
         .prepareFiatSubscriptionPurchase(subscriptionTargetKey, {
           stripeCancelUrlPathName: subscriptionCancelPath,
-          paymentProvider: provider
+          paymentProvider: provider,
         })
         .then(response => {
-          const {data} = response;
+          const { data } = response;
 
           if (data.invalidReason) {
             setLoading(false);
             closeAll();
-            const [, violation, timeoutDurationInMinutes] = data.invalidReason.split('/');
+            const [, violation, timeoutDurationInMinutes] = data.invalidReason.split("/");
             handleError({
               title: translate(resources.economicRestrictionsErrorHeading),
               errorMsg:
                 getEconomicRestrictionErrorMsg(
                   translate,
                   violation,
-                  parseInt(timeoutDurationInMinutes ?? '', 10)
+                  parseInt(timeoutDurationInMinutes ?? "", 10),
                 ) || translate(resources.generalPurchaseErrorMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
             return;
           }
 
-          if (provider === 'Stripe' && data.providerPayload) {
+          if (provider === "Stripe" && data.providerPayload) {
             const payload = JSON.parse(data.providerPayload) as { CheckoutUrl?: string };
             if (payload.CheckoutUrl) {
               setLoading(false);
               window.location.href = payload.CheckoutUrl;
             }
-          } else if (provider === 'CreditBalance' && data.providerPayload) {
+          } else if (provider === "CreditBalance" && data.providerPayload) {
             setLoading(false);
             window.location.href = `/upgrades/redeem?ap=0&subscriptionTargetKey=${subscriptionTargetKey}`;
           } else {
@@ -1100,7 +1123,7 @@ export default function createItemPurchase({
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.generalPurchaseErrorMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           }
         })
@@ -1111,13 +1134,13 @@ export default function createItemPurchase({
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.floodcheckFailureMessage, { throttleTime: 1 }),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           } else {
             handleError({
               title: translate(resources.errorOccuredHeading),
               errorMsg: translate(resources.generalPurchaseErrorMessage),
-              showDivId: errorTypeIds.transactionFailure
+              showDivId: errorTypeIds.transactionFailure,
             });
           }
         });
@@ -1130,11 +1153,11 @@ export default function createItemPurchase({
     const purchaseItem = (price: number, offerIds?: string[]) => {
       if (collectibleItemId) {
         purchaseCollectibleItem(collectibleItemId, price, offerIds);
-      } else if (assetType === 'Product') {
+      } else if (assetType === "Product") {
         purchaseDeveloperProduct(price);
-      } else if (assetType === 'Game Pass') {
+      } else if (assetType === "Game Pass") {
         purchaseGamePass(price);
-      } else if (assetType === 'Subscription') {
+      } else if (assetType === "Subscription") {
         purchaseSubscription(price);
       } else {
         purchaseRegularItem(price);
@@ -1152,12 +1175,12 @@ export default function createItemPurchase({
           sellerName,
           loading,
           onAction: () => purchaseItem(expectedPrice),
-          ...customProps
-        }
+          ...customProps,
+        },
       });
     } else if (shouldShowUnifiedPurchaseModal) {
       const secondaryAction =
-        assetType === 'Subscription' && subscriptionSecondaryPaymentProvider
+        assetType === "Subscription" && subscriptionSecondaryPaymentProvider
           ? () => {
               purchaseSubscription(expectedPrice, subscriptionSecondaryPaymentProvider);
               return false;
@@ -1178,7 +1201,10 @@ export default function createItemPurchase({
             loading,
             currentRobuxBalance,
             rentalOptionDays,
-            onAction: ({ purchasePrice, offerIds }: { purchasePrice?: number; offerIds?: string[] } = {}) => {
+            onAction: ({
+              purchasePrice,
+              offerIds,
+            }: { purchasePrice?: number; offerIds?: string[] } = {}) => {
               purchaseItem(purchasePrice ?? expectedPrice, offerIds);
               return false;
             },
@@ -1190,11 +1216,11 @@ export default function createItemPurchase({
             subscriptionProductInfo: getSubscriptionProductInfoForModal(
               assetType,
               displayPrice,
-              subscriptionProductInfo
+              subscriptionProductInfo,
             ),
             discountInformation: discountInformation || undefined,
             collectibleItemId: collectibleItemId || undefined,
-            isLimited: isLimited || false
+            isLimited: isLimited || false,
           }}
         />
       );
@@ -1217,7 +1243,7 @@ export default function createItemPurchase({
             onAction: () => {
               purchaseItem(expectedPrice);
               return false;
-            }
+            },
           }}
         />
       );
@@ -1239,8 +1265,8 @@ export default function createItemPurchase({
         {(!robuxNeeded || robuxNeeded <= 0) && purchaseVerificationModal}
         {error && (
           <TransactionFailureModal
-            title={error.title ?? ''}
-            message={error.message ?? ''}
+            title={error.title ?? ""}
+            message={error.message ?? ""}
             onDecline={error.onDecline}
           />
         )}
@@ -1253,7 +1279,7 @@ export default function createItemPurchase({
               onAction: () => {
                 purchaseItem(newPrice);
                 return false;
-              }
+              },
             }}
           />
         )}
@@ -1270,7 +1296,7 @@ export default function createItemPurchase({
               expectedPrice: newPrice || expectedPrice,
               currentRobuxBalance,
               ...confirmData,
-              shouldShowUnifiedPurchaseCompletionModal: shouldShowUnifiedPurchaseModal
+              shouldShowUnifiedPurchaseCompletionModal: shouldShowUnifiedPurchaseModal,
             }}
           />
         )}
@@ -1278,7 +1304,11 @@ export default function createItemPurchase({
           <Snackbar
             key={feedback.key}
             title={feedback.message}
-            icon={(feedback.type === 'success' ? 'icon-filled-check' : 'icon-filled-warning') as SnackbarIcon}
+            icon={
+              (feedback.type === "success"
+                ? "icon-filled-check"
+                : "icon-filled-warning") as SnackbarIcon
+            }
             onClose={() => setFeedback(null)}
             closeIconAriaLabel={translate("Action.Close")}
             shouldAutoDismiss
@@ -1288,7 +1318,11 @@ export default function createItemPurchase({
           <Snackbar
             key={twoStepFeedback.key}
             title={twoStepFeedback.message}
-            icon={(twoStepFeedback.type === 'success' ? 'icon-filled-check' : 'icon-filled-warning') as SnackbarIcon}
+            icon={
+              (twoStepFeedback.type === "success"
+                ? "icon-filled-check"
+                : "icon-filled-warning") as SnackbarIcon
+            }
             onClose={() => setTwoStepFeedback(null)}
             closeIconAriaLabel={translate("Action.Close")}
             shouldAutoDismiss
@@ -1306,7 +1340,10 @@ export default function createItemPurchase({
   // pass their own core-scripts translator scoped to their page's namespaces — forwarding it would
   // resolve ItemPurchase's own strings against the wrong namespaces. Next.js hosts inject
   // through `PurchaseTranslateProvider` instead.
-  const ItemPurchaseWithProvider = ({ translate: _callerTranslate, ...props }: ItemPurchaseProps & { translate?: unknown }) => (
+  const ItemPurchaseWithProvider = ({
+    translate: _callerTranslate,
+    ...props
+  }: ItemPurchaseProps & { translate?: unknown }) => (
     <QueryClientProvider client={queryClient}>
       <SelfProvidedTranslate
         namespaces={purchasingNamespaces}
@@ -1334,8 +1371,8 @@ export default function createItemPurchase({
           unifiedPurchaseVerificationModalService.open();
         }
         openInsufficientRobuxModal();
-      }
-    }
+      },
+    },
   ];
 }
 

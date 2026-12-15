@@ -1,4 +1,5 @@
-import { type AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise } from "core-utilities";
+import { get, post } from "@rbx/core-scripts/http";
 import { ThumbnailTypes } from "roblox-thumbnails";
 import type { TranslateFunction } from "react-utilities";
 import { AxiosError } from "axios";
@@ -179,18 +180,16 @@ export type ErrorData = {
 
 class CatalogAPIService {
   static getMetadataFromApi(): AxiosPromise<MetadataResponse> {
-    return httpService.get<MetadataResponse>(catalogConstants.endpoints.getMetadata);
+    return get<MetadataResponse>(catalogConstants.endpoints.getMetadata);
   }
 
   static getSearchOptions() {
     const urlConfig = catalogConstants.endpoints.getSearchOptionsUrl;
-    return httpService.get(urlConfig);
+    return get(urlConfig);
   }
 
   static getNavigationMenuItems(): AxiosPromise<NavigationMenuItemsResponse> {
-    return httpService.get<NavigationMenuItemsResponse>(
-      catalogConstants.endpoints.getNavigationMenuItems,
-    );
+    return get<NavigationMenuItemsResponse>(catalogConstants.endpoints.getNavigationMenuItems);
   }
 
   static getSearchItemsV2(
@@ -215,10 +214,7 @@ class CatalogAPIService {
     });
     urlParams.set("limit", limit.toString());
 
-    return httpService.get<SearchItemsResponse>(
-      catalogConstants.endpoints.getSearchItemsV2,
-      urlParams,
-    );
+    return get<SearchItemsResponse>(catalogConstants.endpoints.getSearchItemsV2, urlParams);
   }
 
   // Fetches the catalog landing page feed (no filters/sorts/keyword) from the
@@ -226,14 +222,12 @@ class CatalogAPIService {
   // into a bounded list of { itemType, id } that can be hydrated safely.
   static getMarketplaceWidgetItems(): Promise<TItem[]> {
     const requestId = Math.random().toString(16).slice(2, 10);
-    return httpService
-      .get<MarketplaceWidgetsResponse>(catalogConstants.endpoints.getMarketplaceWidgets, {
-        requestId,
-      })
-      .then(response => {
-        const widgetsMap = response.data?.widgets ?? {};
-        return flattenMarketplaceWidgetItems(widgetsMap);
-      });
+    return get<MarketplaceWidgetsResponse>(catalogConstants.endpoints.getMarketplaceWidgets, {
+      requestId,
+    }).then(response => {
+      const widgetsMap = response.data?.widgets ?? {};
+      return flattenMarketplaceWidgetItems(widgetsMap);
+    });
   }
 
   // Keyed by content key (`${itemType}_${id}`) rather than id alone, since an asset
@@ -245,9 +239,8 @@ class CatalogAPIService {
     const { endpoints, priceStatus } = catalogConstants;
     const items = Object.values(itemsMapKey);
     const requestData = { items };
-    return httpService
-      .post<CatalogItemDetailsResponse>(endpoints.getCatalogItemDetails, requestData)
-      .then(response => {
+    return post<CatalogItemDetailsResponse>(endpoints.getCatalogItemDetails, requestData).then(
+      response => {
         const result = response.data;
 
         const returnResult: ItemWithDetails[] =
@@ -287,7 +280,8 @@ class CatalogAPIService {
             : [];
 
         return returnResult;
-      });
+      },
+    );
   }
 
   static getAvatarRequestSuggestion(
@@ -300,12 +294,12 @@ class CatalogAPIService {
     const lang = languageCode || catalogConstants.englishLanguageCode;
     const params = { prefix: search, limit, lang, q: previousQuery };
     if (useFallback) {
-      return httpService.get<AvatarRequestSuggestionResponse>(
+      return get<AvatarRequestSuggestionResponse>(
         catalogConstants.endpoints.avatarRequestSuggestion,
         params,
       );
     }
-    return httpService.get<AvatarRequestSuggestionResponse>(
+    return get<AvatarRequestSuggestionResponse>(
       catalogConstants.endpoints.avatarRequestCdnSuggestion,
       params,
     );
@@ -323,10 +317,7 @@ class CatalogAPIService {
       selectTopics,
       inputQuery: validInputQuery ? inputQuery : undefined,
     };
-    return httpService.post<PostGetTopicsResponse>(
-      catalogConstants.endpoints.postGetTopics,
-      urlParams,
-    );
+    return post<PostGetTopicsResponse>(catalogConstants.endpoints.postGetTopics, urlParams);
   }
 
   static getUserCurrency(): AxiosPromise<UserCurrencyResult> {
@@ -338,12 +329,12 @@ class CatalogAPIService {
     );
     const url = `${EnvironmentUrls.economyApi}${absoluteUrl}`;
     getUserCurrency.url = url;
-    return httpService.get<UserCurrencyResult>(getUserCurrency);
+    return get<UserCurrencyResult>(getUserCurrency);
   }
 
   static postMarketplaceItemDetails(collectibleItemId: number) {
     const urlParams = { itemIds: [collectibleItemId] };
-    return httpService.post(catalogConstants.endpoints.postMarketplaceItemDetails, urlParams);
+    return post(catalogConstants.endpoints.postMarketplaceItemDetails, urlParams);
   }
 }
 

@@ -1,3 +1,4 @@
+import { batchQuery } from "@rbx/core-lib/promise";
 import environmentUrls from "@rbx/environment-urls";
 import * as http from "@rbx/core-scripts/http";
 import { authenticatedUser } from "@rbx/core-scripts/meta/user";
@@ -33,6 +34,7 @@ type BatchReciprocalBlockResponse = {
 const batchCheckReciprocalBlock = async (
   userIds: number[],
 ): Promise<BatchReciprocalBlockResponse> => {
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- keep the legacy reader until that bundle can absorb it
   const requesterId = authenticatedUser()?.id;
   if (requesterId == null) {
     return {
@@ -58,4 +60,11 @@ const batchCheckReciprocalBlock = async (
   return data;
 };
 
-export { blockUser, unblockUser, isBlockedUser, batchCheckReciprocalBlock };
+const requestIsUserBlocked = batchQuery(
+  { delay: 10, maxSize: 50 },
+  batchCheckReciprocalBlock,
+  (response: BatchReciprocalBlockResponse, userId: number): boolean =>
+    response.users.find(user => user.userId === userId)?.isBlocked === true,
+);
+
+export { blockUser, unblockUser, isBlockedUser, batchCheckReciprocalBlock, requestIsUserBlocked };

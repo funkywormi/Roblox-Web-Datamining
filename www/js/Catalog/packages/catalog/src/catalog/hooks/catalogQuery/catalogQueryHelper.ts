@@ -298,6 +298,30 @@ const applyIncludeNotForSaleFilter = (
   return {};
 };
 
+// Apply automatic corrections when comparing query meaning for URL history.
+export const normalizeCatalogQueryForHistory = (
+  catalogQuery: CatalogQuery,
+  searchOptions: SearchOptionsData,
+): CatalogQuery => {
+  let { currencyType, sortType } = catalogQuery;
+  const { category } = catalogQuery;
+
+  if (currencyType?.excludePriceSorts && sortType?.isPriceRelated) {
+    sortType = searchOptions.defaultSortValue;
+  }
+
+  if (
+    category &&
+    category.categoryId === searchOptions.defaultCategoryId &&
+    currencyType &&
+    currencyType.currencyType === searchOptions.freeFilterId
+  ) {
+    currencyType = searchOptions.defaultCurrencyType;
+  }
+
+  return { ...catalogQuery, currencyType, sortType };
+};
+
 // sets the query settings from the URL and the search options results
 export const createCatalogQuery = (
   searchOptions: SearchOptionsData,

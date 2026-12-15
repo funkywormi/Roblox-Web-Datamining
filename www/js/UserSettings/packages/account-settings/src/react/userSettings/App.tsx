@@ -2,6 +2,7 @@ import React, { useLayoutEffect } from "react";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { SnackbarProvider } from "@rbx/user-settings";
 import UserSettingsBaseContainer from "./containers/UserSettingsBaseContainer";
+import SettingSnackbarBridge from "./SettingSnackbarBridge";
 import commonTranslationConstants from "./constants/contentConstants/commonTranslationConstants";
 import settingsJourneyService from "./services/journeys/settingsJourneyService";
 
@@ -15,7 +16,9 @@ export const App = (): JSX.Element => {
 
   return (
     <SnackbarProvider translatedCloseLabel={translate(commonTranslationConstants.modal.closeBtn)}>
-      <UserSettingsBaseContainer />
+      <SettingSnackbarBridge>
+        <UserSettingsBaseContainer />
+      </SettingSnackbarBridge>
     </SnackbarProvider>
   );
 };

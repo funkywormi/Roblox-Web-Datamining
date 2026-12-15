@@ -14,7 +14,6 @@ const translationConstants = {
   actionCancel: "Action.Cancel",
   actionClose: "Action.Close",
   actionConfirm: "Action.Confirm",
-  actionEnable: "Action.Enable",
 
   areYouSureHeading: "Heading.AreYouSure",
 
@@ -32,9 +31,11 @@ const translationConstants = {
   channelDisabledDescription: "Label.DisabledChannelNotifications",
   readonlyChannelDescription: "Label.ReadonlyChannelNotifications",
 
-  // Push notification upsell prompt
-  notificationsDisabledLabel: "Label.PushNotificationsDisabled",
-  notificationsDisabledDescription: "Description.PushNotificationsDisabledWarning",
+  // Push notification upsell prompt (Feature.Notifications, shared with the notification stream
+  // upsell). Namespace-qualified so a bare key from another namespace can never shadow them.
+  turnOnPushNotificationsHeading: "Feature.Notifications.Heading.TurnOnPushNotifications",
+  pushUpsellDescription: "Feature.Notifications.Label.PushUpsellGeneric",
+  actionTurnOn: "Feature.Notifications.Action.TurnOn",
 
   // ---------------------------------------------------------------------------
   // Top-level categories (Heading / Description)

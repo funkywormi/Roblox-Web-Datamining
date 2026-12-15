@@ -1,9 +1,9 @@
 /* eslint-disable no-void */
 import React, { useEffect, useState } from "react";
 import type { TranslateFunction } from "react-utilities";
-import { urlService } from "core-utilities";
+import { getQueryParam } from "@rbx/core-scripts/util/url";
 import { getRedeemMetadata, getTwentyPercentMoreRobuxStatus } from "@rbx/payments/creditCheckout";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import RedeemGiftCard from "./redeemGiftCard";
 import { redeemCodeQueryParamKey } from "../constants/redeemGiftCardConstants";
 
@@ -18,7 +18,7 @@ function RedeemGiftCardWrapper({ translate, intl }: Props) {
 
   useEffect(() => {
     async function getPinPlaceholder() {
-      const placeholder = urlService.getQueryParam(redeemCodeQueryParamKey);
+      const placeholder = getQueryParam(redeemCodeQueryParamKey);
       if (typeof placeholder === "string") {
         setPinPlaceholder(placeholder);
         return;

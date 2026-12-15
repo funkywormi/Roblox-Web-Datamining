@@ -1,9 +1,3 @@
-export enum AllowedExperienceStyle {
-  RadioButtons = "RadioButtons",
-  Slider = "Slider",
-  SliderWithConsentRequests = "SliderWithConsentRequests",
-}
-
 export enum AppThemesAccess {
   Enabled = "Enabled",
   Eligible = "Eligible",
@@ -12,8 +6,6 @@ export enum AppThemesAccess {
 
 export type TSettingsUIPolicyBody = {
   accountCountryPickerEnabled: boolean;
-  displayParentalSpendControl: boolean;
-  displayAccountRestrictions: boolean;
   displayTradeQualityFilter: boolean;
   isTradeQualityFilterInSettingsRolledOut: boolean;
   showProfileVisibilitySettings: boolean;
@@ -34,10 +26,14 @@ export type TSettingsUIPolicyBody = {
   displayAppPermissionsTab: boolean;
   // Manage Recommendations (ANC-113). Absent until Guac serves it, which hides the tab.
   displayManageRecommendationsTab?: boolean;
-  displayBlockListV2: boolean;
+  // Reads settings and options from the generic API. Absent until Guac serves it.
+  readGenericSettings?: boolean;
+  // Updates settings through the generic API. Absent until Guac serves it.
+  writeGenericSettings?: boolean;
+  // Hint text instead of lock and pending pills on settings (FAMEX-488). Absent until Guac serves it.
+  isSettingsHintTextEnabledForAllSettings?: boolean;
   enableAccountCountrySubdivisionSetting: boolean;
   displayAccountDeactivation: boolean;
-  isPrivateServerPrivacyV2Enabled: boolean;
   showDataConsentToggle: boolean;
   displayFriendsAndContactsSettings: boolean;
   displayBirthdayPicker: boolean;
@@ -48,22 +44,15 @@ export type TSettingsUIPolicyBody = {
   renamePrivacyToPrivacyContentRestrictionsTab: boolean;
   hideDeviceContactSyncSettings: boolean;
   displayAgeGroup: boolean;
-  rollbackUserControlledScreentime: boolean;
-  enableVPCBirthdateUpdateLifetimeCap: boolean;
   displayVPCAgeVerifiedMetadata: boolean;
   displayFAEAccountInfoEntrypoint: boolean;
   hideFaeButton: boolean;
   displayAgeCheckedBadge: boolean;
   birthdatePickerLowerBoundInclusive: number;
   birthdatePickerUpperBoundInclusive: number;
-  vpcForFaeCreatorCollabSettingEnabled: boolean;
-  enableAgeCheckSetting: boolean;
-  enableParentLinkActivityUpdates: boolean;
-  enableChildSideParentDigestEmails: boolean;
   enableParentSurveyWidget: boolean;
   enableFoundationModals: boolean;
   enableSetEmailModalV2: boolean;
-  experienceChatTCBreakthroughEnabled: boolean;
   enforceAgeVerificationForSocialLinks: boolean;
   disableSocialLinkCreation: boolean;
   hideSocialLinksSection: boolean;
@@ -89,7 +78,6 @@ export type TSettingsUIPolicyBody = {
   shouldShowRemovedCommsCopy: boolean;
   shouldShowRestrictivePresetChatSetting: boolean;
   shouldShowGenericShareActivityUpdatesCopy: boolean;
-  isTrustedFriendsInVisibilitySettingsRolledOut: boolean;
   shouldShowContentMaturityLocalAgeRatingBanner: boolean;
   isIarcAgeRatingEnabled: boolean;
   canSeeChatTerminology: boolean;
@@ -118,15 +106,6 @@ export type TDisplayNamesPolicyBody = {
 
 export type TPrivateMessagesPolicyBody = {
   hideInboxMessagingElements: boolean;
-};
-
-export type TAbuseReportRevampPolicyBody = {
-  EnableParentalDashboard: boolean;
-};
-
-export type TVpcLaunchStatusBody = {
-  isVPCEnabled: boolean;
-  isTeenLaunchEnabled: boolean;
 };
 
 export type TAccountInfoAgeVerificationPolicyBody = {

@@ -87,7 +87,8 @@ import {
 import {
   authFlow,
   authLayout,
-  authSource,
+  authSource as authSources,
+  type AuthSource,
   authVariant,
   AuthVariant,
   createAuthFlowTelemetry,
@@ -120,10 +121,12 @@ import SignUpContainerV2, {
   SignUpContainerV2FormProps,
   SignUpV2Treatment,
 } from "./SignUpContainerV2";
+import "../signUpV2Form.css";
 
 type SignUpV2ControllerProps = {
   treatment: SignUpV2Treatment;
   authUiVariant?: SignUpV2RefreshVariant;
+  authSource?: AuthSource;
   /** Overrides the `ctx` of the page load and the button click events, for forms embedded outside /CreateAccount. */
   eventContext?: string;
 };
@@ -161,6 +164,7 @@ const signupVariantByAuthUiVariant: Record<SignUpV2RefreshVariant, AuthVariant> 
 const SignUpV2Controller = ({
   treatment,
   authUiVariant,
+  authSource = authSources.signupV2,
   eventContext,
 }: SignUpV2ControllerProps): JSX.Element => {
   const signupCtx = eventContext ?? EVENT_CONSTANTS.context.schematizedSignupForm;
@@ -220,19 +224,21 @@ const SignUpV2Controller = ({
     () =>
       createAuthFlowTelemetry({
         flow: authFlow.signup,
-        source: authSource.signupV2,
+        source: authSource,
         variant: authUiVariant
           ? signupVariantByAuthUiVariant[authUiVariant]
           : signupVariantByTreatment[treatment],
         layout: usesMobileWebLayout ? authLayout.mobileWeb : authLayout.web,
       }),
-    [authUiVariant, treatment, usesMobileWebLayout],
+    [authSource, authUiVariant, treatment, usesMobileWebLayout],
   );
   // Not the container: this component owns every path that can complete signup,
   // including the post-captcha retry.
-  const { markSignupCompleted } = useSignupAbandonmentBeacon(telemetry);
+  const { markSignupCompleted } = useSignupAbandonmentBeacon(telemetry, {
+    eventContext: signupCtx,
+  });
   usePasswordPolicyMsgShownEvent(password ? passwordError : null, state =>
-    sendPasswordPolicyMsgShownEvent(EVENT_CONSTANTS.context.schematizedSignupForm, state),
+    sendPasswordPolicyMsgShownEvent(signupCtx, state),
   );
   const signupSilentUpgradeBrowserCheck =
     (experiments.signupSilentUpgradeBrowserCheck as SilentPasskeyUpgradeVariant | undefined) ??
@@ -244,13 +250,12 @@ const SignUpV2Controller = ({
     const birthday = buildSignupBirthday(day, month, year);
     return Number.isNaN(birthday.getTime()) ? undefined : birthday;
   }, [day, month, year]);
-  const handleSuggestionsShown = useCallback((input: string, suggestions: string[]): void => {
-    sendUsernameSuggestionShownEvent(
-      input,
-      suggestions.join(","),
-      EVENT_CONSTANTS.context.schematizedSignupForm,
-    );
-  }, []);
+  const handleSuggestionsShown = useCallback(
+    (input: string, suggestions: string[]): void => {
+      sendUsernameSuggestionShownEvent(input, suggestions.join(","), signupCtx);
+    },
+    [signupCtx],
+  );
   const usernameSuggestions = useUsernameSuggestions({
     username,
     birthday: suggestionBirthdate,
@@ -294,7 +299,7 @@ const SignUpV2Controller = ({
   // the other arms' auth method step.
   const { markPasswordFieldReached, markSignupCompleted: markSubmitButtonSessionCompleted } =
     useSignupSubmitButtonTelemetry({
-      ctx: EVENT_CONSTANTS.context.schematizedSignupForm,
+      ctx: signupCtx,
       isSubmitDisabled: !isBaseFormValid || !isPasswordValid || isAccountLimitReached,
       passwordErrorKey: passwordStatus === FormFieldStatus.Invalid ? passwordError : null,
       isPasswordInvalid: passwordStatus === FormFieldStatus.Invalid,
@@ -409,6 +414,8 @@ const SignUpV2Controller = ({
   }, [passwordCheck, username, password, translate]);
 
   useEffect(() => {
+    // Without an override, page load keeps its legacy MultiverseSignupForm context;
+    // signupCtx defaults to signupForm for the other form events.
     sendSignUpV2FormPageLoadEvent(treatment, authUiVariant, eventContext);
     telemetry.pageMounted();
     telemetry.formReady();
@@ -598,11 +605,7 @@ const SignUpV2Controller = ({
     const outcome = classifySignupError(error, () => false);
     // Every branch, including the ones that navigate away or open a captcha
     // rather than rendering a message.
-    sendSignupErrorShownEvent(
-      EVENT_CONSTANTS.context.schematizedSignupForm,
-      outcome,
-      parseErrorCode(error),
-    );
+    sendSignupErrorShownEvent(signupCtx, outcome, parseErrorCode(error));
 
     if (outcome.type !== "captcha") {
       compliance.clearParentOtp();
@@ -741,12 +744,7 @@ const SignUpV2Controller = ({
                     // A popup leaves the form usable, so the button session ends only when the
                     // page itself leaves, or at the signup the popup completes.
                     if (
-                      redirectToSsoProvider(
-                        provider,
-                        ssoIdentityProviderIds,
-                        EVENT_CONSTANTS.context.schematizedSignupForm,
-                        telemetry,
-                      )
+                      redirectToSsoProvider(provider, ssoIdentityProviderIds, signupCtx, telemetry)
                     ) {
                       markSubmitButtonSessionCompleted();
                     }
@@ -853,10 +851,9 @@ const SignUpV2Controller = ({
             isConditionalCreateSupported,
             silentPasskeyUpgradeBrowserCheck: signupSilentUpgradeBrowserCheck,
             telemetry,
-            eventContext,
           }}
           telemetry={telemetry}
-          eventContext={eventContext}
+          eventContext={signupCtx}
           submitSignupRequest={submitSignupRequest}
           onSignupError={onSignupError}
           onPasskeyRegistrationRejected={compliance.clearParentOtp}

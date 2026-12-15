@@ -1,5 +1,6 @@
 import type { AnyRegistry, MakeObservabilityTypes } from "@rbx/observability-framework/types";
 import { document } from "@rbx/core-lib/browser";
+import * as PageNames from "@rbx/page-names/names";
 import { toAppType } from "../../device/appType";
 import { getInternalPageName } from "../../utils/getInternalPageName";
 
@@ -10,7 +11,7 @@ export type AppShellHost = "nextjs" | "dotnet";
  * experiment. Every other page is `other`, which keeps the label under the telemetry backend's
  * 10-value limit (it folds the rest into `__ALL_OTHERS__`).
  */
-export const appShellPages = ["Messages", "Avatar"] as const;
+export const appShellPages = [PageNames.Messages, PageNames.Avatar] as const;
 
 const toAppShellPage = (internalPageName: string | undefined): string =>
   appShellPages.find(page => page === internalPageName) ?? "other";

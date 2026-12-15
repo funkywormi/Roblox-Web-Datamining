@@ -7,7 +7,7 @@ import type { TChatConversation, TChatMessage } from "../../types/chat";
 import AvatarHeadshot from "../AvatarHeadshot";
 import GameCard from "./GameCard/GameCard";
 import ShareLinkGameCard from "./GameCard/ShareLinkGameCard";
-import HiddenMessage from "./HiddenMessage";
+import HiddenMessage, { HiddenMessageCaption } from "./HiddenMessage";
 
 type TMessageBubbleProps = {
   conversation: TChatConversation;
@@ -76,92 +76,97 @@ const MessageBubble = ({
   const isAutotranslated = isAutotranslationEnabled && (message.contentToDisplay ?? "").length > 0;
 
   return (
-    <li
-      className={classNames("flex gap-small padding-x-medium", {
-        "justify-end": isOutgoing,
-        "justify-start": !isOutgoing,
-      })}
-    >
-      {!isOutgoing &&
-        (sender && isFirstInGroup ? (
-          <a
-            href={sender.profileUrl}
-            className="react-chat-message-avatar shrink-0"
-            aria-hidden="true"
-          >
-            <AvatarHeadshot
-              userId={sender.id}
-              displayName={sender.displayName}
-              containerClassName="size-800 radius-circle bg-shift-300 clip"
-            />
-          </a>
-        ) : (
-          <span className="size-800 shrink-0" aria-hidden="true" />
-        ))}
+    <li className="flex flex-col gap-small padding-x-medium">
       <div
-        className={classNames(
-          "react-chat-message-column flex max-width-[196px] flex-col gap-xxsmall",
-          {
-            "items-end": isOutgoing,
-            "items-start": !isOutgoing,
-          },
-        )}
+        className={classNames("flex gap-small", {
+          "justify-end": isOutgoing,
+          "justify-start": !isOutgoing,
+        })}
       >
-        {conversation.dialogType === "Group" &&
-          !isOutgoing &&
-          message.isClusterMaster &&
-          isFirstInGroup &&
-          sender && <span className="text-caption-small content-muted">{sender.displayName}</span>}
-        {message.isHidden && <HiddenMessage />}
-        {hasBubbleContent && (
-          <div className="flex items-center gap-xsmall">
-            {showResend && (
-              // Subtle icon-only resend control to the left of the failed bubble, vertically centered
-              // with it. Translated aria-label intentionally deferred (TODO i18n).
-              <button
-                type="button"
-                className="react-chat-message-resend content-muted"
-                onClick={() => {
-                  onResend?.(message);
-                }}
-              >
-                <Icon name="icon-filled-arrow-spin-clockwise" size="Small" />
-              </button>
-            )}
-            <div
-              className={classNames(
-                "react-chat-message-bubble padding-x-medium padding-y-small text-body-small",
-                {
-                  "react-chat-message-bubble-outgoing content-action-emphasis": isOutgoing,
-                  "react-chat-message-bubble-incoming content-emphasis": !isOutgoing,
-                  "react-chat-message-bubble-first": isFirstInGroup && !isLastInGroup,
-                  "react-chat-message-bubble-middle": !isFirstInGroup && !isLastInGroup,
-                  "react-chat-message-bubble-last": !isFirstInGroup && isLastInGroup,
-                  "react-chat-message-bubble-single": isSingleMessageGroup,
-                  "opacity-70": message.isSending,
-                },
-              )}
+        {!isOutgoing &&
+          (sender && isLastInGroup ? (
+            <a
+              href={sender.profileUrl}
+              className="react-chat-message-avatar shrink-0"
+              aria-hidden="true"
             >
-              {isAutotranslated ? (
-                <React.Fragment>
-                  {/* Original message, muted (legacy `text-muted`). */}
-                  <div className="content-muted">{textNodes}</div>
-                  <Divider orientation="horizontal" variant="Standard" />
-                  {/* Server-provided translation, emphasized. Rendered as escaped text (React
-                      auto-escapes) — legacy used ng-bind-html, but we keep the XSS-safe text path. */}
-                  <span className="text-body-small">{message.contentToDisplay}</span>
-                </React.Fragment>
-              ) : (
-                textNodes
+              <AvatarHeadshot
+                userId={sender.id}
+                displayName={sender.displayName}
+                containerClassName="size-800 radius-circle bg-shift-300 clip"
+              />
+            </a>
+          ) : (
+            <span className="size-800 shrink-0" aria-hidden="true" />
+          ))}
+        <div
+          className={classNames(
+            "react-chat-message-column flex max-width-[196px] flex-col gap-xxsmall",
+            {
+              "items-end": isOutgoing,
+              "items-start": !isOutgoing,
+            },
+          )}
+        >
+          {conversation.dialogType === "Group" &&
+            !isOutgoing &&
+            message.isClusterMaster &&
+            isFirstInGroup &&
+            sender && (
+              <span className="text-caption-small content-muted">{sender.displayName}</span>
+            )}
+          {message.isHidden && <HiddenMessage />}
+          {hasBubbleContent && (
+            <div className="flex items-center gap-xsmall">
+              {showResend && (
+                // Subtle icon-only resend control to the left of the failed bubble, vertically centered
+                // with it. Translated aria-label intentionally deferred (TODO i18n).
+                <button
+                  type="button"
+                  className="react-chat-message-resend content-muted"
+                  onClick={() => {
+                    onResend?.(message);
+                  }}
+                >
+                  <Icon name="icon-filled-arrow-spin-clockwise" size="Small" />
+                </button>
               )}
+              <div
+                className={classNames(
+                  "react-chat-message-bubble padding-x-medium padding-y-small text-body-small",
+                  {
+                    "react-chat-message-bubble-outgoing content-action-emphasis": isOutgoing,
+                    "react-chat-message-bubble-incoming content-emphasis": !isOutgoing,
+                    "react-chat-message-bubble-first": isFirstInGroup && !isLastInGroup,
+                    "react-chat-message-bubble-middle": !isFirstInGroup && !isLastInGroup,
+                    "react-chat-message-bubble-last": !isFirstInGroup && isLastInGroup,
+                    "react-chat-message-bubble-single": isSingleMessageGroup,
+                    "opacity-70": message.isSending,
+                  },
+                )}
+              >
+                {isAutotranslated ? (
+                  <React.Fragment>
+                    {/* Original message, muted (legacy `text-muted`). */}
+                    <div className="content-muted">{textNodes}</div>
+                    <Divider orientation="horizontal" variant="Standard" />
+                    {/* Server-provided translation, emphasized. Rendered as escaped text (React
+                      auto-escapes) — legacy used ng-bind-html, but we keep the XSS-safe text path. */}
+                    <span className="text-body-small">{message.contentToDisplay}</span>
+                  </React.Fragment>
+                ) : (
+                  textNodes
+                )}
+              </div>
             </div>
-          </div>
-        )}
-        {gameCards}
-        {message.error && (
-          <span className="text-caption-small content-system-alert">{message.error}</span>
-        )}
+          )}
+          {gameCards}
+          {message.error && (
+            <span className="text-caption-small content-system-alert">{message.error}</span>
+          )}
+        </div>
       </div>
+      {message.isHidden && <HiddenMessageCaption />}
     </li>
   );
 };

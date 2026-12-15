@@ -42,7 +42,7 @@ function AgeBracketDisplayContent({ user }: { user: AuthenticatedUser }) {
         <span className="avatar avatar-headshot-xs">
           {AvatarHeadshot ? (
             <AvatarHeadshot
-              containerClass="avatar-card-image"
+              containerClass="avatar-card-image flex"
               userId={user.id ?? 0}
               altName={user.name ?? undefined}
             />

@@ -1,9 +1,9 @@
-import International from '@rbx/core-scripts/intl';
-import { TranslationResourceProvider } from '@rbx/core-scripts/intl/translation';
-import { getLocaleFromDocument } from '@rbx/www-common/intl';
-import type { AxiosResponse } from '@rbx/core-scripts/http';
-import * as upsellUtil from '@rbx/core-scripts/util/upsell';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
+import International from "@rbx/core-scripts/intl";
+import { TranslationResourceProvider } from "@rbx/core-scripts/intl/translation";
+import { getLocaleFromDocument } from "@rbx/www-common/intl";
+import type { AxiosResponse } from "@rbx/core-scripts/http";
+import * as upsellUtil from "@rbx/core-scripts/util/upsell";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import type {
   InsufficientFundsErrorObject,
   ItemDetailElementDataset,
@@ -14,8 +14,8 @@ import type {
   UpsellProduct,
   UpsellServiceState,
   UpsellTranslationProvider,
-  UpsellTranslationResource
-} from './constants/serviceTypeDefinitions';
+  UpsellTranslationResource,
+} from "./constants/serviceTypeDefinitions";
 import {
   GAME_PASS_STORE_TAB_ON_GAME_PAGE_HTML_ELEMENT_ID,
   GAMES_PAGE_PREFIX,
@@ -27,25 +27,25 @@ import {
   PERIODICAL_BALANCE_CHECK_RETRY_TIMES,
   PURCHASE_DIALOG_NAMESPACE,
   UPSELL_COUNTER_NAMES,
-  UPSELL_COUNTER_NO_TYPE_PARSED_PLACEHOLDER
-} from './constants/upsellConstants';
-import fetchAvailableUpsellProduct from './utils/startItemUpsell/fetchAvailableUpsellProduct';
-import openNewInsufficientRobuxModal from './modals/openNewInsufficientRobuxModal';
-import LoadingOverlay from './components/LoadingOverlay';
+  UPSELL_COUNTER_NO_TYPE_PARSED_PLACEHOLDER,
+} from "./constants/upsellConstants";
+import fetchAvailableUpsellProduct from "./utils/startItemUpsell/fetchAvailableUpsellProduct";
+import openNewInsufficientRobuxModal from "./modals/openNewInsufficientRobuxModal";
+import LoadingOverlay from "./components/LoadingOverlay";
 import {
   validateEnvSettings,
-  preProcessData
-} from './utils/autoPurchase/autoPurchaseProcessHelpers';
-import initiateAutoPurchaseItem from './utils/autoPurchase/initiateAutoPurchaseItem';
-import fetchUserBalance from './utils/autoPurchase/fetchUserBalance';
-import openTryAgainLaterErrorModal from './modals/openTryAgainLaterErrorModal';
-import { invalidateCurrentAutoPurchaseFlow } from './utils/common/invalidationHelpers';
-import PreProcessThumbnailUrl from './utils/startItemUpsell/startItemUpsellHelpers';
-import reportCounter from './utils/common/reportCounter';
-import sendEvent from './utils/common/sendEvent';
-import openInsufficientRobuxExceedLargestPackageModal from './modals/openInsufficientRobuxExceedLargestPackageModal';
-import getShouldShowVng from './api/universalAppConfiguration';
-import openVngInsufficientRobuxModal from './modals/openVngInsufficientRobuxModal';
+  preProcessData,
+} from "./utils/autoPurchase/autoPurchaseProcessHelpers";
+import initiateAutoPurchaseItem from "./utils/autoPurchase/initiateAutoPurchaseItem";
+import fetchUserBalance from "./utils/autoPurchase/fetchUserBalance";
+import openTryAgainLaterErrorModal from "./modals/openTryAgainLaterErrorModal";
+import { invalidateCurrentAutoPurchaseFlow } from "./utils/common/invalidationHelpers";
+import PreProcessThumbnailUrl from "./utils/startItemUpsell/startItemUpsellHelpers";
+import reportCounter from "./utils/common/reportCounter";
+import sendEvent from "./utils/common/sendEvent";
+import openInsufficientRobuxExceedLargestPackageModal from "./modals/openInsufficientRobuxExceedLargestPackageModal";
+import getShouldShowVng from "./api/universalAppConfiguration";
+import openVngInsufficientRobuxModal from "./modals/openVngInsufficientRobuxModal";
 
 /** Translations from the host page. Without them the service reads `window.Roblox.Lang` (.NET). */
 export type UpsellHostTranslations = {
@@ -64,7 +64,7 @@ export default class ItemPurchaseUpsellService {
   private _state: UpsellServiceState = {
     purchased: false,
     retryRemainTimes: PERIODICAL_BALANCE_CHECK_RETRY_TIMES,
-    timeoutHandle: null
+    timeoutHandle: null,
   };
 
   constructor(hostTranslations?: UpsellHostTranslations) {
@@ -82,7 +82,7 @@ export default class ItemPurchaseUpsellService {
     startOriginalFlowCallback: (e?: InsufficientFundsErrorObject) => void,
     itemPurchaseDataElementMap = document.getElementById(ITEM_PURCHASE_AJAX_DATA_HTML_ELEMENT_ID)
       ?.dataset,
-    shouldShowUnifiedPurchaseModal = false
+    shouldShowUnifiedPurchaseModal = false,
   ): Promise<InsufficientFundsErrorObject | void> {
     const itemPurchaseAjaxData = itemPurchaseDataElementMap as
       | ItemPurchaseAjaxDataObject
@@ -90,14 +90,13 @@ export default class ItemPurchaseUpsellService {
     if (
       !itemPurchaseAjaxData ||
       itemDetail.isLimited ||
-      itemDetail?.buyButtonElementDataset?.assetType === 'Product'
+      itemDetail?.buyButtonElementDataset?.assetType === "Product"
     ) {
       startOriginalFlowCallback(errorObject);
       return Promise.reject(errorObject);
     }
-    const pathMatches: RegExpMatchArray | null = upsellUtil.constants.UPSELL_TARGET_ITEM_URL_REGEX.exec(
-      window.location.pathname
-    );
+    const pathMatches: RegExpMatchArray | null =
+      upsellUtil.constants.UPSELL_TARGET_ITEM_URL_REGEX.exec(window.location.pathname);
 
     upsellUtil.constants.UPSELL_TARGET_ITEM_URL_REGEX.lastIndex = 0; // regex pointer rewind
     if (Array.isArray(pathMatches)) {
@@ -105,36 +104,34 @@ export default class ItemPurchaseUpsellService {
         const shouldShowVng: boolean = await getShouldShowVng();
         if (shouldShowVng) {
           paymentFlowAnalyticsService.startRobuxUpsellFlow({
-            assetType: itemDetail.buyButtonElementDataset?.assetType ?? '',
+            assetType: itemDetail.buyButtonElementDataset?.assetType ?? "",
             isReseller: !!itemDetail.buyButtonElementDataset?.userassetId,
-            itemId: itemDetail.buyButtonElementDataset?.productId
+            itemId: itemDetail.buyButtonElementDataset?.productId,
           });
           itemPurchaseAjaxData.thumbnailImageUrl = PreProcessThumbnailUrl(
             itemPurchaseAjaxData,
-            itemDetail.buyButtonElementDataset
+            itemDetail.buyButtonElementDataset,
           );
           openVngInsufficientRobuxModal(
             itemDetail,
             itemPurchaseAjaxData,
             this.translationResource,
-            this.intlProvider
+            this.intlProvider,
           );
           return Promise.resolve();
         }
 
-        const upsellProductResponse: AxiosResponse<UpsellProduct> = await fetchAvailableUpsellProduct(
-          itemPurchaseAjaxData,
-          itemDetail
-        );
+        const upsellProductResponse: AxiosResponse<UpsellProduct> =
+          await fetchAvailableUpsellProduct(itemPurchaseAjaxData, itemDetail);
         if (upsellProductResponse.status === 200) {
           paymentFlowAnalyticsService.startRobuxUpsellFlow({
-            assetType: itemDetail.buyButtonElementDataset?.assetType ?? '',
+            assetType: itemDetail.buyButtonElementDataset?.assetType ?? "",
             isReseller: !!itemDetail.buyButtonElementDataset?.userassetId,
-            itemId: itemDetail.buyButtonElementDataset?.productId
+            itemId: itemDetail.buyButtonElementDataset?.productId,
           });
           itemPurchaseAjaxData.thumbnailImageUrl = PreProcessThumbnailUrl(
             itemPurchaseAjaxData,
-            itemDetail.buyButtonElementDataset
+            itemDetail.buyButtonElementDataset,
           );
 
           openNewInsufficientRobuxModal(
@@ -145,25 +142,25 @@ export default class ItemPurchaseUpsellService {
             this.intl,
             this.intlProvider.getTranslationResource(PURCHASE_DIALOG_NAMESPACE),
             this.intlProvider,
-            shouldShowUnifiedPurchaseModal
+            shouldShowUnifiedPurchaseModal,
           );
           return Promise.resolve();
         }
         if (upsellProductResponse.status === 204) {
           reportCounter(
             UPSELL_COUNTER_NAMES.UpsellFailedDueToNoAvailablePackage,
-            itemDetail.buyButtonElementDataset?.assetType
+            itemDetail.buyButtonElementDataset?.assetType,
           );
         } else {
           reportCounter(
             UPSELL_COUNTER_NAMES.UpsellFailedDueToFailedPackageRequest,
-            itemDetail.buyButtonElementDataset?.assetType
+            itemDetail.buyButtonElementDataset?.assetType,
           );
         }
       } catch (e) {
         reportCounter(
           UPSELL_COUNTER_NAMES.UpsellFailed,
-          itemDetail.buyButtonElementDataset?.assetType
+          itemDetail.buyButtonElementDataset?.assetType,
         );
         startOriginalFlowCallback(errorObject);
         return Promise.reject(e);
@@ -180,7 +177,7 @@ export default class ItemPurchaseUpsellService {
     startOriginalInsufficientFundsViewCallback: () => void,
     itemPurchaseDataElementMap = document.getElementById(ITEM_PURCHASE_AJAX_DATA_HTML_ELEMENT_ID)
       ?.dataset,
-    shouldShowUnifiedPurchaseModal = false
+    shouldShowUnifiedPurchaseModal = false,
   ) {
     reportCounter(UPSELL_COUNTER_NAMES.UpsellExceedLargestEntryPoint, itemDetailDataset?.assetType);
     const itemPurchaseAjaxData = itemPurchaseDataElementMap as
@@ -189,32 +186,32 @@ export default class ItemPurchaseUpsellService {
     if (!itemPurchaseAjaxData?.imageurl) {
       reportCounter(
         UPSELL_COUNTER_NAMES.UpsellExceedLargestNoThumbnailImage,
-        itemDetailDataset?.assetType
+        itemDetailDataset?.assetType,
       );
       startOriginalInsufficientFundsViewCallback();
       return;
     }
     try {
       paymentFlowAnalyticsService.startRobuxUpsellFlow({
-        assetType: itemDetailDataset?.assetType ?? '',
+        assetType: itemDetailDataset?.assetType ?? "",
         isReseller: !!itemDetailDataset?.userassetId,
-        itemId: itemDetailDataset?.productId
+        itemId: itemDetailDataset?.productId,
       });
       openInsufficientRobuxExceedLargestPackageModal(
         robuxShortfallPrice,
         itemPurchaseAjaxData.imageurl,
         itemDetailDataset,
         this.intlProvider.getTranslationResource(PURCHASE_DIALOG_NAMESPACE),
-        shouldShowUnifiedPurchaseModal
+        shouldShowUnifiedPurchaseModal,
       );
       reportCounter(
         UPSELL_COUNTER_NAMES.UpsellExceedLargestModalExpTrue,
-        itemDetailDataset?.assetType
+        itemDetailDataset?.assetType,
       );
     } catch (e) {
       reportCounter(
         UPSELL_COUNTER_NAMES.UpsellExceedLargestModalExpError,
-        itemDetailDataset?.assetType
+        itemDetailDataset?.assetType,
       );
       startOriginalInsufficientFundsViewCallback();
     }
@@ -224,19 +221,19 @@ export default class ItemPurchaseUpsellService {
     itemAbsolutePath: string,
     purchaseCallback: ((obj: { [k: string]: unknown }) => Promise<void>) | null | undefined,
     itemPurchaseDataElement = document.getElementById(ITEM_PURCHASE_AJAX_DATA_HTML_ELEMENT_ID),
-    itemContainerElement = document.getElementById(ITEM_CONTAINER_HTML_ELEMENT_ID) // not such an element with id item container on the game page
+    itemContainerElement = document.getElementById(ITEM_CONTAINER_HTML_ELEMENT_ID), // not such an element with id item container on the game page
   ): Promise<void> {
     // init state
     this._state = {
       purchased: false,
       retryRemainTimes: PERIODICAL_BALANCE_CHECK_RETRY_TIMES,
-      timeoutHandle: null
+      timeoutHandle: null,
     };
 
     this.loadingOverlay.show();
     reportCounter(
       UPSELL_COUNTER_NAMES.AutoPurchaseEntryPoint,
-      UPSELL_COUNTER_NO_TYPE_PARSED_PLACEHOLDER // it will record as catalog, but this metric would serve the purpose of finding how many users redirected back
+      UPSELL_COUNTER_NO_TYPE_PARSED_PLACEHOLDER, // it will record as catalog, but this metric would serve the purpose of finding how many users redirected back
     );
 
     let itemPurchaseObj;
@@ -247,7 +244,7 @@ export default class ItemPurchaseUpsellService {
         itemContainerElement,
         itemContainerElement?.dataset,
         itemPurchaseDataElement?.dataset,
-        itemAbsolutePath
+        itemAbsolutePath,
       );
     } catch (e) {
       this.loadingOverlay.hide();
@@ -272,7 +269,7 @@ export default class ItemPurchaseUpsellService {
           itemPurchaseObj,
           purchaseCallback,
           this.loadingOverlay,
-          this.translationResource
+          this.translationResource,
         );
         this._state.purchased = true;
         return Promise.resolve();
@@ -285,7 +282,7 @@ export default class ItemPurchaseUpsellService {
       reportCounter(UPSELL_COUNTER_NAMES.AutoPurchaseFailed, itemPurchaseObj?.assetType);
       sendEvent(ITEM_UPSELL_EVENTS.CONTEXT_NAME.UPSELL_FAILED, {
         itemPurchaseObj,
-        error: e
+        error: e,
       });
       invalidateCurrentAutoPurchaseFlow();
     }
@@ -294,7 +291,7 @@ export default class ItemPurchaseUpsellService {
 
   private readonly _checkBalanceAndPurchase = async (
     itemPurchaseObj: ItemPurchaseObject,
-    purchaseCallback: ((obj: { [k: string]: unknown }) => Promise<void>) | null | undefined
+    purchaseCallback: ((obj: { [k: string]: unknown }) => Promise<void>) | null | undefined,
   ): Promise<void> => {
     if (this._state.purchased) {
       return Promise.resolve();
@@ -302,7 +299,7 @@ export default class ItemPurchaseUpsellService {
     try {
       const waitingForRobuxGranted = this.translationResource.get(
         LANG_KEYS.waitingForRobuxLabel,
-        {}
+        {},
       );
       this.loadingOverlay.updateMessage(waitingForRobuxGranted);
       const balance = await fetchUserBalance();
@@ -315,7 +312,7 @@ export default class ItemPurchaseUpsellService {
           itemPurchaseObj,
           purchaseCallback,
           this.loadingOverlay,
-          this.translationResource
+          this.translationResource,
         );
         this._stopPeriodicChecking();
         this._state.purchased = true;
@@ -333,7 +330,7 @@ export default class ItemPurchaseUpsellService {
           // Make sure a try-again error show up if the auto-purchase failed after retry used up
           reportCounter(
             UPSELL_COUNTER_NAMES.AutoPurchaseFailedDueToStillLowBalance,
-            itemPurchaseObj?.assetType
+            itemPurchaseObj?.assetType,
           );
           this._processGenericErrorState(itemPurchaseObj);
         }

@@ -79,5 +79,3 @@ export const parentZonePageList: TSettingsPage[] = [
   ...odpSettingsPageList,
   ...odpSettingsSubpageList,
 ];
-
-export default parentZonePages;

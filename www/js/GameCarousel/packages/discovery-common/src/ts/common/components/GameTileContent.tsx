@@ -44,6 +44,7 @@ export type TGameTileProps = TSharedGameTileProps & {
   hiddenReason?: GameTileHiddenReason.RemovedFromFavorites;
   onUndoRemoveFromFavorites?: () => void;
   onFavoriteStatusMutationError?: (confirmedIsFavorited: boolean) => void;
+  isSaveRenameEnabled?: boolean;
   translate: TranslateFunction;
 };
 
@@ -69,6 +70,7 @@ export const GameTileContent = forwardRef<HTMLDivElement, TGameTileContentProps>
       hiddenReason,
       onUndoRemoveFromFavorites,
       onFavoriteStatusMutationError,
+      isSaveRenameEnabled = false,
       translate,
       OverflowMenu,
     }: TGameTileContentProps,
@@ -203,6 +205,7 @@ export const GameTileContent = forwardRef<HTMLDivElement, TGameTileContentProps>
             topicId={topicId}
             page={page}
             onUndo={handleUndoRemoveFromFavorites}
+            isSaveRenameEnabled={isSaveRenameEnabled}
           />
         ) : (
           <React.Fragment>
@@ -228,6 +231,7 @@ export const GameTileContent = forwardRef<HTMLDivElement, TGameTileContentProps>
                 topicId={topicId}
                 page={page}
                 onRemoveFromFavorites={handleRemoveFromFavorites}
+                isSaveRenameEnabled={isSaveRenameEnabled}
                 translate={translate}
               />
             )}

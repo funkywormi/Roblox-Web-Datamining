@@ -20,7 +20,7 @@ export const OdpScreentimeInsights = (): JSX.Element => {
       onClick={() => btnClickOdpScreentimeInsights(parentInfo?.parents)}
     >
       {/* An on-device parent is signed in on the child's account, so this reads the current user. */}
-      <ScreentimeChart userId={authenticatedUser.id!} />
+      <ScreentimeChart userId={authenticatedUser.id!} isCard />
     </PreviewCard>
   );
 };

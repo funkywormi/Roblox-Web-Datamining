@@ -31,8 +31,21 @@ const LoginPresentationRouter = ({
     <LoginLegacyView viewModel={viewModel} />
   );
 
+  // Keep the handoff listener mounted while the login view changes or returns to loading.
+  const ssoCompleteHandler = (
+    <SsoCompleteHandler
+      navigateToDestination={navigateToSsoReturnUrl}
+      getSignupReturnUrl={getSsoRedirectUrl}
+    />
+  );
+
   if (viewModel.status === "loading") {
-    return presentation;
+    return (
+      <React.Fragment>
+        {ssoCompleteHandler}
+        {presentation}
+      </React.Fragment>
+    );
   }
 
   const {
@@ -53,10 +66,6 @@ const LoginPresentationRouter = ({
       {...loginBaseAttributes}
     >
       {presentation}
-      <SsoCompleteHandler
-        navigateToDestination={navigateToSsoReturnUrl}
-        getSignupReturnUrl={getSsoRedirectUrl}
-      />
       <LoginChallengeOverlays {...challengeOverlaysProps} />
     </div>
   );
@@ -73,17 +82,21 @@ const LoginPresentationRouter = ({
 
   if (isLoginBackgroundImageEnabled && loginBackgroundClass) {
     return (
-      <div id="background-image" className={`background-image ${loginBackgroundClass}`}>
-        <div className="login-content-wrapper">
-          {loginBase}
-          {complianceSurface}
+      <React.Fragment>
+        {ssoCompleteHandler}
+        <div id="background-image" className={`background-image ${loginBackgroundClass}`}>
+          <div className="login-content-wrapper">
+            {loginBase}
+            {complianceSurface}
+          </div>
         </div>
-      </div>
+      </React.Fragment>
     );
   }
 
   return (
     <React.Fragment>
+      {ssoCompleteHandler}
       {loginBase}
       {complianceSurface}
     </React.Fragment>

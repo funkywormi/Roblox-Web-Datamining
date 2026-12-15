@@ -15,12 +15,15 @@ import SettingCategoryPageName from "../../../../../enums/SettingCategoryPageNam
 import useGetSettingsAndOptions from "../../../../apis/hooks/useGetSettingsAndOptions";
 import useGetSettingsAndOptionsV2 from "../../../../apis/hooks/useGetSettingsAndOptionsV2";
 import { selectChildPagesForChildUserId } from "../../../../apis/slices/childPagesSlice";
-import { useAppSelector } from "../../../../redux/hooks";
+import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import SpendSettingName from "../../../../../enums/SpendSettingName";
 import RobuxSettingName from "../../../../../enums/RobuxSettingName";
 import { TChildInfo } from "../../../../../types/childrenInfoTypes";
 import { RobuxTransfer } from "../../../../../types/robuxTransferTypes";
-import { useAnswerConsentRequestMutation } from "../../../../apis/parentalControlsApi";
+import {
+  removePendingConsentFromCaches,
+  useAnswerConsentRequestMutation,
+} from "../../../../apis/parentalControlsApi";
 import {
   ConsentAnswer,
   ParentConsentType,
@@ -43,6 +46,7 @@ import {
 import parentalControlsTranslationConstants from "../../../constants/contentConstants/parentalControlsTranslationConstants";
 import { consentSettingOptions } from "../../../constants/privacy/privacyConstants";
 import { useWrappedTranslation } from "../../../hooks/useWrappedTranslation";
+import useSettingsModal from "../../../../common/hooks/modals/useSettingsModal";
 import {
   getConsentDetailsPageUrl,
   getTrustedConnectionReviewPageUrl,
@@ -69,6 +73,20 @@ const ConsentCenterCard = ({
   const [childSettingsV2] = useGetSettingsAndOptionsV2(consent?.childUserId);
   const [answerConsentRequest] = useAnswerConsentRequestMutation();
   const [pendingAnswer, setPendingAnswer] = useState<ConsentAnswer | null>(null);
+  const dispatch = useAppDispatch();
+
+  // The backend expires a consent the child is no longer eligible for, so drop it once the parent dismisses the modal.
+  const removeConsent = () => {
+    removePendingConsentFromCaches(dispatch, consent.childUserId, consent.id);
+  };
+  const [childIneligibleModal, childIneligibleModalService] = useSettingsModal({
+    titleResourceId: parentalConsents.vpcNotRequiredTitle,
+    bodyResourceId: parentalConsents.vpcNotRequiredBody,
+    actionButtonTextResourceId: commonTranslationConstants.ok,
+    size: "sm",
+    onAction: removeConsent,
+    onHide: removeConsent,
+  });
 
   const userProfileFields = [UserProfileField.Names.CombinedName];
   const consentTargetUserId =
@@ -388,6 +406,11 @@ const ConsentCenterCard = ({
         window.location.href = getConsentDetailsPageUrl(consent.id);
         return;
       }
+      if (errorCode === UpdateChildSettingsErrorCode.ChildIneligibleForConsent) {
+        // Stays disabled until the modal is dismissed and the card is removed.
+        childIneligibleModalService.open();
+        return;
+      }
       snackbarService.warning(translate(commonTranslationConstants.unknownError));
     }
     setPendingAnswer(null);
@@ -492,6 +515,7 @@ const ConsentCenterCard = ({
         </Button>
         {getSecondaryButton()}
       </div>
+      {childIneligibleModal}
     </div>
   );
 };

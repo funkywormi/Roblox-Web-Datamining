@@ -1,6 +1,6 @@
 import { AxiosPromise, AxiosResponse } from "@rbx/core-scripts/http";
 import * as httpService from "@rbx/core-scripts/http";
-import { logMeasurement } from "@rbx/www-common/components/thumbnail";
+import { logMeasurement } from "@rbx/thumbnail-common";
 import "../global";
 import { WebGLJson } from "../types";
 import {

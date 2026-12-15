@@ -16,7 +16,6 @@ export default {
     [ParentalControlsPageName.ConsentCenter]: "Heading.PendingRequests",
     [ParentalControlsPageName.FriendManagement]: "Label.Connections",
     [ParentalControlsPageName.EditChildProfile]: "Heading.EditProfile",
-    [ParentalControlsPageName.ScreentimeLimit]: "Heading.ScreentimeLimit",
     [ParentalControlsPageName.ScreentimeManagement]: "Heading.ScreentimeLimit",
     [ParentalControlsPageName.TopGames]: "Heading.TopGamesThisWeek",
     [ParentalControlsPageName.TopGameDetails]: "Heading.GameDetails",
@@ -45,11 +44,6 @@ export default {
   parentLabel: "Label.Parent",
   childAccountName: "Label.ChildAccountName",
   allowedExperience: {
-    age13: "Label.ContentControls13",
-    age9: "Label.ContentControls9",
-    allAge: "Label.ContentControlsAllAge",
-    age17: "Label.ContentControls17",
-    age18: "Label.ContentControls18", // TODO
     title: "Heading.AllowedExperiences",
     descriptionLink: urlService.getUrlWithLocale(
       urlService.getAbsoluteUrl("/info/age-recommendations-policy"),
@@ -253,7 +247,6 @@ export default {
   parentReceivingDigestEmails: "Description.ChildSide.ParentReceivingDigestEmails",
   addParentLink: {
     heading: "Heading.AddLinkedParent",
-    description: "Description.AddLinkedParent",
     descriptionForTeen: "Description.AddLinkedParentForTeen",
     descriptionForU13: "Description.AddLinkedParentForU13",
     addParentAction: "Action.AddParent",
@@ -300,6 +293,8 @@ export default {
     requestSent: "Description.RequestSent",
     requestSentInventoryVisibility: "Description.RequestSentInventoryVisibility",
     settingsUpdateInheritanceViolationError: "Description.ValueNotAvailable",
+    vpcNotRequiredTitle: "Title.VPCNotRequired",
+    vpcNotRequiredBody: "Description.VPCNotRequired",
     childSettingUpdated: "Description.ChildSettingUpdated",
     childSettingNotUpdated: "Description.ChildSettingNotUpdated",
     childAccountUnlocked: "Description.ChildAccountUnlocked",
@@ -352,9 +347,6 @@ export default {
       heading: "Heading.ChildPrivacyRequestOngoing",
       body: "Description.ChildPrivacyRequestOngoing",
     },
-  },
-  spendingInsights: {
-    heading: "Heading.SpendingInsights",
   },
   giftRobux: {
     heading: "Heading.Robux",

@@ -13,7 +13,7 @@ import eventStreamConstants, {
 } from "../../common/constants/eventStreamConstants";
 import usePageReferralTracker from "../../common/hooks/usePageReferralTracker";
 import GamesSeeAllGrid from "./GamesSeeAllGrid";
-import { usePageSession, withPageSession } from "../../common/utils/PageSessionContext";
+import { usePageSession } from "../../common/utils/PageSessionContext";
 import { TExploreApiSort } from "../../common/types/bedev2Types";
 import useFilterUrlParams from "../../omniFeed/hooks/useFilterUrlParams";
 import getDeviceFeatures from "../../common/utils/deviceFeaturesUtils";
@@ -168,8 +168,7 @@ export const SortDetailExploreApi = ({
   return errorPage;
 };
 
-export default withPageSession(
-  withTranslations(SortDetailExploreApi, gameCarouselTranslationConfig) as unknown as React.FC<
-    WithTranslationsProps & TSortDetailExploreApiProps
-  >,
-);
+export default withTranslations(
+  SortDetailExploreApi,
+  gameCarouselTranslationConfig,
+) as unknown as React.FC<WithTranslationsProps & TSortDetailExploreApiProps>;

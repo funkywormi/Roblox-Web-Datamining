@@ -1,10 +1,13 @@
-import { useTokens } from "@rbx/core-scripts/react";
 import React, { useMemo } from "react";
+import { useLocation } from "react-router-dom";
+import { useTokens } from "@rbx/core-scripts/react";
 import { Loading } from "@rbx/core-ui";
 import { CollectionItemSize } from "@rbx/discovery-sdui-components";
+import { useManualScrollRestore } from "@rbx/sdui-core/client";
 import { TExploreApiSongsSort } from "../../common/types/bedev2Types";
 import { PageContext } from "../../common/types/pageContext";
 import useVerticalScrollTracker from "../../common/components/useVerticalScrollTracker";
+import { getChartsFilterResetKeyFromSearch } from "../../gameCarousel/sduiV2/chartsPageConfiguration";
 import SduiComponent from "../../sdui/system/SduiComponent";
 import useSduiContext from "../../sdui/hooks/useSduiContext";
 import { TServerDrivenComponentConfig } from "../../sdui/system/SduiTypes";
@@ -35,7 +38,12 @@ const SongsSeeAllGrid = ({
     return buildSessionAnalyticsData(pageSessionInfo, sduiContext.pageContext);
   }, [pageSessionInfo, sduiContext]);
 
-  useVerticalScrollTracker(currentPage);
+  const { pathname, search } = useLocation();
+  const scrollResetKey = JSON.stringify([pathname, getChartsFilterResetKeyFromSearch(search)]);
+  // Reset first, and in this component rather than its parent. A parent's
+  // effects run after its children's, so the tracker would log the reset.
+  useManualScrollRestore(scrollResetKey);
+  useVerticalScrollTracker(currentPage, scrollResetKey);
 
   const items: TServerDrivenComponentConfig[] = useMemo(() => {
     return sort.songs.map(song => ({

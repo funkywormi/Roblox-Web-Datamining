@@ -1,7 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { Button } from "@rbx/foundation-ui";
-import { Thumbnail2d } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d } from "@rbx/thumbnail-common";
 import playerConstants from "../constants/playerConstants";
 
 function CurrentPlayingGame({ game, translate }) {

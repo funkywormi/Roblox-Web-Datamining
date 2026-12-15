@@ -48,7 +48,7 @@ export default function LeftNavigation({ user }: { user: AuthenticatedUser }) {
       <div className="flex width-[289px] height-full scroll-y">
         <div className="width-[288px]">
           <div className="padding-x-large padding-y-medium flex flex-col gap-large">
-            <NavLinks user={user} />
+            <NavLinks user={user} isDrawerOpen={isOpen} />
           </div>
         </div>
         <Divider orientation="vertical" />

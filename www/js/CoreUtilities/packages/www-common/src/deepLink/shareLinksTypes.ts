@@ -34,6 +34,7 @@ enum ShareLinksTypeV2 {
   MOMENTS = "Moments",
   SCHOOL_INVITE = "SchoolInvite",
   REFERRAL = "Referral",
+  LANDING_PAGE = "LandingPage",
 }
 
 type ExperienceInviteData = {

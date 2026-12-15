@@ -9,6 +9,8 @@ export type JoinDataProperties = {
   launchData?: string;
   eventId?: string;
   getPlayOnWeb?: () => (() => void) | undefined;
+  /** With `getPlayOnWeb`, the install dialog offers Play on Web and Download. */
+  offersDownload?: boolean;
 };
 
 export type PlayGameProperties = {
@@ -20,6 +22,7 @@ export type PlayGameProperties = {
   referredByPlayerId?: string;
   joinData?: JoinDataProperties;
   isEarlyTesting?: boolean;
+  showedMaturityRating?: boolean;
 };
 
 type EventStreamProperties = {
@@ -55,6 +58,7 @@ export const buildPlayGameProperties = (
   referredByPlayerId?: string,
   joinData?: JoinDataProperties,
   isEarlyTesting?: boolean,
+  showedMaturityRating?: boolean,
 ): PlayGameProperties => ({
   rootPlaceId,
   placeId,
@@ -64,6 +68,7 @@ export const buildPlayGameProperties = (
   referredByPlayerId,
   joinData,
   isEarlyTesting,
+  showedMaturityRating,
 });
 
 const joinGame = (
@@ -94,6 +99,7 @@ const joinGame = (
       privateServerLinkCode,
       referredByPlayerId,
       isEarlyTesting,
+      showedMaturityRating,
     } = playGameProperties;
 
     if (placeId == null) {
@@ -118,6 +124,7 @@ const joinGame = (
         currentESProperties.gamePlayIntentEventCtx,
         referredByPlayerId,
         joinData?.getPlayOnWeb,
+        joinData?.offersDownload,
       );
     } else if (rootPlaceId && playerId) {
       currentESProperties.properties.playerId = playerId;
@@ -149,6 +156,7 @@ const joinGame = (
         joinAttemptId,
         currentESProperties.gamePlayIntentEventCtx,
         joinData?.getPlayOnWeb,
+        joinData?.offersDownload,
       );
     } else {
       sendEventStream(currentESProperties);
@@ -167,6 +175,7 @@ const joinGame = (
         joinData,
         referredByPlayerId,
         isEarlyTesting,
+        showedMaturityRating,
       );
     }
   }

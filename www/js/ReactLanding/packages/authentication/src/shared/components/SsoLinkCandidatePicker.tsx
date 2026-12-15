@@ -197,6 +197,11 @@ const SsoLinkCandidatePicker = ({ attempt, onExit, onSuccess }: Props): React.JS
         <DialogContent
           className="sso-link-candidate-modal"
           overlayClassName="sso-link-candidate-overlay"
+          onOpenAutoFocus={event => {
+            // Start on the dialog so Close gets its focus ring when the user tabs to it.
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+          }}
         >
           <div className="sso-link-candidate-content" aria-busy={state.kind === "loading" || busy}>
             {stepUpActive ? (
@@ -304,7 +309,7 @@ const SsoLinkCandidatePicker = ({ attempt, onExit, onSuccess }: Props): React.JS
                 <div className="sso-link-candidate-content">
                   <DialogTitle>
                     <span className="sso-link-candidate-warning" aria-hidden="true">
-                      <Icon name="icon-filled-triangle-exclamation" size="Small" />
+                      <Icon name="icon-filled-triangle-exclamation" size="Large" />
                     </span>
                     {t("Header.LeaveAccountSetup")}
                   </DialogTitle>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ValueOf } from "@rbx/core-lib";
 import { useTranslations } from "@rbx/www-common/i18n";
-import { getCurrentUser, userIdToNumber } from "@rbx/www-common/user";
+import { userIdToNumber, useCurrentUser } from "@rbx/www-common/user";
 import layoutConstants from "../constants/layoutConstants";
 import RobuxBadgeType from "../constants/robuxBadgeConstants";
 import { getNavCapability } from "../util/navCapabilities";
@@ -18,7 +18,7 @@ const isForbidden = (error: unknown) => {
 
 export default function useRobuxBalance() {
   const tMessages = useTranslations("CommonUI.Messages");
-  const user = getCurrentUser();
+  const user = useCurrentUser();
   const userId = user == null ? undefined : userIdToNumber(user.id);
   const { robuxStream } = useNavServerHints();
   const [isGetCurrencyCallDone, setGetCurrencyCallDone] = useState(false);

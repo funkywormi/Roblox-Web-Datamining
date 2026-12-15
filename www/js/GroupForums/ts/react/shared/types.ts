@@ -341,14 +341,12 @@ export interface ModerateDialogContextValue {
     groupId,
     categoryId,
     postId,
-    threadId,
     commentId,
     onHideSuccess
   }: {
     groupId: number;
     categoryId: string;
     postId: string;
-    threadId: string;
     commentId: string;
     onHideSuccess?: () => Promise<void> | void;
   }) => void;
@@ -363,7 +361,7 @@ export interface ModerateDialogContextValue {
     groupId: number;
     categoryId: string;
     postId: string;
-    threadId: string;
+    threadId?: string;
     commentId: string;
     onHideSuccess?: () => Promise<void> | void;
   }) => void;

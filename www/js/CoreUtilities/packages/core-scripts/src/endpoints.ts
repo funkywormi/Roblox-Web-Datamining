@@ -34,7 +34,12 @@ const urls: Record<string, string> = {
   "/asset/request-thumbnail-fix": `https://assetgame.${rootDomain}/asset/request-thumbnail-fix`,
 };
 const localizedUrlRegex = /^\/([A-Za-z]{2}(?:-[A-Za-z0-9]{2,3})?)(\/|$)/i;
-const firstPartyDomains = [".roblox.com", ".robloxlabs.com", ".roblox.qq.com"];
+const firstPartyDomains = [
+  ".roblox.com",
+  ".robloxlabs.com",
+  ".roblox.qq.com",
+  ".robloxapp.vnggames.com",
+];
 
 const metaTag = document.querySelector<HTMLElement>('meta[name="locale-data"]');
 let pageUrlLocale: string = metaTag?.dataset.urlLocale ?? "";

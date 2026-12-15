@@ -65,9 +65,11 @@ const truncateAndAbbreviateNumber = (
     digitsAfterDecimalPoint
   );
 
-  // Remove decimal part if it's .0
+  // Remove decimal part if it's .0, only when abbreviated: below the threshold the number is
+  // formatted in the user's locale, where `.` can be the grouping separator (de: 2.009).
   // Example 1.0K -> 1K
-  const truncatedNumberHasDecimal = truncatedNumber.indexOf('.0');
+  const truncatedNumberHasDecimal =
+    value < abbreviationThreshold ? -1 : truncatedNumber.indexOf('.0');
   if (truncatedNumberHasDecimal !== -1) {
     truncatedNumber =
       truncatedNumber.substring(0, truncatedNumberHasDecimal) +

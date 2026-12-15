@@ -15,7 +15,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -24,7 +23,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -69,7 +67,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -79,7 +76,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -124,7 +120,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -134,7 +129,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -185,7 +179,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -212,7 +205,7 @@
         },
         {
             "name": "Authentication.AccountRecovery",
-            "url": "https://js.rbxcdn.com/97187acdc8f3a5bc01f1a0779f716c88ab0847b711392bfe778c894d47ebe92b.js",
+            "url": "https://js.rbxcdn.com/fc68a4336c43fede931076ceb5d78d880ccac00e5f40b9e96790a1fd3568d03c.js",
             "sources": [
                 "/login/forgot-password-or-username"
             ]
@@ -243,7 +236,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -287,7 +279,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -296,7 +287,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -332,7 +322,7 @@
         },
         {
             "name": "Authentication.Login",
-            "url": "https://js.rbxcdn.com/a4b0c9da07a5fb32b884384b0599fba8162acb049588e3e16bac318aababc5a9.js",
+            "url": "https://js.rbxcdn.com/bed186fdd0f37faaaf06d12f7cff166b1872379094c800d3ea8e560b35adf3e4.js",
             "sources": [
                 "/home",
                 "/",
@@ -349,7 +339,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -358,7 +347,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -410,7 +398,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -454,7 +441,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -463,7 +449,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -515,7 +500,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -557,7 +541,7 @@
         },
         {
             "name": "Authentication.SignUp",
-            "url": "https://js.rbxcdn.com/c28ce880968f0f98937886a5a2dd3874edcdb54c2632f3027e1bf0f854f55da4.js",
+            "url": "https://js.rbxcdn.com/95bd43b73f177a72339a3936d9e7f323728faa991f040906691def9929d48c68.js",
             "sources": [
                 "/home",
                 "/",
@@ -592,7 +576,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -601,7 +584,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -646,7 +628,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -655,7 +636,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -743,7 +723,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -752,7 +731,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -804,7 +782,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -813,7 +790,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -858,7 +834,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -868,7 +843,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -896,7 +870,7 @@
         },
         {
             "name": "CommonUI.Features",
-            "url": "https://js.rbxcdn.com/ec69efa307f56d4c3ba0fce940645bc5fb078f67a90fb29b6355551f708c9e78.js",
+            "url": "https://js.rbxcdn.com/401ff9abba9fe7c2e6fe19224003bc6ed6e1f6af7a5dd439001ce65cb0674795.js",
             "sources": [
                 "/home",
                 "/",
@@ -914,7 +888,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -924,7 +897,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -968,7 +940,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -977,7 +948,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1022,7 +992,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1031,7 +1000,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1058,14 +1026,14 @@
         },
         {
             "name": "CreatorDashboard.Analytics",
-            "url": "https://js.rbxcdn.com/37a00d8f486e0bb093f3f8b52c6eea5d6ff83822874e9ccef68ca438f499c190.js",
+            "url": "https://js.rbxcdn.com/3b116fb24d2ca25257e96bb94bd3ecb56596fa1ae7e27da509fd4ec3e6064742.js",
             "sources": [
                 "/communities/configure"
             ]
         },
         {
             "name": "CreatorDashboard.Controls",
-            "url": "https://js.rbxcdn.com/714d521af58c4988368f0158c27b79802b6ea9e0fd2aed90f0bf7377c73ae2d4.js",
+            "url": "https://js.rbxcdn.com/f6792225db332ced70d29f78e2748d7d2ad2b8145fa013e1c6779ec618517c9a.js",
             "sources": [
                 "/communities/1"
             ]
@@ -1094,7 +1062,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -1104,7 +1071,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1131,7 +1097,7 @@
         },
         {
             "name": "Feature.AccountSettings",
-            "url": "https://js.rbxcdn.com/d672d5dadcef158907af51fe4173a2162f8646e9d789531d76a92029c14eba4c.js",
+            "url": "https://js.rbxcdn.com/4628002fae0d154bdd3762b0240f9cf32fdbe4b986bb575939dbc33c7684a818.js",
             "sources": [
                 "/home",
                 "/",
@@ -1149,7 +1115,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -1159,7 +1124,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1213,7 +1177,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -1223,7 +1186,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1269,7 +1231,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1328,7 +1289,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1337,7 +1297,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1396,7 +1355,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -1406,7 +1364,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1450,7 +1407,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1459,7 +1415,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1487,7 +1442,7 @@
         },
         {
             "name": "Feature.Catalog",
-            "url": "https://js.rbxcdn.com/a1b4cdd1f1809d543142e40b4b1875051a021bdacf0f4175c57672f648f1106f.js",
+            "url": "https://js.rbxcdn.com/3d449fb5a643dee953412933518958d5ca9745886138f96d5250880a3f4b3237.js",
             "sources": [
                 "/home",
                 "/",
@@ -1504,7 +1459,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1513,7 +1467,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1559,7 +1512,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1627,7 +1579,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1636,7 +1587,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1689,7 +1639,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1698,7 +1647,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1758,7 +1706,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1767,7 +1714,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1840,7 +1786,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1849,7 +1794,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1894,7 +1838,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1903,7 +1846,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -1965,7 +1907,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -1974,7 +1915,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2019,7 +1959,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2028,7 +1967,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2073,7 +2011,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2082,7 +2019,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2118,7 +2054,7 @@
         },
         {
             "name": "Feature.Friends",
-            "url": "https://js.rbxcdn.com/3d423f986b67a9e73f7a87a0f8ce848128ad8e15e1244809780a08040be216f7.js",
+            "url": "https://js.rbxcdn.com/04069c3021fb66c7a21c667c50f836ad49ea324cae931a9d59aa0959cedb2c47.js",
             "sources": [
                 "/home",
                 "/",
@@ -2136,7 +2072,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -2146,7 +2081,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2206,7 +2140,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2215,7 +2148,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2315,7 +2247,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -2325,7 +2256,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2371,7 +2301,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2423,7 +2352,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2432,7 +2360,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2484,7 +2411,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2493,7 +2419,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2529,7 +2454,7 @@
         },
         {
             "name": "Feature.LegallySensitiveContent",
-            "url": "https://js.rbxcdn.com/5c7d73b31182161484106be3dd2a04b74eba15dc051cc19a327dfb4cfb679cda.js",
+            "url": "https://js.rbxcdn.com/3f46b8f4e936e3b49e3f9cf50ab2fdfeb3c1803914de837819f8bb539bb3867e.js",
             "sources": [
                 "/home",
                 "/",
@@ -2547,7 +2472,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -2557,7 +2481,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2580,13 +2503,6 @@
                 "/developer-product/47545/product/45124061",
                 "/private-server/configure/527154577",
                 "/safety-dashboard"
-            ]
-        },
-        {
-            "name": "Feature.Messages",
-            "url": "https://js.rbxcdn.com/7ff7658c068ff35f8af21b8cab416bd29133789bb6068fffd0891101888b76c8.js",
-            "sources": [
-                "/my/messages"
             ]
         },
         {
@@ -2598,7 +2514,7 @@
         },
         {
             "name": "Feature.NotApproved",
-            "url": "https://js.rbxcdn.com/52596d0dd5305e72a5b96d94cba4b482ddf8bc3a1951e8c41f3754962aa5006f.js",
+            "url": "https://js.rbxcdn.com/e28883b69c7b34e57e4fd71d2947c9bc5473a378612172297c6ec351c6806b42.js",
             "sources": [
                 "/home",
                 "/",
@@ -2616,7 +2532,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -2626,7 +2541,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2652,6 +2566,13 @@
             ]
         },
         {
+            "name": "Feature.Notifications",
+            "url": "https://js.rbxcdn.com/ea0120f00a29f9012bbd2dc060cb10bf4eee0c4db90f9874834b94fa33f5747f.js",
+            "sources": [
+                "/my/account"
+            ]
+        },
+        {
             "name": "Feature.NotificationSettings",
             "url": "https://js.rbxcdn.com/5a2ff5d22dc6642bf4632406e637898266f0aa03a0e30375e8433a4af28f02bd.js",
             "sources": [
@@ -2660,7 +2581,7 @@
         },
         {
             "name": "Feature.Parents",
-            "url": "https://js.rbxcdn.com/107a89f70ef749049f2d06d73bbfbdc93aab5a7b140b5195d4a0995be48c8ac5.js",
+            "url": "https://js.rbxcdn.com/dfbb99cb8f72a12c566f183759f1ef9023893af2ffa7680add02ab1e59d7b870.js",
             "sources": [
                 "/home",
                 "/",
@@ -2678,7 +2599,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -2688,7 +2608,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2715,7 +2634,7 @@
         },
         {
             "name": "Feature.Payment",
-            "url": "https://js.rbxcdn.com/69cbb7cbd721311cd194c629f9c643fafd4d8ee69419cda08482fdc8ca2cc72e.js",
+            "url": "https://js.rbxcdn.com/e5812051d80adf16d1dadc87f722b7d2c97c50c8227fcbb48b5cc441c7437c18.js",
             "sources": [
                 "/redeem",
                 "/upgrades/robux",
@@ -2736,6 +2655,7 @@
             "sources": [
                 "/home",
                 "/charts",
+                "/discover/?Keyword=roblox",
                 "/users/1/profile"
             ]
         },
@@ -2765,7 +2685,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2774,7 +2693,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2826,7 +2744,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2866,7 +2783,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2875,7 +2791,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2919,7 +2834,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -2929,7 +2843,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -2973,7 +2886,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -2982,7 +2894,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3026,7 +2937,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3035,7 +2945,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3073,7 +2982,7 @@
         },
         {
             "name": "Feature.PrivateServers",
-            "url": "https://js.rbxcdn.com/a7ffc5ddc95a355ea10934dc8b924a8e53eba52c39502a0510b7bcbd52e4bc92.js",
+            "url": "https://js.rbxcdn.com/fd1ce0a4697541ed11966b29673e59b6ddb9456f25ac6acfcf6a7bcf46a0e935.js",
             "sources": [
                 "/users/inventory",
                 "/games/1818"
@@ -3081,7 +2990,7 @@
         },
         {
             "name": "Feature.Profile",
-            "url": "https://js.rbxcdn.com/c4ff21fceb682ae6cfaa6361cc65146fac0548bdb0d47d9c3050b4d4cde37100.js",
+            "url": "https://js.rbxcdn.com/1d321611e9de5c67a4d4f2a9debba479e42216742b0db2caa21670df41976f2a.js",
             "sources": [
                 "/home",
                 "/users/inventory",
@@ -3111,7 +3020,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3120,7 +3028,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3174,7 +3081,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3183,7 +3089,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3228,7 +3133,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3237,7 +3141,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3289,7 +3192,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3298,7 +3200,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3350,7 +3251,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3390,7 +3290,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3399,7 +3298,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3459,7 +3357,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -3469,7 +3366,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3513,7 +3409,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3522,7 +3417,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3558,7 +3452,7 @@
         },
         {
             "name": "Feature.Schools",
-            "url": "https://js.rbxcdn.com/ae2e38ac41fa7481a67e69640b8b3921f297b39bbd3963f86e19aa25722b13dc.js",
+            "url": "https://js.rbxcdn.com/7193cfea7f4b1a02f4277e3c31145409ce9d96f64af3fe93672d991c382ab1e0.js",
             "sources": [
                 "/discover/?Keyword=roblox"
             ]
@@ -3597,7 +3491,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3606,7 +3499,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3673,7 +3565,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3736,23 +3627,16 @@
         },
         {
             "name": "Feature.Support",
-            "url": "https://js.rbxcdn.com/a5d2b6c7793182c671914f1e594e296b24a37642e9fef4bda05bcae2456d22c7.js",
+            "url": "https://js.rbxcdn.com/e68182b3cadfec614d35adc6f5e33ecba9e364fa63057d2a3428f908788e303c.js",
             "sources": [
                 "/support"
             ]
         },
         {
             "name": "Feature.SupportCenter",
-            "url": "https://js.rbxcdn.com/9ab2c39fb89d57e855bd888d3398bf31bb3ac76bf6bf0e22adfa0c139997948b.js",
+            "url": "https://js.rbxcdn.com/24bb7045f8054b07fd0665ada3477afec158cc9858e7cb194d1fd100cce2b2c5.js",
             "sources": [
                 "/support-center"
-            ]
-        },
-        {
-            "name": "Feature.SupportedBrowsers",
-            "url": "https://js.rbxcdn.com/340c7872da3efc0c41b58c55435c2051e9fcc71863ebabeb77aad1be971525b5.js",
-            "sources": [
-                "/supported-browsers"
             ]
         },
         {
@@ -3781,7 +3665,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -3790,7 +3673,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3829,7 +3711,7 @@
         },
         {
             "name": "Feature.Transactions",
-            "url": "https://js.rbxcdn.com/c5ffa84959de9bd34ccfe9dd4b7fd61e2b19aa3eeea28f1fd4215633fe7d8141.js",
+            "url": "https://js.rbxcdn.com/5b49dabf01fb5978ebe11ab894a18cf0239f8aca695a7957f63edee11737b790.js",
             "sources": [
                 "/transactions",
                 "/communities/configure"
@@ -3837,7 +3719,7 @@
         },
         {
             "name": "Feature.UniversalFeatureRestrictions",
-            "url": "https://js.rbxcdn.com/6afec9d69abf0426a127da62dce916d6194323d745ed4a4883ca7f48e54f148a.js",
+            "url": "https://js.rbxcdn.com/76d3f86ea018434c3ea45f5a6fc6d9dd1bfd6c6e03324ebe0893421aff00e83d.js",
             "sources": [
                 "/home",
                 "/charts",
@@ -3856,7 +3738,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3882,8 +3763,16 @@
             ]
         },
         {
+            "name": "Feature.UserLibrary",
+            "url": "https://js.rbxcdn.com/3621fc1c7d35e8cacff1ba0781c5d37960d1bd4957c00bb04f047ab4588121b3.js",
+            "sources": [
+                "/users/1/favorites",
+                "/games/1818"
+            ]
+        },
+        {
             "name": "Feature.VerificationUpsell",
-            "url": "https://js.rbxcdn.com/b7779998e2636a5a9be5e027ea8a625048fcf5c12d68dd7bebe9fda57f76a566.js",
+            "url": "https://js.rbxcdn.com/f71f1ffe8b79bd5af0365aaccb4f94cb1e20be7b308667d090549c8a1ed7f9ff.js",
             "sources": [
                 "/home",
                 "/",
@@ -3901,7 +3790,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -3911,7 +3799,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -3946,7 +3833,7 @@
         },
         {
             "name": "Feature.VIPServer",
-            "url": "https://js.rbxcdn.com/b8acf5a63a6d0bfb314b88956e0bc745c244918ac7eb7326fe14d03a9d210c62.js",
+            "url": "https://js.rbxcdn.com/26775575409acab4c923c40a7b01b504ee6a6650920dc441f04ebcc3b06d4875.js",
             "sources": [
                 "/games/1818",
                 "/private-server/configure/527154577"
@@ -3988,7 +3875,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -3998,7 +3884,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4038,7 +3923,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -4047,7 +3931,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4105,7 +3988,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -4114,7 +3996,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4141,7 +4022,7 @@
         },
         {
             "name": "Purchasing.RedeemGameCard",
-            "url": "https://js.rbxcdn.com/78fa168d8370a5d68981080c0a4bd8462d1cf176710385ecf945ec6a71467be7.js",
+            "url": "https://js.rbxcdn.com/6e6577a0f36057194a02232d49de2e748729bfc439e6d9a3a7064062cfb80b8a.js",
             "sources": [
                 "/home",
                 "/",
@@ -4166,7 +4047,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4219,7 +4099,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -4229,7 +4108,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4258,7 +4136,7 @@
     "js": [
         {
             "name": "AbuseReportWebPlatform",
-            "url": "https://js.rbxcdn.com/5770b1ba31979178aed98ede9a79566f9ad7fab7da9bc58033013e2d89fe03da-AbuseReportWebPlatform.js",
+            "url": "https://js.rbxcdn.com/363fb3abbbab13e6c755915b3e1579ca431731cc5b23c64f023f12484e2b9596-AbuseReportWebPlatform.js",
             "sources": [
                 "/report-abuse"
             ]
@@ -4282,7 +4160,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -4291,7 +4168,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4318,7 +4194,7 @@
         },
         {
             "name": "AccessManagementUpsellV2",
-            "url": "https://js.rbxcdn.com/81e77f142a5670eedae0d2e743fc5be85eb1e08f324fdba7976a5bdf3cff276d-AccessManagementUpsellV2.js",
+            "url": "https://js.rbxcdn.com/286550d559c17d5658f1ebef757380424a8a7dae569721f2c82db796dc4442cb-AccessManagementUpsellV2.js",
             "sources": [
                 "/home",
                 "/",
@@ -4336,7 +4212,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -4346,7 +4221,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4373,7 +4247,7 @@
         },
         {
             "name": "AccountRecovery",
-            "url": "https://js.rbxcdn.com/a06f72808b623b4033f970f65b0b62647460349ad63551fb51422b89cce8fa0f-AccountRecovery.js",
+            "url": "https://js.rbxcdn.com/9b431532ecec93d6045053f4ad790b7cd69c9d62319996cf98fcc5c9160ae7fb-AccountRecovery.js",
             "sources": [
                 "/login/forgot-password-or-username"
             ]
@@ -4387,7 +4261,7 @@
         },
         {
             "name": "AccountSecurityPrompt",
-            "url": "https://js.rbxcdn.com/c823cd04fa7923c218e24aa138cd9b5d176ad5372b9c534e190a972d04e8b112-AccountSecurityPrompt.js",
+            "url": "https://js.rbxcdn.com/c4d402f4e0b3dfe7aadb36f0f0b5d1dd40eaa2519350985c51ab8fb57cb509ca-AccountSecurityPrompt.js",
             "sources": [
                 "/home",
                 "/charts",
@@ -4402,7 +4276,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -4412,7 +4285,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4470,7 +4342,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4514,7 +4385,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -4523,7 +4393,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4588,7 +4457,7 @@
         },
         {
             "name": "Builder",
-            "url": "https://js.rbxcdn.com/afd0dbb5921c543f3068f0026346cf5bd483ed7224d1477b54f4fba7c763d527-Builder.js",
+            "url": "https://js.rbxcdn.com/443131f5b069771f292f94b7c4048c0c5614c4c0399faad706c7ce6c7c49b41c-Builder.js",
             "sources": [
                 "/home",
                 "/",
@@ -4606,7 +4475,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -4616,7 +4484,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4646,78 +4513,20 @@
             "url": "https://js.rbxcdn.com/b604dac29d89b56aef30844f099c5640c2f1870a97a06f4e692208d24097f9ed-Captcha.js",
             "sources": [
                 "/",
-                "/login",
                 "/CreateAccount",
-                "/support",
-                "/users/1/profile",
-                "/communities/1",
-                "/login/forgot-password-or-username"
-            ]
-        },
-        {
-            "name": "CaptchaCore",
-            "url": "https://js.rbxcdn.com/8e79851738baf4a99514ce726568faa52a0155d6298e0ed7521a210bde79c688-CaptchaCore.js",
-            "sources": [
-                "/home",
-                "/",
-                "/login",
-                "/CreateAccount",
-                "/charts",
-                "/sitemap",
-                "/gift-robux",
-                "/shopgiftcards",
-                "/plus",
-                "/catalog",
-                "/support",
-                "/trades",
-                "/transactions",
-                "/request-error",
-                "/report-abuse",
-                "/supported-browsers",
-                "/discover/?Keyword=roblox",
-                "/users/friends",
-                "/users/inventory",
-                "/users/1/profile",
-                "/users/1/inventory",
-                "/users/1/favorites",
-                "/users/1/friends",
-                "/users/profile/edit",
-                "/my/messages",
-                "/my/account",
-                "/search/communities",
-                "/search/users",
-                "/communities/1",
-                "/communities/configure",
-                "/games/1818",
-                "/info/roblox-badges",
-                "/crossdevicelogin/ConfirmCode",
-                "/communities/create",
-                "/illegal-content-reporting",
-                "/game-pass/58000",
-                "/badges/176685910",
-                "/catalog/3360689775",
-                "/bundles/591",
-                "/sponsorships/list",
-                "/login/forgot-password-or-username",
-                "/challenge/cdn/hybrid",
-                "/help-safety",
-                "/support-center",
-                "/events/6177598281426797213",
-                "/developer-product/47545/product/45124061",
-                "/private-server/configure/527154577",
-                "/safety-dashboard"
+                "/communities/1"
             ]
         },
         {
             "name": "Catalog",
-            "url": "https://js.rbxcdn.com/9484ca8711600143348be0d3a7361e4351a4ebbd38990a1b199a9f72e8e14279-Catalog.js",
+            "url": "https://js.rbxcdn.com/83befd63f5b8d4bc949342e12d1f77aeb91af635b31feea85540c813b3959388-Catalog.js",
             "sources": [
                 "/catalog"
             ]
         },
         {
             "name": "Challenge",
-            "url": "https://js.rbxcdn.com/ef57a50320543692a2b67620111a492fb5a5757779f506c38f92e9806eb7223f-Challenge.js",
+            "url": "https://js.rbxcdn.com/594475027a591d41f1e35fd64356f67161e5cf39df0648b5aa5c7c5b5d6ae932-Challenge.js",
             "sources": [
                 "/home",
                 "/",
@@ -4734,7 +4543,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -4743,7 +4551,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4789,7 +4596,7 @@
         },
         {
             "name": "ConfigureGroup",
-            "url": "https://js.rbxcdn.com/0a84fb9d0092290e24dcb3ad6a502470a5f62ec88de2337b90dcafc118eb1c04-ConfigureGroup.js",
+            "url": "https://js.rbxcdn.com/904a7d464624aaa17e0a844351fcd7a58fec5ad2879676a32414485e944f4e2c-ConfigureGroup.js",
             "sources": [
                 "/communities/configure"
             ]
@@ -4821,7 +4628,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -4831,7 +4637,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4858,7 +4663,7 @@
         },
         {
             "name": "CoreUtilities",
-            "url": "https://js.rbxcdn.com/dfeadcee4e667748989f1285da7f213e8587897e6c1dcca1f10b3a4cf72c9696-CoreUtilities.js",
+            "url": "https://js.rbxcdn.com/6ff8180ef27877bb828331006b30b8af37d2663f83c2498d16ba90d030fa51ed-CoreUtilities.js",
             "sources": [
                 "/home",
                 "/",
@@ -4876,7 +4681,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -4886,7 +4690,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -4952,7 +4755,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -4961,7 +4763,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5012,14 +4813,14 @@
         },
         {
             "name": "CustomerSupportChat",
-            "url": "https://js.rbxcdn.com/0e6e854a6d94bd8e2b4cc6bbf75d50296cd5d5e7fe6dc0bd059378048438d9ef-CustomerSupportChat.js",
+            "url": "https://js.rbxcdn.com/797152bbcfe88bb46316d0a66986a76fb61c8570c9aa58719944efe8ddbe6762-CustomerSupportChat.js",
             "sources": [
                 "/support"
             ]
         },
         {
             "name": "DeveloperProductDetails",
-            "url": "https://js.rbxcdn.com/6e54be6534091cf3a777fad82048b34b21e270d791371ec106ebe274af38cfd7-DeveloperProductDetails.js",
+            "url": "https://js.rbxcdn.com/90cb159004aa5576d5545208783d7c1aad7d82bdebe315aac6dbcdf919e5dabf-DeveloperProductDetails.js",
             "sources": [
                 "/developer-product/47545/product/45124061"
             ]
@@ -5040,7 +4841,7 @@
         },
         {
             "name": "EmailVerifyCodeModal",
-            "url": "https://js.rbxcdn.com/9924a686bd1dc1a2f4f42ea04ea587397602739b7977c06a3a43bc90df38bc9e-EmailVerifyCodeModal.js",
+            "url": "https://js.rbxcdn.com/0a194004b12c571343e2c9bb0ee40436aa6f3cf58170435dcddbc21b3c13ea1b-EmailVerifyCodeModal.js",
             "sources": [
                 "/home",
                 "/",
@@ -5057,7 +4858,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5066,7 +4866,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5112,7 +4911,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -5122,7 +4920,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5168,7 +4965,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -5178,7 +4974,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5213,7 +5008,7 @@
         },
         {
             "name": "Favorites",
-            "url": "https://js.rbxcdn.com/fff38079d97399e393678af4c1e899cd9986320488aa8b0f854759174b6a22fe-Favorites.js",
+            "url": "https://js.rbxcdn.com/dd76bcfe8ebc9e81ae5ea6823da328290421776fd72b18efa4dc79274d5ec637-Favorites.js",
             "sources": [
                 "/users/1/favorites"
             ]
@@ -5260,7 +5055,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5269,7 +5063,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5296,14 +5089,14 @@
         },
         {
             "name": "ForgotCredentials",
-            "url": "https://js.rbxcdn.com/9c062292dba5947650517d38699bba3f871efa1e62c5ced6483fae60b1aae3af-ForgotCredentials.js",
+            "url": "https://js.rbxcdn.com/2a02755fb6cd85ea84d264b4d6c6f3038001010589d34823146194d27f741802-ForgotCredentials.js",
             "sources": [
                 "/login/forgot-password-or-username"
             ]
         },
         {
             "name": "Friends",
-            "url": "https://js.rbxcdn.com/e7a6857771c52b13d996edc5a59c5e588d445941857b6d92faa96081c3467e8f-Friends.js",
+            "url": "https://js.rbxcdn.com/7dc7550e5197b8cd215bcc415c098e71434f4baaeee738d039ae905e01cc2ef4-Friends.js",
             "sources": [
                 "/users/friends",
                 "/users/1/friends"
@@ -5311,7 +5104,7 @@
         },
         {
             "name": "FriendsCarousel",
-            "url": "https://js.rbxcdn.com/3280caec57ca678d9ead6c8bea0620b9ae1022009ec77113bf03a28340e978f4-FriendsCarousel.js",
+            "url": "https://js.rbxcdn.com/d4b4ac16c82ef353c7d0c42f9efcee221b1017973f0b10f6e9ff311b348e5af5-FriendsCarousel.js",
             "sources": [
                 "/users/1/profile"
             ]
@@ -5325,7 +5118,7 @@
         },
         {
             "name": "GameCarousel",
-            "url": "https://js.rbxcdn.com/7c913e18f86b6d65d12b3f5585d0733eb90ec8a10d921f173fe3c82b7f5dd371-GameCarousel.js",
+            "url": "https://js.rbxcdn.com/08d4ea5c980508e387b749a8edd1dae725215819a4c0552396b56450a56700f9-GameCarousel.js",
             "sources": [
                 "/charts"
             ]
@@ -5339,7 +5132,7 @@
         },
         {
             "name": "GameDetails",
-            "url": "https://js.rbxcdn.com/098f3a53024cb319e43d79cea5f4650d7f559c03980195a4d6ad665bb4fbb09c-GameDetails.js",
+            "url": "https://js.rbxcdn.com/0e40ef5ee08fe06fc46a8de12fcb1524e69a3740e26ffaddafdc027c1f4174e9-GameDetails.js",
             "sources": [
                 "/games/1818"
             ]
@@ -5360,7 +5153,7 @@
         },
         {
             "name": "GameLaunch",
-            "url": "https://js.rbxcdn.com/69aca8b1949194afad6723d923cc544fb5aaae9e86305bcda501d08a7e53cb54-GameLaunch.js",
+            "url": "https://js.rbxcdn.com/37a9ac728340babbbdb051a39cd8a15e52dc4995678617e2330f0cd60b13ece2-GameLaunch.js",
             "sources": [
                 "/home",
                 "/",
@@ -5377,7 +5170,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5386,7 +5178,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5413,14 +5204,14 @@
         },
         {
             "name": "GameSearch",
-            "url": "https://js.rbxcdn.com/7276e20e9141cb6f8ee8bc5e453e2f71a25319038874a86cae6c50c82329eb7e-GameSearch.js",
+            "url": "https://js.rbxcdn.com/8c02633012e7eef364aa44316b3ab93088a7e20f304ffde2f76c2abfe4d98f14-GameSearch.js",
             "sources": [
                 "/discover/?Keyword=roblox"
             ]
         },
         {
             "name": "GameStore",
-            "url": "https://js.rbxcdn.com/52e527f423825a7c5d8078ac58b8b9646b46e075edac080fa4797109d82c2279-GameStore.js",
+            "url": "https://js.rbxcdn.com/eec52f0f623d688dc3f2610c9a70adb30b17d28ce5c672c139e05a578df8c3e4-GameStore.js",
             "sources": [
                 "/games/1818"
             ]
@@ -5434,7 +5225,7 @@
         },
         {
             "name": "GiftingProducts",
-            "url": "https://js.rbxcdn.com/de468732ee2f41e1e0f741ad04c9f9531c84c99fbc5093690159218dc60a717a-GiftingProducts.js",
+            "url": "https://js.rbxcdn.com/30abc2cc59b2c1d8d38360f243acfeba778f4dfa8b241af3e6e34ec5e6269fd4-GiftingProducts.js",
             "sources": [
                 "/gift-robux"
             ]
@@ -5459,7 +5250,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -5469,7 +5259,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5503,7 +5292,7 @@
         },
         {
             "name": "GroupDetails",
-            "url": "https://js.rbxcdn.com/f4f6d3a53e0831157e3265ab237eadad58e3d85f977ed09278130d172c83f298-GroupDetails.js",
+            "url": "https://js.rbxcdn.com/c7d8f78fd3fc7d602a7657c37aebafc4c821431679029e59c1d8dc2eb0fcefc8-GroupDetails.js",
             "sources": [
                 "/communities/1"
             ]
@@ -5517,7 +5306,7 @@
         },
         {
             "name": "GroupForums",
-            "url": "https://js.rbxcdn.com/7cd8ed065b8a8d07a4ba814cb6dbcc2b8539948231591f5f24ef2cd831b6baa5-GroupForums.js",
+            "url": "https://js.rbxcdn.com/698f6f7308f8add2530df177ba313b413448e19b4ea5906126e5918d8263c9bf-GroupForums.js",
             "sources": [
                 "/communities/1",
                 "/communities/configure"
@@ -5540,7 +5329,7 @@
         },
         {
             "name": "GroupShouts",
-            "url": "https://js.rbxcdn.com/07147e6d61830005e76e269c9bb55b7f057d2ea64bc9156b6ea6bf4122a63fc3-GroupShouts.js",
+            "url": "https://js.rbxcdn.com/a3423443a00ffe9457c19d3fd6f2c10233d2ff26b1789b9ea2086b9648174949-GroupShouts.js",
             "sources": [
                 "/communities/1",
                 "/communities/configure"
@@ -5573,7 +5362,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -5583,7 +5371,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5618,7 +5405,7 @@
         },
         {
             "name": "IdVerification",
-            "url": "https://js.rbxcdn.com/413c8c9ef8cde5e5c473b1a022235f21f63f9dba6b6e7164658241eb80dc3892-IdVerification.js",
+            "url": "https://js.rbxcdn.com/2d82acd77417c9884eede11342dc8e4d323846e2c0cc0ecf81ce7be4c35eaeb3-IdVerification.js",
             "sources": [
                 "/home",
                 "/",
@@ -5635,7 +5422,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5644,7 +5430,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5688,7 +5473,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5697,7 +5481,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5743,7 +5526,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -5753,7 +5535,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5781,7 +5562,7 @@
         },
         {
             "name": "Inventory",
-            "url": "https://js.rbxcdn.com/a73b1ea7b47f67f4fd5b51df25ca573aa553c262b5c3c90762a81c13ed2145de-Inventory.js",
+            "url": "https://js.rbxcdn.com/14cb60317624ccd6c8485986a281232cafdc3f98bc3a4b0e0312fb07b74324fd-Inventory.js",
             "sources": [
                 "/users/inventory"
             ]
@@ -5813,7 +5594,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5822,7 +5602,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5867,7 +5646,7 @@
         },
         {
             "name": "ItemDetailsThumbnail",
-            "url": "https://js.rbxcdn.com/61d11eff387b59bf3d82df984d713a362385dbb40b94e643fe3e2af673f58f90-ItemDetailsThumbnail.js",
+            "url": "https://js.rbxcdn.com/84d19c6ace7a13ce1f9ddbda977034faf92cf0402e95722efb473f2000b5ab6a-ItemDetailsThumbnail.js",
             "sources": [
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -5875,7 +5654,7 @@
         },
         {
             "name": "ItemList",
-            "url": "https://js.rbxcdn.com/56f25b949ed59e92a94f41e3d02d7cebc893ddf46fba4c4d0b2a84fed137273a-ItemList.js",
+            "url": "https://js.rbxcdn.com/b1468f0175c0b052d63a03a7e8dbae7a7744ef12bcb15e5a1201d5fb1af53be4-ItemList.js",
             "sources": [
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -5883,7 +5662,7 @@
         },
         {
             "name": "ItemPurchase",
-            "url": "https://js.rbxcdn.com/64597706f7fbd7f9413a516caeacf8c3176a54c584ec241aba95ca267d66a7c0-ItemPurchase.js",
+            "url": "https://js.rbxcdn.com/6a56bb85bede111e9992f51bb0c5ca5470ecf3a6235e000911cda7751b6afbb9-ItemPurchase.js",
             "sources": [
                 "/home",
                 "/",
@@ -5900,7 +5679,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5909,7 +5687,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -5936,7 +5713,7 @@
         },
         {
             "name": "ItemPurchaseUpsell",
-            "url": "https://js.rbxcdn.com/2e44e308c1b11cd3c6925dc3f472e8667298e132f751ed02d456d355e145c922-ItemPurchaseUpsell.js",
+            "url": "https://js.rbxcdn.com/f2a63087a0f557856c0b3c56eae3ee13dd7e652179c4406302bfaecba4b01c5d-ItemPurchaseUpsell.js",
             "sources": [
                 "/home",
                 "/",
@@ -5953,7 +5730,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -5962,7 +5738,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6031,7 +5806,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -6040,7 +5814,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6074,7 +5847,7 @@
         },
         {
             "name": "Navigation",
-            "url": "https://js.rbxcdn.com/9c5f367a7e8b041f8a6dbfa8b8a95122199d62b1b328411fe697057307670564-Navigation.js",
+            "url": "https://js.rbxcdn.com/699606d99a7b88c274eddbec5b036d7d018e7e4fba1c4f714a0783e1013f415a-Navigation.js",
             "sources": [
                 "/home",
                 "/",
@@ -6098,7 +5871,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6131,15 +5903,6 @@
             ]
         },
         {
-            "name": "NotificationStream",
-            "url": "https://js.rbxcdn.com/79c0fb9ab4edd2972e8a5f2fc28ffad0d6345ea228a4737bdc786ab086d7704a-NotificationStream.js",
-            "sources": [
-                "/my/account",
-                "/games/1818",
-                "/game-pass/58000"
-            ]
-        },
-        {
             "name": "PaymentMethodsSetting",
             "url": "https://js.rbxcdn.com/70a26661a7c9b4f52060e634b6672ff7769509d031abf6486da438696d4f1b0b-PaymentMethodsSetting.js",
             "sources": [
@@ -6163,7 +5926,7 @@
         },
         {
             "name": "PlacesList",
-            "url": "https://js.rbxcdn.com/6c44fe12c1534b3f6b67f06a595ff528f836ab3ff82dab16628228caf481a97e-PlacesList.js",
+            "url": "https://js.rbxcdn.com/eb1698c4f7903becaa4107062bb314a512d42e34c690a1f4bf8e8ec529f1b46b-PlacesList.js",
             "sources": [
                 "/home"
             ]
@@ -6188,7 +5951,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -6198,7 +5960,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6250,7 +6011,6 @@
                 "/users/1/profile",
                 "/users/1/favorites",
                 "/users/1/friends",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6281,7 +6041,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -6290,7 +6049,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6325,13 +6083,6 @@
             ]
         },
         {
-            "name": "PrivateMessage",
-            "url": "https://js.rbxcdn.com/92c688ba01f365597234c530217174cf980242bbb7a7439b185988c4f98fc2c5-PrivateMessage.js",
-            "sources": [
-                "/my/messages"
-            ]
-        },
-        {
             "name": "ProfileBadges",
             "url": "https://js.rbxcdn.com/867fa0ac36d623c10b430b28f05e4d5faa249298cab5321d1cef1d13d5f871af.js",
             "sources": [
@@ -6347,14 +6098,14 @@
         },
         {
             "name": "ProfilePlatform",
-            "url": "https://js.rbxcdn.com/c38e636912b849d052696dbdbf6a4b64b151667292c95a91916e0ae4d5314c47-ProfilePlatform.js",
+            "url": "https://js.rbxcdn.com/db63ee9c94eccef12d3392bb0a3d8a233b2487af9585d5df2e1d1b8db54cdab8-ProfilePlatform.js",
             "sources": [
                 "/users/1/profile"
             ]
         },
         {
             "name": "PromptsOrchestrator",
-            "url": "https://js.rbxcdn.com/dbe0230f39e4b16cf3c5e57fd684782120155fe1066a3c1a81cd7b7efd8e86e7-PromptsOrchestrator.js",
+            "url": "https://js.rbxcdn.com/ecd140f75976760762629dd9ac43dd2c781a77e4d57f1b546fc43a03dcc9d764-PromptsOrchestrator.js",
             "sources": [
                 "/home",
                 "/communities/1",
@@ -6381,7 +6132,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -6391,7 +6141,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6418,17 +6167,8 @@
             ]
         },
         {
-            "name": "ReactCaptcha",
-            "url": "https://js.rbxcdn.com/781b5865cece935d3ff16b44e11a96829b32994289dd13cd66927dc9a04bef73-ReactCaptcha.js",
-            "sources": [
-                "/redeem",
-                "/users/friends",
-                "/users/1/friends"
-            ]
-        },
-        {
             "name": "ReactChat",
-            "url": "https://js.rbxcdn.com/3b7c2d7fe09115cd441056950dd939ead346b5dc7b9717e0bacc230a853e21d9-ReactChat.js",
+            "url": "https://js.rbxcdn.com/40a56f31f191cd1e7e83fda80caba10cf34f7e754b5983b2a7eed40e21720ba2-ReactChat.js",
             "sources": [
                 "/home",
                 "/charts",
@@ -6447,7 +6187,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6474,7 +6213,7 @@
         },
         {
             "name": "ReactLanding",
-            "url": "https://js.rbxcdn.com/92d764c2e4d565da168dc9d2dd9c5e73b2601b04dd69398c227e9a1b5d3106e3-ReactLanding.js",
+            "url": "https://js.rbxcdn.com/e5e3e0123326a025bdf1aac5f5ba22194a0692a0fc462e43dc587c0e0ff2765b-ReactLanding.js",
             "sources": [
                 "/",
                 "/CreateAccount"
@@ -6482,14 +6221,14 @@
         },
         {
             "name": "ReactLogin",
-            "url": "https://js.rbxcdn.com/869f1941216cb5e10db351f4ed4de70d6430c657edfa8ce8d4b8c16ea093c99c-ReactLogin.js",
+            "url": "https://js.rbxcdn.com/9b50454654d2b9d6af8c6e802f9f87f4f8f5b11b9120df91f1178d52fc629938-ReactLogin.js",
             "sources": [
                 "/login"
             ]
         },
         {
             "name": "ReactPlayerSearch",
-            "url": "https://js.rbxcdn.com/524cb360560308c6e0a831925dfa9162a769ceeeb65d47cfa7c5067bb3ae74cd-ReactPlayerSearch.js",
+            "url": "https://js.rbxcdn.com/867a2efe55191f974c4fd21959893431e0a0a06475e5655ed0db48cd0de88067-ReactPlayerSearch.js",
             "sources": [
                 "/search/users"
             ]
@@ -6514,7 +6253,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -6524,7 +6262,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6570,7 +6307,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -6580,7 +6316,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6625,7 +6360,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -6634,7 +6368,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6662,7 +6395,7 @@
         },
         {
             "name": "Recommendations",
-            "url": "https://js.rbxcdn.com/bf9c1abdc96925420d0a05da0fe7f7faedc84b97189208e9abfb132ee2e107b7-Recommendations.js",
+            "url": "https://js.rbxcdn.com/e1287a9c68d89ea1f5c8a3b605d098167520adfd462c027cc0bcb5712731c340-Recommendations.js",
             "sources": [
                 "/users/inventory",
                 "/badges/176685910"
@@ -6670,7 +6403,7 @@
         },
         {
             "name": "RedeemGiftCard",
-            "url": "https://js.rbxcdn.com/7ac2fb2f0282af4108028b59d9f4673126a2e0c68e96a027f3f17403d36cd646-RedeemGiftCard.js",
+            "url": "https://js.rbxcdn.com/e53be5a90c8bc1d5a8c034416658670f6c4e7bc266c57de9e456fa0bb09c8185-RedeemGiftCard.js",
             "sources": [
                 "/redeem"
             ]
@@ -6694,7 +6427,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -6703,7 +6435,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6737,14 +6468,14 @@
         },
         {
             "name": "RobloxSubscription",
-            "url": "https://js.rbxcdn.com/3202a2f27e47f583b4aa41abde2c36ab1ef76bba814d9b297235cc5aab46dc3d-RobloxSubscription.js",
+            "url": "https://js.rbxcdn.com/1bb28282755c48c7e0f5fd2e6d1bacfde94c6ed232a03f98a084c23a81a1fd7f-RobloxSubscription.js",
             "sources": [
                 "/plus"
             ]
         },
         {
             "name": "RobuxRedesign",
-            "url": "https://js.rbxcdn.com/8659a01fcaa7a68a56673d45c7c7d47f5e87f0ae918314af003dc6fd9ef8dc5c-RobuxRedesign.js",
+            "url": "https://js.rbxcdn.com/c8f3e6aac93212a0b29e3f4c7c459efcbe165713b6d96205bd28ba7c84ac0df2-RobuxRedesign.js",
             "sources": [
                 "/upgrades/robux"
             ]
@@ -6762,7 +6493,7 @@
         },
         {
             "name": "SafetyDashboard",
-            "url": "https://js.rbxcdn.com/f810ad8987d1a82cdbe3f0f821f68978fee10eb401cf93d3197e229473565e93-SafetyDashboard.js",
+            "url": "https://js.rbxcdn.com/3601a0945995dba4e926a27f578c5678c65da56250850397b63edf25e2e33e59-SafetyDashboard.js",
             "sources": [
                 "/safety-dashboard"
             ]
@@ -6784,7 +6515,7 @@
         },
         {
             "name": "SearchLandingPage",
-            "url": "https://js.rbxcdn.com/ed74175575cd7670d810f80c604ac130fa7e88b407587a1b2b4c1ac9e7188dc9-SearchLandingPage.js",
+            "url": "https://js.rbxcdn.com/ee31551412a23d3f0dc6aa7fc77b0e560ada4cdfc874e2af667a03fe3f581d1b-SearchLandingPage.js",
             "sources": [
                 "/home",
                 "/",
@@ -6808,7 +6539,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6855,7 +6585,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -6864,7 +6593,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6891,7 +6619,7 @@
         },
         {
             "name": "Sentry",
-            "url": "https://js.rbxcdn.com/7d47b9a90d82163e4aefff42211dd7a0df02883c3de62513aa506f22de598b06-Sentry.js",
+            "url": "https://js.rbxcdn.com/a8671351b28fb30f5786129f2724fb0cdde47a31937e497e8e3a7113daf5e3d8-Sentry.js",
             "sources": [
                 "/home",
                 "/",
@@ -6908,7 +6636,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -6917,7 +6644,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -6944,14 +6670,14 @@
         },
         {
             "name": "ServerList",
-            "url": "https://js.rbxcdn.com/58a66b9e55623d07761da928245e214304457987b468cdfc4c4853944c7b3f53-ServerList.js",
+            "url": "https://js.rbxcdn.com/60db77aa5c33dd60a39e8767ad9a63c1bb3301c62df99f024b30b4c051388c54-ServerList.js",
             "sources": [
                 "/games/1818"
             ]
         },
         {
             "name": "SessionManagement",
-            "url": "https://js.rbxcdn.com/aa5df2a9907860786bc631e9814d629181bfa12c8e3d891dfdf9158fc3283188-SessionManagement.js",
+            "url": "https://js.rbxcdn.com/c4e1a273fb2241c51b14dd084db3ca6e14d4df1216438dd5a80ee93bf5771fde-SessionManagement.js",
             "sources": [
                 "/my/account"
             ]
@@ -7014,7 +6740,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7023,7 +6748,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7051,23 +6775,16 @@
         },
         {
             "name": "SubscriptionManagement",
-            "url": "https://js.rbxcdn.com/f5adc56da02b6a028ae1192ade0d5ae7a8b7eaac04db4e941ba3dbc1e26c018f-SubscriptionManagement.js",
+            "url": "https://js.rbxcdn.com/0070b9280e10f7272b5d783b2ca4539939bcece7bcc1cda313b0d8ace3fea763-SubscriptionManagement.js",
             "sources": [
                 "/my/account"
             ]
         },
         {
             "name": "SupportCenter",
-            "url": "https://js.rbxcdn.com/dd70d407235723a8a8b0f42f4417a95613810a3f0162fef5f5e289ef4e4ae443-SupportCenter.js",
+            "url": "https://js.rbxcdn.com/8a031e6687ab732230246dc3b86f0c4ffde394664d3a540fdc39e0c21beb1ceb-SupportCenter.js",
             "sources": [
                 "/support-center"
-            ]
-        },
-        {
-            "name": "SupportedBrowsers",
-            "url": "https://js.rbxcdn.com/6d06c8595175b13778a2eb914278d69ddbc16fd2542f636fd616903888bff65d-SupportedBrowsers.js",
-            "sources": [
-                "/supported-browsers"
             ]
         },
         {
@@ -7108,7 +6825,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -7118,7 +6834,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7163,7 +6878,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7172,7 +6886,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7199,7 +6912,7 @@
         },
         {
             "name": "Thumbnails3d",
-            "url": "https://js.rbxcdn.com/5b25642da9464296a176fb0d965a4b27f21ae3a90af5c2db0841a877fc96d178-Thumbnails3d.js",
+            "url": "https://js.rbxcdn.com/32947a719d7f789198fae217e060c48da8d28f805fc959002054c2929f02a5b7-Thumbnails3d.js",
             "sources": [
                 "/catalog",
                 "/users/1/profile",
@@ -7209,14 +6922,14 @@
         },
         {
             "name": "Trades",
-            "url": "https://js.rbxcdn.com/343f93ed86be1d284d67d2c8f1e3c3d06e70e7064df82492685a414704c72df4-Trades.js",
+            "url": "https://js.rbxcdn.com/ff28f62d5873f4789aacdb5738d92f06dc448e5f09b4c6492e6b53c3c32bf9e8-Trades.js",
             "sources": [
                 "/trades"
             ]
         },
         {
             "name": "Transactions",
-            "url": "https://js.rbxcdn.com/321b0d05f3bcc8831798e5b50684e05211fbb93f3382fd3fe5d14e969b94cc4a-Transactions.js",
+            "url": "https://js.rbxcdn.com/da65f81e6f7181697957edf4f10e45edeb1c6402cfc28b6c588f442c324861c3-Transactions.js",
             "sources": [
                 "/transactions",
                 "/communities/configure"
@@ -7242,7 +6955,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -7252,7 +6964,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7280,7 +6991,7 @@
         },
         {
             "name": "UserAgreementsChecker",
-            "url": "https://js.rbxcdn.com/8d4bc3df3b454e8386c320b7f85ea0ccb62a1a3725455b085aae8c2d19c026cd-UserAgreementsChecker.js",
+            "url": "https://js.rbxcdn.com/8bca0349742a77e3c2fd01a073a3dec40050ce8300ca3a66257dcc3cdc168ee1-UserAgreementsChecker.js",
             "sources": [
                 "/home",
                 "/",
@@ -7297,7 +7008,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7306,7 +7016,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7364,7 +7073,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7391,7 +7099,7 @@
         },
         {
             "name": "UserSettings",
-            "url": "https://js.rbxcdn.com/2afe89f1f78da16d00855d1b14719fabccfecc48fa221c8a0ddd139770aed4fe-UserSettings.js",
+            "url": "https://js.rbxcdn.com/e6308848c0342d724cfaf9247e64324e1f51913eeef2e4f4a391b774b32719df-UserSettings.js",
             "sources": [
                 "/my/account"
             ]
@@ -7415,7 +7123,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7424,7 +7131,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7476,7 +7182,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7485,7 +7190,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7530,7 +7234,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -7540,7 +7243,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7570,7 +7272,7 @@
     "css": [
         {
             "name": "AbuseReportWebPlatform",
-            "url": "https://css.rbxcdn.com/1e6b85c6d069ddc55d9e45819d445cc389dd4cf82276e6bca786f79f53384349-AbuseReportWebPlatform.css",
+            "url": "https://css.rbxcdn.com/b9a19af72e3793215394b4532399358c89585a273e29a61754512fdc0790f3b3-AbuseReportWebPlatform.css",
             "sources": [
                 "/report-abuse"
             ]
@@ -7594,7 +7296,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7603,7 +7304,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7647,7 +7347,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7656,7 +7355,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7697,7 +7395,7 @@
         },
         {
             "name": "AccountSecurityPrompt",
-            "url": "https://css.rbxcdn.com/317924feec9eec8774169d27e29b64c954baf531e8c759e4fe547f7b985e6b4b-AccountSecurityPrompt.css",
+            "url": "https://css.rbxcdn.com/ea0a61b695bd6a03b19ec5e7bce09f4294df255809ad2aa996f935b08e63b234-AccountSecurityPrompt.css",
             "sources": [
                 "/home",
                 "/charts",
@@ -7711,7 +7409,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7720,7 +7417,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7778,7 +7474,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7820,7 +7515,7 @@
         },
         {
             "name": "Builder",
-            "url": "https://css.rbxcdn.com/d6aa98dfd1ba8892105715594e7cf0cf691b3988dce84a992a7b32e486c46f87-Builder.css",
+            "url": "https://css.rbxcdn.com/e23284b7fd15acf1b0ca55e0c149ebfeaad3c11bcc1333dc1d9f5f7c296cc004-Builder.css",
             "sources": [
                 "/home",
                 "/",
@@ -7838,7 +7533,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -7848,7 +7542,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -7879,71 +7572,13 @@
             "url": "https://css.rbxcdn.com/bc960ab1460ffb77f7d3e4cfd68381d1ee9ed8e96a02991524ee01d72532d365-Captcha.css",
             "sources": [
                 "/",
-                "/login",
                 "/CreateAccount",
-                "/support",
-                "/users/1/profile",
-                "/communities/1",
-                "/login/forgot-password-or-username"
-            ]
-        },
-        {
-            "name": "CaptchaCore",
-            "url": "https://css.rbxcdn.com/b8f8f15a57a66e73469ae72eea7d8905346afa78b9f2397627cd099f7dcc779a-CaptchaCore.css",
-            "sources": [
-                "/home",
-                "/",
-                "/login",
-                "/CreateAccount",
-                "/charts",
-                "/sitemap",
-                "/gift-robux",
-                "/shopgiftcards",
-                "/plus",
-                "/catalog",
-                "/support",
-                "/trades",
-                "/transactions",
-                "/request-error",
-                "/report-abuse",
-                "/supported-browsers",
-                "/discover/?Keyword=roblox",
-                "/users/friends",
-                "/users/inventory",
-                "/users/1/profile",
-                "/users/1/inventory",
-                "/users/1/favorites",
-                "/users/1/friends",
-                "/users/profile/edit",
-                "/my/messages",
-                "/my/account",
-                "/search/communities",
-                "/search/users",
-                "/communities/1",
-                "/communities/configure",
-                "/games/1818",
-                "/info/roblox-badges",
-                "/crossdevicelogin/ConfirmCode",
-                "/communities/create",
-                "/illegal-content-reporting",
-                "/game-pass/58000",
-                "/badges/176685910",
-                "/catalog/3360689775",
-                "/bundles/591",
-                "/sponsorships/list",
-                "/login/forgot-password-or-username",
-                "/challenge/cdn/hybrid",
-                "/help-safety",
-                "/support-center",
-                "/events/6177598281426797213",
-                "/developer-product/47545/product/45124061",
-                "/private-server/configure/527154577",
-                "/safety-dashboard"
+                "/communities/1"
             ]
         },
         {
             "name": "Catalog",
-            "url": "https://css.rbxcdn.com/25c25a71d5ac05e2459a5c5b965493ba969d45e7e318afa3469ab20fd9048ffd-Catalog.css",
+            "url": "https://css.rbxcdn.com/b9ef771ffc660667bf0b7d363907190f72dcb7415077d9d8a9b4bb5f8a729d33-Catalog.css",
             "sources": [
                 "/catalog"
             ]
@@ -7967,7 +7602,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -7976,7 +7610,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8011,7 +7644,7 @@
         },
         {
             "name": "ConfigureGroup",
-            "url": "https://css.rbxcdn.com/ffa92234a7ed9fcd8267e9d4d77925b0ff638399346b9997ee72cfa1099972af-ConfigureGroup.css",
+            "url": "https://css.rbxcdn.com/5d843a50e48ff0d3c8469ced89eab77d88accf8e1b41b5604be642219e2fd10b-ConfigureGroup.css",
             "sources": [
                 "/communities/configure"
             ]
@@ -8042,7 +7675,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -8051,7 +7683,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8151,7 +7782,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -8160,7 +7790,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8195,7 +7824,7 @@
         },
         {
             "name": "Favorites",
-            "url": "https://css.rbxcdn.com/4b8d31781cf3c9c1bd2ec1eebef393166c4052536a77736f0dc38c74869c3293-Favorites.css",
+            "url": "https://css.rbxcdn.com/cf1eb9b7606792c84c54a7e47932454e961d1e4cb4ca4841a399600352cf49a9-Favorites.css",
             "sources": [
                 "/users/1/favorites"
             ]
@@ -8242,7 +7871,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -8251,7 +7879,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8278,7 +7905,7 @@
         },
         {
             "name": "ForgotCredentials",
-            "url": "https://css.rbxcdn.com/2d1c79c2b78e53a2840b1b9a3bc8227a6b0b8dca908068443269b5b3a36ee744-ForgotCredentials.css",
+            "url": "https://css.rbxcdn.com/068b8571811df61fb920b84fad0515af9f428e5cfd1663e65b4adea8a9e71afe-ForgotCredentials.css",
             "sources": [
                 "/login/forgot-password-or-username"
             ]
@@ -8303,7 +7930,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -8313,7 +7939,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8349,7 +7974,7 @@
         },
         {
             "name": "FriendsCarousel",
-            "url": "https://css.rbxcdn.com/3e77aa4c7a11c44d70d59835ca9faad3fa481f6b79bb61c8760a671af6951c3f-FriendsCarousel.css",
+            "url": "https://css.rbxcdn.com/ad7f8474af5f37a10fa756419252bb5f69f5d23f07c7df406e4e76fa6f100f15-FriendsCarousel.css",
             "sources": [
                 "/users/1/profile"
             ]
@@ -8363,7 +7988,7 @@
         },
         {
             "name": "GameCarousel",
-            "url": "https://css.rbxcdn.com/e98feed0353f71f1afc814132609742dd1439e346f36b725fe5efb0820db5423-GameCarousel.css",
+            "url": "https://css.rbxcdn.com/672a525db2a2f844b6e1ce7bb5353848b6746aa0539e1cf5acfe1c3541778265-GameCarousel.css",
             "sources": [
                 "/charts"
             ]
@@ -8377,7 +8002,7 @@
         },
         {
             "name": "GameDetails",
-            "url": "https://css.rbxcdn.com/7407a33efc1e020986f5b1d6fe85bfe123b5841d2efd402a7d99882d922a1e60-GameDetails.css",
+            "url": "https://css.rbxcdn.com/49a1d18934d6fb2b4c5fbe93a3debd3dd7530d98f9a6ca7777275c25ca48798f-GameDetails.css",
             "sources": [
                 "/games/1818"
             ]
@@ -8408,7 +8033,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -8417,7 +8041,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8444,7 +8067,7 @@
         },
         {
             "name": "GameSearch",
-            "url": "https://css.rbxcdn.com/6321d294f0e42051672bcdb06e1eed09f79139eb827dc68663fe61b6444915ca-GameSearch.css",
+            "url": "https://css.rbxcdn.com/0bfdf1b826a0857444dd53473bf62e80865b471f315d8ac73a44ee3cfea8dce6-GameSearch.css",
             "sources": [
                 "/discover/?Keyword=roblox"
             ]
@@ -8493,7 +8116,7 @@
         },
         {
             "name": "GroupForums",
-            "url": "https://css.rbxcdn.com/f775a2affa3d6300a28276d2549f001442fd8f9a3bcb7838afda4df3be548656-GroupForums.css",
+            "url": "https://css.rbxcdn.com/5c432c8e8096fcde22f50729a043a2b06af9821f29c3a88bde86e31deb90bd7a-GroupForums.css",
             "sources": [
                 "/communities/1",
                 "/communities/configure"
@@ -8516,7 +8139,7 @@
         },
         {
             "name": "GroupShouts",
-            "url": "https://css.rbxcdn.com/d1855e68002cfdd5e394e0687ce3798054f265c57d0d1c521a6d06049481f65e-GroupShouts.css",
+            "url": "https://css.rbxcdn.com/cc4314e21ff8db905aa034fae6fdd2af56208641aa31f494f030c54c821fe1d8-GroupShouts.css",
             "sources": [
                 "/communities/1",
                 "/communities/configure"
@@ -8555,7 +8178,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -8564,7 +8186,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8591,7 +8212,7 @@
         },
         {
             "name": "Inventory",
-            "url": "https://css.rbxcdn.com/1d6446639d8602b3633d7f2a0c29951de5d58da51b1c0ec7848366004e7d09c3-Inventory.css",
+            "url": "https://css.rbxcdn.com/fa79e451f086f96f240aa687120cf337f7201a129ef441d149d19675d04b555e-Inventory.css",
             "sources": [
                 "/users/inventory"
             ]
@@ -8632,7 +8253,7 @@
         },
         {
             "name": "ItemList",
-            "url": "https://css.rbxcdn.com/3b79f6961d3fa541ef5be60ca6c0d75e9ef0790d370ca9c290a14714836e8f27-ItemList.css",
+            "url": "https://css.rbxcdn.com/2d8a13fb0c3539196355c79844685c562bfcfdbe3114df54e4122d02ed611e8c-ItemList.css",
             "sources": [
                 "/catalog/3360689775",
                 "/bundles/591"
@@ -8640,7 +8261,7 @@
         },
         {
             "name": "ItemPurchase",
-            "url": "https://css.rbxcdn.com/542e503e308a21eb9546bf7bbef84f1c6e28f8ea86bb736c9eeeb786ce0069af-ItemPurchase.css",
+            "url": "https://css.rbxcdn.com/7f4bdea817fa1755bcccf652531529cafe84148c24194edfcb1faf373d4eda74-ItemPurchase.css",
             "sources": [
                 "/home",
                 "/",
@@ -8657,7 +8278,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -8666,7 +8286,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8710,7 +8329,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -8719,7 +8337,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8763,7 +8380,7 @@
         },
         {
             "name": "Navigation",
-            "url": "https://css.rbxcdn.com/867646fb267c8b8187a23d7c314b62a609e1e9a0aa3af9c8b1c7463567c473f4-Navigation.css",
+            "url": "https://css.rbxcdn.com/a81270ef9210c7b1aafacf715030bb56d32866e552b24fefd9b6009ff3285f97-Navigation.css",
             "sources": [
                 "/home",
                 "/",
@@ -8787,7 +8404,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8820,15 +8436,6 @@
             ]
         },
         {
-            "name": "NotificationStream",
-            "url": "https://css.rbxcdn.com/935fb7331d9761008e6d48890a8f03c8124d73dd41b4f19f93a1844577186103-NotificationStream.css",
-            "sources": [
-                "/my/account",
-                "/games/1818",
-                "/game-pass/58000"
-            ]
-        },
-        {
             "name": "PaymentMethodsSetting",
             "url": "https://css.rbxcdn.com/ec89cee7c769141c0eb1f5572be6c6dff890ec6620e8dbb87a4df2b0183f3fa0-PaymentMethodsSetting.css",
             "sources": [
@@ -8845,7 +8452,7 @@
         },
         {
             "name": "PlacesList",
-            "url": "https://css.rbxcdn.com/6e2c8e4fc923a0792d85fbca5eafe3b3b5075b0ee079c2222df807fe89a13370-PlacesList.css",
+            "url": "https://css.rbxcdn.com/72833b99bda4369d921bf174880952c1cdb11ed021c27006eea8132a486cea9d-PlacesList.css",
             "sources": [
                 "/home"
             ]
@@ -8857,13 +8464,6 @@
                 "/redeem",
                 "/upgrades/robux",
                 "/my/account"
-            ]
-        },
-        {
-            "name": "PrivateMessage",
-            "url": "https://css.rbxcdn.com/002a20d3407bdc44e8e556cd5f9283bda789f5377e430ada7e011d6f0dc9c71a-PrivateMessage.css",
-            "sources": [
-                "/my/messages"
             ]
         },
         {
@@ -8889,7 +8489,7 @@
         },
         {
             "name": "PromptsOrchestrator",
-            "url": "https://css.rbxcdn.com/bee5c9267f203a515c28c823c6be71a3b84c1a2ac2cdc089111c4d6ed7fa8779-PromptsOrchestrator.css",
+            "url": "https://css.rbxcdn.com/b06ae856cae8aaca9a25191adb6cfa9b41f4600a8304e3f36f3ae9daeaa94a7a-PromptsOrchestrator.css",
             "sources": [
                 "/home",
                 "/communities/1",
@@ -8897,17 +8497,8 @@
             ]
         },
         {
-            "name": "ReactCaptcha",
-            "url": "https://css.rbxcdn.com/bc960ab1460ffb77f7d3e4cfd68381d1ee9ed8e96a02991524ee01d72532d365-ReactCaptcha.css",
-            "sources": [
-                "/redeem",
-                "/users/friends",
-                "/users/1/friends"
-            ]
-        },
-        {
             "name": "ReactChat",
-            "url": "https://css.rbxcdn.com/5547db7ea5f9be14092112cdbe6f82845bb63eb6528643881ccf3b31019c2b42-ReactChat.css",
+            "url": "https://css.rbxcdn.com/3d15b85bce4c71d543db401d5403583d4be8a5256d04bd7b98d6a72c92b1ebac-ReactChat.css",
             "sources": [
                 "/home",
                 "/charts",
@@ -8926,7 +8517,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -8953,7 +8543,7 @@
         },
         {
             "name": "ReactLanding",
-            "url": "https://css.rbxcdn.com/668cd3f7c57f50d8b197e7f31dc8af3925403cb20dd06e8671435cbcb45131aa-ReactLanding.css",
+            "url": "https://css.rbxcdn.com/39718c55855acf88c2b873ac5cb1a55ea207e813fd70ec712ecf649c19a63b32-ReactLanding.css",
             "sources": [
                 "/",
                 "/CreateAccount"
@@ -8961,7 +8551,7 @@
         },
         {
             "name": "ReactLogin",
-            "url": "https://css.rbxcdn.com/bb407708078bb8cf3aa6e6351582258f9281d0038dbe72c214ebf1fd9c7e1d4e-ReactLogin.css",
+            "url": "https://css.rbxcdn.com/78dfda6ef39d00875e9b381f13a00129317d05c920271ee3fe74c014259be5a5-ReactLogin.css",
             "sources": [
                 "/login"
             ]
@@ -8992,7 +8582,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -9001,7 +8590,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9028,7 +8616,7 @@
         },
         {
             "name": "Recommendations",
-            "url": "https://css.rbxcdn.com/d0ee7fdb572457d6ceeb30aa7b1bfb4a33d655af95dd0b5f82fc8d17aa144c5e-Recommendations.css",
+            "url": "https://css.rbxcdn.com/be46ba35b8026369ab6e85452410923261683bf2859886efe5017ff91ea9c7d7-Recommendations.css",
             "sources": [
                 "/users/inventory",
                 "/badges/176685910"
@@ -9036,7 +8624,7 @@
         },
         {
             "name": "RedeemGiftCard",
-            "url": "https://css.rbxcdn.com/2eb1a05db0c155c96819685c450c6d3a1e802c59c0f4e58fa98568662f755ccf-RedeemGiftCard.css",
+            "url": "https://css.rbxcdn.com/772362922745bc6831b44248f8ef90533de469f35d18aeeec58354266895617d-RedeemGiftCard.css",
             "sources": [
                 "/redeem"
             ]
@@ -9060,7 +8648,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -9069,7 +8656,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9096,7 +8682,7 @@
         },
         {
             "name": "RobloxSubscription",
-            "url": "https://css.rbxcdn.com/c019084d473a6ff0a4357fab0ebe6111f0345c2f885ab720a24fe603a8bcbe3e-RobloxSubscription.css",
+            "url": "https://css.rbxcdn.com/0cf854942208f549ff86a723b7dbfb4dd8161336ac3182a4bb3010e6b1f12593-RobloxSubscription.css",
             "sources": [
                 "/plus"
             ]
@@ -9120,7 +8706,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -9129,7 +8714,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9156,14 +8740,14 @@
         },
         {
             "name": "RobuxRedesign",
-            "url": "https://css.rbxcdn.com/259f1ca271ed5c23b5b101078cadd2fdadd7d78905ebe2f5306974e6b82513f7-RobuxRedesign.css",
+            "url": "https://css.rbxcdn.com/54b83fba7a5e9e4d9b0325007db516be9c143555f250990d58379b2eaba2f957-RobuxRedesign.css",
             "sources": [
                 "/upgrades/robux"
             ]
         },
         {
             "name": "SafetyDashboard",
-            "url": "https://css.rbxcdn.com/a47cf24db8eeb0f96b7b9287b97150f15cbcb0b6268417f7594e1e6c3785f8b6-SafetyDashboard.css",
+            "url": "https://css.rbxcdn.com/e2b52f5c6545847c6c5d05064e5f8377f2f43e126b4d49f83f807e6d7bd5af42-SafetyDashboard.css",
             "sources": [
                 "/safety-dashboard"
             ]
@@ -9209,7 +8793,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9256,7 +8839,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -9265,7 +8847,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9292,14 +8873,14 @@
         },
         {
             "name": "ServerList",
-            "url": "https://css.rbxcdn.com/46a82b24130f3fc2f3a3e750310310a18fd368dba36d6c62904e121953a9c767-ServerList.css",
+            "url": "https://css.rbxcdn.com/dda5b4cd99874a534a8a7d128358cff555c248eeacdcf9ad75fb20ba6262d2b0-ServerList.css",
             "sources": [
                 "/games/1818"
             ]
         },
         {
             "name": "SessionManagement",
-            "url": "https://css.rbxcdn.com/b079036a1082d2d88bb3fbb07f5def87f5bc2c864edb5d586200b30050ee0df6-SessionManagement.css",
+            "url": "https://css.rbxcdn.com/f08b0a2fcd8634b57376c56f7a79671374cdd207342df7886f9117ebb8d56aa5-SessionManagement.css",
             "sources": [
                 "/my/account"
             ]
@@ -9363,7 +8944,6 @@
                 "/redeem",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/upgrades/robux",
                 "/users/friends",
@@ -9373,7 +8953,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9414,13 +8993,6 @@
             ]
         },
         {
-            "name": "SupportedBrowsers",
-            "url": "https://css.rbxcdn.com/fcb762c8fa8163ebcaa8511f0ebc81c330e3c8916dbda5a13cf1d725cb0da305-SupportedBrowsers.css",
-            "sources": [
-                "/supported-browsers"
-            ]
-        },
-        {
             "name": "Thumbnails",
             "url": "https://css.rbxcdn.com/e5749e9518980cf675ebc73fd291f2e7f7fda1725a5fff9375a3c5c0c9c5564a-Thumbnails.css",
             "sources": [
@@ -9439,7 +9011,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -9448,7 +9019,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9475,14 +9045,14 @@
         },
         {
             "name": "Trades",
-            "url": "https://css.rbxcdn.com/8df142f0728ba770f9b0de45cdad3badfa2875d6ebfb897fd2b397982df18814-Trades.css",
+            "url": "https://css.rbxcdn.com/bfaf1ac9c6c3916e8e3ee5f0f8f272f8d74b35a4185ee5f3fc0ee2e504cdde43-Trades.css",
             "sources": [
                 "/trades"
             ]
         },
         {
             "name": "Transactions",
-            "url": "https://css.rbxcdn.com/562921e96c57fe9a1ac329110cf107e1c754c55a3ade66426ea44436f232b027-Transactions.css",
+            "url": "https://css.rbxcdn.com/035a5655f9bd56ac5755352a2ce0e9023f0a971c5d11c47f6cf8b501632633b3-Transactions.css",
             "sources": [
                 "/transactions",
                 "/communities/configure"
@@ -9507,7 +9077,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -9516,7 +9085,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",
@@ -9550,7 +9118,7 @@
         },
         {
             "name": "UserSettings",
-            "url": "https://css.rbxcdn.com/32ce1f76a0d92877db2218ac787359c48bf9233f172f1e42291a4dbf45f55f57-UserSettings.css",
+            "url": "https://css.rbxcdn.com/2f0566422db8da4acb7152af968f864a676a9bc95c2d2776e59faa46533244d8-UserSettings.css",
             "sources": [
                 "/my/account"
             ]
@@ -9574,7 +9142,6 @@
                 "/transactions",
                 "/request-error",
                 "/report-abuse",
-                "/supported-browsers",
                 "/discover/?Keyword=roblox",
                 "/users/friends",
                 "/users/inventory",
@@ -9583,7 +9150,6 @@
                 "/users/1/favorites",
                 "/users/1/friends",
                 "/users/profile/edit",
-                "/my/messages",
                 "/my/account",
                 "/search/communities",
                 "/search/users",

@@ -1,11 +1,11 @@
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
 import type {
   CatalogItemDetails,
   EconomyMetadata,
   ParsedItemDetail,
   PurchasableDetail,
-  Reseller
-} from '../types/itemDetails';
+  Reseller,
+} from "../types/itemDetails";
 
 const parseItemDetails = (originalItem: Partial<ParsedItemDetail>, data: CatalogItemDetails) => {
   const item: ParsedItemDetail = {
@@ -26,13 +26,13 @@ const parseItemDetails = (originalItem: Partial<ParsedItemDetail>, data: Catalog
     isPublicDomain: data.price === 0,
     offSaleDeadline: data.offSaleDeadline,
     isLimited:
-      data.itemRestrictions.includes('Limited') || data.itemRestrictions.includes('LimitedUnique'),
+      data.itemRestrictions.includes("Limited") || data.itemRestrictions.includes("LimitedUnique"),
     collectibleItemId: data.collectibleItemId,
     collectibleItemDetails: data.collectibleItemDetails,
     unitsAvailableForConsumption:
       data.unitsAvailableForConsumption !== undefined ? data.unitsAvailableForConsumption : 0,
     priceStatus: data.priceStatus ?? data.priceStatus,
-    itemRestrictions: data.itemRestrictions
+    itemRestrictions: data.itemRestrictions,
   };
   if (data.premiumPricing !== undefined) {
     item.premiumPriceInRobux = data.premiumPricing.premiumPriceInRobux;
@@ -46,9 +46,9 @@ const parseItemDetails = (originalItem: Partial<ParsedItemDetail>, data: Catalog
     item.resellerAvailable = data.hasResellers;
     item.isPurchasable = data.lowestPrice !== undefined;
     item.isMarketPlaceEnabled =
-      data.saleLocationType === 'ShopAndAllExperiences' ||
-      data.saleLocationType === 'ShopAndExperiencesById' ||
-      data.saleLocationType === 'ShopOnly';
+      data.saleLocationType === "ShopAndAllExperiences" ||
+      data.saleLocationType === "ShopAndExperiencesById" ||
+      data.saleLocationType === "ShopOnly";
   }
 
   return item;
@@ -56,7 +56,7 @@ const parseItemDetails = (originalItem: Partial<ParsedItemDetail>, data: Catalog
 
 const parseResellerDetails = (
   originalItem: ParsedItemDetail,
-  data: { data: { data: Reseller[] } }
+  data: { data: { data: Reseller[] } },
 ) => {
   const item: ParsedItemDetail = { ...originalItem };
   const [reseller] = data.data.data;
@@ -72,7 +72,7 @@ const parseResellerDetails = (
 const parseItemPurchasableDetails = (
   originalItem: ParsedItemDetail,
   data: PurchasableDetail,
-  economyMetadata: { data: EconomyMetadata } | undefined
+  economyMetadata: { data: EconomyMetadata } | undefined,
 ) => {
   const { errorMessages } = itemPurchaseConstants;
   const item: ParsedItemDetail = { ...originalItem };
@@ -113,5 +113,5 @@ export default {
   parseItemDetails,
   parseResellerDetails,
   parseItemPurchasableDetails,
-  parseItemPurchasableNonAuthDetails
+  parseItemPurchasableNonAuthDetails,
 };

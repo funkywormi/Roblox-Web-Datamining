@@ -24,6 +24,7 @@ export type TPlayOnWebButtonProps = {
   wasmJoinId?: string;
   playOnWebVariant: Exclude<TPlayOnWebVariant, typeof PlayOnWebVariant.None>;
   pageContext: TPlayButtonPageContext;
+  hasShownCompleteIarcRating?: boolean;
 };
 
 const PlayOnWebButton = ({
@@ -36,6 +37,7 @@ const PlayOnWebButton = ({
   wasmJoinId,
   playOnWebVariant,
   pageContext,
+  hasShownCompleteIarcRating = false,
 }: TPlayOnWebButtonProps): React.JSX.Element | null => {
   const tExperienceDetails = useTranslations("Feature.ExperienceDetails");
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -51,6 +53,7 @@ const PlayOnWebButton = ({
       gameInstanceId,
       eventProperties,
       wasmJoinId,
+      showedMaturityRating: hasShownCompleteIarcRating,
     },
     pageContext,
   );

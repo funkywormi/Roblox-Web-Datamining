@@ -102,6 +102,37 @@ export const saveSsoRedirectHandoff = (attempt: SsoAttemptMetadata): boolean => 
   }
 };
 
+const getSameOriginReturnPage = (returnPage: string): string | null => {
+  const url = new URL(returnPage);
+  return (url.protocol === "https:" || url.protocol === "http:") &&
+    url.origin === window?.location.origin &&
+    !url.username &&
+    !url.password
+    ? url.href
+    : null;
+};
+
+/** Consumes the return URL. An absent record is expected for a popup. */
+export const takeSsoRedirectCancellationReturn = (): string | null | undefined => {
+  if (!window) return undefined;
+  let raw: string | null;
+  try {
+    raw = window.sessionStorage.getItem(storageKey);
+  } catch {
+    // The completion page can still close a popup when storage is blocked.
+    return undefined;
+  }
+  if (raw === null) return undefined;
+
+  try {
+    window.sessionStorage.removeItem(storageKey);
+    const handoff = parseHandoff(raw);
+    return handoff?.phase === "outbound" ? getSameOriginReturnPage(handoff.returnPage) : null;
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Returns undefined for a popup and null for a same-tab handoff that cannot be resumed.
  * An unusable same-tab handoff should never be offered to another tab.
@@ -119,13 +150,13 @@ export const prepareSsoRedirectCandidateReturn = (): string | null | undefined =
   try {
     const handoff = parseHandoff(raw);
     if (handoff?.phase === "outbound") {
-      const url = new URL(handoff.returnPage);
-      if (url.origin === window.location.origin && !url.username && !url.password) {
+      const returnPage = getSameOriginReturnPage(handoff.returnPage);
+      if (returnPage !== null) {
         window.sessionStorage.setItem(
           storageKey,
           JSON.stringify({ ...handoff, phase: "candidate", resumeBy: Date.now() + resumeWindowMs }),
         );
-        return url.href;
+        return returnPage;
       }
     }
   } catch {

@@ -1,5 +1,5 @@
-import { EnvironmentUrls } from "Roblox";
-import { urlService } from "core-utilities";
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 
 const { billingApi, apiGatewayUrl } = EnvironmentUrls;
 
@@ -8,9 +8,9 @@ export const redeemBonusItemURL = "https://help.roblox.com/hc/articles/360000316
 export const redeemGiftCardURL = "https://help.roblox.com/hc/articles/115005566223";
 export const redeemPromoCodeURL = "https://help.roblox.com/hc/articles/360029650831";
 export const robloxSafetyURL = "https://about.roblox.com/safety";
-export const avatarPageUrl = urlService.getAbsoluteUrl("/my/avatar");
-export const buyRobuxPageUrl = urlService.getAbsoluteUrl("/upgrades/robux");
-export const supportLinkURL = urlService.getAbsoluteUrl("/support");
+export const avatarPageUrl = getAbsoluteUrl("/my/avatar");
+export const buyRobuxPageUrl = getAbsoluteUrl("/upgrades/robux");
+export const supportLinkURL = getAbsoluteUrl("/support");
 export const twentyPercentMoreRobuxUKLayerName = "Payments.BuyRobux.TwentyPercentMoreRobux";
 export const twentyPercentMoreRobuxBrazilLayerName =
   "Payments.BuyRobux.TwentyPercentMoreRobux.Brazil";

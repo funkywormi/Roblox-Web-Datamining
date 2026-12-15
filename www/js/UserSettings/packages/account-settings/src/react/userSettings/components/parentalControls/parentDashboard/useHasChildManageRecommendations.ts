@@ -7,11 +7,12 @@ import {
   type Disposable,
   type Snapshot,
 } from "relay-runtime";
-import SettingsSurfaceQueryNode, {
+import {
+  SettingsSurfaceQueryNode,
   type SettingsSurfaceQuery,
   type SettingsSurfaceQuery$data,
-} from "../../../../settingsSurface/__generated__/SettingsSurfaceQuery.graphql";
-import SettingsSurfaceFragmentNode from "../../../../settingsSurface/__generated__/SettingsSurfaceFragment.graphql";
+  SettingsSurfaceFragmentNode,
+} from "@rbx/account-settings-entry-points/settingsSurface";
 import { TChildInfo } from "../../../../../types/childrenInfoTypes";
 import { childManageRecommendationsSurfaceKey } from "./ChildManageRecommendations";
 

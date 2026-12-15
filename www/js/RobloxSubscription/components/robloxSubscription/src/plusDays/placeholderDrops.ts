@@ -11,6 +11,7 @@ export const plusDaysCopy = {
   tryPlus: "Try Plus for free",
   dailyDrops: "Daily drops",
   comingSoon: "Coming soon",
+  plusExclusive: "Plus exclusive",
 };
 
 export type PlusDaysDrop = {
@@ -36,6 +37,8 @@ export type PlusDaysDrop = {
   isComingSoon?: boolean;
   /** The sale window has passed. The carousel opens on the first drop that is not expired. */
   isExpired?: boolean;
+  /** A spawn effect, whose tile shows no "Ends in" badge. */
+  isSpawnEffect?: boolean;
   /** Title from a future drop, such as "Coming soon". The tile falls back to copy when absent. */
   revealTitle?: string;
 };

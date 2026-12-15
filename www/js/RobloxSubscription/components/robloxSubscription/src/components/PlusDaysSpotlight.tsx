@@ -10,12 +10,10 @@ import plusDaysHero from "../images/plusDaysHero.jpg";
 import {
   DROP_GAP_PX,
   dropIndexFromScroll,
+  dropLayout,
   dropScrollLeft,
   initialDropIndex,
   pagedDropIndex,
-  TILE_MIN_PX,
-  visibleDropCount,
-  VISIBLE_DROPS,
 } from "../plusDays/carouselScroll";
 import { formatCountdown } from "../plusDays/countdown";
 import { plusDaysCopy } from "../plusDays/placeholderDrops";
@@ -49,19 +47,6 @@ const COUNTDOWN_TICK_MS = 30 * 1000;
 
 const rowIsRtl = (row: HTMLElement) => row.closest("[dir]")?.getAttribute("dir") === "rtl";
 
-const tileTrackPx = DROP_GAP_PX * (VISIBLE_DROPS - 1);
-const tileWidthCss = `max(${TILE_MIN_PX}px, calc((100% - ${tileTrackPx}px) / ${VISIBLE_DROPS}))`;
-const arrowTopCss = `calc(max(${TILE_MIN_PX}px, (100cqw - ${tileTrackPx}px) / ${VISIBLE_DROPS}) / 2)`;
-
-const rowMetrics = (row: HTMLElement) => {
-  const measured = row.firstElementChild?.getBoundingClientRect().width ?? 0;
-  const tileWidth = measured > 0 ? measured : TILE_MIN_PX;
-  return {
-    stride: tileWidth + DROP_GAP_PX,
-    visible: visibleDropCount(row.clientWidth, tileWidth),
-  };
-};
-
 const PlusDaysDropMetadata: FC<{ drop: PlusDaysDrop; detail?: string }> = ({ drop, detail }) => {
   const format = useFormatter();
   if (drop.price == null) {
@@ -83,14 +68,20 @@ const PlusDaysDropMetadata: FC<{ drop: PlusDaysDrop; detail?: string }> = ({ dro
   );
 };
 
-const PlusDaysDropTile: FC<{ drop: PlusDaysDrop; nowMs: number }> = ({ drop, nowMs }) => {
+const PlusDaysDropTile: FC<{
+  drop: PlusDaysDrop;
+  isCompact: boolean;
+  nowMs: number;
+  tileWidth: number;
+}> = ({ drop, isCompact, nowMs, tileWidth }) => {
   const { translate } = useTranslation();
   const title = drop.isComingSoon
     ? (drop.revealTitle ??
       translate("Label.PlusDaysComingSoon", undefined, plusDaysCopy.comingSoon))
     : drop.name;
   const countdownLabel = formatCountdown(drop.countdown, nowMs);
-  const badgeLabel = drop.endsInLabel ?? (drop.isComingSoon ? undefined : countdownLabel);
+  const badgeLabel =
+    drop.endsInLabel ?? (drop.isComingSoon || drop.isSpawnEffect ? undefined : countdownLabel);
   const detail = drop.detail ?? (drop.isComingSoon ? countdownLabel : undefined);
   const itemHref = dropItemHref(drop);
 
@@ -99,7 +90,7 @@ const PlusDaysDropTile: FC<{ drop: PlusDaysDrop; nowMs: number }> = ({ drop, now
       aria-label={title}
       className="content-default flex shrink-0 flex-col [scroll-snap-align:start] [text-decoration:none] hover:[text-decoration:none] [&>*]:grow [&_div:has(>.foundation-web-badge)]:[min-width:0]"
       href={itemHref ?? PLUS_DAYS_TAB_DEEP_LINK}
-      style={{ width: tileWidthCss }}
+      style={{ width: tileWidth }}
       onClick={itemHref ? undefined : openCampaign}
     >
       <Tile
@@ -110,7 +101,7 @@ const PlusDaysDropTile: FC<{ drop: PlusDaysDrop; nowMs: number }> = ({ drop, now
               className="max-width-[calc(100%+8px)]"
               label={badgeLabel}
               shape="Pill"
-              size="Small"
+              size={isCompact ? "XSmall" : "Small"}
               title={badgeLabel}
               variant="Contrast"
             />
@@ -140,8 +131,14 @@ const PlusDaysDropCarousel: FC<{
   const rowRef = useRef<HTMLDivElement>(null);
   // Until the user scrolls, a resize keeps the first current drop at the start of the row.
   const userScrolledRef = useRef(false);
+  // The tile at the start edge, kept so a resize that changes the tile width does not lose it.
+  const startIndexRef = useRef(0);
+  const alignedDropsRef = useRef<PlusDaysDrop[] | null>(null);
+  const [rowWidth, setRowWidth] = useState(0);
   const [isRtl, setIsRtl] = useState(false);
   const [canScroll, setCanScroll] = useState({ back: false, forward: false });
+  const { columns, isCompact, tileWidth } = dropLayout(rowWidth, drops.length);
+  const stride = tileWidth + DROP_GAP_PX;
 
   const updateArrows = useCallback(() => {
     const row = rowRef.current;
@@ -165,29 +162,45 @@ const PlusDaysDropCarousel: FC<{
     if (!row) {
       return undefined;
     }
-    userScrolledRef.current = false;
-    const align = () => {
-      if (row.clientWidth <= 0) {
-        return;
-      }
-      const { stride, visible } = rowMetrics(row);
-      const index = userScrolledRef.current
-        ? Math.min(Math.max(0, drops.length - visible), dropIndexFromScroll(row.scrollLeft, stride))
-        : initialDropIndex(drops, visible);
-      row.scrollLeft = dropScrollLeft(index, stride, rowIsRtl(row));
-      updateArrows();
+    const measure = () => {
+      setRowWidth(row.clientWidth);
     };
-    align();
+    measure();
     const Observer = globalThis.ResizeObserver;
     if (typeof Observer !== "function") {
       return undefined;
     }
-    const observer = new Observer(align);
+    const observer = new Observer(measure);
     observer.observe(row);
     return () => {
       observer.disconnect();
     };
-  }, [drops, updateArrows]);
+  }, []);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row || rowWidth <= 0) {
+      return;
+    }
+    if (alignedDropsRef.current !== drops) {
+      alignedDropsRef.current = drops;
+      userScrolledRef.current = false;
+    }
+    const index = userScrolledRef.current
+      ? Math.min(Math.max(0, drops.length - columns), startIndexRef.current)
+      : initialDropIndex(drops, columns);
+    startIndexRef.current = index;
+    row.scrollLeft = dropScrollLeft(index, stride, rowIsRtl(row));
+    updateArrows();
+  }, [columns, drops, rowWidth, stride, updateArrows]);
+
+  const onScroll = () => {
+    const row = rowRef.current;
+    if (row && userScrolledRef.current) {
+      startIndexRef.current = dropIndexFromScroll(row.scrollLeft, stride);
+    }
+    updateArrows();
+  };
 
   const markUserScrolled = () => {
     userScrolledRef.current = true;
@@ -195,13 +208,13 @@ const PlusDaysDropCarousel: FC<{
 
   const page = (direction: 1 | -1) => {
     const row = rowRef.current;
-    if (!row || row.clientWidth <= 0) {
+    if (!row || rowWidth <= 0) {
       return;
     }
     userScrolledRef.current = true;
-    const { stride, visible } = rowMetrics(row);
     const currentIndex = dropIndexFromScroll(row.scrollLeft, stride);
-    const nextIndex = pagedDropIndex(currentIndex, direction, drops.length, visible);
+    const nextIndex = pagedDropIndex(currentIndex, direction, drops.length, columns);
+    startIndexRef.current = nextIndex;
     row.scrollTo({
       left: dropScrollLeft(nextIndex, stride, rowIsRtl(row)),
       behavior: "smooth",
@@ -214,17 +227,23 @@ const PlusDaysDropCarousel: FC<{
         {dropsHeading ??
           translate("Heading.PlusDaysDailyDrops", undefined, plusDaysCopy.dailyDrops)}
       </h2>
-      <div className="relative [container-type:inline-size]">
+      <div className="relative">
         <div
           ref={rowRef}
-          className="gap-large flex flex-row [overflow-x:auto] [scroll-snap-type:x_mandatory] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="gap-medium scroll-x flex flex-row [scroll-snap-type:x_mandatory] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           onPointerDown={markUserScrolled}
-          onScroll={updateArrows}
+          onScroll={onScroll}
           onTouchStart={markUserScrolled}
           onWheel={markUserScrolled}
         >
           {drops.map(drop => (
-            <PlusDaysDropTile key={drop.id} drop={drop} nowMs={nowMs} />
+            <PlusDaysDropTile
+              key={drop.id}
+              drop={drop}
+              isCompact={isCompact}
+              nowMs={nowMs}
+              tileWidth={tileWidth}
+            />
           ))}
         </div>
         {canScroll.back ? (
@@ -234,7 +253,7 @@ const PlusDaysDropCarousel: FC<{
                 ? "absolute [right:0] [transform:translate(50%,-50%)] [z-index:5]"
                 : "absolute [left:0] [transform:translate(-50%,-50%)] [z-index:5]"
             }
-            style={{ top: arrowTopCss }}
+            style={{ top: tileWidth / 2 }}
           >
             <IconButton
               ariaLabel={translate("Action.Previous")}
@@ -255,7 +274,7 @@ const PlusDaysDropCarousel: FC<{
                 ? "absolute [left:0] [transform:translate(-50%,-50%)] [z-index:5]"
                 : "absolute [right:0] [transform:translate(50%,-50%)] [z-index:5]"
             }
-            style={{ top: arrowTopCss }}
+            style={{ top: tileWidth / 2 }}
           >
             <IconButton
               ariaLabel={translate("Action.Next")}
@@ -334,7 +353,7 @@ const PlusDaysSpotlight: FC<PlusDaysSpotlightProps> = ({ isEntrypointDisabled })
         <div className="height-[300px] absolute [-webkit-backdrop-filter:blur(50px)] [backdrop-filter:blur(50px)] [background-image:linear-gradient(180deg,transparent_0%,var(--color-surface-0)_62%)] [inset:auto_0_-86px] [mask-image:linear-gradient(180deg,transparent_0%,black_55%)]" />
       </div>
       <div className="padding-x-xlarge padding-bottom-xlarge padding-top-[300px] relative">
-        <div className="margin-x-auto max-width-[850px] flex flex-col gap-[48px]">
+        <div className="margin-x-auto max-width-[970px] flex flex-col gap-[48px]">
           <div className="gap-xxlarge medium:flex-row medium:items-center medium:justify-between medium:[flex-wrap:wrap] flex flex-col items-start">
             <div className="gap-small flex flex-col">
               <h1 className="text-display-small content-emphasis margin-none">

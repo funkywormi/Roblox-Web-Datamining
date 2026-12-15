@@ -6,7 +6,6 @@ import { EnableTabLoader, DisableTabLoader } from "../actions/tabLoader";
 import { SetErrorType, HandleError } from "../actions/errorType";
 import friendsService from "../services/friendsService";
 import friendsConstants from "../constants/friendsConstants";
-import { isCaptchaResponse, getDataExchangeFromError } from "../util/captchaUtil";
 
 const { LIST_TYPE, CACHE_CRITERIA, FRIEND_REQUEST_COUNT_EVENT } = friendsConstants;
 
@@ -39,14 +38,8 @@ const mapDispatchToProps = dispatch => {
     clearError: () => {
       dispatch(SetErrorType(null));
     },
-    followFriend: (targetUserId, captchaData) => {
-      return friendsService.follow(targetUserId, captchaData).catch(error => {
-        if (isCaptchaResponse(error) && !captchaData) {
-          throw new Error(getDataExchangeFromError(error));
-        } else {
-          dispatch(HandleError(error));
-        }
-      });
+    followFriend: targetUserId => {
+      return friendsService.follow(targetUserId).catch(error => dispatch(HandleError(error)));
     },
     unfollowFriend: targetUserId => {
       return friendsService.unfollow(targetUserId).catch(error => dispatch(HandleError(error)));

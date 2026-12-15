@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-utilities";
+import { SettingsList } from "@rbx/account-settings-entry-points/settingsComponents";
 import PreviewCardDescription from "../../../../common/components/PreviewCardDescription";
 import { useAppSelector } from "../../../../redux/hooks";
 import { selectChildPagesForChildUserId } from "../../../../apis/slices/childPagesSlice";
@@ -48,6 +49,10 @@ const PendingRequestPreviewList = ({ childUserId }: { childUserId: number }): JS
             />
           ),
       );
+
+    if (listItems) {
+      return <SettingsList>{listItems}</SettingsList>;
+    }
 
     return (
       <React.Fragment>

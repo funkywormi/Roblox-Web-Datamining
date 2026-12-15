@@ -1,6 +1,6 @@
 import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { RequestService } from "../../common/request";
 import { TRANSLATION_CONFIG } from "./app.config";
 import AccountRecoveryContainer from "./containers/accountRecovery";

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import classNames from "classnames";
 import { Button } from "@rbx/foundation-ui";
 import type { TranslateFunction, WithTranslationsProps } from "@rbx/core-scripts/react";
-import { Thumbnail2d, ThumbnailGameIconSize } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d, ThumbnailGameIconSize } from "@rbx/thumbnail-common";
 import parsingUtils, { GAME_STATS_PLACEHOLDER_STRING } from "../utils/parsingUtils";
 import browserUtils from "../utils/browserUtils";
 import { common, homePage } from "../constants/configConstants";

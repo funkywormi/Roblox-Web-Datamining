@@ -1269,5 +1269,7 @@
     "Description.Dimension.BadgeSource.Server": "Requests made from a game server.",
     "Label.Dimension.BadgeSource.Client": "Client",
     "Description.Dimension.BadgeSource.Client": "Requests made from a player's client.",
-    "Label.Dimension.BadgeStatus": "Status"
+    "Label.Dimension.BadgeStatus": "Status",
+    "Heading.AdIntegrations": "Ad Integrations",
+    "Description.BadgeServiceObservabilityV2": "Monitor BadgeService requests made by your experience, broken down by API, status, source, and place. {linkStart}View documentation{linkEnd}"
 }

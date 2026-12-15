@@ -5,7 +5,7 @@ import {
   ThumbnailGamePassIconSize,
   ThumbnailTypes,
 } from "@rbx/thumbnails";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import { Button } from "@rbx/ui";
 import { createItemPurchase } from "@rbx/legacy-webapp-types/roblox-item-purchase";
 import { TDeveloperProductDetails, TDiscount } from "../../common/types/types";
@@ -68,16 +68,16 @@ const DeveloperProductMetadataAndBuy = ({
   const thumbnailForPurchaseDialog = useMemo(() => {
     return (
       <Thumbnail2d
-        type={ThumbnailTypes.developerProductIcon}
+        type={ThumbnailTypes.assetThumbnail}
         size={ThumbnailGamePassIconSize.size150}
-        targetId={developerProductDetailsData.TargetId}
+        targetId={developerProductDetailsData.DisplayIconImageAssetId ?? 0}
         format={ThumbnailFormat.webp}
         altName={developerProductDetailsData.Name}
         imgClassName="thumbnail"
         containerClass="gear-passes-asset"
       />
     );
-  }, [developerProductDetailsData.Name, developerProductDetailsData.TargetId]);
+  }, [developerProductDetailsData.Name, developerProductDetailsData.DisplayIconImageAssetId]);
 
   return (
     <React.Fragment>
@@ -100,6 +100,8 @@ const DeveloperProductMetadataAndBuy = ({
         expectedSellerId={gameDetails.creator.id} // sellerId is not used in dev product purchase request
         expectedPrice={developerProductDetailsData.PriceInRobux}
         saleLocationId={gameDetails.id}
+        requestLocationType="WebItemDetailsPage"
+        surface={{ scopeType: "web", page: { pageType: "gameItemDetails" } }}
         showSuccessBanner={false}
         discountInformation={toDiscountInformation(
           developerProductDetailsData.PriceInRobux,

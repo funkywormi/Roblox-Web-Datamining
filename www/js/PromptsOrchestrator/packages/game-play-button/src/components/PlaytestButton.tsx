@@ -31,6 +31,7 @@ export type TPlaytestButtonProps = {
   pageContext: TPlayButtonPageContext;
   eventProperties?: Record<string, string | number | undefined>;
   appsFlyerReferralProperties?: TAppsFlyerReferralProperties;
+  hasShownCompleteIarcRating?: boolean;
 };
 
 /**
@@ -47,6 +48,7 @@ export const PlaytestButton = ({
   pageContext,
   eventProperties = EMPTY_OBJECT,
   appsFlyerReferralProperties = EMPTY_OBJECT,
+  hasShownCompleteIarcRating = false,
 }: TPlaytestButtonProps): React.JSX.Element => {
   const translate = usePlayButtonTranslate();
   const {
@@ -70,8 +72,15 @@ export const PlaytestButton = ({
       appsFlyerReferralProperties,
       "PlaytestPlayButtonClick",
       true,
+      hasShownCompleteIarcRating,
     );
-  }, [appsFlyerReferralProperties, eventProperties, placeId, rootPlaceId]);
+  }, [
+    appsFlyerReferralProperties,
+    eventProperties,
+    hasShownCompleteIarcRating,
+    placeId,
+    rootPlaceId,
+  ]);
 
   const handlePlaytestClick = useCallback(
     (event: React.MouseEvent): void => {

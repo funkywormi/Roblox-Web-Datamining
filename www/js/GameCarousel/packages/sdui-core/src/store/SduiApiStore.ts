@@ -1,4 +1,5 @@
 import { batch, signal, type Signal } from "@preact/signals-core";
+import { window as browserWindow } from "@rbx/core-lib/browser";
 import type { Url } from "@rbx/core-lib/url";
 import type {
   ApiRequestConfig,
@@ -33,7 +34,10 @@ import type { SduiLoadTimerRegistry } from "../performance/SduiLoadTimerRegistry
 import type { SduiLoadTimer } from "../types/performance";
 import { getConfigKey, getRequestIdentity, pickRootConfig } from "../utils/apiStoreHelper";
 import { toError } from "../utils/error";
+import { getSduiQueryClient } from "../query/sduiQueryClient";
+import type { SduiClientHintHandlerRegistry } from "../registry/SduiClientHintHandlerRegistry";
 import { mergePaginatedSduiResponse } from "./mergeSduiResponse";
+import { processClientHints } from "./processClientHints";
 import { createSduiRequestExecutor } from "./SduiRequestExecutor";
 import { createSduiRequestQueue, type IsCurrentRequest } from "./SduiRequestQueue";
 import {
@@ -57,6 +61,8 @@ export interface SduiApiStoreDeps {
   analyticsReporter: SduiAnalyticsReporter;
   loadTimerRegistry: SduiLoadTimerRegistry;
   pageContext: SduiPageContext;
+  /** Handlers for template `clientHints`. When omitted, hints are ignored. */
+  clientHintHandlerRegistry?: SduiClientHintHandlerRegistry;
 }
 
 export type SduiApplyResponseOptions = {
@@ -164,6 +170,25 @@ function rebuildPostBody(
 
 // ─── Factory ───
 
+/**
+ * A targeted refresh may include entries it does not apply. Hints run on the entries that were
+ * written, using the patched input data, so a dropped entry does not start thumbnail lookups.
+ */
+function responseWithPatchedEntries(
+  response: SduiApiResponse,
+  patchedInputData: ReadonlyMap<string, Record<string, unknown>>,
+): SduiApiResponse | undefined {
+  if (patchedInputData.size === 0) return undefined;
+  const pageEntries: SduiApiResponse["pageEntries"] = [];
+  for (const entry of response.pageEntries) {
+    const inputData = patchedInputData.get(entry.pageEntry.identifier);
+    if (!inputData) continue;
+    pageEntries.push({ ...entry, inputData });
+  }
+  if (pageEntries.length === 0) return undefined;
+  return { ...response, pageEntries };
+}
+
 export function createSduiApiStore(deps: SduiApiStoreDeps): SduiApiStore {
   // ─── Internal state ───
 
@@ -249,6 +274,21 @@ export function createSduiApiStore(deps: SduiApiStoreDeps): SduiApiStore {
   }
 
   // ─── Response application ───
+
+  /**
+   * Client hints start client-side work (such as image prefetches) for the rows a response
+   * delivers. They run in the browser only: a server render has no client cache to warm.
+   */
+  function runClientHints(response: SduiApiResponse): void {
+    const { clientHintHandlerRegistry } = deps;
+    if (!clientHintHandlerRegistry || !browserWindow) return;
+    processClientHints(response, {
+      templateStore: deps.templateStore,
+      handlerRegistry: clientHintHandlerRegistry,
+      context: { queryClient: getSduiQueryClient(), pageContext: deps.pageContext },
+      errorReporter: deps.errorReporter,
+    });
+  }
 
   function applyResponse(
     response: SduiApiResponse,
@@ -354,6 +394,7 @@ export function createSduiApiStore(deps: SduiApiStoreDeps): SduiApiStore {
         };
       });
     });
+    runClientHints(response);
   }
 
   function reportTargetedRefreshDiagnostics(
@@ -533,6 +574,8 @@ export function createSduiApiStore(deps: SduiApiStoreDeps): SduiApiStore {
         };
       });
     });
+    const hintsResponse = responseWithPatchedEntries(response, result.patchedInputData);
+    if (hintsResponse) runClientHints(hintsResponse);
 
     return buildCompletedTargetedRefreshResult(
       targets,

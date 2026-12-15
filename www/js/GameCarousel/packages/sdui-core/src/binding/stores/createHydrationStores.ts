@@ -1,6 +1,8 @@
+import type { Capability } from "@rbx/service-contracts-proto/roblox/apppageplatform/shared/v1beta1/capability_pb.js";
 import type { HydrationStore, TranslateFunction } from "../../types";
 import { AUTH_CONTENT_TYPE, AuthStore } from "./contentStores/AuthStore";
 import { BADGE_CONTENT_TYPE, BadgeStore } from "./contentStores/BadgeStore";
+import { CAPABILITY_CONTENT_TYPE, CapabilityStore } from "./contentStores/CapabilityStore";
 import {
   CLIENT_PAGE_SCOPE_CONTENT_TYPE,
   ClientPageScopeStore,
@@ -18,6 +20,7 @@ import {
   MARKETPLACE_BUNDLE_CONTENT_TYPE,
   MarketplaceBundleStore,
 } from "./contentStores/MarketplaceBundleStore";
+import { POLICY_CONTENT_TYPE, PolicyStore } from "./contentStores/PolicyStore";
 import { QUERY_PARAM_CONTENT_TYPE, QueryParamStore } from "./contentStores/QueryParamStore";
 import { RESPONSIVE_CONTENT_TYPE, ResponsiveStore } from "./contentStores/ResponsiveStore";
 import { SONG_CONTENT_TYPE, SongStore } from "./contentStores/SongStore";
@@ -49,6 +52,7 @@ import { USER_PROFILE_CONTENT_TYPE, UserProfileStore } from "./contentStores/Use
  */
 export function createHydrationStores(
   translate?: TranslateFunction,
+  enabledCapabilities?: readonly Capability[],
 ): Readonly<Record<string, HydrationStore>> {
   return {
     [BADGE_CONTENT_TYPE]: BadgeStore.getInstance(),
@@ -60,8 +64,13 @@ export function createHydrationStores(
     [USER_PROFILE_CONTENT_TYPE]: UserProfileStore.getInstance(),
     [RESPONSIVE_CONTENT_TYPE]: ResponsiveStore.getInstance(),
     [AUTH_CONTENT_TYPE]: AuthStore.getInstance(),
+    [CAPABILITY_CONTENT_TYPE]:
+      enabledCapabilities && enabledCapabilities.length > 0
+        ? new CapabilityStore(enabledCapabilities)
+        : CapabilityStore.getInstance(),
     [CLIENT_PAGE_SCOPE_CONTENT_TYPE]: ClientPageScopeStore.getInstance(),
     [LOCALIZED_LITERALS_CONTENT_TYPE]: LocalizedLiteralsStore.getInstance(),
     [QUERY_PARAM_CONTENT_TYPE]: QueryParamStore.getInstance(),
+    [POLICY_CONTENT_TYPE]: PolicyStore.getInstance(),
   };
 }

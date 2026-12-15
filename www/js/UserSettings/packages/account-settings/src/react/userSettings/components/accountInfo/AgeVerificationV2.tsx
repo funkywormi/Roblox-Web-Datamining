@@ -14,7 +14,12 @@ import { eventConstants } from "../../constants/eventConstants";
 
 const AgeVerificationV2 = (): React.JSX.Element | null => {
   const { translate } = useTranslation();
-  const { data: ageGroup } = useGetAgeGroupQuery({});
+  const {
+    data: ageGroup,
+    isLoading: isAgeGroupLoading,
+    isFetching: isAgeGroupFetching,
+    isError: isAgeGroupError,
+  } = useGetAgeGroupQuery({});
 
   const {
     faeAvailable,
@@ -55,8 +60,20 @@ const AgeVerificationV2 = (): React.JSX.Element | null => {
     acceptDownageAvailable &&
     ageGroup?.estimatedAgeGroupTranslationKey ===
       accountInfoTranslationConstants.ageVerificationV2.estimatedAgeGroupU5;
+  // "Accept now" is offered only against an age group that's loaded and current. While it
+  // refetches, or if it failed, the result could be U5, which must never be offered it.
+  const canAcceptDownage =
+    acceptDownageAvailable &&
+    ageGroup !== undefined &&
+    !isAgeGroupFetching &&
+    !isAgeGroupError &&
+    !isU5PendingDownage;
 
   const getHeading = useMemo(() => {
+    if (acceptDownageAvailable && !ageGroup) {
+      // The age group failed to load, so there's no estimate to show.
+      return translate(accountInfoTranslationConstants.ageVerificationV2.heading);
+    }
     if (acceptDownageAvailable) {
       const estimatedAgeGroup = ageGroup?.estimatedAgeGroupTranslationKey
         ? translate(ageGroup.estimatedAgeGroupTranslationKey)
@@ -96,12 +113,18 @@ const AgeVerificationV2 = (): React.JSX.Element | null => {
 
   const getDescription = useMemo(() => {
     if (acceptDownageAvailable) {
-      const deadlineDate = ageGroup?.ageVerificationDeadline
-        ? new Date(ageGroup.ageVerificationDeadline).toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
-          })
-        : "";
+      // IAS can report a pending downage without a grace period end time. The dated copy would
+      // then read "on ," so fall back to the same undated warning the Age Group row uses.
+      if (!ageGroup?.ageVerificationDeadline) {
+        return translate(accountInfoTranslationConstants.ageGroup.verifyAgeWarningUnknownDeadline);
+      }
+      const deadlineDate = new Date(ageGroup.ageVerificationDeadline).toLocaleDateString(
+        undefined,
+        {
+          month: "short",
+          day: "numeric",
+        },
+      );
       if (isU5PendingDownage) {
         return `${translate(accountInfoTranslationConstants.ageVerificationV2.acceptDownageU5Description, { Date: deadlineDate })} ${translate(accountInfoTranslationConstants.ageVerificationV2.acceptDownageDescriptionSuffix)}`;
       }
@@ -208,6 +231,12 @@ const AgeVerificationV2 = (): React.JSX.Element | null => {
     return null;
   }
 
+  // Wait for the first load rather than show a card that changes. If it fails, the card still
+  // shows, without "Accept now", so the user can verify with ID.
+  if (acceptDownageAvailable && isAgeGroupLoading) {
+    return null;
+  }
+
   const acceptDownageButtonText = translate(
     accountInfoTranslationConstants.ageVerificationV2.acceptDownageButton,
   );
@@ -230,7 +259,7 @@ const AgeVerificationV2 = (): React.JSX.Element | null => {
           </div>
           <div className="age-verification-buttons">
             <div className="age-verification-button-row">
-              {acceptDownageAvailable && !isU5PendingDownage && (
+              {canAcceptDownage && (
                 <Button
                   variant="Emphasis"
                   size="Medium"
@@ -253,11 +282,7 @@ const AgeVerificationV2 = (): React.JSX.Element | null => {
               )}
               {showIDVButton && (
                 <Button
-                  variant={
-                    (acceptDownageAvailable && !isU5PendingDownage) || showFAEButton
-                      ? "Standard"
-                      : "Emphasis"
-                  }
+                  variant={canAcceptDownage || showFAEButton ? "Standard" : "Emphasis"}
                   size="Medium"
                   onClick={handleIDVClick}
                   className="age-verification-button"
@@ -282,7 +307,7 @@ const AgeVerificationV2 = (): React.JSX.Element | null => {
             </div>
             <div className="age-verification-disclaimer text-caption-small">
               {translate(
-                acceptDownageAvailable && !isU5PendingDownage
+                canAcceptDownage
                   ? accountInfoTranslationConstants.ageVerificationV2.acceptDownageDisclaimer
                   : accountInfoTranslationConstants.ageVerificationV2.disclaimerPersona,
               )}

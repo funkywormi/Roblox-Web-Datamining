@@ -1,9 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AccessManagementUpsellV2Service } from "Roblox";
 import { useTranslation } from "react-utilities";
-import { IModalService, Loading } from "react-style-guide";
+import { Loading } from "react-style-guide";
 import { authenticatedUser } from "header-scripts";
-import { useSnackbar } from "@rbx/user-settings";
+import {
+  IModalService,
+  useSettingsInfoModal,
+  useSettingsModal,
+  useSnackbar,
+} from "@rbx/user-settings";
 import { ParentConsentStatus } from "../../../../types/parentConsentsTypes";
 import { useAppDispatch } from "../../../redux/hooks";
 import baseApi from "../../../apis/common/baseApi";
@@ -16,7 +21,6 @@ import { useGetVerifiedAgeQuery } from "../../../apis/ageVerificationApi";
 import accountInfoTranslationConstants from "../../../userSettings/constants/contentConstants/accountInfoTranslationConstants";
 import commonTranslationConstants from "../../../userSettings/constants/contentConstants/commonTranslationConstants";
 import { useUpdateBirthdateMutation, useGetBirthdateQuery } from "../../../apis/usersApi";
-import useSettingsModal, { useSettingsInfoModal } from "./useSettingsModal";
 import birthdayUtils from "../../../userSettings/utils/birthdayUtils";
 import { ageDownThreshold } from "../../../userSettings/constants/accountInfo/accountInfoConstants";
 import accountInfoEventService from "../../../userSettings/services/eventServices/accountInfoEventService";
@@ -25,7 +29,7 @@ import AMPFeaturesConstants from "../../../userSettings/constants/AMPFeaturesCon
 import waitUtils from "../../../userSettings/utils/waitUtils";
 import reloadUtils from "../../../userSettings/utils/reloadUtils";
 
-const useChangeBirthdateModal = (): [JSX.Element, IModalService] => {
+const useChangeBirthdateModal = (): [React.JSX.Element, IModalService] => {
   const dispatch = useAppDispatch();
   const { snackbarService } = useSnackbar();
   const { translate } = useTranslation();
@@ -43,9 +47,13 @@ const useChangeBirthdateModal = (): [JSX.Element, IModalService] => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSameBirthdate, setIsSameBirthdate] = useState<boolean>(true);
   const changeAgeModalServiceRef = useRef<IModalService | null>(null);
+  const ageDownModalServiceRef = useRef<IModalService | null>(null);
+  const closeLabel = translate(commonTranslationConstants.modal.closeBtn);
   const [errorModal, errorModalService] = useSettingsInfoModal(
-    commonTranslationConstants.modal.error.title,
-    commonTranslationConstants.modal.error.body,
+    translate(commonTranslationConstants.modal.error.title),
+    translate(commonTranslationConstants.modal.error.body),
+    translate(commonTranslationConstants.modal.submitButtonText),
+    closeLabel,
   );
 
   const invalidateCachedData = () => {
@@ -79,13 +87,11 @@ const useChangeBirthdateModal = (): [JSX.Element, IModalService] => {
     }
   }, [birthdate, selectedBirthdate]);
 
-  const changeBirthdayHandler = async (callbackService: IModalService) => {
-    // AMP v2 renders a Radix dialog with its own focus lock. Close the settings dialog first so
-    // its Bootstrap focus management cannot prevent interaction with the wizard's form controls.
-    callbackService.close();
-    // Age-down passes the nested warning as callbackService; the birthday modal stays open
-    // otherwise and restores focus to Continue under AMP. Closing it here covers both paths.
-    changeAgeModalServiceRef.current?.close();
+  const changeBirthdayHandler = async () => {
+    // AMP v2 renders its own dialog with a focus lock, so close the settings dialogs first.
+    // Closing as an action keeps the dismiss handlers (which log a cancel) from running.
+    ageDownModalServiceRef.current?.close(true);
+    changeAgeModalServiceRef.current?.close(true);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const access = await AccessManagementUpsellV2Service.startAccessManagementUpsell({
       featureName: AMPFeaturesConstants.ageCorrectionAmpFeature,
@@ -113,8 +119,39 @@ const useChangeBirthdateModal = (): [JSX.Element, IModalService] => {
       }
     }
   };
+  const confirmAgeDown = async () => {
+    try {
+      await changeBirthdayHandler();
+      reloadUtils.reloadPage();
+    } catch (e) {
+      errorModalService.open();
+      setIsLoading(false);
+      accountInfoEventService.birthdayUpdateModalError(
+        verifiedAge?.isVerified ?? false,
+        accountInfo?.UserAbove13 ?? false,
+      );
+    }
+  };
+  const submitBirthdate = async () => {
+    setIsLoading(true);
+    accountInfoEventService.birthdayUpdateModalContinue(
+      verifiedAge?.isVerified ?? false,
+      accountInfo?.UserAbove13 ?? false,
+    );
+    if (newAge < ageDownThreshold && accountInfo?.UserAbove13) {
+      ageDownModalServiceRef.current?.open();
+    } else {
+      try {
+        await changeBirthdayHandler();
+        setIsLoading(false);
+      } catch (e) {
+        errorModalService.open();
+        setIsLoading(false);
+      }
+    }
+  };
   const [ageDownModal, ageDownModalService] = useSettingsModal({
-    titleResourceId: birthdateTranslation.warnings.ageDownInModal.title,
+    translatedTitle: translate(birthdateTranslation.warnings.ageDownInModal.title),
     translatedBody: (
       <span
         dangerouslySetInnerHTML={{
@@ -124,65 +161,37 @@ const useChangeBirthdateModal = (): [JSX.Element, IModalService] => {
         }}
       />
     ),
-    actionButtonTextResourceId: commonTranslationConstants.cancel,
-    neutralButtonTextResourceId: commonTranslationConstants.continue,
+    translatedActionButtonText: translate(commonTranslationConstants.continue),
+    translatedSecondaryButtonText: translate(commonTranslationConstants.cancel),
+    translatedCloseLabel: closeLabel,
+    shouldCloseModalOnActionButton: false,
     onAction: () => {
-      // close modal without action. This is expected because we don't want user to age down
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      confirmAgeDown();
+    },
+    // Cancel and the close button both land here; the birthday dialog stays open underneath.
+    onDismiss: () => {
       setIsLoading(false);
     },
-    onNeutral: async () => {
-      try {
-        await changeBirthdayHandler(ageDownModalService);
-        reloadUtils.reloadPage();
-      } catch (e) {
-        errorModalService.open();
-        setIsLoading(false);
-        accountInfoEventService.birthdayUpdateModalError(
-          verifiedAge?.isVerified ?? false,
-          accountInfo?.UserAbove13 ?? false,
-        );
-      }
-    },
-    onHide: () => {
-      setIsLoading(false);
-    },
-    size: "sm",
+    size: "Small",
   });
-  const loading = isLoading ? <Loading /> : null;
   const body = (
     <div>
-      {loading}
+      {isLoading ? <Loading /> : null}
       {birthdateSelector}
-      {ageDownModal}
     </div>
   );
   const [changeAgeModal, changeAgeModalService] = useSettingsModal({
-    titleResourceId: birthdateTranslation.birthdayChangeTitle,
+    translatedTitle: translate(birthdateTranslation.birthdayChangeTitle),
     translatedBody: body,
-    actionButtonTextResourceId: commonTranslationConstants.continue,
-    neutralButtonTextResourceId: commonTranslationConstants.cancel,
+    translatedActionButtonText: translate(commonTranslationConstants.saveAction),
+    translatedCloseLabel: closeLabel,
     shouldCloseModalOnActionButton: false,
-    onAction: async () => {
-      setIsLoading(true);
-      accountInfoEventService.birthdayUpdateModalContinue(
-        verifiedAge?.isVerified ?? false,
-        accountInfo?.UserAbove13 ?? false,
-      );
-      if (newAge < ageDownThreshold && accountInfo?.UserAbove13) {
-        ageDownModalService.open();
-      } else {
-        try {
-          await changeBirthdayHandler(changeAgeModalService);
-          setIsLoading(false);
-          changeAgeModalService.close();
-        } catch (e) {
-          errorModalService.open();
-          setIsLoading(false);
-        }
-      }
+    onAction: () => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      submitBirthdate();
     },
-    onHide: clearSelectedBirthdate,
-    onNeutral: () => {
+    onDismiss: () => {
       clearSelectedBirthdate();
       accountInfoEventService.birthdayUpdateModalCancel(
         verifiedAge?.isVerified ?? false,
@@ -190,15 +199,17 @@ const useChangeBirthdateModal = (): [JSX.Element, IModalService] => {
       );
       setIsLoading(false);
     },
-    size: "sm",
+    size: "Medium",
     disableActionButton: !selectedBirthdate || !isBirthdayValid || isSameBirthdate,
   });
   changeAgeModalServiceRef.current = changeAgeModalService;
+  ageDownModalServiceRef.current = ageDownModalService;
 
   return [
     <React.Fragment>
       {errorModal}
       {changeAgeModal}
+      {ageDownModal}
     </React.Fragment>,
     changeAgeModalService,
   ];

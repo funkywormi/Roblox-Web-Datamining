@@ -41,9 +41,7 @@ export default {
     currentUser: 11,
     receiverUser: 12,
   },
-  CAPTCHA_CODE: 14,
   FLOODED_STATUS: 429,
-  FORBIDDEN_STATUS: 403,
   FRIENDS_ERROR_TYPE: {
     currentUser: "currentUser",
     receiverUser: "receiverUser",

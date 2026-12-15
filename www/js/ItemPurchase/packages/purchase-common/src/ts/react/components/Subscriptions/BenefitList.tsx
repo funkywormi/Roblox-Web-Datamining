@@ -1,12 +1,12 @@
-import React, { useMemo } from 'react';
-import { type PurchaseTranslate } from '../../itemPurchase/useTranslate';
-import { Icon } from '@rbx/foundation-ui';
+import React, { useMemo } from "react";
+import { type PurchaseTranslate } from "../../itemPurchase/useTranslate";
+import { Icon } from "@rbx/foundation-ui";
 import type {
   PeriodType,
   RobloxSubscriptionProductFeatureConfig,
-  SubscriptionTenureDiscount
-} from '@rbx/client-subscriptions-api/v2';
-import type { TTailwindIconClass } from '@rbx/foundation-tailwind/classes';
+  SubscriptionTenureDiscount,
+} from "@rbx/client-subscriptions-api/v2";
+import type { TTailwindIconClass } from "@rbx/foundation-tailwind/classes";
 
 type BenefitItemProps = {
   iconName: TTailwindIconClass;
@@ -14,9 +14,9 @@ type BenefitItemProps = {
 };
 
 const BenefitItem: React.FC<BenefitItemProps> = ({ iconName, label }) => (
-  <div className='gap-x-large items-center flex flex-row'>
-    <Icon name={iconName} size='Large' />
-    <span className='text-body-large'>{label}</span>
+  <div className="gap-x-large items-center flex flex-row">
+    <Icon name={iconName} size="Large" />
+    <span className="text-body-large">{label}</span>
   </div>
 );
 
@@ -29,17 +29,13 @@ export type BenefitListProps = {
 const formatPercent = (value: number): string =>
   new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value);
 
-const BenefitList: React.FC<BenefitListProps> = ({
-  translate,
-  featureConfig,
-  periodType
-}) => {
+const BenefitList: React.FC<BenefitListProps> = ({ translate, featureConfig, periodType }) => {
   const baseDiscount = useMemo(
     () =>
       featureConfig.virtualTransactionDiscounts?.find(
-        (d: SubscriptionTenureDiscount) => d.periodIndex === 0
+        (d: SubscriptionTenureDiscount) => d.periodIndex === 0,
       ),
-    [featureConfig]
+    [featureConfig],
   );
 
   const nextDiscount = useMemo(
@@ -49,41 +45,41 @@ const BenefitList: React.FC<BenefitListProps> = ({
         .reduce<SubscriptionTenureDiscount | null>(
           (min: SubscriptionTenureDiscount | null, d: SubscriptionTenureDiscount) =>
             min === null || d.periodIndex < min.periodIndex ? d : min,
-          null
+          null,
         ),
-    [featureConfig]
+    [featureConfig],
   );
 
   return (
-    <div className='gap-y-xlarge flex flex-col'>
+    <div className="gap-y-xlarge flex flex-col">
       {baseDiscount && (
         <BenefitItem
-          iconName='icon-regular-tag'
-          label={translate('Label.BlackbirdVTDiscountFirst', {
-            discountPercent: formatPercent(baseDiscount.discountPercent)
+          iconName="icon-regular-tag"
+          label={translate("Label.BlackbirdVTDiscountFirst", {
+            discountPercent: formatPercent(baseDiscount.discountPercent),
           })}
         />
       )}
       {nextDiscount && (
         <BenefitItem
-          iconName='icon-regular-tag-arrow-up'
-          label={translate('Label.BlackbirdVTDiscountSecond', {
+          iconName="icon-regular-tag-arrow-up"
+          label={translate("Label.BlackbirdVTDiscountSecond", {
             discountPercent: formatPercent(nextDiscount.discountPercent),
             periodIndex: String(nextDiscount.periodIndex),
-            periodType
+            periodType,
           })}
         />
       )}
       {featureConfig.privateServerDiscounts && featureConfig.privateServerDiscounts.length > 0 && (
         <BenefitItem
-          iconName='icon-regular-controller'
-          label={translate('Description.Benefit.PrivateServers')}
+          iconName="icon-regular-controller"
+          label={translate("Description.Benefit.PrivateServers")}
         />
       )}
       {featureConfig.isRobuxTransferEnabled && (
         <BenefitItem
-          iconName='icon-regular-robux'
-          label={translate('Description.Benefit.RobuxTransfers')}
+          iconName="icon-regular-robux"
+          label={translate("Description.Benefit.RobuxTransfers")}
         />
       )}
     </div>

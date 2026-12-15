@@ -7,6 +7,13 @@ import { PlayabilityStatus } from "./playabilityStatus";
 // NOTE: This does not override the true event name since it is set in:
 // Roblox.CoreScripts.WebApp/Roblox.CoreScripts.WebApp/js/core/services/playGames/playGameService.js
 // Roblox.GameLaunch.WebApp/Roblox.GameLaunch.WebApp/js/gamePlayEvents.js
+/**
+ * The join attempt origin of a Play button click. The launcher logs it as the click's
+ * `installPredictionAtClick` surface, so the magic Play button logs it for the clicks it routes to
+ * WASM too.
+ */
+export const playButtonGamePlayIntentEventCtx = "PlayButton";
+
 const eventStreamProperties = (
   placeId: string,
   eventProperties: Record<string, string | number | undefined>,
@@ -22,7 +29,7 @@ const eventStreamProperties = (
     ...eventProperties,
     placeId,
   },
-  gamePlayIntentEventCtx: "PlayButton",
+  gamePlayIntentEventCtx: playButtonGamePlayIntentEventCtx,
 });
 
 const playButtonErrorStatusTranslationMap: Record<TPlayabilityStatusWithUnplayableError, string> = {
@@ -152,6 +159,8 @@ export const demoPlayActionType: TPlayButtonActionTypes = "DemoPlayButtonClick";
 export const playOnWebActionType: TPlayButtonActionTypes = "PlayOnWebButtonClick";
 export const playGameClickedEventContext = "click";
 export const wasmRedirectDialogClickEventContext = "wasmRedirectDialogClick";
+// The magic Play button's install dialog, when the app doesn't start.
+export const playOnWebFallbackDialogClickEventContext = "playOnWebFallbackDialogClick";
 
 export default {
   playButtonErrorStatusTranslationMap,

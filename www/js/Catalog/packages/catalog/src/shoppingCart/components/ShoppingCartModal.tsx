@@ -6,7 +6,8 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import * as Thumbnails from "roblox-thumbnails";
-import { numberFormat, escapeHtml } from "core-utilities";
+import { escapeHtml } from "@rbx/core-scripts/format/string";
+import { formatNumber } from "@rbx/www-common/intl/number";
 import { BatchBuyPriceContainer } from "roblox-item-purchase";
 import { Button, ScrollBar } from "react-style-guide";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
@@ -15,7 +16,7 @@ import { TDetailEntry } from "@rbx/legacy-webapp-types/Roblox";
 import {
   TIMED_OPTION_PURCHASES_ENABLED,
   canPurchaseTimedOption,
-} from "@rbx/www-common/timed-option-purchases";
+} from "@rbx/marketplace-common/timed-option-purchases";
 import sendAXTracking from "../../analytics/sendAXTracking";
 import AXAnalyticsConstants from "../../analytics/AXAnalyticsConstants";
 import { AXSendTrackingActionType } from "../../analytics/types";
@@ -261,11 +262,11 @@ function ItemPrice({
     return (
       <div className="item-price">
         <span className="icon-robux-16x16" />
-        <span className="price-text text">{numberFormat.getNumberFormat(expectedPrice)}</span>
+        <span className="price-text text">{formatNumber(expectedPrice)}</span>
         {originalPrice !== null && (
           <span className="original-price">
             <span className="icon-robux-16x16" />
-            <span>{numberFormat.getNumberFormat(originalPrice)}</span>
+            <span>{formatNumber(originalPrice)}</span>
           </span>
         )}
         {offerPricing?.hasOfferDiscount && (
@@ -451,7 +452,7 @@ function ShoppingCartModalItem({
                 <span className="timed-option-toggle-price">
                   <Icon name="icon-filled-robux" size="Small" />
                   <span className="timed-option-toggle-price-text">
-                    {numberFormat.getNumberFormat(permanentTimedOption?.price ?? 0)}
+                    {formatNumber(permanentTimedOption?.price ?? 0)}
                   </span>
                 </span>
               </button>
@@ -469,7 +470,7 @@ function ShoppingCartModalItem({
                 <span className="timed-option-toggle-price">
                   <Icon name="icon-filled-robux" size="Small" />
                   <span className="timed-option-toggle-price-text">
-                    {numberFormat.getNumberFormat(singleRentalTimedOption.price)}
+                    {formatNumber(singleRentalTimedOption.price)}
                   </span>
                 </span>
               </button>
@@ -505,7 +506,7 @@ function ShoppingCartModalItem({
                           <span className="dropdown-robux-container">
                             <Icon name="icon-filled-robux" size="Small" />
                             <span className="dropdown-robux-text">
-                              {numberFormat.getNumberFormat(timedOption.price)}
+                              {formatNumber(timedOption.price)}
                             </span>
                           </span>
                         }
@@ -964,7 +965,7 @@ function ShoppingCartModalFooter({
             className="balance-disclaimer-text"
             dangerouslySetInnerHTML={{
               __html: catalogTranslations.messageRemainingBalance({
-                remainingBalance: `<span class='icon-robux-16x16'></span><span class='text-robux'>${escapeHtml()(
+                remainingBalance: `<span class='icon-robux-16x16'></span><span class='text-robux'>${escapeHtml(
                   offerAdjustedRemainingBalance.toLocaleString(),
                 )}</span>`,
               }),

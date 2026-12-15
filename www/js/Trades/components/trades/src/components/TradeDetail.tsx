@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { isBlackbirdUser } from "@rbx/core-scripts/meta/user";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { Button, IconButton, ProgressCircle } from "@rbx/foundation-ui";
 import tradesConstants from "../constants/tradesConstants";
@@ -185,7 +184,7 @@ export const TradeDetail = ({
                 promptAgeCheck(processAccept);
                 return;
               }
-              if (action === "upsell" && !isBlackbirdUser()) {
+              if (action === "upsell") {
                 setDialog("plusUpsell");
                 return;
               }

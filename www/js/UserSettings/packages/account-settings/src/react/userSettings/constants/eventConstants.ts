@@ -1047,6 +1047,15 @@ export const getEventParams = {
       associatedText: "Request Account Data",
     },
   }),
+  authButtonClickSettingsRequestAccountDataGroupsUnavailable: (): TEventParams => ({
+    name: authEventNames.authButtonClick,
+    type: authEventNames.authButtonClick,
+    context: "settingsAccountDeactivation",
+    params: {
+      btn: "requestAccountDataGroupsUnavailable",
+      associatedText: "Request Account Data",
+    },
+  }),
   authPageloadSettingsPControlsPrivacyRequest: (state: string): TEventParams => ({
     name: authEventNames.authPageload,
     type: authEventNames.authPageload,

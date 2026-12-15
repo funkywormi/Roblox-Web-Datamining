@@ -26,6 +26,13 @@ export const setLinkCandidateHandlerReady = (ready: boolean): void => {
   linkCandidateHandlerReady = ready;
 };
 
+// Likewise for the SSO login challenge: the callback only stops for it when this tab can finish it.
+let loginChallengeHandlerReady = false;
+
+export const setLoginChallengeHandlerReady = (ready: boolean): void => {
+  loginChallengeHandlerReady = ready;
+};
+
 const buildCenteredPopupFeatures = (): string => {
   // window.open positions on the whole virtual desktop, so center within the
   // monitor's available area including its availLeft/availTop offset.
@@ -52,6 +59,7 @@ export const buildSsoOAuthInitUrl = (
   provider: SsoProvider,
   identityProviderIds: SsoIdentityProviderIds,
   supportsLinkCandidate = false,
+  supportsChallenge = false,
 ): string => {
   if (!isSupportedProvider(provider)) {
     throw new Error(`Unsupported SSO provider: ${String(provider)}`);
@@ -62,7 +70,7 @@ export const buildSsoOAuthInitUrl = (
     throw new Error(`Missing or invalid identity provider ID for ${provider}`);
   }
 
-  return `${getAuthApiUrl()}/v1/external/${identityProviderId}/sso/oauth/init?postAuthenticationIntentId=${webRedirectIntentId}${supportsLinkCandidate ? "&supportsLinkCandidate=true" : ""}`;
+  return `${getAuthApiUrl()}/v1/external/${identityProviderId}/sso/oauth/init?postAuthenticationIntentId=${webRedirectIntentId}${supportsLinkCandidate ? "&supportsLinkCandidate=true" : ""}${supportsChallenge ? "&supportsChallenge=true" : ""}`;
 };
 
 /**
@@ -79,13 +87,13 @@ export const redirectToSsoProvider = (
   navigate: (url: string) => boolean = url => {
     clearSsoRedirectHandoff();
     const redirectInCurrentTab = (): void => {
-      const canResume =
-        linkCandidateHandlerReady &&
-        saveSsoRedirectHandoff({ provider, ctx, startedAt: Date.now() });
-      window.location.assign(canResume ? url : buildSsoOAuthInitUrl(provider, identityProviderIds));
+      const savedHandoff = saveSsoRedirectHandoff({ provider, ctx, startedAt: Date.now() });
+      const canResume = linkCandidateHandlerReady && savedHandoff;
+      // Only the popup has a listening tab that can complete the login challenge.
+      window.location.assign(buildSsoOAuthInitUrl(provider, identityProviderIds, canResume));
     };
 
-    if (linkCandidateHandlerReady && !canUseCrossTabStorage()) {
+    if ((linkCandidateHandlerReady || loginChallengeHandlerReady) && !canUseCrossTabStorage()) {
       redirectInCurrentTab();
       return true;
     }
@@ -106,7 +114,12 @@ export const redirectToSsoProvider = (
 
   let url: string;
   try {
-    url = buildSsoOAuthInitUrl(provider, identityProviderIds, linkCandidateHandlerReady);
+    url = buildSsoOAuthInitUrl(
+      provider,
+      identityProviderIds,
+      linkCandidateHandlerReady,
+      loginChallengeHandlerReady,
+    );
   } catch (error) {
     telemetry.submissionBlocked(method, authFailureReason.clientValidation);
     sendSsoClientErrorEvent(ctx, provider, ssoClientErrorReasons.invalidConfig);

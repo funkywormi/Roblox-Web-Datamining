@@ -1,10 +1,10 @@
-import { formatNumber } from '@rbx/core-scripts/format/number';
+import { formatNumber } from "@rbx/core-scripts/format/number";
 
 export default function formattingRobux(
   robuxAmount: number,
   highlight = true,
   strikeThrough = false,
-  forceLightMode = false
+  forceLightMode = false,
 ) {
   const robuxAmountNumber = formatNumber(robuxAmount);
   const formattedRobuxAmount = strikeThrough ? `<s>${robuxAmountNumber}</s>` : robuxAmountNumber;

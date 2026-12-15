@@ -131,5 +131,17 @@
     "Description.SchoolUnavailableBody": "This school isn't currently available on Roblox.",
     "Error.UnidaysEmailNotFound": "UNiDAYS can’t find this email.",
     "Body.UnidaysTermsWithLinks": "We partner with UNiDAYS to verify your school email address. By clicking \"Continue,\" you agree to UNiDAYS' {tosStart}Terms of Service{tosEnd} and {ppStart}Privacy Policy{ppEnd}.",
-    "Description.NotificationWebCollege": "Visit Roblox app to verify your college email. Hang out with other players from your college."
+    "Description.NotificationWebCollege": "Visit Roblox app to verify your college email. Hang out with other players from your college.",
+    "Description.NotificationUniversity": "Verify your university email to hang out with other players from your university.",
+    "Notification.InviteBodyUniversity": "Join your university now and get a founder reward when your university launches.",
+    "Description.FeatureAvailableBodyUniversity": "Find friends from your university.",
+    "Description.UpsellTaglineUniversity": "Discover, connect, and play with verified students from your university.",
+    "Label.UpsellPerkFindFriendsUniversity": "Find friends from your university",
+    "Label.UpsellPerkTrendsUniversity": "Discover what's trending at your university",
+    "Description.UpsellDisclaimerUniversity": "Your university will only be visible to people from the same university. You can update or remove your university anytime.",
+    "Heading.AddUniversity": "Add university",
+    "Heading.EnterUniversityEmail": "Enter your university email",
+    "Body.UnidaysTermsUniversity": "By selecting Continue, you agree to UNiDAYS Terms of Service and acknowledge that UNiDAYS may use your university email address according to their Privacy Policy.",
+    "Heading.InviteToUniversity": "{combinedName} is asking you to help launch a university",
+    "Description.NotificationWebUniversity": "Visit Roblox app to verify your university email. Hang out with other players from your university."
 }

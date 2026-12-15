@@ -1,6 +1,6 @@
-import React from 'react';
-import { createUpsellModalSlot } from './upsellModalHost';
-import PurchaseDialog from '../../../../react/components/PurchaseDialog';
+import React from "react";
+import { createUpsellModalSlot } from "./upsellModalHost";
+import PurchaseDialog from "../../../../react/components/PurchaseDialog";
 
 /** The subset of the legacy `Roblox.Dialog.open` options the upsell modals use. */
 export type OpenDialogOptions = {
@@ -85,7 +85,7 @@ export default function openDialog(options: OpenDialogOptions): void {
       allowHtmlContentInFooter: options.allowHtmlContentInFooter,
       onAccept,
       onDecline,
-      onCancel
-    })
+      onCancel,
+    }),
   );
 }

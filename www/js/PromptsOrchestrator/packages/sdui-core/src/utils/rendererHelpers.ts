@@ -32,6 +32,7 @@ export function isUnresolvedTemplateData(value: unknown): value is Record<string
  */
 export function expandManagedList(
   node: React.ReactNode | SduiManagedChildList | undefined,
+  extraLocalProps?: SduiExtraLocalProps,
 ): React.ReactNode {
   if (node == null) return undefined;
   if (isSduiManagedChildList(node)) {
@@ -40,6 +41,7 @@ export function expandManagedList(
         childConfig,
         index,
         childConfig.reactKey ?? childConfig.identifier ?? `${index}`,
+        extraLocalProps,
       ),
     );
   }

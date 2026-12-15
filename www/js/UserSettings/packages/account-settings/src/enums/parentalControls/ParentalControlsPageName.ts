@@ -4,7 +4,6 @@ enum ParentalControlsPageName {
   ConsentCenter = "ConsentCenter",
   FriendManagement = "FriendManagement",
   EditChildProfile = "EditChildProfile",
-  ScreentimeLimit = "ScreentimeLimit",
   ScreentimeManagement = "ScreentimeManagement",
   TopGames = "TopGames",
   TopGameDetails = "TopGameDetails",

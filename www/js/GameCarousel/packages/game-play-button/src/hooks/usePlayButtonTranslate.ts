@@ -1,18 +1,7 @@
 import { useMemo } from "react";
 import type { TranslateFunction } from "@rbx/core-scripts/react";
-import { useTranslations } from "@rbx/www-common/i18n";
+import { mergeTranslators, useTranslations } from "@rbx/www-common/i18n";
 import { gamePlayButtonNamespaces } from "../constants/translations";
-
-type TranslationValues = Record<string, string | number | Date>;
-
-const toTranslationValues = (parameters?: Record<string, unknown>): TranslationValues | undefined =>
-  parameters &&
-  Object.fromEntries(
-    Object.entries(parameters).filter(
-      (entry): entry is [string, string | number | Date] =>
-        typeof entry[1] === "string" || typeof entry[1] === "number" || entry[1] instanceof Date,
-    ),
-  );
 
 /**
  * The merged `translate` the Play button's components take, read from the nearest `use-intl`
@@ -31,22 +20,18 @@ export const usePlayButtonTranslate = (): TranslateFunction => {
   const tBuild = useTranslations(build);
   const tFriends = useTranslations(friends);
 
-  return useMemo<TranslateFunction>(() => {
-    // Latest first, so the first match is the one the legacy merge kept.
-    const translators = [
-      tFriends,
-      tBuild,
-      tDownloadLanding,
-      tExperienceDetails,
-      tControls,
-      tVisitGame,
-      tGuestMode,
-    ];
-    return (key, parameters, fallbackString) => {
-      const translator = translators.find(t => t.has(key));
-      return translator
-        ? translator.dynamic(key, toTranslationValues(parameters))
-        : (fallbackString ?? "");
-    };
-  }, [tGuestMode, tVisitGame, tControls, tExperienceDetails, tDownloadLanding, tBuild, tFriends]);
+  return useMemo(
+    () =>
+      // Latest first, so the first match is the one the legacy merge kept.
+      mergeTranslators([
+        tFriends,
+        tBuild,
+        tDownloadLanding,
+        tExperienceDetails,
+        tControls,
+        tVisitGame,
+        tGuestMode,
+      ]),
+    [tGuestMode, tVisitGame, tControls, tExperienceDetails, tDownloadLanding, tBuild, tFriends],
+  );
 };

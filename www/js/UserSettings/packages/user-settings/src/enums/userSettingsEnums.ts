@@ -162,7 +162,7 @@ export enum UserSetting {
   whoCanSeeMyOnlineStatus = "whoCanSeeMyOnlineStatus",
   allowSensitiveIssues = "allowSensitiveIssues",
   allowMarketingEmailNotifications = "allowMarketingEmailNotifications",
-  AllowPromotionalOffersNotifications = "AllowPromotionalOffersNotifications",
+  AllowPromotionalOffersNotifications = "allowPromotionalOffersNotifications",
   allowCrossAgeGroupStudioCollaboration = "allowCrossAgeGroupStudioCollaboration",
   allowFacialAgeEstimation = "allowFacialAgeEstimation",
   whoCanPartyWithMe = "whoCanPartyWithMe",

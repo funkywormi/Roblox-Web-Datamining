@@ -8,6 +8,7 @@ export const PERMISSION_TAB_GROUP_IDS: Record<PermissionTab, ReadonlySet<string>
   [PermissionTab.GENERAL]: new Set(['Group.GeneralGroup']),
   [PermissionTab.COMMUNITY]: new Set([
     'Group.PostsGroup',
+    'Group.ChatGroup',
     'Group.ForumGroup',
     'Group.ContentModerationGroup',
     'Group.MiscellaneousGroup',

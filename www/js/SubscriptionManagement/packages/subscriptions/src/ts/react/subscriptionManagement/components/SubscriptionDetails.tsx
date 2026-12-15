@@ -216,9 +216,7 @@ const SubscriptionDetails: React.FC<SubscriptionDetailsProps> = ({
             </div>
           );
         }
-        return (
-          <p className="detail-description">{translate("Description.Subscriptions.Blackbird")}</p>
-        );
+        return null;
       case ProductType.CurrencySubscription:
         return (
           <p className="detail-description">
@@ -451,16 +449,18 @@ const SubscriptionDetails: React.FC<SubscriptionDetailsProps> = ({
             />
           )}
         </div>
-        <div className="description-container">
-          <h3 className="detail-description-header">
-            {translate(
-              isBlackbird
-                ? "Label.Subscriptions.SubscriptionBenefits"
-                : "Label.Subscriptions.SubscriptionDescription",
-            )}
-          </h3>
-          {renderDescription()}
-        </div>
+        {(!isBlackbird || blackbirdProductInfo) && (
+          <div className="description-container">
+            <h3 className="detail-description-header">
+              {translate(
+                isBlackbird
+                  ? "Label.Subscriptions.SubscriptionBenefits"
+                  : "Label.Subscriptions.SubscriptionDescription",
+              )}
+            </h3>
+            {renderDescription()}
+          </div>
+        )}
         {isBlackbird && <OtherPackagesSection subscription={subscription} />}
       </div>
     </div>

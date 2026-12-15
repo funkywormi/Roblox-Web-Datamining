@@ -98,17 +98,13 @@ const RobuxTransferApprovalOptions = (): JSX.Element => {
     [approvalModeSetting, translate],
   );
 
-  const savedModeCopy =
-    approvalModeSetting?.currentValue == null
-      ? undefined
-      : translationConstants.childControlTransferApprovals[approvalModeSetting.currentValue];
   const title = translate(translationConstants.transferApprovalsHeading);
 
   const renderContent = (): JSX.Element => {
     if (isLoading) {
       return <Loading />;
     }
-    if (isError || savedModeCopy == null) {
+    if (isError || approvalModeSetting?.currentValue == null) {
       return <div className="text-error">{translate(commonTranslationConstants.unknownError)}</div>;
     }
     return (
@@ -130,7 +126,7 @@ const RobuxTransferApprovalOptions = (): JSX.Element => {
         title={title}
       />
       <SettingsSection
-        description={savedModeCopy == null ? undefined : translate(savedModeCopy.pageDescription)}
+        description={translate(translationConstants.transferApprovalsChildDescription)}
       >
         {renderContent()}
       </SettingsSection>

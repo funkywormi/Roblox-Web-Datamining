@@ -21,28 +21,25 @@ const TopGamesPreview = ({ child }: { child: TChildInfo }): JSX.Element => {
   const isEmpty = !isLoading && games.length === 0;
 
   return (
-    <React.Fragment>
-      <div className="rbx-divider" />
-      <PreviewCard
-        title={translate(parentalControlsTranslationConstants.topGames.heading)}
-        linkText={translate(parentalControlsTranslationConstants.topGames.viewMore)}
-        linkPath={childPages?.topGamesPage.path}
-        displayLink={!isEmpty}
-      >
-        <TopGamesPreviewList
-          games={games}
-          isLoading={isLoading}
-          isError={isError}
-          onSelectGame={game => {
-            parentalControlsEventService.authButtonClickSettingsPControlsTopExperiencesExperienceDetail(
-              child,
-              game.universeId,
-            );
-            history.push(getTopGameDetailsPath(child.userId, game.universeId));
-          }}
-        />
-      </PreviewCard>
-    </React.Fragment>
+    <PreviewCard
+      title={translate(parentalControlsTranslationConstants.topGames.heading)}
+      linkText={translate(parentalControlsTranslationConstants.topGames.viewMore)}
+      linkPath={childPages?.topGamesPage.path}
+      displayLink={!isEmpty}
+    >
+      <TopGamesPreviewList
+        games={games}
+        isLoading={isLoading}
+        isError={isError}
+        onSelectGame={game => {
+          parentalControlsEventService.authButtonClickSettingsPControlsTopExperiencesExperienceDetail(
+            child,
+            game.universeId,
+          );
+          history.push(getTopGameDetailsPath(child.userId, game.universeId));
+        }}
+      />
+    </PreviewCard>
   );
 };
 

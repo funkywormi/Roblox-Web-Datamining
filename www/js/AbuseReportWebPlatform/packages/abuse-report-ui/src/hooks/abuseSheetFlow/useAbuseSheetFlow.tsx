@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
-import { resolveStartNode } from "@rbx/abuse-report-config-types";
-import { RawConfig, StoreData, NextSimpleValue } from "./types";
+import { resolveStartNode, type SubmissionTarget } from "@rbx/abuse-report-config-types";
+import { RawConfig, StoreData, NextSimpleValue, type NodeRendererRegistry } from "./types";
 import { getInitialState, reducer, selectStore, State } from "./reducer";
 import { getNewRunId } from "../../util/runId";
 import { ContentNode } from "./ContentNode";
@@ -11,9 +11,29 @@ import {
   CommonAnalyticsProps,
   StatefulSendEvent,
   getApiErrorMessage,
+  type SubmissionTargetTelemetry,
 } from "../../analytics/analyticsService";
 import { AbuseReportAnalytics } from "../../analytics/AbuseReportAnalyticsContext";
-import submitReport from "../../api/submitReport";
+import {
+  dispatchSubmission,
+  SubmissionTargetDispatchError,
+  type ClientActionRegistry,
+} from "../../submission/dispatchSubmission";
+import { getErrorMessage } from "../../util/errorMsg";
+
+const getSubmissionTargetTelemetry = (target: SubmissionTarget): SubmissionTargetTelemetry => {
+  switch (target.type) {
+    case "default":
+      return { target_type: target.type };
+    case "clientAction":
+      return {
+        target_type: target.type,
+        client_action_name: target.name,
+      };
+    default:
+      return {};
+  }
+};
 
 /**
  * Returns a sendEvent function that automatically adds common props to the event.
@@ -21,11 +41,11 @@ import submitReport from "../../api/submitReport";
 const useAbuseSheetAnalytics = ({
   state,
   abuseVector,
-  targetId,
+  analyticsTargetId,
 }: {
   state: State;
   abuseVector: string;
-  targetId: string;
+  analyticsTargetId?: string;
 }) => {
   const sendEvent = useCallback<StatefulSendEvent>(
     (eventName, eventProps) => {
@@ -35,13 +55,13 @@ const useAbuseSheetAnalytics = ({
       const stateProps: CommonAnalyticsProps = {
         run_id: state.runId,
         abuse_vector: abuseVector,
-        target_id: targetId,
         total_duration: timeSinceOpen,
         path,
+        ...(analyticsTargetId !== undefined ? { target_id: analyticsTargetId } : {}),
       };
       sendAnalyticsEvent(eventName, stateProps, eventProps);
     },
-    [abuseVector, targetId, state.stack, state.openTime, state.runId],
+    [abuseVector, analyticsTargetId, state.stack, state.openTime, state.runId],
   );
   return { sendEvent, EventName };
 };
@@ -56,12 +76,16 @@ const useAbuseSheetFlow = (
     onClose,
     open,
     abuseVector,
-    targetId,
+    analyticsTargetId,
+    clientActions,
+    nodeRenderers,
   }: {
     onClose: () => void;
     open?: boolean;
     abuseVector: string;
-    targetId: string;
+    analyticsTargetId?: string;
+    clientActions?: ClientActionRegistry;
+    nodeRenderers?: NodeRendererRegistry;
   },
 ) => {
   const [state, dispatch] = useReducer(reducer, undefined, () => {
@@ -77,7 +101,7 @@ const useAbuseSheetFlow = (
   }, [rawConfig, store]);
   const firstRenderRef = useRef(true);
 
-  const { sendEvent } = useAbuseSheetAnalytics({ state, abuseVector, targetId });
+  const { sendEvent } = useAbuseSheetAnalytics({ state, abuseVector, analyticsTargetId });
 
   useEffect(() => {
     let { runId } = state;
@@ -97,9 +121,9 @@ const useAbuseSheetFlow = (
         {
           run_id: runId,
           abuse_vector: abuseVector,
-          target_id: targetId,
           total_duration: 0,
           path: [],
+          ...(analyticsTargetId !== undefined ? { target_id: analyticsTargetId } : {}),
         },
         {},
       );
@@ -159,11 +183,29 @@ const useAbuseSheetFlow = (
       if (typeof next === "string") {
         dispatch({ type: "gotoNode", payload: { nodeId: next, enterTime: now } });
       } else if (next.type === "goto") {
-        dispatch({ type: "gotoNode", payload: { nodeId: next.nodeId, enterTime: now } });
+        if (next.replace) {
+          dispatch({
+            type: "replaceAndGotoNode",
+            payload: { nodeId: next.nodeId, enterTime: now },
+          });
+        } else {
+          dispatch({ type: "gotoNode", payload: { nodeId: next.nodeId, enterTime: now } });
+        }
       } else if (next.type === "link") {
         window.open(next.href, next.openInNewWindow ? "_blank" : "_self");
         handleClose();
+      } else if (next.type === "reset") {
+        const startNodeId = resolveStartNode(rawConfig, rawConfig.attributes);
+        dispatch({
+          type: "reset",
+          payload: {
+            runId: getNewRunId(),
+            initialEnterTime: now,
+            startNodeId,
+          },
+        });
       } else {
+        // close (and any unknown simple next types)
         handleClose();
       }
     };
@@ -171,22 +213,28 @@ const useAbuseSheetFlow = (
     const onSubmitForm = async () => {
       const { submission } = config;
 
-      const { reportId } = await submitReport(submission.data);
+      const { reportId } = await dispatchSubmission({
+        target: submission.target,
+        data: submission.data,
+        clientActions,
+      });
       return reportId;
     };
 
     const { next } = currentNode;
     if (typeof next !== "string" && next.type === "submitForm") {
       const submitStartTime = Date.now();
-      sendEvent(EventName.Submit, {});
+      const targetTelemetry = getSubmissionTargetTelemetry(config.submission.target);
+      sendEvent(EventName.Submit, targetTelemetry);
 
       dispatch({ type: "startedSubmission" });
       onSubmitForm()
         .then(reportId => {
           dispatch({ type: "completedSubmission" });
           sendEvent(EventName.SubmitSuccess, {
+            ...targetTelemetry,
             submit_api_duration: Date.now() - submitStartTime,
-            report_id: reportId,
+            ...(reportId === undefined ? {} : { report_id: reportId }),
           });
           handleNextSimple(next.onSuccess);
         })
@@ -194,10 +242,19 @@ const useAbuseSheetFlow = (
           console.error("Error submitting report", err);
           dispatch({ type: "submissionFailed" });
           sendEvent(EventName.SubmitFail, {
+            ...targetTelemetry,
             submit_api_duration: Date.now() - submitStartTime,
+            ...(err instanceof SubmissionTargetDispatchError
+              ? { target_failure_reason: err.reason }
+              : {}),
           });
           sendEvent(EventName.Error, {
-            error_message: getApiErrorMessage("submitReport", err, "Failed to submit report"),
+            error_message:
+              config.submission.target.type === "clientAction"
+                ? `Submission Error: Client action "${
+                    config.submission.target.name
+                  }" failed: ${getErrorMessage(err, "Unknown error")}`
+                : getApiErrorMessage("submitReport", err, "Failed to submit report"),
           });
           if (next.onFailure) {
             handleNextSimple(next.onFailure);
@@ -255,11 +312,14 @@ const useAbuseSheetFlow = (
     currentNode,
     currentPageElement: (
       <ContentNode
-        key={currentPage.nodeId}
+        // Include runId so `next: { type: "reset" }` remounts the start node and
+        // clears local input state (comment text, list selection) even when nodeId is unchanged.
+        key={`${state.runId}:${currentPage.nodeId}`}
         node={currentNode}
         onNext={canGoNext ? onNext : undefined}
         store={store}
         isSubmitting={state.submissionState === "submitting"}
+        renderers={nodeRenderers}
       />
     ),
   };

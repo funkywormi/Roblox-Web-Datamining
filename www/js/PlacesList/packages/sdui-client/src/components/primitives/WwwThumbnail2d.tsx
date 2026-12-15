@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { clsx } from "clsx";
-import { isThumbnailType, Thumbnail2d } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d } from "@rbx/thumbnail-common";
 import type { RbxThumbParams } from "@rbx/sdui-core";
+import { toThumbnail2dParams } from "../../utils/toThumbnail2dParams";
 
 type WwwThumbnail2dProps = {
   thumbnail: RbxThumbParams;
@@ -16,21 +17,16 @@ function WwwThumbnail2dInner({
   imgClassName,
   altName,
 }: WwwThumbnail2dProps): React.JSX.Element {
-  const { type, targetId, size, includeBackground, includeProfileFrame } = thumbnail;
   // www-common Thumbnail2d does not mark an image that is still downloading, so mark it here for the
   // game tile shimmer in sduiGameTile.css.
   const [isLoaded, setIsLoaded] = useState(false);
-  if (!isThumbnailType(type)) {
+  const params = toThumbnail2dParams(thumbnail);
+  if (params == null) {
     return <span className={clsx("thumbnail-2d-container icon-broken", containerClassName)} />;
   }
   return (
     <Thumbnail2d
-      type={type}
-      targetId={targetId}
-      size={size}
-      format="webp"
-      includeBackground={includeBackground}
-      includeProfileFrame={includeProfileFrame}
+      {...params}
       containerClassName={containerClassName}
       imgClassName={clsx(imgClassName, !isLoaded && "sdui-thumbnail-loading")}
       altName={altName}

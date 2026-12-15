@@ -9,6 +9,10 @@ import {
   LocationState
 } from '../types';
 import { MessageContent } from '../../shared/types';
+import {
+  toPlainTextEditorContent,
+  toRichTextEditorContent
+} from '../../shared/utils/messageContentUtils';
 import queryKeys from '../utils/queryKeys';
 import { isDraftModerationPending, parseDraftModerationState } from '../utils/draftModeration';
 
@@ -57,18 +61,24 @@ export type EditorSource = {
   imageAssetId: number | null;
 };
 
-export const editorSourceFromMode = (mode: ComposerMode): EditorSource => {
+export const editorSourceFromMode = (
+  mode: ComposerMode,
+  isRichTextWriteEnabled: boolean
+): EditorSource => {
+  const toEditorContent = isRichTextWriteEnabled
+    ? toRichTextEditorContent
+    : toPlainTextEditorContent;
   switch (mode.kind) {
     case 'editPublished':
       return {
         title: mode.announcement.originalTitle,
-        content: mode.announcement.originalContent,
+        content: toEditorContent(mode.announcement.originalContent),
         imageAssetId: mode.announcement.imageAssetId ?? null
       };
     case 'editDraft':
       return {
         title: mode.draft.title,
-        content: mode.draft.content,
+        content: toEditorContent(mode.draft.content),
         imageAssetId: mode.draft.assetId ?? null
       };
     case 'newDraft':
@@ -80,20 +90,23 @@ export const editorSourceFromMode = (mode: ComposerMode): EditorSource => {
 
 /**
  * Stable key for `<TextContentEditor key={...}>`. The only valid remount triggers are:
- *   1. The initial hydration when `loading` resolves (so `defaultTitle`/`defaultContent` flow
- *      into the editor's internal state).
+ *   1. The initial hydration when `loading` and the first community features load have both
+ *      resolved (so `defaultTitle`/`defaultContent`, in the format of the editor the features
+ *      select, flow into the editor's internal state).
  *   2. Switching between two different published announcements (rare; same component instance,
  *      different entity).
  *
  * `newDraft` and `editDraft` deliberately share `'composing'`: when the user saves their first
  * draft, `mode` transitions `newDraft → editDraft`, but the editor's content (and the
- * `<FileUpload>` child's `localPreviewSrc`) MUST persist — otherwise the just-uploaded image
- * preview is replaced by `<Thumbnail2d>` rendering the draft's `imageAssetId`, which the
- * thumbnail service serves as a moderation placeholder while the draft is in `Pending`. Since
- * the `defaultTitle`/`defaultContent` props are only consumed at mount, sharing the key is safe:
- * the editor's internal state already matches the user's just-typed content.
+ * `<AnnouncementImageUpload>` child's `localPreviewSrc`) MUST persist — otherwise the
+ * just-uploaded image preview is replaced by `<Thumbnail2d>` rendering the draft's
+ * `imageAssetId`, which the thumbnail service serves as a moderation placeholder while the draft
+ * is in `Pending`. Since the `defaultTitle`/`defaultContent` props are only consumed at mount,
+ * sharing the key is safe: the editor's internal state already matches the user's just-typed
+ * content.
  */
-export const editorKeyFromMode = (mode: ComposerMode): string => {
+export const editorKeyFromMode = (mode: ComposerMode, haveFeaturesLoaded = true): string => {
+  if (!haveFeaturesLoaded) return 'loading';
   switch (mode.kind) {
     case 'editPublished':
       return `published:${mode.announcement.id}`;

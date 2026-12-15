@@ -8,10 +8,16 @@ import {
   userSettingsServiceErrorCodeToStringKeys,
   userSettingsAndOptionsUrl,
   userSettingsAndOptionsV2Url,
+  userSettingsAndOptionsV3Url,
   userSettingsMetadataUrl,
   userSettingsUrl,
   grantConsentUrl,
   userSettingsV2Url,
+  userSettingsV3Url,
+  genericSettingUpdateResponseToV2,
+  toGenericSettingUpdate,
+  TGenericSetting,
+  TGenericUpdateSettingResponse,
   TUpdateUserSettingValueResponseBody,
   TUserSettingsAndOptionsBody,
   TUserSettingsAndOptionsV2Body,
@@ -23,6 +29,12 @@ import {
 import { TBaseQueryArgs } from "./common/httpServiceBaseQueryFn";
 import ApiCacheTag from "./common/cacheTagEnum";
 import baseApi from "./common/baseApi";
+import {
+  getGenericSettingsAndOptionsParams,
+  toSettingsAndOptionsV2Body,
+  TSettingsAndOptionsRequest,
+  TSettingsAndOptionsResponse,
+} from "./common/genericSettingsAndOptions";
 import commonTranslationConstants from "../userSettings/constants/contentConstants/commonTranslationConstants";
 import {
   TUpdateSettingConsentRequirementsPayload,
@@ -38,6 +50,8 @@ import {
   TConsentData,
 } from "../../types/parentConsentsTypes";
 import { getChildSpendControlsSettingsCacheTag } from "./billingApi";
+import { univeralAppConfigurationApi } from "./universalAppConfigurationApi";
+import type { RootState } from "../redux/store";
 
 // helper function to transform error responses from user settings api.
 const translateErrorResponse = (err: unknown): string => {
@@ -190,19 +204,18 @@ const userSettingsApi = baseApi.injectEndpoints({
       transformErrorResponse: translateErrorResponse,
       providesTags: [ApiCacheTag.UserSettingsAndOptions],
     }),
-    getUserSettingsAndOptionsV2: builder.query<TUserSettingsAndOptionsV2Body, string | void>({
-      query: (requestedUserSettings?: string): TBaseQueryArgs => {
-        let url = userSettingsAndOptionsV2Url;
-        if (requestedUserSettings) {
-          const userSettingsRequest: TUserSettingsRequestBody = {
-            requestedUserSettings,
+    getUserSettingsAndOptionsV2: builder.query<
+      TUserSettingsAndOptionsV2Body,
+      TSettingsAndOptionsRequest
+    >({
+      query: ({ readsGenericSettings }): TBaseQueryArgs => {
+        if (readsGenericSettings) {
+          return {
+            url: userSettingsAndOptionsV3Url,
+            queryParams: getGenericSettingsAndOptionsParams(),
           };
-          url = urlService.getUrlWithQueries(userSettingsAndOptionsV2Url, userSettingsRequest);
         }
-        return {
-          url,
-          withCredentials: true,
-        };
+        return { url: userSettingsAndOptionsV2Url, withCredentials: true };
       },
       onQueryStarted: async (_arg, { dispatch, queryFulfilled }) => {
         try {
@@ -216,20 +229,8 @@ const userSettingsApi = baseApi.injectEndpoints({
           // error handling is handled in transformErrorResponse callback below.
         }
       },
-      transformResponse: (response: TUserSettingsAndOptionsV2Body) => {
-        const cleanedResponse = { ...response };
-        Object.entries(response).forEach(setting => {
-          const [settingName, settingsAndOptions] = setting;
-          if (
-            settingsAndOptions?.options === undefined ||
-            settingsAndOptions?.options?.length === 0
-          ) {
-            // If there are no options, remove the setting from the response.
-            delete cleanedResponse[settingName as keyof TUserSettingsAndOptionsV2Body];
-          }
-        });
-        return cleanedResponse;
-      },
+      transformResponse: (response: TSettingsAndOptionsResponse, _meta, request) =>
+        toSettingsAndOptionsV2Body(response, request),
       transformErrorResponse: translateErrorResponse,
       providesTags: [ApiCacheTag.UserSettingsAndOptions],
     }),
@@ -258,9 +259,35 @@ const userSettingsApi = baseApi.injectEndpoints({
           }) as TBaseQueryReturnType;
         }
 
-        const { dispatch } = api;
+        const { dispatch, getState } = api;
+        // The settings pages already load the policy, so this only reads it from the cache.
+        const { data: uiPolicy } =
+          univeralAppConfigurationApi.endpoints.getSettingsUiPolicy.select()(
+            getState() as RootState,
+          );
+
+        const updateGenericSettingFn = async (setting: TGenericSetting) => {
+          const result = await baseQuery({
+            url: userSettingsV3Url,
+            postBody: setting,
+            headers: {
+              ...(arg.auditHeader && { "rbx-audit-data": arg.auditHeader }),
+            },
+          });
+          if (result.error) {
+            return { error: result.error };
+          }
+          return {
+            data: genericSettingUpdateResponseToV2(result.data as TGenericUpdateSettingResponse),
+          };
+        };
+
         // call back to update the setting directly if consent is not required.
         const updateSettingFn = (): TBaseQueryReturnType => {
+          const genericSetting = toGenericSettingUpdate(arg.setting, arg.value);
+          if (uiPolicy?.writeGenericSettings && genericSetting !== undefined) {
+            return updateGenericSettingFn(genericSetting);
+          }
           return baseQuery({
             url: userSettingsV2Url,
             postBody: { [arg.setting]: arg.value },

@@ -1,4 +1,5 @@
-import { AxiosPromise, httpService } from "@rbx/core-scripts/legacy/core-utilities";
+import { type AxiosPromise } from "@rbx/core-scripts/legacy/core-utilities";
+import { get, post } from "@rbx/core-scripts/http";
 import complimentaryItemRecommendationsConstants from "../constants/complimentaryItemRecommendationsConstants";
 import urlConfigs from "../constants/urlConfigs";
 import type { TItemLicense } from "../../common/types/license";
@@ -44,13 +45,13 @@ export const complimentaryItemRecommendationsService = {
       numItems: complimentaryItemRecommendationsConstants.totalNumberOfRecommendations,
     };
 
-    return httpService.get(urlConfigs.getRecommendations, params);
+    return get(urlConfigs.getRecommendations, params);
   },
   postItemDetails(items: Array<TItemDetailRequestEntry>): AxiosPromise<TDetailResult> {
     const params = {
       items,
     };
-    return httpService.post(urlConfigs.postItemDetails, params);
+    return post(urlConfigs.postItemDetails, params);
   },
   getItemOwnership(userId: number, itemType: string, itemTargetId: number): AxiosPromise<boolean> {
     const urlConfig = {
@@ -58,6 +59,6 @@ export const complimentaryItemRecommendationsService = {
       retryable: true,
       withCredentials: true,
     };
-    return httpService.get(urlConfig);
+    return get(urlConfig);
   },
 };

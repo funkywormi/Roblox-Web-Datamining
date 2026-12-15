@@ -6,7 +6,7 @@ import SupportPageContainer from "../common/support-page-container/SupportPageCo
 
 import useNav from "../../hooks/useNav";
 import { SupportContext } from "../../providers/SupportContextProvider";
-import { C3ChatMetadataPayload } from "../../core/types/c3Chat";
+import { C3ChatMetadataPayload, C3EndReason } from "../../core/types/c3Chat";
 import useChat from "../../hooks/useC3Chat";
 import ChatInput from "./chat-input/ChatInput";
 import ChatFeedback from "./chat-feedback/ChatFeedback";
@@ -57,7 +57,9 @@ const Chat: React.FC<ChatProps> = ({
 }) => {
   const { translate: t } = useTranslation();
 
-  const { messages, handleSendMessage, isChatEnded, waitingForResponse } = useChat(chatConfig);
+  const { messages, handleSendMessage, isChatEnded, endReason, waitingForResponse } =
+    useChat(chatConfig);
+  const showFeedback = isChatEnded && endReason !== C3EndReason.Safety;
 
   if (embedded) {
     // The local failure line is no answer, so it never takes over the reply's control.
@@ -106,7 +108,7 @@ const Chat: React.FC<ChatProps> = ({
           ),
         )}
         {waitingForResponse && <SupportChatThinking />}
-        {isChatEnded && (
+        {showFeedback && (
           <ChatFeedback
             conversationId={chatConfig.conversationId}
             conversationAuthToken={chatConfig.conversationAuthToken}
@@ -117,18 +119,19 @@ const Chat: React.FC<ChatProps> = ({
     );
   }
 
+  const isSafetyEnding = isChatEnded && endReason === C3EndReason.Safety;
   const headerText = isChatEnded ? t("Chat.Description.ThankYou") : t("Chat.Header.CTATitle");
   const chat = (
     <React.Fragment>
       <div className="c3-chat-container">
-        <h3 className="c3-chat-header">{headerText}</h3>
+        {!isSafetyEnding && <h3 className="c3-chat-header">{headerText}</h3>}
         <div className="c3-chat-body">
           <ChatMessageList
             c3Messages={messages}
             isProccessingResponse={waitingForResponse}
             removeRbxLogo={removeRbxLogo}
           >
-            {isChatEnded && (
+            {showFeedback && (
               <ChatFeedback
                 conversationId={chatConfig.conversationId}
                 conversationAuthToken={chatConfig.conversationAuthToken}

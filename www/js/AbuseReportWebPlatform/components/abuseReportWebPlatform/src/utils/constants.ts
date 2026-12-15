@@ -85,6 +85,8 @@ export const REPORT_VECTOR_METADATA: Record<
     payloadIdTag: string;
     // Optional tag to stick stringId into
     stringIdTag?: string;
+    // Optional tag to stick the asset version number into
+    versionTag?: string;
     // Optional target type override for V1 endpoint submissions
     targetType?: string;
     // Optional category conversion for V1 endpoint submissions
@@ -121,6 +123,7 @@ export const REPORT_VECTOR_METADATA: Record<
       return "";
     },
     payloadIdTag: "REPORT_TARGET_ASSET_ID",
+    versionTag: "REPORT_TARGET_ASSET_VERSION_NUMBER",
   },
   badge: {
     payloadIdTag: "REPORT_TARGET_BADGE_ID",

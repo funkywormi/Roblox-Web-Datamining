@@ -1,7 +1,6 @@
 import React, { ReactNode, useEffect, useRef, useState } from "react";
 import { useHistory } from "react-router";
 import { DialogBody, Icon, List, ListItem } from "@rbx/foundation-ui";
-import * as TwoStepVerification from "../../../../common/request/types/twoStepVerification";
 import { TwoStepVerificationError } from "../../../../common/request/types/twoStepVerification";
 import InlineChallengeBody from "../../../common/inlineChallengeBody";
 import {
@@ -139,29 +138,7 @@ const MediaTypeList: React.FC<Props> = ({
       setHasSentSmsCode(true);
     }
 
-    // Automatically re-send the CD2SV prompt when switching to the Cross Device type.
-    if (mediaType === MediaType.CrossDevice) {
-      setRequestInFlight(true);
-      const result = await requestService.twoStepVerification.retryCrossDevice(userId, {
-        challengeId,
-        actionType,
-      });
-      setRequestInFlight(false);
-      if (result.isError) {
-        if (
-          result.error === TwoStepVerification.TwoStepVerificationError.INVALID_USER_ID ||
-          result.error === TwoStepVerification.TwoStepVerificationError.INVALID_CHALLENGE_ID
-        ) {
-          dispatch({
-            type: TwoStepVerificationActionType.SET_CHALLENGE_INVALIDATED,
-            errorCode: mapTwoStepVerificationErrorToChallengeErrorCode(result.error),
-          });
-          return;
-        }
-        setSendCodeError(mapTwoStepVerificationErrorToResource(resources, result.error));
-      }
-    }
-
+    // No CD2SV request here: CD2SVInput re-sends the prompt on mount and handles its errors.
     history.push(mediaTypeToPath(mediaType));
   };
 

@@ -1,6 +1,10 @@
 import React from "react";
 import { Button } from "react-style-guide";
-import { withTranslations, TranslateFunction, WithTranslationsProps } from "react-utilities";
+import {
+  withTranslations,
+  type TranslateFunction,
+  type WithTranslationsProps,
+} from "react-utilities";
 import { isAuthenticated } from "@rbx/core-scripts/meta/user";
 import { buttonTranslationConfig } from "../translation.config";
 

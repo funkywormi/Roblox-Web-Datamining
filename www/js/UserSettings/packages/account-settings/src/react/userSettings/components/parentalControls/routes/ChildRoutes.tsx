@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Route } from "react-router-dom";
+import { QueryStatus } from "@reduxjs/toolkit/dist/query";
 import { UserSetting } from "@rbx/user-settings";
 import SpendSettingName from "../../../../../enums/SpendSettingName";
 import PrivacySettingName from "../../../../../enums/privacy/PrivacySettingName";
@@ -59,10 +60,14 @@ export const ChildRoutes = ({
 }): JSX.Element => {
   const handleUnlinkChild = useHandleUnlinkChild();
 
-  const [childSettings] = useGetSettingsAndOptions(child.userId);
-  const [settingsAndOptionsV2] = useGetSettingsAndOptionsV2(child.userId);
+  const [childSettings, childSettingsStatus] = useGetSettingsAndOptions(child.userId);
+  const [settingsAndOptionsV2, isSettingsAndOptionsV2Loading] = useGetSettingsAndOptionsV2(
+    child.userId,
+  );
   const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
-  const showParentalPrivacyRequests = uiPolicy?.selfServeParentalPrivacyRequestsEnabled === true;
+  const showParentalPrivacyRequests =
+    uiPolicy?.selfServeParentalPrivacyRequestsEnabled === true &&
+    child.canParentExercisePrivacyRights === true;
 
   // Only managing the limit depends on this setting, while viewing screen time and top games doesn't.
   const shouldDisplayScreenTimeLimit = useMemo(() => {
@@ -110,14 +115,20 @@ export const ChildRoutes = ({
     );
   }, [child, childSettings]);
 
+  // The choice between the content restrictions menu and the standalone content maturity page
+  // can depend on the child's settings, which load after the child info. Until the menu is chosen
+  // or those settings first load (or fail), neither is shown, so the entry doesn't relabel itself
+  // after the page loads. Refetches keep the loaded settings, so they don't hide the entry.
+  const isContentRestrictionsChoiceLoading =
+    !showChildContentRestrictions &&
+    ((childSettingsStatus === QueryStatus.pending && childSettings === undefined) ||
+      isSettingsAndOptionsV2Loading);
+
   const showRobuxSettings =
     child.canParentManageChildRobuxTransferLimits ||
     child.canParentManageChildRobuxTransferSettings;
 
-  const showFae = useMemo(() => {
-    const childHasFaeSetting = childSettings?.[UserSetting.allowFacialAgeEstimation];
-    return Boolean(childHasFaeSetting && uiPolicy?.enableAgeCheckSetting);
-  }, [childSettings, uiPolicy]);
+  const showFae = Boolean(childSettings?.[UserSetting.allowFacialAgeEstimation]);
 
   const showIdv = useMemo(
     () =>
@@ -141,10 +152,6 @@ export const ChildRoutes = ({
 
   const filteredChildCategoryPages: Record<string, TSettingsPage> = useMemo(() => {
     const subpages = { ...childPages?.childSettingCategoryPages };
-
-    if (!child.canParentAccessChildBasicPrivacySettings) {
-      delete subpages[PrivacySettingName.ContentMaturity];
-    }
 
     if (!showVisibilityAndPrivateServers) {
       delete subpages[SettingCategoryPageName.VisibilityAndPrivateServers];
@@ -179,10 +186,6 @@ export const ChildRoutes = ({
       delete subpages[SpendSettingName.SpendNotifications];
     }
 
-    if (!uiPolicy?.enableParentLinkActivityUpdates) {
-      delete subpages[ParentalControlsPageName.ActivityUpdates];
-    }
-
     if (!showFriendsAndContacts) {
       delete subpages[SettingCategoryPageName.FriendsAndContacts];
     }
@@ -199,7 +202,10 @@ export const ChildRoutes = ({
       delete subpages[PrivacySettingName.BlockedUsers];
     }
 
-    if (showChildContentRestrictions) {
+    if (isContentRestrictionsChoiceLoading) {
+      delete subpages[PrivacySettingName.ContentMaturity];
+      delete subpages[SettingCategoryPageName.ContentRestrictions];
+    } else if (showChildContentRestrictions) {
       // Use content restriction menu page instead of content maturity slider
       delete subpages[PrivacySettingName.ContentMaturity];
     } else {
@@ -225,10 +231,10 @@ export const ChildRoutes = ({
     showTradingAndInventory,
     showCommunication,
     showChildContentRestrictions,
+    isContentRestrictionsChoiceLoading,
     showAgeCheckPage,
     showManageRecommendations,
     showParentalPrivacyRequests,
-    uiPolicy?.enableParentLinkActivityUpdates,
   ]);
 
   return (
@@ -238,7 +244,6 @@ export const ChildRoutes = ({
           child={child}
           filteredChildCategoryPages={filteredChildCategoryPages}
           shouldDisplayScreenTimeLimit={shouldDisplayScreenTimeLimit}
-          showManageRecommendations={showManageRecommendations}
         />
       </Route>
 
@@ -269,7 +274,7 @@ export const ChildRoutes = ({
         <TopGameDetails child={child} />
       </Route>
 
-      {showChildContentRestrictions ? (
+      {isContentRestrictionsChoiceLoading ? null : showChildContentRestrictions ? (
         <ChildContentRestrictionsRoutes
           child={child}
           contentRestrictionsPage={
@@ -316,11 +321,9 @@ export const ChildRoutes = ({
         </Route>
       )}
 
-      {uiPolicy?.enableParentLinkActivityUpdates && (
-        <Route path={filteredChildCategoryPages[ParentalControlsPageName.ActivityUpdates]?.path}>
-          <ChildActivityUpdates child={child} />
-        </Route>
-      )}
+      <Route path={filteredChildCategoryPages[ParentalControlsPageName.ActivityUpdates]?.path}>
+        <ChildActivityUpdates child={child} />
+      </Route>
 
       {showFriendsAndContacts && (
         <Route path={filteredChildCategoryPages[SettingCategoryPageName.FriendsAndContacts]?.path}>

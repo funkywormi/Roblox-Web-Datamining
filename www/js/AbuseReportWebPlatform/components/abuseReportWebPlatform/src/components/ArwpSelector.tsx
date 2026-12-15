@@ -29,7 +29,7 @@ interface ArwpSelectorProps {
 }
 
 const ArwpSelector = ({ prompt, subtextProps }: ArwpSelectorProps) => {
-  const [selectedAssetIds, setSelectedAssetIds] = useState(new Set());
+  const [selectedAssetIds, setSelectedAssetIds] = useState(new Set<number>());
   const { setAdditionalReportTags } = useAbuseReportFormData();
   const { abuseVector, customParams } = useSearchParams();
   const uniqueId = useRef(`selector-${Date.now()}`);
@@ -60,7 +60,7 @@ const ArwpSelector = ({ prompt, subtextProps }: ArwpSelectorProps) => {
       }
       // Update sameReportFormData or separateReportFormData with the new selected assets
       if (abuseVector === ABUSE_VECTOR_PLACE) {
-        const formDataValue = Array.from(newSelected.values()).join(",");
+        const formDataValue = [...newSelected.values()].join(",");
         setAdditionalReportTags(prevFormData =>
           updateMap(prevFormData, uniqueId.current, {
             TagKey: SELECTOR_TAG_KEYS.ABUSE_VECTOR_PLACE,

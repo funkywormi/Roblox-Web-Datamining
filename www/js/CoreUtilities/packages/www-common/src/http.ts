@@ -16,9 +16,9 @@ import type {
   ParseChallengeSpecificProperties,
   RenderChallenge,
 } from "@rbx/generic-challenge-types";
+import { UserId } from "@rbx/www-common/user";
 import { buildConfigBoundAuthToken, type UrlConfigForBat } from "./auth/boundAuth";
 import { isHbaUnauthorizedError } from "./auth/hbaUnauthorized";
-import { UserId } from "./user";
 import { Locale, localeToUppercaseDash } from "./locale";
 
 export type LegacyInterceptChallenge = <T>(

@@ -22,6 +22,7 @@ import parentalControlsEventService from "../../userSettings/services/eventServi
 import { TChildSettingsInfo } from "../../../types/childrenInfoTypes";
 import eventService from "../../userSettings/services/eventServices/eventService";
 import commonTranslationConstants from "../../userSettings/constants/contentConstants/commonTranslationConstants";
+import RadioSettingCard, { TRadioSettingCardOption } from "./RadioSettingCard";
 
 type RadioButtonOptionsWithParentalConsentV2Props = {
   options: TRadioButtonOptionV2[];
@@ -54,6 +55,7 @@ const RadioButtonOptionsWithParentalConsentV2 = ({
   const canSeeChatTerminology = child?.userId
     ? (child?.canSeeChatTerminology ?? false)
     : (uiPolicy?.canSeeChatTerminology ?? false);
+  const isHintTextEnabled = uiPolicy?.isSettingsHintTextEnabledForAllSettings ?? false;
   const [settingsAndOptions, isLoading, isError, isFetching, settingConsentRequirements] =
     useGetSettingsAndOptionsV2(child?.userId);
 
@@ -144,7 +146,7 @@ const RadioButtonOptionsWithParentalConsentV2 = ({
     }
   };
 
-  const radioButtons = options.map(option => {
+  const radioOptions: TRadioSettingCardOption[] = options.map(option => {
     const optionValueString = optionToString(option.value);
     const requiredActions = settingConsentRequirements?.[settingName]?.[optionValueString];
     const optionBlockedByInheritance = hasInheritanceRequirement(requiredActions);
@@ -153,25 +155,50 @@ const RadioButtonOptionsWithParentalConsentV2 = ({
       hasRequirement(requiredActions, [RequirementType.VpcForFae]) &&
       requireParentalConsentOnAgeCheck;
     const ageCheckPending = hasRequirement(requiredActions, [RequirementType.AgeCheckPending]);
-    // Using tailwind classes here. The first string is existing css classes (none here), the rest are tailwind.
-    const radioButtonRowClassName = ClassNames("", "flex", "justify-between", "items-center");
     const optionDescription =
       optionHasPendingConsentRequest || (optionBlockedByVpcForFae && pendingConsentValue)
         ? translate(commonTranslationConstants.hintText.vpcPending)
         : option.description;
-    return (
-      <div key={option.id} className={radioButtonRowClassName}>
-        <Radio
-          label={translate(option.label)}
-          data-testid={option.id}
-          value={option.value as string}
-          isDisabled={optionBlockedByInheritance || ageCheckPending}
-          checked={option.value === selectedOption}
-          hint={optionDescription}
-        />
-      </div>
-    );
+    return {
+      id: option.id,
+      label: translate(option.label),
+      value: option.value as string,
+      hint: optionDescription,
+      isDisabled: optionBlockedByInheritance || ageCheckPending,
+    };
   });
+
+  if (isHintTextEnabled) {
+    return (
+      <React.Fragment>
+        <RadioSettingCard
+          options={radioOptions}
+          value={selectedOption}
+          onValueChange={setNewSettingValue}
+          title={title}
+          description={description}
+          className={className}
+          id={id}
+        />
+        {cancelConsentRequestModal}
+      </React.Fragment>
+    );
+  }
+
+  // Using tailwind classes here. The first string is existing css classes (none here), the rest are tailwind.
+  const radioButtonRowClassName = ClassNames("", "flex", "justify-between", "items-center");
+  const radioButtons = radioOptions.map(option => (
+    <div key={option.id} className={radioButtonRowClassName}>
+      <Radio
+        label={option.label}
+        data-testid={option.id}
+        value={option.value}
+        isDisabled={option.isDisabled}
+        checked={option.value === selectedOption}
+        hint={option.hint}
+      />
+    </div>
+  ));
 
   // Using tailwind classes for many of these here. The first string is existing css classes, the rest are tailwind.
   // Exception for the variable being passed down here

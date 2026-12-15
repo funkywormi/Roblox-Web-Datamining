@@ -1,4 +1,7 @@
 import * as z from "zod/mini";
+import { AppType } from "./appType";
+
+export { AppType } from "./appType";
 
 export const OperatingSystem = [
   "ios",
@@ -13,18 +16,6 @@ export const OperatingSystem = [
   "unknown",
 ] as const;
 export type OperatingSystem = (typeof OperatingSystem)[number];
-
-export const AppType = [
-  "android",
-  "ios",
-  "xbox",
-  "uwp",
-  "amazon",
-  "win32",
-  "universalApp",
-  "unknown",
-] as const;
-export type AppType = (typeof AppType)[number];
 
 export const DeviceType = ["computer", "tablet", "phone", "console", "vr", "unknown"] as const;
 export type DeviceType = (typeof DeviceType)[number];
@@ -83,7 +74,7 @@ const aliasDeviceMetaKeys = (value: unknown): unknown => {
  */
 const deviceMetaObject = z.object({
   browser: enumFromAnyCase(Browser, "unknown"),
-  operatingSystem: enumFromAnyCase(OperatingSystem, "unknown"), // Only avaiable on NextJS app. On .net it will be `unknown`
+  operatingSystem: enumFromAnyCase(OperatingSystem, "unknown"),
   deviceType: enumFromAnyCase(DeviceType, "unknown"),
   appType: enumFromAnyCase(AppType, "unknown"), // For web and mobile web, it will be unknown
   isInApp: optionalBooleanString,

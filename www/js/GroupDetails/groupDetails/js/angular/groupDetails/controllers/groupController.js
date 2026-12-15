@@ -1366,6 +1366,7 @@ function groupController(
       });
 
     $scope.loadGroupsList();
+    groupExperimentsService.exposeOverviewRedesignExperiment();
     $scope.loadHidingEmptyCommunityTabsExperiment();
     $scope.loadGroupExperienceServersExperiment();
     $scope.updateCommunitiesLayoutVisibility();

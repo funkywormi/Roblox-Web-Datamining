@@ -21,6 +21,7 @@ type TParentalControlsActionNeededButtonProps = {
   eventProperties?: Record<string, string | number | undefined>;
   appsFlyerReferralProperties?: TAppsFlyerReferralProperties;
   pageContext: TPlayButtonPageContext;
+  hasShownCompleteIarcRating?: boolean;
 };
 
 const ParentalControlsActionNeededButton = ({
@@ -33,6 +34,7 @@ const ParentalControlsActionNeededButton = ({
   eventProperties,
   appsFlyerReferralProperties,
   pageContext,
+  hasShownCompleteIarcRating = false,
 }: TParentalControlsActionNeededButtonProps) => {
   const translate = usePlayButtonTranslate();
   const { contentAgeRestriction, contentMaturityRating, isFetching, hasError } =
@@ -54,6 +56,7 @@ const ParentalControlsActionNeededButton = ({
     gameInstanceId,
     eventProperties,
     appsFlyerReferralProperties,
+    hasShownCompleteIarcRating,
   );
 
   const onPlayButtonClick = useCallback(
@@ -68,12 +71,7 @@ const ParentalControlsActionNeededButton = ({
 
   if (!hasError && isFetching) {
     return (
-      <LoadingButton
-        buttonClassName={
-          buttonClassName ??
-          "btn-common-play-game-action-needed-lg game-play-button-action-needed-lg"
-        }
-      />
+      <LoadingButton buttonClassName={buttonClassName ?? "game-play-button-action-needed-lg"} />
     );
   }
 
@@ -106,6 +104,7 @@ ParentalControlsActionNeededButton.defaultProps = {
   gameInstanceId: undefined,
   eventProperties: {},
   appsFlyerReferralProperties: {},
+  hasShownCompleteIarcRating: false,
 };
 
 export default ParentalControlsActionNeededButton;

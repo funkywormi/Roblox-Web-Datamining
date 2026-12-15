@@ -165,5 +165,8 @@
     "Action.AddProtection": "Add protection",
     "Response.PasswordLowComplexity": "Password must contain at least one letter and at least one number or symbol.",
     "Response.PasswordTooSimilarToUsername": "Password shouldn't be too similar to your username.",
-    "Label.ContactMethodHint": "Hint: {hint}"
+    "Label.ContactMethodHint": "Hint: {hint}",
+    "Message.Error.RecoveryNoLongerActive": "There was a problem updating your account's security settings. Please review them in Settings.",
+    "Heading.SomethingWentWrong": "Something went wrong",
+    "Message.Error.RestartRecovery": "There was a problem removing 2-step verification. Please start recovery again."
 }

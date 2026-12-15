@@ -81,10 +81,6 @@ const tradesConstants = {
   freeTradesWindow: {
     month: "Month",
   },
-  // When the free-trade allowance promotion stops running. Spelled out with a
-  // time so it parses as local midnight — a bare "2026-12-31" is UTC midnight
-  // and would render as Dec 30 anywhere west of Greenwich.
-  freeTradesEndDate: "2026-12-31T00:00:00",
   // Per-user localStorage key prefix for the Plus upsell card dismiss. The
   // user id is appended so a shared device does not hide the card for someone
   // who never closed it. Same pattern as catalog marketplace-offer banners.

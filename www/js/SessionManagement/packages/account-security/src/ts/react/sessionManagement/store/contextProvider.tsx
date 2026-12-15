@@ -6,7 +6,7 @@ import React, {
   useReducer,
   useState,
 } from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { RequestService } from "../../../common/request";
 import { useSessionsQuery } from "../../common/hooks/useSessionsQuery";
 import { getResources } from "../constants/resources";

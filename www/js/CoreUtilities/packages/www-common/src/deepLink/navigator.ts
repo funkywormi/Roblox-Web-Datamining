@@ -254,6 +254,37 @@ const deepLinkNavigate = (host: DeepLinkHost, target: DeepLink): Promise<boolean
             // referral sheet inline, so the recipient lands directly on the subscribe surface.
             window.location.href = `${UrlPart.Plus}?ctx=plus_referral&${referralQuery}`;
             return true;
+          } else if (response.data.linkType === "LandingPage") {
+            const resolveLandingPageEvent = buildResolveLinkEvent(
+              response.data.status,
+              code,
+              ShareLinksTypeV2.LANDING_PAGE,
+            );
+            host.sendEvent(
+              resolveLandingPageEvent.type,
+              resolveLandingPageEvent.context,
+              resolveLandingPageEvent.params,
+            );
+
+            // targetId is declared string, but a resolve payload can omit it. Page Layout Manager
+            // slugs are lowercase, and the spotlight route takes any single path segment.
+            const slug =
+              typeof response.data.targetId === "string"
+                ? response.data.targetId.toLowerCase()
+                : "";
+            const slugIsPage = slug !== "" && slug !== "." && slug !== ".." && !/[/\\]/.test(slug);
+            if (response.data.status !== "Valid" || !slugIsPage) {
+              host.fireCounter(CounterEvents.LandingPageResolutionFailed);
+            }
+            if (!slugIsPage) {
+              return false;
+            }
+
+            // The page is public, so a non-valid link still opens it. The share code is only
+            // attached for a valid link, which is the open that stays attributed.
+            const referrer = response.data.status === "Valid" ? `?referrerCode=${code}` : "";
+            window.location.href = `${UrlPart.Spotlight}/${encodeURIComponent(slug)}${referrer}`;
+            return true;
           }
           if (response.data.status === "Invalid") {
             return false;
@@ -1034,6 +1065,16 @@ const deepLinkNavigate = (host: DeepLinkHost, target: DeepLink): Promise<boolean
       return Promise.resolve(true);
     }
     urlTarget = target.url;
+  } else if (navigateSubPath === PathPart.Takeover) {
+    // Pass through roblox:// unchanged for protocol / in-app handling (urlTarget = target.url).
+    // roblox://navigation/takeover?page={pageId}
+    if (params.page) {
+      const deviceMeta = host.getDeviceMeta();
+      if (deviceMeta?.isDesktop && host.startDeepLinkFlow(target.url)) {
+        return Promise.resolve(true);
+      }
+      urlTarget = target.url;
+    }
   } else if (navigateSubPath === PathPart.AmpWizard) {
     // Pass through roblox:// unchanged for protocol / in-app handling.
     // amp_wizard deeplinking is mobile-only, so no desktop fallback is needed here.

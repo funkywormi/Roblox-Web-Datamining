@@ -1,16 +1,16 @@
-import { EnvironmentUrls } from '@rbx/environment-urls';
-import * as httpService from '@rbx/core-scripts/http';
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import * as httpService from "@rbx/core-scripts/http";
 import {
   GET_PRODUCT_INFO_API,
-  PRODUCT_INFO_API_SUCCESS_REASON
-} from '../constants/upsellConstants';
-import { ProductInfo } from '../constants/serviceTypeDefinitions';
+  PRODUCT_INFO_API_SUCCESS_REASON,
+} from "../constants/upsellConstants";
+import { ProductInfo } from "../constants/serviceTypeDefinitions";
 
 export default async function getProductInfo(productId: string): Promise<ProductInfo> {
-  const getProductInfoPath = GET_PRODUCT_INFO_API.replace('{productId}', productId);
+  const getProductInfoPath = GET_PRODUCT_INFO_API.replace("{productId}", productId);
   const urlConfig = {
     url: `${EnvironmentUrls.economyApi}${getProductInfoPath}`,
-    withCredentials: true
+    withCredentials: true,
   };
 
   try {

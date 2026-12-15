@@ -278,12 +278,7 @@ export const getOdpSettingsPages = (
     );
   }
   addPage(SettingCategoryPageName.AgeCheck, [
-    [
-      UserSetting.allowFacialAgeEstimation,
-      policy?.enableAgeCheckSetting ||
-        (context.canParentViewChildCreatorCollaborationSettings &&
-          policy?.vpcForFaeCreatorCollabSettingEnabled),
-    ],
+    [UserSetting.allowFacialAgeEstimation, true],
     [
       UserSetting.allowIdentityVerification,
       context.canParentManageChildsAllowIdentityVerificationSetting,

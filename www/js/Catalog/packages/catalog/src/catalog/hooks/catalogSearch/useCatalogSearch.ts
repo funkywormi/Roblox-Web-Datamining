@@ -27,6 +27,10 @@ import generateQueryParams from "./generateQueryParams";
 import useMetricsService from "../../services/metricsService";
 import usePagination from "./usePagination";
 import { CatalogQuery } from "../catalogQuery/catalogQuery.types";
+import {
+  createCatalogQuery,
+  normalizeCatalogQueryForHistory,
+} from "../catalogQuery/catalogQueryHelper";
 import { SearchOptionsData } from "../searchOptions/searchOptions.types";
 import isUserInMarketplaceWidgetsLandingPageRollout from "../../utils/isUserInMarketplaceWidgetsLandingPageRollout";
 import { trackError } from "../../../observability";
@@ -490,7 +494,18 @@ const useCatalogSearch = (params: CatalagSearchParams) => {
     (clearResults: boolean, fadeResultsWhileLoading?: boolean): boolean => {
       const queryParams = generateQueryParams(catalogQuery, searchOptions);
 
-      UtilityService.appendQueryParamsToUrl(queryParams, setCurrentUrl);
+      // Compare queries after automatic corrections so URL restoration and its
+      // correction effects do not add history entries.
+      const normalizedQueryParams = generateQueryParams(
+        normalizeCatalogQueryForHistory(catalogQuery, searchOptions),
+        searchOptions,
+      );
+      const urlQueryParams = generateQueryParams(
+        normalizeCatalogQueryForHistory(createCatalogQuery(searchOptions), searchOptions),
+        searchOptions,
+      );
+      const historyMode = isEqual(normalizedQueryParams, urlQueryParams) ? "replace" : "push";
+      UtilityService.appendQueryParamsToUrl(queryParams, setCurrentUrl, historyMode);
 
       const { query, showExpandedResults } = generateQuery(
         catalogQuery,

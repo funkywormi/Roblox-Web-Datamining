@@ -1,8 +1,18 @@
+import { plusDaysCopy } from "./placeholderDrops";
+
 import type { CampaignDropsHero, CampaignHeroDrop, CampaignPageResponse } from "./campaignTypes";
 import type { PlusDaysDrop } from "./placeholderDrops";
 
 /** Key in `localizedLiterals` for the carousel heading. */
 const DAILY_DROPS_HEADING = "Feature.Avatar.Heading.CampaignDailyDrops";
+
+/** Label for a free drop. The templates give the mapKey that holds it in `localizedLiterals`. */
+const PLUS_EXCLUSIVE = { namespace: "Feature.Avatar", key: "Label.CampaignPlusExclusive" };
+
+const SPAWN_EFFECTS_HERO = "CampaignSpawnEffectsHero";
+const SPAWN_EFFECT_TILE = "CampaignSpawnEffectTile";
+/** AvatarSpawnEffect, which hydration names or numbers depending on the response builder. */
+const SPAWN_EFFECT_ASSET_TYPES = new Set(["AvatarSpawnEffect", "97"]);
 
 export type PlusDaysCampaignView = {
   title?: string;
@@ -19,7 +29,7 @@ export type PlusDaysCampaignView = {
 const FUTURE_TILE = "FutureTile";
 const EXPIRED_TILE = "ExpiredTile";
 
-const parseRobux = (value: string | undefined): number | undefined => {
+const parseRobux = (value: string | number | undefined): number | undefined => {
   if (value == null || value === "") {
     return undefined;
   }
@@ -36,7 +46,9 @@ const secondsToMs = (value: string | number | undefined): number | undefined => 
   return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : undefined;
 };
 
+/** The item discount sort when the page also has the spawn effects sort, otherwise the first. */
 const findDropsHero = (page: CampaignPageResponse): CampaignDropsHero | undefined => {
+  let spawnEffectsHero: CampaignDropsHero | undefined;
   for (const entry of page.pageEntries ?? []) {
     const rows = entry.inputData?.verticalFeed?.entryMap;
     if (!rows) {
@@ -44,12 +56,41 @@ const findDropsHero = (page: CampaignPageResponse): CampaignDropsHero | undefine
     }
     for (const row of Object.values(rows)) {
       const hero = row.inputData?.campaignDropsHero;
-      if (hero) {
+      if (!hero) {
+        continue;
+      }
+      if (row.robloxComponent !== SPAWN_EFFECTS_HERO) {
         return hero;
       }
+      spawnEffectsHero ??= hero;
+    }
+  }
+  return spawnEffectsHero;
+};
+
+const findMapKey = (node: unknown, namespace: string, key: string): string | undefined => {
+  if (!node || typeof node !== "object") {
+    return undefined;
+  }
+  const { translation } = node as { translation?: unknown };
+  if (translation && typeof translation === "object") {
+    const named = translation as { namespace?: unknown; key?: unknown; mapKey?: unknown };
+    if (named.namespace === namespace && named.key === key && typeof named.mapKey === "string") {
+      return named.mapKey;
+    }
+  }
+  for (const child of Object.values(node)) {
+    const mapKey = findMapKey(child, namespace, key);
+    if (mapKey) {
+      return mapKey;
     }
   }
   return undefined;
+};
+
+const plusExclusiveLabel = (page: CampaignPageResponse): string => {
+  const mapKey = findMapKey(page.templates, PLUS_EXCLUSIVE.namespace, PLUS_EXCLUSIVE.key);
+  return (mapKey ? page.localizedLiterals?.[mapKey] : undefined) ?? plusDaysCopy.plusExclusive;
 };
 
 const hydratedItem = (page: CampaignPageResponse, drop: CampaignHeroDrop) => {
@@ -83,6 +124,7 @@ const mapDrop = (
   drop: CampaignHeroDrop,
   index: number,
   nowMs: number,
+  plusExclusive: string,
 ): PlusDaysDrop => {
   const startsAtMs = secondsToMs(drop.startsAt);
   const endsAtMs = secondsToMs(drop.endsAt);
@@ -97,7 +139,10 @@ const mapDrop = (
   // A drop with no item id has nothing to reveal, whatever its state.
   const isComingSoon = isUpcoming || !drop.itemId;
   const item = isComingSoon ? undefined : hydratedItem(page, drop);
-  const price = isExpired ? undefined : parseRobux(item?.price);
+  const salePrice = isExpired ? undefined : parseRobux(item?.price);
+  // Free to Plus members, so the tile names that instead of a price of 0.
+  const isPlusExclusive = salePrice === 0;
+  const price = isPlusExclusive ? undefined : salePrice;
   const originalPrice = parseRobux(item?.originalPrice);
 
   return {
@@ -119,11 +164,15 @@ const mapDrop = (
           format: drop.countdownFormat,
           fallback: drop.countdownDefault,
         },
-    detail:
-      price == null
+    detail: isPlusExclusive
+      ? plusExclusive
+      : price == null
         ? (drop.subtitle ?? (isExpired ? drop.countdownDefault : undefined))
         : undefined,
     ...(isComingSoon && drop.title ? { revealTitle: drop.title } : {}),
+    ...(named === SPAWN_EFFECT_TILE || SPAWN_EFFECT_ASSET_TYPES.has(item?.assetType ?? "")
+      ? { isSpawnEffect: true }
+      : {}),
   };
 };
 
@@ -141,11 +190,14 @@ export const mapCampaignHero = (
   }
 
   const dropsHeading = page.localizedLiterals?.[DAILY_DROPS_HEADING];
+  const plusExclusive = plusExclusiveLabel(page);
 
   return {
     title: hero.title,
     subtitle: hero.description,
     ...(dropsHeading ? { dropsHeading } : {}),
-    drops: inDisplayOrder(drops).map((drop, index) => mapDrop(page, drop, index, nowMs)),
+    drops: inDisplayOrder(drops).map((drop, index) =>
+      mapDrop(page, drop, index, nowMs, plusExclusive),
+    ),
   };
 };

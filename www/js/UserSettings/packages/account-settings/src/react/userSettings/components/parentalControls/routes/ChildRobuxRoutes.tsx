@@ -111,7 +111,7 @@ export const ChildRobuxRoutes = ({ child }: { child: TChildInfo }): JSX.Element 
 
   return (
     <React.Fragment>
-      <SettingsList subPages={pagesWithCurrentValues} routingPath={robuxPage.path} />
+      <SettingsList subPages={pagesWithCurrentValues} routingPath={robuxPage.path} isGrouped />
 
       {transferLimitsPath !== undefined && (
         <Route path={transferLimitsPath}>

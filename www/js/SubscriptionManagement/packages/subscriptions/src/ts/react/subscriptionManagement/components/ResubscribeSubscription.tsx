@@ -17,7 +17,8 @@ import { UserSubscription } from "../../../core/types/userSubscription";
 import trackerClient, { ManageEventType } from "../utils/logging";
 import PriceDisplay from "./PriceDisplay";
 import PriceDisplayInRobux from "./PriceDisplayInRobux";
-import { premiumPeriod } from "../utils/premiumUtils";
+import { premiumName, premiumPeriod } from "../utils/premiumUtils";
+import { getManagedSubscriptionDisplayName } from "../utils/getManagedSubscriptionDisplayName";
 import { getPaymentIconClass } from "../utils/subscriptionUtils";
 
 type ResubscribeSubscriptionProps = {
@@ -113,6 +114,9 @@ const ResubscribeSubscription: React.FC<ResubscribeSubscriptionProps> = ({
   const robuxPrice =
     !isPremium && "priceInRobux" in subscription ? subscription.priceInRobux : null;
   const isRobux = robuxPrice != null && robuxPrice > 0;
+  const subscriptionName = isPremium
+    ? premiumName(subscription as PremiumSubscription)
+    : getManagedSubscriptionDisplayName(subscription as UserSubscription, translate);
 
   // Modal body content
   const resubscribeModalBody = () => {
@@ -122,7 +126,7 @@ const ResubscribeSubscription: React.FC<ResubscribeSubscriptionProps> = ({
           <div className="description-top">
             <span>
               {translate("Message.Subscriptions.ResubscribeConfirmationP1", {
-                subscriptionName: subscription.name,
+                subscriptionName,
                 subscriptionRenewalDate: accessDateString,
               })}
             </span>{" "}
@@ -139,7 +143,7 @@ const ResubscribeSubscription: React.FC<ResubscribeSubscriptionProps> = ({
           <div className="description-top">
             <span>
               {translate("Message.Subscriptions.ResubscribeConfirmationP1", {
-                subscriptionName: subscription.name,
+                subscriptionName,
                 subscriptionRenewalDate: accessDateString,
               })}
             </span>

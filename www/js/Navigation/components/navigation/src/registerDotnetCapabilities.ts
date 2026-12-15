@@ -10,6 +10,7 @@ import {
   getUserCurrency,
   getVngShopSignedRedirectionUrl,
 } from "./services/navigationService";
+import { logInboxNameExposure, readInboxName } from "./util/inboxNameIxp";
 import { registerNavCapabilities } from "./util/navCapabilities";
 import { LEFT_NAV_LAYER_NAME } from "./util/leftNavIxpUtil";
 import {
@@ -33,6 +34,8 @@ registerNavCapabilities({
       .getAllValuesForLayer(LEFT_NAV_LAYER_NAME)
       .then(ixpData => ixpData.IsMyLibraryEnabled === true),
   logTopNavDownloadExposure,
+  readInboxName,
+  logInboxNameExposure,
   useIsAccountSwitcherAvailableForBrowser: () =>
     AccountSwitcherService.useIsAccountSwitcherAvailableForBrowser(),
   useIsPlusBadgeEnabled,

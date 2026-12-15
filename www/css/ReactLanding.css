@@ -76,6 +76,113 @@
     }
 }
 
+.rbx-login-form {
+    box-sizing: initial;
+    border-radius: 8px;
+    max-width: 435px;
+    margin: 0 auto;
+    padding: 15px
+}
+
+.signup-or-log-in {
+    box-sizing: border-box
+}
+
+.signup-or-log-in .signup-container {
+    height: auto;
+    padding: 10px
+}
+
+.signup-or-log-in .signup-container .signup-input-area .signup-submit-button {
+    margin-top: 12px
+}
+
+@media (max-width:767px) {
+    .signup-or-log-in .signup-container .signup-input-area .signup-submit-button {
+        margin-top: 6px
+    }
+}
+
+.signup-or-log-in .signup-container .signup-input-area .legal-text-container {
+    text-align: left;
+    width: 100%;
+    padding-bottom: 10px;
+    font-size: 14px;
+    display: -ms-inline-flexbox;
+    display: inline-flex
+}
+
+.signup-or-log-in .signup-container .signup-input-area .legal-text-container div {
+    font-size: 14px
+}
+
+.signup-or-log-in .signup-container .signup-input-area .legal-text-container a {
+    color: #70a0ff
+}
+
+.signup-or-log-in .signup-container .signup-input-area .legal-text-container .checkbox {
+    accent-color: #fff;
+    float: left;
+    -ms-flex: none;
+    flex: none;
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    margin-top: 0;
+    margin-right: 8px
+}
+
+.signup-or-log-in .signup-container .signup-input-area .legal-text-container label {
+    color: #fff;
+    word-wrap: break-word;
+    word-break: break-word;
+    margin-bottom: 0;
+    font-size: 14px;
+    display: inline
+}
+
+.signup-or-log-in .signup-container .signup-input-area .terms-agreement {
+    font-weight: 300
+}
+
+.signup-or-log-in .signup-container .signup-input-area .terms-agreement a {
+    text-decoration: underline
+}
+
+.signup-or-log-in .signup-container .signup-input-area .terms-agreement-checkbox {
+    display: -ms-flexbox;
+    display: flex
+}
+
+.signup-or-log-in .signup-container .signup-input-area .korea-compliance-checkbox-label label {
+    color: #bdbebe;
+    word-wrap: break-word;
+    word-break: break-word;
+    margin-bottom: 0;
+    font-size: 12px;
+    display: inline
+}
+
+.korea-compliance-text-margin-left {
+    margin-left: 10px
+}
+
+.korea-compliance-description-text-margin-left {
+    margin-left: 20px
+}
+
+.korea-compliance-description-text-margin-right {
+    margin-right: 20px
+}
+
+.korea-compliance-margin-top {
+    margin-top: 20px
+}
+
+.korea-compliance-margin-between-checkboxes {
+    margin-top: 10px
+}
+
 @font-face {
     font-family: Roboto Condensed;
     font-style: normal;
@@ -232,6 +339,13 @@
     border-color: transparent
 }
 
+@media (hover:hover) {
+    .sso-link-candidate-row[data-single=false]:has(input:enabled):hover {
+        cursor: pointer;
+        background-color: var(--color-state-hover)
+    }
+}
+
 .sso-link-candidate-row:has(input:focus-visible) {
     outline: 2px solid var(--color-content-emphasis, #a3a3a3);
     outline-offset: -4px
@@ -301,8 +415,6 @@
     gap: 8px;
     margin: 0 0 12px;
     padding: 0;
-    font-size: 16px;
-    line-height: 1.2;
     display: -ms-flexbox;
     display: flex
 }
@@ -822,6 +934,72 @@
 
 .icon-filled-female-custom {
     --svg: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0ibm9uZSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLXdpZHRoPSIxLjM3NSIgZD0iTTExLjk4NCA3Ljc1YTIuNzUgMi43NSAwIDEgMCAwLTUuNSAyLjc1IDIuNzUgMCAwIDAgMCA1LjVaTTE3LjkxOCAxNS44NWwtMy40NjUtNS41MDdIOS41MzdMNi4wNyAxNS44NWEuNDUyLjQ1MiAwIDAgMCAuMzg1LjY5NGwxLjk0LjM0NGMuNTA4LjA5Ljg5My40OTUuOTc2Ljk5N2wuNjE4IDQuMTExaDQuMDIybC42Mi00LjExMWExLjE5IDEuMTkgMCAwIDEgLjk3Ni0uOTk3bDEuOTM5LS4zNDRjLjM1NyAwIC41Ny0uMzkyLjM4NS0uNjk0eiIvPjwvc3ZnPg==)
+}
+
+#signup-container.signup-v2-chrome .signup-v2-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 416px;
+    margin-left: auto;
+    margin-right: auto
+}
+
+#signup-container.signup-v2-chrome .signup-v2-card label {
+    margin-bottom: 0
+}
+
+#signup-container.signup-v2-chrome .signup-v2-sign-in-prompt,
+#signup-container.signup-v2-chrome .signup-v2-sign-in-link {
+    color: var(--color-content-emphasis)
+}
+
+#signup-container.signup-v2-chrome .signup-v2-sign-in-link {
+    -webkit-text-decoration-skip-ink: none;
+    text-decoration-skip-ink: none;
+    text-decoration: underline
+}
+
+#signup-container.signup-v2-chrome .signup-v2-sign-in-link[aria-disabled=true] {
+    cursor: default;
+    opacity: .5
+}
+
+#signup-container.signup-v2-chrome .signup-v2-card.signup-v2-card-resizing {
+    transition: height var(--time-200)var(--ease-standard-out);
+    overflow: hidden
+}
+
+@media (prefers-reduced-motion:reduce) {
+    #signup-container.signup-v2-chrome .signup-v2-card.signup-v2-card-resizing {
+        transition: none
+    }
+}
+
+@media (max-width:991px) {
+    #signup-container.signup-v2-chrome.signup-v2-no-shell-log-in {
+        padding-top: var(--padding-xxlarge)
+    }
+}
+
+#signup-container.signup-v2-chrome #signup-header-container {
+    height: auto;
+    margin-bottom: var(--padding-xxlarge);
+    position: static;
+    top: auto
+}
+
+#signup-container.signup-v2-chrome #signup-header-container #signup-header {
+    max-width: none
+}
+
+#signup-container.signup-v2-chrome #signup-header-container .header-icon-logo {
+    background-position: 50%;
+    background-size: contain;
+    width: 186px;
+    height: 35px;
+    margin: 0 auto;
+    padding: 0;
+    display: block
 }
 
 .foundation-web-dialog-content.logged-in-u13-interstitial-dialog {
@@ -3105,14 +3283,6 @@ body {
     background-color: #111214 !important
 }
 
-.rbx-login-form {
-    box-sizing: initial;
-    border-radius: 8px;
-    max-width: 435px;
-    margin: 0 auto;
-    padding: 15px
-}
-
 .light-theme .theme-bg,
 .dark-theme .theme-bg {
     background-color: var(--color-surface-0)
@@ -3815,10 +3985,6 @@ h3 {
     line-height: inherit
 }
 
-.signup-or-log-in {
-    box-sizing: border-box
-}
-
 .signup-or-log-in h2 {
     text-transform: none;
     margin-top: 5px;
@@ -3890,21 +4056,6 @@ h3 {
 
 .signup-or-log-in input[type=email] {
     width: 100%
-}
-
-.signup-or-log-in .signup-container {
-    height: auto;
-    padding: 10px
-}
-
-.signup-or-log-in .signup-container .signup-input-area .signup-submit-button {
-    margin-top: 12px
-}
-
-@media (max-width:767px) {
-    .signup-or-log-in .signup-container .signup-input-area .signup-submit-button {
-        margin-top: 6px
-    }
 }
 
 .signup-or-log-in .signup-container .signup-input-area .password-form-group {
@@ -3993,55 +4144,8 @@ h3 {
     cursor: not-allowed
 }
 
-.signup-or-log-in .signup-container .signup-input-area .legal-text-container {
-    text-align: left;
-    width: 100%;
-    padding-bottom: 10px;
-    font-size: 14px;
-    display: -ms-inline-flexbox;
-    display: inline-flex
-}
-
 .signup-or-log-in .signup-container .signup-input-area .legal-text-container.terms-experiment-padding {
     padding-bottom: 4px
-}
-
-.signup-or-log-in .signup-container .signup-input-area .legal-text-container div {
-    font-size: 14px
-}
-
-.signup-or-log-in .signup-container .signup-input-area .legal-text-container a {
-    color: #70a0ff
-}
-
-.signup-or-log-in .signup-container .signup-input-area .legal-text-container .checkbox {
-    accent-color: #fff;
-    float: left;
-    -ms-flex: none;
-    flex: none;
-    width: 20px;
-    min-width: 20px;
-    height: 20px;
-    margin-top: 0;
-    margin-right: 8px
-}
-
-.signup-or-log-in .signup-container .signup-input-area .legal-text-container label {
-    color: #fff;
-    word-wrap: break-word;
-    word-break: break-word;
-    margin-bottom: 0;
-    font-size: 14px;
-    display: inline
-}
-
-.signup-or-log-in .signup-container .signup-input-area .korea-compliance-checkbox-label label {
-    color: #bdbebe;
-    word-wrap: break-word;
-    word-break: break-word;
-    margin-bottom: 0;
-    font-size: 12px;
-    display: inline
 }
 
 .signup-or-log-in .signup-container .signup-input-area #signup-termsNotAcceptedError {
@@ -4055,19 +4159,6 @@ h3 {
 
 .signup-or-log-in .signup-container .signup-input-area .legal-checkbox-container {
     margin-top: 24px
-}
-
-.signup-or-log-in .signup-container .signup-input-area .terms-agreement {
-    font-weight: 300
-}
-
-.signup-or-log-in .signup-container .signup-input-area .terms-agreement a {
-    text-decoration: underline
-}
-
-.signup-or-log-in .signup-container .signup-input-area .terms-agreement-checkbox {
-    display: -ms-flexbox;
-    display: flex
 }
 
 .signup-or-log-in .signup-container .switch-to-login-section {
@@ -4120,26 +4211,6 @@ h3 {
     }
 }
 
-.korea-compliance-text-margin-left {
-    margin-left: 10px
-}
-
-.korea-compliance-description-text-margin-left {
-    margin-left: 20px
-}
-
-.korea-compliance-description-text-margin-right {
-    margin-right: 20px
-}
-
-.korea-compliance-margin-top {
-    margin-top: 20px
-}
-
-.korea-compliance-margin-between-checkboxes {
-    margin-top: 10px
-}
-
 .general-error-button {
     height: auto !important
 }
@@ -4147,72 +4218,6 @@ h3 {
 .general-error-button span {
     white-space: normal !important;
     overflow: visible !important
-}
-
-#signup-container.signup-v2-chrome .signup-v2-card {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 416px;
-    margin-left: auto;
-    margin-right: auto
-}
-
-#signup-container.signup-v2-chrome .signup-v2-card label {
-    margin-bottom: 0
-}
-
-#signup-container.signup-v2-chrome .signup-v2-sign-in-prompt,
-#signup-container.signup-v2-chrome .signup-v2-sign-in-link {
-    color: var(--color-content-emphasis)
-}
-
-#signup-container.signup-v2-chrome .signup-v2-sign-in-link {
-    -webkit-text-decoration-skip-ink: none;
-    text-decoration-skip-ink: none;
-    text-decoration: underline
-}
-
-#signup-container.signup-v2-chrome .signup-v2-sign-in-link[aria-disabled=true] {
-    cursor: default;
-    opacity: .5
-}
-
-#signup-container.signup-v2-chrome .signup-v2-card.signup-v2-card-resizing {
-    transition: height var(--time-200)var(--ease-standard-out);
-    overflow: hidden
-}
-
-@media (prefers-reduced-motion:reduce) {
-    #signup-container.signup-v2-chrome .signup-v2-card.signup-v2-card-resizing {
-        transition: none
-    }
-}
-
-@media (max-width:991px) {
-    #signup-container.signup-v2-chrome.signup-v2-no-shell-log-in {
-        padding-top: var(--padding-xxlarge)
-    }
-}
-
-#signup-container.signup-v2-chrome #signup-header-container {
-    height: auto;
-    margin-bottom: var(--padding-xxlarge);
-    position: static;
-    top: auto
-}
-
-#signup-container.signup-v2-chrome #signup-header-container #signup-header {
-    max-width: none
-}
-
-#signup-container.signup-v2-chrome #signup-header-container .header-icon-logo {
-    background-position: 50%;
-    background-size: contain;
-    width: 186px;
-    height: 35px;
-    margin: 0 auto;
-    padding: 0;
-    display: block
 }
 
 #RollerContainer.signup-v2-mobile-web-page {

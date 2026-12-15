@@ -533,16 +533,59 @@ div.GenericModalBody .TopBody.private-server-purchase-modal .note {
     position: relative
 }
 
-.game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container {
-    float: left;
-    white-space: nowrap;
-    width: 110px;
-    overflow: hidden
+.favorite-follow-vote-share {
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    gap: var(--gap-large);
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
+    display: -ms-flexbox;
+    display: flex
 }
 
-.game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container .favorite-button {
-    text-align: center;
-    width: 55px
+@media (max-width:991px) {
+    .favorite-follow-vote-share {
+        margin: auto;
+        width: 60% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important
+    }
+}
+
+.game-favorite-button-container {
+    -ms-flex: none;
+    flex: none;
+    float: unset !important;
+    width: unset !important
+}
+
+.favorite-button {
+    width: unset !important
+}
+
+.game-follow-button-container {
+    -ms-flex: none;
+    flex: none;
+    float: unset !important;
+    width: unset !important
+}
+
+.follow-button {
+    width: unset !important
+}
+
+.voting-panel {
+    -ms-flex: none;
+    flex: none;
+    float: unset !important
+}
+
+.game-overflow-menu-container:not(:has(*)) {
+    display: none
+}
+
+.social-media-share:not(:has(*)) {
+    display: none !important
 }
 
 .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container .icon-label {
@@ -551,43 +594,6 @@ div.GenericModalBody .TopBody.private-server-purchase-modal .note {
 
 .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container .icon-favorite {
     margin-bottom: 4px
-}
-
-@media (min-width:991px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container {
-        width: 55px;
-        width: calc(50% - 56px)
-    }
-}
-
-@media (max-width:767px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container {
-        max-width: 100px
-    }
-}
-
-@media (max-width:543px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container {
-        max-width: 90px
-    }
-}
-
-@media (max-width:374px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container {
-        max-width: 75px
-    }
-}
-
-.game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container {
-    float: left;
-    white-space: nowrap;
-    width: 110px;
-    overflow: hidden
-}
-
-.game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container .follow-button {
-    text-align: center;
-    width: 55px
 }
 
 .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container .icon-label {
@@ -610,31 +616,6 @@ div.GenericModalBody .TopBody.private-server-purchase-modal .note {
 
     .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container .icon-notifications-bell:not(.disabled):hover {
         background-position: -28px -336px
-    }
-}
-
-@media (min-width:991px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container {
-        width: 55px;
-        width: calc(50% - 56px)
-    }
-}
-
-@media (max-width:767px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container {
-        max-width: 100px
-    }
-}
-
-@media (max-width:543px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container {
-        max-width: 90px
-    }
-}
-
-@media (max-width:374px) {
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-follow-button-container {
-        max-width: 75px
     }
 }
 
@@ -714,51 +695,6 @@ div.GenericModalBody .TopBody.private-server-purchase-modal .note {
 @media (max-width:767px) {
     .game-stats-container.follow-button-enabled .game-stat {
         width: 100%
-    }
-}
-
-.gotham-font .game-main-content.follow-button-enabled .favorite-follow-vote-share .game-favorite-button-container .favorite-button {
-    width: 68px
-}
-
-.gotham-font .game-main-content .game-calls-to-action .game-buttons-container {
-    padding: 0
-}
-
-.gotham-font .game-main-content .game-calls-to-action {
-    padding: 0 12px 0 18px
-}
-
-@media (max-width:991px) {
-
-    .gotham-font .game-main-content .game-calls-to-action,
-    .gotham-font .game-main-content .game-calls-to-action .game-buttons-container {
-        padding: 0
-    }
-}
-
-.gotham-font .game-main-content .game-calls-to-action .game-play-buttons,
-.gotham-font .game-main-content .game-calls-to-action .game-buttons-container .game-play-buttons {
-    border-top: 0;
-    padding-bottom: 5px
-}
-
-.gotham-font .game-main-content .game-calls-to-action #game-context-menu {
-    top: 6px;
-    right: 0
-}
-
-.gotham-font .game-main-content .game-calls-to-action .experimental-mode {
-    padding: 6px 0
-}
-
-.gotham-font .game-main-content .game-calls-to-action .game-title-container {
-    padding: 0 12px 0 0
-}
-
-@media (max-width:543px) {
-    .gotham-font .store-card .store-card-add .store-card-add-label {
-        height: 81px
     }
 }
 
@@ -1479,9 +1415,7 @@ div.GenericModalBody .TopBody.private-server-purchase-modal .note {
 }
 
 @media (max-width:991px) and (min-width:767px) {
-
-    .game-main-content.follow-button-enabled .favorite-follow-vote-share,
-    .gotham-font .game-main-content .game-calls-to-action .game-title-container {
+    .game-main-content.follow-button-enabled .favorite-follow-vote-share {
         padding-left: 12px;
         padding-right: 12px
     }
@@ -3176,7 +3110,7 @@ a.btn-games-share-game-to-chat-md .btn-text {
 }
 
 .icon-regular-tag {
-    --svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M23.4998 7C24.328 7.00022 24.9998 7.67172 24.9998 8.5C24.9998 9.32829 24.328 9.99978 23.4998 10C22.6713 10 21.9998 9.32843 21.9998 8.5C21.9998 7.67158 22.6714 7 23.4998 7Z' fill='black'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M26.9998 3C28.1042 3.00017 28.9998 3.89553 28.9998 5V15.5859C28.9997 16.1162 28.7888 16.625 28.4138 17L15.9138 29.5C15.1328 30.2809 13.8668 30.2808 13.0857 29.5L2.49978 18.9141C1.71882 18.133 1.71882 16.867 2.49978 16.0859L14.9998 3.58594C15.3748 3.21101 15.8835 3.00004 16.4138 3H26.9998ZM3.91384 17.5L14.4998 28.0859L26.9998 15.5859V5H16.4138L3.91384 17.5Z' fill='black'/%3E%3C/svg%3E")
+    --svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M23.4998 7C24.328 7.00022 24.9998 7.67172 24.9998 8.5C24.9998 9.32829 24.328 9.99978 23.4998 10C22.6713 10 21.9998 9.32843 21.9998 8.5C21.9998 7.67158 22.6714 7 23.4998 7Z' fill='black'/%3E %3Cpath d='M26.9998 3C28.1042 3.00017 28.9998 3.89553 28.9998 5V15.5859C28.9997 16.1162 28.7888 16.625 28.4138 17L15.9138 29.5C15.1328 30.2809 13.8668 30.2808 13.0857 29.5L2.49978 18.9141C1.71882 18.133 1.71882 16.867 2.49978 16.0859L14.9998 3.58594C15.3748 3.21101 15.8835 3.00004 16.4138 3H26.9998ZM3.91384 17.5L14.4998 28.0859L26.9998 15.5859V5H16.4138L3.91384 17.5Z' fill-rule='evenodd' clip-rule='evenodd' fill='black'/%3E%3C/svg%3E")
 }
 
 .icon-filled-two-people {

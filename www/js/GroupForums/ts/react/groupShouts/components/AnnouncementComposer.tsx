@@ -2,11 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHistory, useLocation } from 'react-router-dom';
 import { useSystemFeedback } from 'react-style-guide';
 import { withTranslations, WithTranslationsProps } from 'react-utilities';
-import { Checkbox } from '@rbx/foundation-ui';
-import { ThumbnailAssetsSize } from 'roblox-thumbnails';
+import { Badge, Checkbox } from '@rbx/foundation-ui';
 import { groupAnnouncementsConfig } from '../translation.config';
 import TextContentEditor from '../../shared/components/content/TextContentEditor';
-import FileUpload from '../../shared/components/fileUpload/FileUpload';
 import useGuacConfig from '../../shared/hooks/useGuacConfig';
 import groupAnnouncementsConsts from '../constants/groupAnnouncementsConstants';
 import {
@@ -17,8 +15,10 @@ import { isDraftModerationPending, parseDraftModerationState } from '../utils/dr
 import { isModerationErrorKey, ASSET_MODERATION_REJECTED_KEY } from '../utils/composerErrors';
 import { isSaveDisabled, isPublishDisabled, canPublishNow } from '../utils/composerSelectors';
 import { MessageContent } from '../../shared/types';
+import { hasRichTextContent } from '../../shared/utils/messageContentUtils';
 import { useCommunityProductFeatures } from '../../shared/contexts/CommunityProductFeaturesContext';
 import AnnouncementFooterControls from './AnnouncementFooterControls';
+import AnnouncementImageUpload from './AnnouncementImageUpload';
 import {
   useComposerMode,
   editorSourceFromMode,
@@ -63,11 +63,25 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     groupId,
     publishedAnnouncement
   );
-  const editorSource = useMemo(() => editorSourceFromMode(mode), [mode]);
+  const { features, isLoading: isFeaturesLoading } = useCommunityProductFeatures();
+  // The editor type depends on the features, so the editor waits for their first load (null until
+  // then). Latched so a later refetch can't unmount the editor or switch its type mid-edit.
+  const [loadedRichTextWrite, setLoadedRichTextWrite] = useState<boolean | null>(
+    isFeaturesLoading ? null : !!features.AnnouncementsRichTextWrite
+  );
+  if (!isFeaturesLoading && loadedRichTextWrite === null) {
+    setLoadedRichTextWrite(!!features.AnnouncementsRichTextWrite);
+  }
+  const haveFeaturesLoaded = loadedRichTextWrite !== null;
+  const isRichTextWriteEnabled = !!loadedRichTextWrite;
+  const isEditorLoading = mode.kind === 'loading' || !haveFeaturesLoaded;
+  const editorSource = useMemo(() => editorSourceFromMode(mode, isRichTextWriteEnabled), [
+    mode,
+    isRichTextWriteEnabled
+  ]);
   const isEditingPublished = mode.kind === 'editPublished';
 
   const isPollsEnabled = useAnnouncementPollsEnabled();
-  const { features } = useCommunityProductFeatures();
   const existingFormId = getExistingFormId(mode);
   const initialFormId: number | null = existingFormId ?? null;
   const [formId, setFormId] = useState<number | null>(initialFormId);
@@ -127,13 +141,12 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     }
   });
 
-  // When mode resolves asynchronously (loading -> editDraft / newDraft) we hydrate the editor
-  // mirrors from the freshly resolved source AND re-pin the dirty-tracking baseline so the
-  // initial values do not register as "changes".
-  const hydratedRef = useRef<boolean>(mode.kind !== 'loading');
+  // Mode and features resolve asynchronously. Hydrate the mirrors and re-pin the dirty-tracking
+  // baseline once both have, so the loaded values don't register as changes.
+  const hydratedRef = useRef<boolean>(!isEditorLoading);
   useEffect(() => {
     if (hydratedRef.current) return;
-    if (mode.kind === 'loading') return;
+    if (isEditorLoading) return;
     hydratedRef.current = true;
     setCurrentTitle(editorSource.title);
     setCurrentContent(editorSource.content);
@@ -145,7 +158,7 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
       formId: initialFormId
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode.kind, editorSource, dirty]);
+  }, [isEditorLoading, editorSource, dirty]);
 
   const { pathname } = useLocation();
 
@@ -336,7 +349,8 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
   const commitPublishIntent = useCallback(async (): Promise<void> => {
     tracking.trackCreatePageButtonClick({
       buttonClicked: 'post',
-      isImageAttached: asset.assetId != null
+      isImageAttached: asset.assetId != null,
+      hasRichText: hasRichTextContent(currentContent)
     });
 
     // A Publish click is an explicit retry; drop any stale transient error so the
@@ -425,7 +439,8 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     (payload: { title: string; content: MessageContent }) => {
       tracking.trackCreatePageButtonClick({
         buttonClicked: 'save',
-        isImageAttached: asset.assetId != null
+        isImageAttached: asset.assetId != null,
+        hasRichText: hasRichTextContent(payload.content)
       });
       return actions.onSave(payload);
     },
@@ -452,7 +467,7 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     publishIntent
   });
 
-  const editorKey = editorKeyFromMode(mode);
+  const editorKey = editorKeyFromMode(mode, haveFeaturesLoaded);
 
   const defaultContentValue = useMemo(() => editorSource.content, [editorSource.content]);
 
@@ -492,6 +507,19 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
     [saveDisabled, actions.isSaving, publishDisabled, commitPublishIntent, isEditingPublished]
   );
 
+  const renderAttachmentsSection = (card: React.ReactNode) => (
+    <section className='announcement-attachments'>
+      <div className='announcement-attachments-header'>
+        <h4 className='text-heading-small content-emphasis'>{translate('Heading.Attachments')}</h4>
+        <Badge variant='Emphasis' label={translate('Label.New')} />
+      </div>
+      <p className='text-body-medium content-default announcement-attachments-description'>
+        {translate('Description.Attachments')}
+      </p>
+      {card}
+    </section>
+  );
+
   return (
     <div className='announcement-composer' data-testid='announcement-composer'>
       <MetricsElement
@@ -508,11 +536,11 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
         headerText={translate(
           isEditingPublished ? 'Action.EditAnnouncement' : 'Action.CreateAnnouncement'
         )}
+        headerDescription={translate('Description.CreateAnnouncement')}
         contentPlaceholder={translate('Label.WriteSomething')}
         submitText={translate(saveButtonTextKey)}
         titleLabel={translate('Label.Title')}
         contentLabel={translate('Label.Content')}
-        childLabel={translate('Label.Image')}
         defaultTitle={editorSource.title}
         titleMaxLength={groupAnnouncementsConsts.validation.titleMaxLength}
         defaultContent={defaultContentValue}
@@ -522,36 +550,39 @@ const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({
         onSubmit={onSave}
         onChange={onChange}
         onBack={onBack}
-        isLoading={mode.kind === 'loading'}
+        isLoading={isEditorLoading}
         getTitleValidationErrorKey={getTitleError}
         getContentValidationErrorKey={getContentError}
         useInlineProgressIndicator
         inlineProgressVisible={isModerationPolling && !isModerationTimedOut}
         inlineProgressText={translate('Label.AnnouncementProcessing')}
-        isRichTextEnabled={features.AnnouncementsRichTextWrite}
+        isRichTextEnabled={isRichTextWriteEnabled}
         footerControls={composerControls}>
         <div className='announcement-composer-file-upload'>
-          <FileUpload
+          <h5 className='text-content-editor-label'>{translate('Label.Image')}</h5>
+          <AnnouncementImageUpload
             key={asset.resetKey}
-            dragFileTextKey='Label.DragImage'
             onChange={asset.selectFiles}
             onRemove={asset.removeImage}
             previewAssetId={asset.assetId}
             validation={asset.validation}
-            displayDimensions={ThumbnailAssetsSize.width930}
-            blockOnValidationError
+            displayDimensions={groupAnnouncementsConsts.imageDisplayDimensions}
             isUploading={asset.isUploading}
+            translate={translate}
           />
         </div>
         {isPollsEnabled && (
+          // PollSection renders the section itself so it can drop it, heading included, when a
+          // read-only poll is missing, still loading or failed to load.
           <PollSection
             groupId={groupId}
             vertical={groupAnnouncementsConsts.customFormsVertical}
             existingFormId={existingFormId}
-            isReadOnly={mode.kind === 'editPublished'}
+            isReadOnly={isEditingPublished}
             onPollCreated={setFormId}
             onPollRemoved={() => setFormId(null)}
             translate={translate}
+            renderContainer={renderAttachmentsSection}
           />
         )}
         {showNotificationsCheckbox && (

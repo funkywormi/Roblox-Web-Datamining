@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useRef } from "react";
 import { setItem } from "@rbx/core-lib/local-storage";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { useFirstTimePurchaseConsent } from "@rbx/payments/firstTimePurchaseConsent";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { DeviceMeta } from "@rbx/www-common/device/types";

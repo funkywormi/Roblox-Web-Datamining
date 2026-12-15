@@ -1,12 +1,19 @@
 import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
-import { localStorageService } from "@rbx/core-scripts/legacy/core-roblox-utilities";
+import { removeItem } from "@rbx/core-lib/local-storage";
 import {
   koreaIdVerification,
   identityVerificationResultTokenName,
 } from "../constants/signupConstants";
 
+declare module "@rbx/core-lib/local-storage" {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  interface LocalStorageRegistry {
+    identityVerificationResultToken: string;
+  }
+}
+
 export const cleanupIdentityVerificationResultToken = (): void => {
-  localStorageService.removeLocalStorage(identityVerificationResultTokenName);
+  removeItem(identityVerificationResultTokenName);
 };
 
 export const identityVerificationResultTokenErrorHandler = (): void => {

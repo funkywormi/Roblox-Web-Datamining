@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createWasmHash } from "@rbx/wasm-hash";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { useCurrentUser } from "@rbx/www-common/user";
 
 export const WASM_JOIN_ID_QUERY_KEY = "wasmJoinId";
 
@@ -10,7 +10,7 @@ export const WASM_JOIN_ID_QUERY_KEY = "wasmJoinId";
  * user is signed in or computing it fails.
  */
 const useWasmJoinId = (): { wasmJoinId: string | undefined; isLoading: boolean } => {
-  const userId = getCurrentUser()?.id;
+  const userId = useCurrentUser()?.id;
   const { data, isInitialLoading } = useQuery({
     queryKey: [WASM_JOIN_ID_QUERY_KEY, userId],
     queryFn: () => (userId == null ? Promise.resolve(null) : createWasmHash({ userId })),

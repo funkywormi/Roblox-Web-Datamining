@@ -31,8 +31,6 @@ const useOdpChildInfo = () => {
           shouldShowRemovedCommsCopy: policy.data.shouldShowRemovedCommsCopy,
           shouldShowGenericShareActivityUpdatesCopy:
             policy.data.shouldShowGenericShareActivityUpdatesCopy,
-          isTrustedFriendsInVisibilitySettingsRolledOut:
-            policy.data.isTrustedFriendsInVisibilitySettingsRolledOut,
           shouldShowRestrictivePresetChatSetting:
             policy.data.shouldShowRestrictivePresetChatSetting,
           shouldDisplayPartySettingsV2: policy.data.shouldDisplayPartySettingsV2,

@@ -1,6 +1,7 @@
 "use client";
 import React, { useCallback, useMemo, useState } from "react";
 import {
+  Icon,
   IconButton,
   Popover,
   PopoverTrigger,
@@ -12,6 +13,7 @@ import {
 import {
   isPlainLeftClick,
   SUPPORTED_ICON_CLASSES,
+  type SduiFoundationIconClass,
   type SduiRendererInjectedProps,
   type SduiResolvedAction,
 } from "@rbx/sdui-core";
@@ -21,12 +23,15 @@ export interface SduiOverflowMenuItemData {
   text: string;
   /** SDUI icon path, e.g. `icons/actions/block`. Unmapped paths render no icon. */
   icon?: string;
+  /** Preferred Foundation icon class, resolved by the binding layer. */
+  foundationIcon?: SduiFoundationIconClass;
   onActivated?: SduiResolvedAction;
 }
 
 export type SduiOverflowMenuProps = SduiRendererInjectedProps & {
   items?: SduiOverflowMenuItemData[];
   buttonAriaLabel?: string;
+  buttonFoundationIcon?: SduiFoundationIconClass;
   /** Adds `menuItemId` and `availableMenuItemIds` to each item's action params for telemetry. */
   includeMenuItemTelemetry?: boolean;
   /**
@@ -38,8 +43,6 @@ export type SduiOverflowMenuProps = SduiRendererInjectedProps & {
   onOpenChange?: (isOpen: boolean, menuItemIds: string[]) => void;
 };
 
-// Hardcoded until the icon PR lands; a follow-up will wire server-driven icon
-// customization (FoundationIconConfigProp) once that infra is on master.
 // The literal is scanned by Tailwind content detection so the icon class ships.
 const OVERFLOW_ICON = "icon-regular-three-dots-horizontal";
 const OVER_MEDIA_OVERFLOW_ICON = "icon-filled-three-dots-horizontal";
@@ -51,6 +54,7 @@ const OVER_MEDIA_OVERFLOW_ICON = "icon-filled-three-dots-horizontal";
 export function SduiOverflowMenu({
   items,
   buttonAriaLabel = "More options",
+  buttonFoundationIcon,
   includeMenuItemTelemetry,
   isOverMedia = false,
   onOpenChange,
@@ -77,7 +81,7 @@ export function SduiOverflowMenu({
     <Popover open={open} onOpenChange={setMenuOpen}>
       <PopoverTrigger asChild>
         <IconButton
-          icon={isOverMedia ? OVER_MEDIA_OVERFLOW_ICON : OVERFLOW_ICON}
+          icon={buttonFoundationIcon ?? (isOverMedia ? OVER_MEDIA_OVERFLOW_ICON : OVERFLOW_ICON)}
           ariaLabel={buttonAriaLabel}
           variant={isOverMedia ? "OverMedia" : "Utility"}
           size={isOverMedia ? "Small" : undefined}
@@ -113,7 +117,9 @@ export function SduiOverflowMenu({
               const href = item.onActivated?.href;
               const clientNavigation = item.onActivated?.clientNavigation ?? false;
               const iconClass = item.icon ? SUPPORTED_ICON_CLASSES[item.icon] : undefined;
-              const leading = iconClass ? (
+              const leading = item.foundationIcon ? (
+                <Icon name={item.foundationIcon} size="Medium" />
+              ) : iconClass ? (
                 <span aria-hidden className={`${iconClass} size-[var(--icon-size-medium)]`} />
               ) : undefined;
 

@@ -1,6 +1,6 @@
 import type { FunctionComponent, ReactNode } from 'react';
 import React, { useCallback, useMemo, useState } from 'react';
-import { Dropdown, Menu, MenuItem, MenuSection, ProgressCircle } from '@rbx/foundation-ui';
+import { Dropdown, Icon, Menu, MenuItem, MenuSection, ProgressCircle } from '@rbx/foundation-ui';
 import { useTranslation, withTranslation } from '@rbx/intl';
 import type { GroupRoleMetadata } from '../../clients/groups';
 import EmptyState from '../../components/EmptyState';
@@ -33,6 +33,7 @@ export type GroupMembersTableProps = {
   roleFilter?: GroupRoleMetadata | null;
   isRoleMembersPage?: boolean;
   toolbarStart?: ReactNode;
+  toolbarEnd?: ReactNode;
   emptyStateAction?: ReactNode;
 };
 
@@ -45,6 +46,7 @@ const GroupMembersTable: FunctionComponent<GroupMembersTableProps> = ({
   roleFilter = null,
   isRoleMembersPage = false,
   toolbarStart,
+  toolbarEnd,
   emptyStateAction,
 }) => {
   const { translate, translateWithNamespace } = useTranslation();
@@ -262,31 +264,66 @@ const GroupMembersTable: FunctionComponent<GroupMembersTableProps> = ({
 
   const showSearch = !isInvited;
   const showRoleFilter = !isRoleMembersPage;
-  const showToolbar = Boolean(toolbarStart) || showSearch || showRoleFilter;
+  const stackSearchToolbar = showSearch && showRoleFilter;
+  const showToolbar = Boolean(toolbarStart) || Boolean(toolbarEnd) || showSearch || showRoleFilter;
 
   return (
     <div className='flex flex-col gap-medium width-full'>
       {showToolbar && (
-        <div className='flex items-center gap-small width-full'>
-          {toolbarStart && <div className='shrink-0'>{toolbarStart}</div>}
+        <div
+          role='toolbar'
+          aria-label={translate('Label.Members')}
+          className='flex wrap items-center gap-small width-full [container-type:inline-size]'>
           {(showSearch || showRoleFilter) && (
-            <div className='flex items-center gap-small min-width-0 grow-1'>
-              {showSearch && (
-                <div className='min-width-0 grow-2 basis-0'>
-                  <SearchInput
-                    className='width-full'
-                    size='Medium'
-                    placeholder={translate('Label.SearchMembers')}
-                    onSubmit={onSearchSubmit}
-                    onClear={onSearchClear}
-                  />
-                </div>
-              )}
+            <div
+              className={`flex wrap items-center gap-small min-width-0 grow-1 basis-[320px]${stackSearchToolbar ? ' [@container(max-width:680px)]:flex-col [@container(max-width:680px)]:items-stretch' : ''}`}>
+              <div
+                className={`flex wrap items-center gap-small min-width-0${isRoleMembersPage ? ' grow-1' : ' max-width-full'}${stackSearchToolbar ? ' [@container(max-width:680px)]:width-full [@container(max-width:680px)]:no-wrap' : ''}`}>
+                {showSearch && (
+                  <div
+                    className={
+                      isRoleMembersPage
+                        ? 'min-width-0 grow-1 basis-[240px]'
+                        : 'width-[320px] max-width-full min-width-0 [@container(max-width:680px)]:grow-1'
+                    }>
+                    <SearchInput
+                      className='width-full'
+                      size='Medium'
+                      placeholder={translate('Label.SearchMembers')}
+                      onSubmit={onSearchSubmit}
+                      onClear={onSearchClear}
+                    />
+                  </div>
+                )}
+                {toolbarStart && <div className='shrink-0'>{toolbarStart}</div>}
+              </div>
               {showRoleFilter && (
-                <div className='grow-1 basis-0 min-width-150'>
+                <div
+                  className={`relative width-[240px] max-width-full shrink-0 margin-left-auto${stackSearchToolbar ? ' [@container(max-width:680px)]:width-full' : ''}`}>
+                  <span
+                    aria-hidden='true'
+                    className='absolute [left:var(--padding-medium)] [top:0] [z-index:1] height-full flex items-center gap-small pointer-events-none'>
+                    <Icon
+                      name='icon-regular-three-sliders-horizontal'
+                      size='Small'
+                      className='content-default'
+                    />
+                    {activeRole && activeRole.id !== DefaultMemberRoleIdNumber && (
+                      <RoleIcon
+                        roleId={activeRole.id}
+                        color={activeRole.color}
+                        isPrivate={activeRole.isPrivate}
+                      />
+                    )}
+                  </span>
                   <Dropdown
-                    className='width-full'
+                    className={
+                      activeRole && activeRole.id !== DefaultMemberRoleIdNumber
+                        ? 'width-full [&_button[role=combobox]]:[padding-left:calc(var(--padding-medium)+2*var(--size-400)+2*var(--gap-small))]'
+                        : 'width-full [&_button[role=combobox]]:[padding-left:calc(var(--padding-medium)+var(--size-400)+var(--gap-small))]'
+                    }
                     size='Medium'
+                    ariaLabel={translate('Action.FilterBy')}
                     placeholder={translate('Action.FilterBy')}
                     value={activeRole?.id?.toString() ?? selectedRoleValue}
                     onValueChange={setSelectedRoleValue}>
@@ -325,6 +362,7 @@ const GroupMembersTable: FunctionComponent<GroupMembersTableProps> = ({
               )}
             </div>
           )}
+          {toolbarEnd && <div className='shrink-0'>{toolbarEnd}</div>}
         </div>
       )}
 

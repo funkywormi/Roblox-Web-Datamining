@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { itemNamespaces, useItemTranslate, type PurchaseTranslate } from '../useTranslate';
+import React, { useEffect, useState } from "react";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import { itemNamespaces, useItemTranslate, type PurchaseTranslate } from "../useTranslate";
 
 const { resources } = itemPurchaseConstants;
 
@@ -39,13 +39,13 @@ function Timer({ translate, offSaleDeadline }: TimerProps & { translate: Purchas
       const timerInfoHours = {
         numberOfHours: hours,
         numberOfMinutes: minutes,
-        numberOfSeconds: seconds
+        numberOfSeconds: seconds,
       };
       return (
         <div
-          className='text'
+          className="text"
           dangerouslySetInnerHTML={{
-            __html: translate(resources.OffsaleCountdownHourMinuteSecondLabel, timerInfoHours)
+            __html: translate(resources.OffsaleCountdownHourMinuteSecondLabel, timerInfoHours),
           }}
         />
       );
@@ -57,20 +57,20 @@ function Timer({ translate, offSaleDeadline }: TimerProps & { translate: Purchas
     const timerInfoDays = {
       numberOfDays: days,
       numberOfHours: hours,
-      numberOfMinutes: minutes
+      numberOfMinutes: minutes,
     };
     return (
       <div
-        className='text'
+        className="text"
         dangerouslySetInnerHTML={{
-          __html: translate(resources.CountdownTimerDayHourMinute, timerInfoDays)
+          __html: translate(resources.CountdownTimerDayHourMinute, timerInfoDays),
         }}
       />
     );
   };
 
   return (
-    <div id='sale-clock' className='text-error sale-clock desktop-sale-clock'>
+    <div id="sale-clock" className="text-error sale-clock desktop-sale-clock">
       {setupSaleCountdownTimer()}
     </div>
   );

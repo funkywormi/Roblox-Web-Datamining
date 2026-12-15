@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import {
   Button,
   Checkbox,
@@ -7,34 +7,34 @@ import {
   DialogBody,
   DialogContent,
   DialogFooter,
-  TCheckboxCheckState
-} from '@rbx/foundation-ui';
-import type { SubscriptionProductInfo, SubscriptionOffer } from '@rbx/client-subscriptions-api/v2';
-import { SelfProvidedTranslate } from '../itemPurchase/SelfProvidedTranslate';
+  TCheckboxCheckState,
+} from "@rbx/foundation-ui";
+import type { SubscriptionProductInfo, SubscriptionOffer } from "@rbx/client-subscriptions-api/v2";
+import { SelfProvidedTranslate } from "../itemPurchase/SelfProvidedTranslate";
 import {
   purchasingNamespaces,
   usePurchasingTranslate,
-  type PurchaseTranslate
-} from '../itemPurchase/useTranslate';
-import SubscriptionUpsellBanner from './Subscriptions/SubscriptionUpsellBanner';
-import RobloxSubscriptionSheet from './Subscriptions/RobloxSubscriptionSheet';
-import UnifiedProductDetails from './UnifiedProductDetails';
-import UnifiedPurchaseHeading from './UnifiedPurchaseHeading';
-import useModalShownTracking from '../hooks/useModalShownTracking';
-import useUpsellTracking from '../hooks/useUpsellTracking';
-import DiscountPriceDetail from './DiscountPriceDetail';
-import { normalizeDiscountInformation } from './discountInformation';
-import type { DiscountInformation } from './discountInformation';
-import isPlusBenefitDiscount from '../utils/isPlusBenefitDiscount';
-import guacService from '../services/guacService';
-import useMarketplaceOffers from '../hooks/useMarketplaceOffers';
+  type PurchaseTranslate,
+} from "../itemPurchase/useTranslate";
+import SubscriptionUpsellBanner from "./Subscriptions/SubscriptionUpsellBanner";
+import RobloxSubscriptionSheet from "./Subscriptions/RobloxSubscriptionSheet";
+import UnifiedProductDetails from "./UnifiedProductDetails";
+import UnifiedPurchaseHeading from "./UnifiedPurchaseHeading";
+import useModalShownTracking from "../hooks/useModalShownTracking";
+import useUpsellTracking from "../hooks/useUpsellTracking";
+import DiscountPriceDetail from "./DiscountPriceDetail";
+import { normalizeDiscountInformation } from "./discountInformation";
+import type { DiscountInformation } from "./discountInformation";
+import isPlusBenefitDiscount from "../utils/isPlusBenefitDiscount";
+import guacService from "../services/guacService";
+import useMarketplaceOffers from "../hooks/useMarketplaceOffers";
 // Reuse the shared paymentSession hook from @rbx/payments so we share the same
 // `paymentSession-${userId}` localStorage cache + single-flight as Buy Robux and
 // other Plus surfaces. (Roblox.Payments.WebApp is migrated to workspace @rbx/payments;
 // this replaces the old cross-WebApp relative import into its source.)
-import { usePaymentSession } from '@rbx/payments/services/paymentSession';
-import EmbeddableText from './EmbeddableText';
-import OfferExpirationBadge from './OfferExpirationBadge';
+import { usePaymentSession } from "@rbx/payments/services/paymentSession";
+import EmbeddableText from "./EmbeddableText";
+import OfferExpirationBadge from "./OfferExpirationBadge";
 
 export type UnifiedPurchaseActionParams = {
   purchasePrice?: number;
@@ -94,7 +94,7 @@ export const UnifiedPurchaseModalComponent: React.FC<
   subscriptionProductInfo,
   discountInformation,
   collectibleItemId = null,
-  isLimited = false
+  isLimited = false,
 }) => {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [upsellUuid, setUpsellUuid] = useState<string>();
@@ -106,13 +106,13 @@ export const UnifiedPurchaseModalComponent: React.FC<
     resolvedSavingsSummary,
     isPricingLoading,
     selectedOfferIds,
-    handleOfferCheckedChange
+    handleOfferCheckedChange,
   } = useMarketplaceOffers({
     collectibleItemId,
     rentalOptionDays,
     expectedPrice,
     isLimitedItem: isLimited,
-    open
+    open,
   });
   /** GUAC `app-policy` kill switch: when true, hide Plus entrypoints. */
   const [plusEntrypointsDisabledByPolicy, setPlusEntrypointsDisabledByPolicy] = useState(false);
@@ -151,7 +151,7 @@ export const UnifiedPurchaseModalComponent: React.FC<
 
   const isFreeTrial =
     subscriptionProductInfo?.eligibleOffers?.some(
-      (o: SubscriptionOffer) => o.offerType === 'FreeTrial'
+      (o: SubscriptionOffer) => o.offerType === "FreeTrial",
     ) ?? false;
 
   const normalizedDiscount = useMemo(
@@ -160,7 +160,7 @@ export const UnifiedPurchaseModalComponent: React.FC<
       effectiveDiscountInformation.originalPrice > effectiveExpectedPrice
         ? normalizeDiscountInformation(effectiveDiscountInformation)
         : null,
-    [effectiveDiscountInformation, effectiveExpectedPrice]
+    [effectiveDiscountInformation, effectiveExpectedPrice],
   );
 
   // Defer `startRobloxPlusUpsellFlow` + VIEW_SHOWN until both the sheet is open
@@ -189,12 +189,13 @@ export const UnifiedPurchaseModalComponent: React.FC<
       ? paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.ROBLOX_PLUS_FREE_TRIAL
       : paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.ROBLOX_PLUS_SUBSCRIBE;
     paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-      triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_SINGLE_ITEM_PLUS_UPSELL,
+      triggerContext:
+        paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_SINGLE_ITEM_PLUS_UPSELL,
       isMidPurchaseStep: false,
       viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBLOX_PLUS_UPSELL_BANNER,
       purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.VIEW_SHOWN,
       viewMessage,
-      eventMetadata: flowMetadata
+      eventMetadata: flowMetadata,
     });
   }, [sheetOpen, paymentSessionId, assetType, isFreeTrial, flowMetadata]);
 
@@ -204,21 +205,22 @@ export const UnifiedPurchaseModalComponent: React.FC<
         ? paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.ROBLOX_PLUS_FREE_TRIAL
         : paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.ROBLOX_PLUS_SUBSCRIBE;
       paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-        triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_SINGLE_ITEM_PLUS_UPSELL,
+        triggerContext:
+          paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_SINGLE_ITEM_PLUS_UPSELL,
         isMidPurchaseStep: false,
         viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBLOX_PLUS_UPSELL_BANNER,
         purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
         viewMessage,
-        eventMetadata: flowMetadata
+        eventMetadata: flowMetadata,
       });
     },
-    [flowMetadata]
+    [flowMetadata],
   );
 
   const { trackUpsellClick: trackSheetUpsellClick } = useUpsellTracking(
-    'UnifiedPurchaseModalUpsellSheet',
+    "UnifiedPurchaseModalUpsellSheet",
     assetType,
-    sheetOpen
+    sheetOpen,
   );
 
   const trackSubscriptionButtonClick = useCallback(() => {
@@ -235,7 +237,7 @@ export const UnifiedPurchaseModalComponent: React.FC<
 
   const onSheetClose = useCallback(() => setSheetOpen(false), []);
 
-  useModalShownTracking('UnifiedPurchaseModal', open);
+  useModalShownTracking("UnifiedPurchaseModal", open);
 
   return (
     <React.Fragment>
@@ -247,12 +249,13 @@ export const UnifiedPurchaseModalComponent: React.FC<
           }
         }}
         isModal
-        size='Large'
-        type='Default'
-        closeLabel={translate('Action.Close') || 'Close'}
-        hasCloseAffordance>
-        <DialogContent className='relative unified-purchase-dialog-content'>
-          <DialogBody className='gap-xlarge flex flex-col'>
+        size="Large"
+        type="Default"
+        closeLabel={translate("Action.Close") || "Close"}
+        hasCloseAffordance
+      >
+        <DialogContent className="relative unified-purchase-dialog-content">
+          <DialogBody className="gap-xlarge flex flex-col">
             <div style={{ marginTop: 2 }}>
               <UnifiedPurchaseHeading
                 translate={translate}
@@ -279,12 +282,13 @@ export const UnifiedPurchaseModalComponent: React.FC<
                 <label
                   key={offer.offerId}
                   htmlFor={`purchase-offer-checkbox-${offer.offerId}`}
-                  className='flex flex-row items-start gap-x-small self-start cursor-pointer'>
+                  className="flex flex-row items-start gap-x-small self-start cursor-pointer"
+                >
                   <Checkbox
                     id={`purchase-offer-checkbox-${offer.offerId}`}
                     aria-labelledby={`${offerLabelId} ${offerExpirationId}`}
-                    placement='Start'
-                    size='Small'
+                    placement="Start"
+                    size="Small"
                     isChecked={offer.selected}
                     onCheckedChange={(checked: TCheckboxCheckState) => {
                       handleOfferCheckedChange(offer.offerId, checked === true);
@@ -292,11 +296,11 @@ export const UnifiedPurchaseModalComponent: React.FC<
                     isDisabled={isPricingLoading}
                     data-testid={`purchase-promo-checkbox-${offer.offerId}`}
                   />
-                  <span className='flex flex-row items-center wrap gap-x-small gap-y-xsmall'>
+                  <span className="flex flex-row items-center wrap gap-x-small gap-y-xsmall">
                     <EmbeddableText
                       id={offerLabelId}
                       text={offer.localizedText}
-                      className='text-body-medium content-default'
+                      className="text-body-medium content-default"
                     />
                     <OfferExpirationBadge
                       id={offerExpirationId}
@@ -316,31 +320,33 @@ export const UnifiedPurchaseModalComponent: React.FC<
             )}
           </DialogBody>
 
-          <DialogFooter className='flex flex-col mt-[40px]'>
-            <div className='gap-small flex flex-col'>
-              <div className='flex flex-row-reverse'>
+          <DialogFooter className="flex flex-col mt-[40px]">
+            <div className="gap-small flex flex-col">
+              <div className="flex flex-row-reverse">
                 <Button
-                  variant='Emphasis'
-                  className='fill basis-0'
+                  variant="Emphasis"
+                  className="fill basis-0"
                   onClick={() =>
                     onAction({
                       purchasePrice: effectiveExpectedPrice,
-                      ...(selectedOfferIds.length ? { offerIds: selectedOfferIds } : {})
+                      ...(selectedOfferIds.length ? { offerIds: selectedOfferIds } : {}),
                     })
                   }
                   isDisabled={loading || isPricingLoading}
-                  data-testid='purchase-confirm-button'>
+                  data-testid="purchase-confirm-button"
+                >
                   {actionButtonText}
                 </Button>
               </div>
               {onSecondaryAction && secondaryActionButtonText && (
-                <div className='flex flex-row-reverse'>
+                <div className="flex flex-row-reverse">
                   <Button
-                    variant='Standard'
-                    className='fill basis-0'
+                    variant="Standard"
+                    className="fill basis-0"
                     onClick={onSecondaryAction}
                     isDisabled={loading}
-                    data-testid='purchase-secondary-button'>
+                    data-testid="purchase-secondary-button"
+                  >
                     {secondaryActionButtonText}
                   </Button>
                 </div>
@@ -356,7 +362,7 @@ export const UnifiedPurchaseModalComponent: React.FC<
                 />
               )}
             {footerDisclaimerText && (
-              <p className='text-body-small content-default' style={{ marginTop: 12 }}>
+              <p className="text-body-small content-default" style={{ marginTop: 12 }}>
                 {footerDisclaimerText}
               </p>
             )}

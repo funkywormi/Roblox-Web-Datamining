@@ -36,5 +36,6 @@
     "Label.EnterMessage": "Enter message",
     "Message.ResponseCharactersRequired": "Response must contain at least {minLength} characters",
     "Message.CharactersRemaining": "{count} characters remaining",
-    "Label.SequenceProgress": "{count}/{max}"
+    "Label.SequenceProgress": "{count}/{max}",
+    "Message.LegacyTicketCutoverNotice": "As part of a system update, on January 12 we will delete tickets you submitted before December 11 at 12:00 PM PT. You can still reply to open tickets until January 12."
 }

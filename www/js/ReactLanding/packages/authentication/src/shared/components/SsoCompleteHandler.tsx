@@ -13,13 +13,23 @@ import {
   takeSsoAttempt,
   peekSsoAttempt,
   watchOtherTabSsoAttempts,
+  sendLoginChallengeImpression,
+  settleLoginChallengeAttempt,
   type SsoAttempt,
   type SsoLinkCandidateAttempt,
   type SsoClientErrorReason,
 } from "../services/ssoTelemetryService";
+import {
+  completeSsoPendingLogin,
+  getSsoPendingLoginFailure,
+} from "../services/ssoPendingLoginService";
 import { handlePostSignup } from "../../reactLanding/utils/signupUtils";
 import { getAppPolicy } from "../services/authUiPolicyService";
-import { setLinkCandidateHandlerReady } from "../services/ssoRedirectService";
+import { suspendPasskeyAutofill } from "../utils/passkeyAutofill";
+import {
+  setLinkCandidateHandlerReady,
+  setLoginChallengeHandlerReady,
+} from "../services/ssoRedirectService";
 import { markLinkedProviderMessage } from "../services/ssoLinkUiState";
 import {
   isSsoRedirectCandidateActive,
@@ -28,7 +38,10 @@ import {
 } from "../ssoRedirectHandoff";
 import {
   isSsoMessage,
-  isLiveSsoLinkCandidateMessage,
+  isLiveSsoHandoffMessage,
+  SSO_CANCELLED_EVENT,
+  SSO_CHALLENGE_REQUIRED_ACK_EVENT,
+  SSO_CHALLENGE_REQUIRED_EVENT,
   SSO_COMPLETE_EVENT,
   SSO_FAILED_EVENT,
   SSO_LINK_CANDIDATE_ACK_EVENT,
@@ -36,6 +49,7 @@ import {
   type SsoLinkCandidateAckMessage,
 } from "../ssoCompleteContract";
 import SsoLinkCandidatePicker from "./SsoLinkCandidatePicker";
+import SsoLoginChallengeErrorDialog from "./SsoLoginChallengeErrorDialog";
 
 const SSO_COMPLETE_SUBSCRIBER_NAMESPACE = "sharedSsoComplete";
 
@@ -111,6 +125,7 @@ const SsoCompleteHandler = ({
   const [username, setUsername] = useState<string>();
   const [linkCandidate, setLinkCandidate] = useState<SsoLinkCandidateAttempt>();
   const leaveRef = useRef(navigateToDestination);
+  const [showLoginChallengeError, setShowLoginChallengeError] = useState(false);
 
   const completeSignup = (attempt: SsoLinkCandidateAttempt, candidateSignup = false): void => {
     fetchAuthenticatedUserId()
@@ -170,6 +185,72 @@ const SsoCompleteHandler = ({
 
   useEffect(() => {
     let mounted = true;
+    let loginChallengeSubscribed = false;
+    let resumePasskeyAutofill: (() => void) | undefined;
+
+    const releaseLoginChallenge = (): void => {
+      resumePasskeyAutofill?.();
+      resumePasskeyAutofill = undefined;
+    };
+
+    /* The callback stopped the sign-in for the SSO login challenge (an Enhanced Protection Program
+     * account's passkey) and the popup handed it here. The pending sign-in is a cookie on the auth
+     * host; completing it shows the challenge through the http interceptor and, once answered,
+     * signs in with a cookie. From there it leaves as a completed sign-in does. */
+    const finishLoginChallenge = (attempt: SsoAttempt): void => {
+      resumePasskeyAutofill = suspendPasskeyAutofill();
+      sendLoginChallengeImpression(attempt);
+      completeSsoPendingLogin().then(
+        () => {
+          releaseLoginChallenge();
+          if (!mounted) return;
+          settleLoginChallengeAttempt(attempt, "success");
+          leaveRef.current = navigateToDestination;
+          checkNotApproved(false, attempt);
+        },
+        (error: unknown) => {
+          releaseLoginChallenge();
+          if (!mounted) return;
+          const failure = getSsoPendingLoginFailure(error);
+          settleLoginChallengeAttempt(attempt, failure === "abandoned" ? "abandoned" : "failed");
+          // Backing out of the passkey prompt leaves the user on the page to try again.
+          if (failure !== "abandoned") setShowLoginChallengeError(true);
+        },
+      );
+    };
+
+    const subscribeLoginChallenge = (): void => {
+      // Only the tab that started the attempt owns the challenge, as with link candidates.
+      const claim = (): void => {
+        if (resumePasskeyAutofill) return;
+        const pending = peekSsoAttempt();
+        if (!isRecentOwnAttempt(pending) || !mounted) return;
+        try {
+          pubSub.publish(
+            SSO_CHALLENGE_REQUIRED_ACK_EVENT,
+            JSON.stringify({ msg: SSO_CHALLENGE_REQUIRED_ACK_EVENT }),
+          );
+        } catch {
+          // Storage can become unavailable after publication; the sender shows the error screen.
+        }
+        finishLoginChallenge(takeSsoAttempt() ?? pending);
+      };
+      pubSub.subscribe(
+        SSO_CHALLENGE_REQUIRED_EVENT,
+        SSO_COMPLETE_SUBSCRIBER_NAMESPACE,
+        newValue => {
+          if (newValue == null) return;
+          try {
+            if (isLiveSsoHandoffMessage(JSON.parse(newValue), SSO_CHALLENGE_REQUIRED_EVENT))
+              claim();
+          } catch {
+            // Ignore malformed cross-tab messages.
+          }
+        },
+      );
+      loginChallengeSubscribed = true;
+      setLoginChallengeHandlerReady(true);
+    };
 
     // The initiating page checked the policy before opting in. Resume the server's
     // callback even if the new page cannot fetch policy for future attempts.
@@ -197,6 +278,7 @@ const SsoCompleteHandler = ({
       try {
         const message: unknown = JSON.parse(newValue);
         if (isSsoMessage(message, SSO_COMPLETE_EVENT)) {
+          if (resumePasskeyAutofill) return;
           const attempt = completeSsoAttempt();
           leaveRef.current =
             isSignupMessage(message) && isRecentOwnAttempt(attempt)
@@ -222,9 +304,23 @@ const SsoCompleteHandler = ({
       }
     });
 
+    pubSub.subscribe(SSO_CANCELLED_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE, newValue => {
+      if (newValue == null) {
+        return;
+      }
+      try {
+        if (isSsoMessage(JSON.parse(newValue), SSO_CANCELLED_EVENT)) {
+          takeSsoAttempt();
+        }
+      } catch {
+        // Ignore malformed storage messages.
+      }
+    });
+
     getAppPolicy().then(
       policy => {
         if (!mounted) return;
+        if (policy?.IsSsoLoginChallengeEnabled === true) subscribeLoginChallenge();
         if (policy?.IsSsoLinkCandidateEnabled !== true) return;
         // Every open tab hears the delivery, but only the tab that started the attempt holds it
         // (starting one in another tab clears it here). Other tabs neither show the picker nor
@@ -241,7 +337,7 @@ const SsoCompleteHandler = ({
         pubSub.subscribe(SSO_LINK_CANDIDATE_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE, newValue => {
           if (newValue == null) return;
           try {
-            if (isLiveSsoLinkCandidateMessage(JSON.parse(newValue))) claim();
+            if (isLiveSsoHandoffMessage(JSON.parse(newValue), SSO_LINK_CANDIDATE_EVENT)) claim();
           } catch {
             // Ignore malformed messages or failed ack writes; keep the attempt available for a retry.
           }
@@ -249,7 +345,8 @@ const SsoCompleteHandler = ({
         setLinkCandidateHandlerReady(true);
       },
       () => {
-        // Policy is unavailable; candidate delivery stays off and normal SSO remains the path.
+        // Policy is unavailable; candidate delivery and the login challenge stay off and normal
+        // SSO remains the path.
       },
     );
 
@@ -257,10 +354,16 @@ const SsoCompleteHandler = ({
 
     return () => {
       mounted = false;
+      releaseLoginChallenge();
       setLinkCandidateHandlerReady(false);
       pubSub.unsubscribe(SSO_LINK_CANDIDATE_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
+      if (loginChallengeSubscribed) {
+        setLoginChallengeHandlerReady(false);
+        pubSub.unsubscribe(SSO_CHALLENGE_REQUIRED_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
+      }
       pubSub.unsubscribe(SSO_COMPLETE_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
       pubSub.unsubscribe(SSO_FAILED_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
+      pubSub.unsubscribe(SSO_CANCELLED_EVENT, SSO_COMPLETE_SUBSCRIBER_NAMESPACE);
       stopWatchingOtherTabSsoAttempts();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only subscription; the callbacks close over state setters, a ref, and the host's stable navigation props
@@ -290,6 +393,10 @@ const SsoCompleteHandler = ({
         }}
       />
     );
+  }
+
+  if (showLoginChallengeError) {
+    return <SsoLoginChallengeErrorDialog onClose={() => setShowLoginChallengeError(false)} />;
   }
 
   if (!showBirthdayCompliance) {

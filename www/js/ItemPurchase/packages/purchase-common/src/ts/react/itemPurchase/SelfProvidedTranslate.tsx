@@ -1,12 +1,12 @@
-import { createContext, useContext, type ReactElement, type ReactNode } from 'react';
-import { TranslationProviderSCC } from '@rbx/www-common/i18n/scc';
-import type { Namespace } from '@rbx/www-common/i18n';
+import { createContext, useContext, type ReactElement, type ReactNode } from "react";
+import { TranslationProviderSCC } from "@rbx/www-common/i18n/scc";
+import type { Namespace } from "@rbx/www-common/i18n";
 import {
   useItemModelTranslate,
   useItemTranslate,
   usePurchasingTranslate,
-  type PurchaseTranslate
-} from './useTranslate';
+  type PurchaseTranslate,
+} from "./useTranslate";
 
 /**
  * Carries a host-injected translator (the Next.js path) down to nested `SelfProvidedTranslate`
@@ -29,7 +29,9 @@ export const PurchaseTranslateProvider = ({ children }: { children: ReactNode })
   const translate: PurchaseTranslate = (key, params) =>
     purchasing(key, params) || item(key, params) || itemModel(key, params);
   return (
-    <InjectedTranslateContext.Provider value={translate}>{children}</InjectedTranslateContext.Provider>
+    <InjectedTranslateContext.Provider value={translate}>
+      {children}
+    </InjectedTranslateContext.Provider>
   );
 };
 
@@ -79,7 +81,7 @@ export const SelfProvidedTranslate = ({
   translate,
   namespaces,
   useTranslate,
-  render
+  render,
 }: SelfProvidedTranslateProps): ReactElement => {
   // A host-injected translator reaches nested boundaries through context, so a Next.js host only
   // has to pass `translate` at the top of the tree; descendants inherit it here.

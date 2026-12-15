@@ -19,12 +19,9 @@ const ProtocolHandlerClientInterface = {
   isInstalling: false,
   robloxLocale: "",
   gameLocale: "",
-  studioChannel: "",
-  playerChannel: "",
   isDuarAutoOptInEnabled: false,
   isDuarOptOutDisabled: false,
   isJoinAttemptIdEnabled: false,
-  isOmitPlayerChannelForWinAndMacEnabled: false,
 };
 
 const studioLaunchModes = ["edit", "plugin", "asset"];
@@ -148,6 +145,7 @@ function showDialog(gameLaunchParams, launchGame) {
           }}
           launchGame={async () => await launchGame()}
           getPlayOnWeb={gameLaunchParams?.getPlayOnWeb}
+          offersDownload={gameLaunchParams?.offersDownload === true}
           unmount={unmount}
         />
       </QueryClientProvider>
@@ -221,25 +219,12 @@ $(document).ready(() => {
   ProtocolHandlerClientInterface.robloxLocale = placeLauncherPanel.data("protocol-roblox-locale");
   ProtocolHandlerClientInterface.gameLocale = placeLauncherPanel.data("protocol-game-locale");
 
-  const studioChannel = placeLauncherPanel.data("protocol-studio-channel-name");
-  if (typeof studioChannel === "string" && studioChannel.toUpperCase() !== "LIVE") {
-    ProtocolHandlerClientInterface.studioChannel = studioChannel;
-  }
-
-  const playerChannel = placeLauncherPanel.data("protocol-player-channel-name");
-  if (typeof playerChannel === "string" && playerChannel.toUpperCase() !== "LIVE") {
-    ProtocolHandlerClientInterface.playerChannel = playerChannel;
-  }
-
   ProtocolHandlerClientInterface.isDuarAutoOptInEnabled = placeLauncherPanel.data(
     "is-duar-auto-opt-in-enabled",
   );
 
   ProtocolHandlerClientInterface.isDuarOptOutDisabled = placeLauncherPanel.data(
     "is-duar-opt-out-disabled",
-  );
-  ProtocolHandlerClientInterface.isOmitPlayerChannelForWinAndMacEnabled = placeLauncherPanel.data(
-    "is-omit-player-channel-for-win-and-mac-enabled",
   );
 });
 

@@ -47,6 +47,8 @@ export type SignupAbandonmentBeaconOptions = {
   isEnabled?: boolean;
   /** Read when the beacon fires. Defaults to the Signup V2 step and operation. */
   getAbandonmentStep?: () => SignupAbandonmentStep;
+  /** The event's context, so a form on another page is tagged with that page's context. */
+  eventContext?: string;
 };
 
 /**
@@ -65,6 +67,7 @@ const useSignupAbandonmentBeacon = (
   {
     isEnabled = true,
     getAbandonmentStep = getSignUpV2AbandonmentStep,
+    eventContext = EVENT_CONSTANTS.context.schematizedSignupForm,
   }: SignupAbandonmentBeaconOptions = {},
 ): { markSignupCompleted: () => void } => {
   const hasReportedRef = useRef(false);
@@ -74,36 +77,47 @@ const useSignupAbandonmentBeacon = (
     isCompletedRef.current = true;
   }, []);
 
-  useEffect(() => {
-    if (!isEnabled) {
-      return undefined;
+  const reportAbandonment = (): void => {
+    if (
+      !isEnabled ||
+      isCompletedRef.current ||
+      hasReportedRef.current ||
+      isSsoRedirectCandidateActive()
+    ) {
+      return;
     }
-    const reportAbandonment = (): void => {
-      if (isCompletedRef.current || hasReportedRef.current || isSsoRedirectCandidateActive()) {
-        return;
-      }
-      hasReportedRef.current = true;
-      // Read at fire time; this closure is created once and would otherwise
-      // always report the stage the user started at.
-      const { state, stage } = getAbandonmentStep();
-      sendSignupAbandonmentEvent(EVENT_CONSTANTS.context.schematizedSignupForm, state);
-      telemetry?.flowAbandoned(stage);
-    };
+    hasReportedRef.current = true;
+    // Read at fire time, so it reports the stage the user is at, not the one at mount.
+    const { state, stage } = getAbandonmentStep();
+    sendSignupAbandonmentEvent(eventContext, state);
+    telemetry?.flowAbandoned(stage);
+  };
+  // The listeners and the unmount effect run one closure, so they always use the latest props.
+  const reportAbandonmentRef = useRef(reportAbandonment);
+  useEffect(() => {
+    reportAbandonmentRef.current = reportAbandonment;
+  });
 
+  useEffect(() => {
     const reportIfHidden = (): void => {
       if (document.visibilityState === "hidden") {
-        reportAbandonment();
+        reportAbandonmentRef.current();
       }
     };
+    const reportOnPageHide = (): void => reportAbandonmentRef.current();
 
     document.addEventListener("visibilitychange", reportIfHidden);
     // Unguarded: the page can be torn down while still reported as visible.
-    window.addEventListener("pagehide", reportAbandonment);
+    window.addEventListener("pagehide", reportOnPageHide);
     return () => {
       document.removeEventListener("visibilitychange", reportIfHidden);
-      window.removeEventListener("pagehide", reportAbandonment);
+      window.removeEventListener("pagehide", reportOnPageHide);
     };
-  }, [telemetry, isEnabled, getAbandonmentStep]);
+  }, []);
+
+  // Reports when the form unmounts. On `/CreateAccount` that only happens on page unload, which
+  // runs no cleanups. A separate effect with no dependencies, so a changed prop cannot report.
+  useEffect(() => () => reportAbandonmentRef.current(), []);
 
   return { markSignupCompleted };
 };

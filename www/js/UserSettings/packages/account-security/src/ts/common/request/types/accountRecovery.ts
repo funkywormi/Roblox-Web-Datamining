@@ -20,6 +20,8 @@ export enum AccountRecoveryError {
   INVALID_USER = 7,
   TWO_STEP_VERIFICATION_REQUIRED = 8,
   TRY_A_DIFFERENT_CONTACT_METHOD = 9,
+  /** The session was superseded by a newer recovery of the same account. */
+  RECOVERY_SESSION_SUPERSEDED = 10,
 }
 
 export enum RecoveryState {

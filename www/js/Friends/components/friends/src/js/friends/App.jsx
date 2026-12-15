@@ -224,7 +224,6 @@ function App({
       <SimpleTabs type={SimpleTabs.types.Hash} hashType="hashbang" isScrollable>
         {tabsView}
       </SimpleTabs>
-      <div id="react-captcha-container" />
     </div>
   );
 }

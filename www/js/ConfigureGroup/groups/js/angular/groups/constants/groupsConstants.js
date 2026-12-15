@@ -146,7 +146,7 @@ const groupsConstants = {
   socialCommunityExperimentLayer: 'Social.CommunityPage',
   storeExperimentLayer: 'Social.Store',
   aboutTabWithExperienceExperimentLayer: 'UserCommunities.Groups.AboutTabWithExperience',
-  announcementArchiveExperimentLayer: 'UserCommunities.Groups.AnnouncementArchive'
+  overviewRedesignExperimentLayer: 'UserCommunities.Groups.OverviewRedesign'
 };
 
 groupsModule.constant('groupsConstants', groupsConstants);

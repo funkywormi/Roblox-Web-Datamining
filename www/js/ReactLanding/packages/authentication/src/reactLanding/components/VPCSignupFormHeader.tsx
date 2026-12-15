@@ -29,9 +29,11 @@ const SignupFormHeader = ({ translate }: vpcSignupHeaderProps): JSX.Element => {
   useSignupAuditContent(birthdateSelectionString, translate);
 
   return (
-    <div className="text-center">
-      <h1 className="vpc-sign-header">{translate(signupFormStrings.FinishAccountCreation)}</h1>
-      <span className="vpc-signup-header-enter-birthday font-body text">
+    <div className="flex flex-col text-align-x-left padding-bottom-xxlarge">
+      <h1 className="text-heading-medium content-emphasis margin-none">
+        {translate(signupFormStrings.FinishAccountCreation)}
+      </h1>
+      <span className="text-body-medium content-default">
         {translate(birthdateSelectionString)}
       </span>
     </div>

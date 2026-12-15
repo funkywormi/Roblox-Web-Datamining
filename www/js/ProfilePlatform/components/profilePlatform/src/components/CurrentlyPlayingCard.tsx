@@ -1,6 +1,7 @@
 import React, { Fragment, useCallback, useMemo } from "react";
 import { Thumbnail2d, ThumbnailTypes, ThumbnailGameIconSize } from "@rbx/thumbnails";
 import { sendEventWithTarget, targetTypes } from "@rbx/core-scripts/event-stream";
+import { RatingIcon } from "@rbx/friends-common/rating-display";
 import { Component } from "@rbx/profile-platform";
 import { PageContext } from "@rbx/discovery-common";
 import { useProfilePlatformContext } from "../context/ProfilePlatformContext";
@@ -75,6 +76,7 @@ const CurrentlyPlayingCard: React.FC = () => {
           </span>
         )}
       </div>
+      <RatingIcon universeId={universeId} className="margin-left-auto" />
     </Fragment>
   );
 

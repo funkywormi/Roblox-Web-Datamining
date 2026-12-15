@@ -2,7 +2,7 @@ import { UrlSearchParams } from "@rbx/core-lib/url";
 import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
 import { currentBrowser, Browser } from "@rbx/core-scripts/util/current-browser";
 import { cachedMeetsRequiredSpec } from "@rbx/device-probe/client";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { getAccountSwitchingSignUpUrl } from "../constants/urlConstants";
 import type { NavLocation } from "./navLocation";
 

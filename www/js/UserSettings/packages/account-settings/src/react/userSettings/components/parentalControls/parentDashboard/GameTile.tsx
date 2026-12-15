@@ -137,7 +137,11 @@ const GameTile = ({
   };
 
   const showViewDetails = gameData.rootPlaceId && gameData.name;
-  const handleViewDetails = () => {
+  const gameDetailsPath = gameData.rootPlaceId
+    ? getGameDetailsPagePath(gameData.rootPlaceId)
+    : undefined;
+
+  const sendViewDetailsEvent = () => {
     if (showManagementButton) {
       if (child) {
         parentalControlsEventService.authButtonClickSettingsPControlsBlockedExperiencesEdp(
@@ -165,6 +169,10 @@ const GameTile = ({
         );
       }
     }
+  };
+
+  const handleViewDetails = () => {
+    sendViewDetailsEvent();
     window.location.href = getGameDetailsPagePath(gameData.rootPlaceId!);
   };
 
@@ -369,16 +377,10 @@ const GameTile = ({
     <React.Fragment>
       <div className={classes} data-testid="playtime-game-tile">
         <div className="game-card-link">
-          <div
-            className="game-thumbnail-wrapper"
-            role="button"
-            tabIndex={0}
-            onClick={handleViewDetails}
-            onKeyPress={e => {
-              if (e.key === "Enter") {
-                handleViewDetails();
-              }
-            }}
+          <a
+            className="game-thumbnail-wrapper block"
+            href={gameDetailsPath}
+            onClick={sendViewDetailsEvent}
           >
             <Thumbnail2d
               type={ThumbnailTypes.gameIcon}
@@ -388,7 +390,7 @@ const GameTile = ({
               format={ThumbnailFormat.jpeg}
               altName={gameData.name}
             />
-          </div>
+          </a>
 
           <div className="game-title-container">
             <div className="game-card-name game-name-title" title={gameData.name}>

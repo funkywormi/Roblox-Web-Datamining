@@ -1,16 +1,16 @@
-import React from 'react';
-import type { RobloxIntlInstance } from '@rbx/legacy-webapp-types/Roblox';
+import React from "react";
+import type { RobloxIntlInstance } from "@rbx/legacy-webapp-types/Roblox";
 import UnifiedRobuxUpsellModal, {
-  UnifiedRobuxUpsellModalProps
-} from '../../../../react/components/UnifiedRobuxUpsellModal';
+  UnifiedRobuxUpsellModalProps,
+} from "../../../../react/components/UnifiedRobuxUpsellModal";
 import UnifiedRobuxUpsellTooExpensiveModal, {
-  UnifiedRobuxUpsellTooExpensiveModalProps
-} from '../../../../react/components/UnifiedRobuxUpsellTooExpensiveModal';
-import { UpsellProduct } from '../constants/serviceTypeDefinitions';
-import { createUpsellModalSlot } from './upsellModalHost';
-import type { DiscountInformation } from '../../../../react/components/discountInformation';
+  UnifiedRobuxUpsellTooExpensiveModalProps,
+} from "../../../../react/components/UnifiedRobuxUpsellTooExpensiveModal";
+import { UpsellProduct } from "../constants/serviceTypeDefinitions";
+import { createUpsellModalSlot } from "./upsellModalHost";
+import type { DiscountInformation } from "../../../../react/components/discountInformation";
 
-export type UnifiedRobuxUpsellVariant = 'standard' | 'tooExpensive';
+export type UnifiedRobuxUpsellVariant = "standard" | "tooExpensive";
 
 export type UnifiedRobuxUpsellOfferActionParams = {
   purchasePrice: number;
@@ -28,7 +28,7 @@ type BaseProps = {
 
 export type OpenUnifiedRobuxUpsellProps =
   | ({
-      variant?: 'standard';
+      variant?: "standard";
       assetType: string;
       assetTypeDisplayName?: string;
       upsellProduct: UpsellProduct;
@@ -43,7 +43,7 @@ export type OpenUnifiedRobuxUpsellProps =
       onDirectPurchase?: (params: UnifiedRobuxUpsellOfferActionParams) => void;
     } & BaseProps)
   | ({
-      variant: 'tooExpensive';
+      variant: "tooExpensive";
     } & BaseProps);
 
 export type UnifiedRobuxUpsellModalHandle = {
@@ -54,7 +54,7 @@ export type UnifiedRobuxUpsellModalHandle = {
 };
 
 export function openUnifiedRobuxUpsellModal(
-  props: OpenUnifiedRobuxUpsellProps
+  props: OpenUnifiedRobuxUpsellProps,
 ): UnifiedRobuxUpsellModalHandle {
   const slot = createUpsellModalSlot();
   const unmount = slot.remove;
@@ -71,7 +71,7 @@ export function openUnifiedRobuxUpsellModal(
     }
   };
 
-  if (props.variant === 'tooExpensive') {
+  if (props.variant === "tooExpensive") {
     // The modal is a dual-path translation boundary: on .NET it self-wraps in
     // TranslationProviderSCC; on Next.js it inherits the host's translations through the portal.
     const element = React.createElement(UnifiedRobuxUpsellTooExpensiveModal, {
@@ -82,7 +82,7 @@ export function openUnifiedRobuxUpsellModal(
       onCancel: close,
       open: true,
       loading: false,
-      currentRobuxBalance: props.currentRobuxBalance
+      currentRobuxBalance: props.currentRobuxBalance,
     } as UnifiedRobuxUpsellTooExpensiveModalProps);
 
     slot.render(element);
@@ -139,7 +139,7 @@ export function openUnifiedRobuxUpsellModal(
       isLimited: standardProps.isLimited,
       onRefetchPackage: standardProps.onRefetchPackage,
       onAcceptOffers: handleAcceptOffers,
-      onDirectPurchase: handleDirectPurchase
+      onDirectPurchase: handleDirectPurchase,
     } as UnifiedRobuxUpsellModalProps);
 
     slot.render(element);
@@ -159,7 +159,7 @@ export function openUnifiedRobuxUpsellModal(
     setPackageLoading: (loading: boolean) => {
       packageLoading = loading;
       renderStandard();
-    }
+    },
   };
 }
 

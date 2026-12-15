@@ -1,13 +1,13 @@
-import { escapeHtml } from '@rbx/core-scripts/format/string';
-import type { UpsellTranslationResource } from '../../constants/serviceTypeDefinitions';
+import { escapeHtml } from "@rbx/core-scripts/format/string";
+import type { UpsellTranslationResource } from "../../constants/serviceTypeDefinitions";
 import {
   ItemDetailObject,
   ItemPurchaseAjaxDataObject,
-  ItemPurchaseObject
-} from '../../constants/serviceTypeDefinitions';
-import LoadingOverlay from '../../components/LoadingOverlay';
-import { LANG_KEYS } from '../../constants/upsellConstants';
-import initiateAutoPurchaseItem from './initiateAutoPurchaseItem';
+  ItemPurchaseObject,
+} from "../../constants/serviceTypeDefinitions";
+import LoadingOverlay from "../../components/LoadingOverlay";
+import { LANG_KEYS } from "../../constants/upsellConstants";
+import initiateAutoPurchaseItem from "./initiateAutoPurchaseItem";
 
 /** Params for purchasing a collectible directly (no Buy-Robux redirect). */
 export type DirectCollectiblePurchaseParams = {
@@ -32,29 +32,29 @@ export default async function initiateDirectCollectiblePurchase({
   purchasePrice,
   offerIds,
   userBalance,
-  translationResource
+  translationResource,
 }: DirectCollectiblePurchaseParams): Promise<void> {
   const dataset = itemDetail.buyButtonElementDataset;
 
   const item = {
     itemContainerElemClassList: undefined,
-    assetType: dataset?.assetType ?? '',
+    assetType: dataset?.assetType ?? "",
     assetName: escapeHtml(itemDetail.assetName),
-    productId: dataset?.productId ?? '',
+    productId: dataset?.productId ?? "",
     expectedPrice: purchasePrice,
     expectedCurrency: Number(dataset?.expectedCurrency) || 1,
     expectedPromoId: undefined,
     expectedSellerId: Number(dataset?.expectedSellerId) || 0,
     userAssetId: dataset?.userassetId ? Number(dataset.userassetId) : undefined,
-    context: '',
+    context: "",
     isLibrary: false,
-    itemThumbnailUrl: itemPurchaseAjaxData.thumbnailImageUrl ?? itemPurchaseAjaxData.imageurl ?? '',
+    itemThumbnailUrl: itemPurchaseAjaxData.thumbnailImageUrl ?? itemPurchaseAjaxData.imageurl ?? "",
     itemPath: window.location.pathname,
-    alertImageUrl: itemPurchaseAjaxData.alerturl ?? '',
+    alertImageUrl: itemPurchaseAjaxData.alerturl ?? "",
     userBalance,
     itemPurchaseAjaxData,
     itemDetail: dataset,
-    offerIds: offerIds.length ? offerIds : undefined
+    offerIds: offerIds.length ? offerIds : undefined,
   } as ItemPurchaseObject;
 
   const loadingOverlay = new LoadingOverlay();

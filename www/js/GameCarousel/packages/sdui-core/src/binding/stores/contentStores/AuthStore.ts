@@ -1,5 +1,5 @@
 //TODO: Extend to support SSR authentication here for SDUI SSR support
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { UnkeyedStore } from "../UnkeyedStore";
 
 /** Content-type key under which auth state is registered on the data binder. */

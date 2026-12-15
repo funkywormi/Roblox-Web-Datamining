@@ -80,14 +80,12 @@ export const ModerateDialogProvider: React.FC<ModerateDialogProviderProps> = ({ 
       groupId,
       categoryId,
       postId,
-      threadId,
       commentId,
       onHideSuccess
     }: {
       groupId: number;
       categoryId: string;
       postId: string;
-      threadId: string;
       commentId: string;
       onHideSuccess?: () => Promise<void> | void;
     }) => {
@@ -95,7 +93,6 @@ export const ModerateDialogProvider: React.FC<ModerateDialogProviderProps> = ({ 
         groupId,
         categoryId,
         postId,
-        threadId,
         commentId,
         type: 'hidePost',
         onHideSuccess
@@ -116,7 +113,7 @@ export const ModerateDialogProvider: React.FC<ModerateDialogProviderProps> = ({ 
       groupId: number;
       categoryId: string;
       postId: string;
-      threadId: string;
+      threadId?: string;
       commentId: string;
       onHideSuccess?: () => Promise<void> | void;
     }) => {

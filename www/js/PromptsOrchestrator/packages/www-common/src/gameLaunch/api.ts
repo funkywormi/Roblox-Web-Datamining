@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 import environmentUrls from "@rbx/environment-urls";
+import { type AsyncResult, tryCatch } from "@rbx/core-lib";
 import * as http from "@rbx/core-lib/http";
 import { serialize } from "@rbx/core-lib/json";
 import { Url } from "@rbx/core-lib/url";
@@ -31,18 +32,32 @@ const knownStatuses: readonly ClientStatus[] = [
   "LeftGame",
 ];
 
-export const getClientStatus = async (): Promise<ClientStatus> => {
-  const { status } = (
-    await http.get(
-      apiUrl(environmentUrls.matchmakingApi, "/v1/client-status"),
-      clientStatusSchema,
-      {
+/**
+ * How the loading dialog reads a launch's client-status: this many reads, this far apart. It offers
+ * the download when the last one is still Unknown, and the install-status observer labels the
+ * launch at the same read.
+ */
+export const clientStatusAttempts = 3;
+export const clientStatusRetryDelayMs = 2500;
+
+/**
+ * Reads this browser's client-status. Never throws: a missing base URL or a failed request is an
+ * `Err`. Always sends credentials.
+ */
+export const getClientStatus = (
+  options?: http.RequestOptions,
+): AsyncResult<ClientStatus, http.FetchJsonError<z.infer<typeof clientStatusSchema>>> =>
+  tryCatch(
+    () => apiUrl(environmentUrls.matchmakingApi, "/v1/client-status"),
+    (error: unknown) => (error instanceof Error ? error : new Error(String(error))),
+  )
+    .andThenAsync(url =>
+      http.get(url, clientStatusSchema, {
+        ...options,
         credentials: "include",
-      },
+      }),
     )
-  ).getOrThrow();
-  return knownStatuses.find(known => known === status) ?? "Unknown";
-};
+    .map(({ status }) => knownStatuses.find(known => known === status) ?? "Unknown");
 
 export const resetClientStatus = async (): Promise<void> => {
   (

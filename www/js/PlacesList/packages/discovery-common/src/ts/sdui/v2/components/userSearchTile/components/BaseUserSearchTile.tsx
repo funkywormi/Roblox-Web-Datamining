@@ -5,6 +5,7 @@ import type { AnalyticsContext, SduiResolvedAction } from "@rbx/sdui-core";
 import { SduiBadgeTile } from "@rbx/sdui-client";
 import { SduiSlotOverlay } from "../../SduiSlotOverlay";
 import { UserSearchTileFooter } from "./UserSearchTileFooter";
+import { withFriendMenu, type WithFriendMenuProps } from "./withFriendMenu";
 
 const CIRCULAR_RADIUS = { kind: "numeric", value: 9999 } as const;
 const ZERO_PADDING = { kind: "numeric", value: 0 } as const;
@@ -16,27 +17,28 @@ const THUMBNAIL_BACKGROUND = {
   value: "Color.Shift.Shift_300",
 } as const;
 
-export interface BaseUserSearchTileProps {
+export interface InternalBaseUserSearchTileProps {
   actionComponent?: React.ReactNode;
   analyticsContext?: AnalyticsContext;
   contextText?: string;
   displayName?: string;
   image?: string;
-  isOnline: boolean;
+  // This is a legacy online indicator and will be cleaned up by social team in the future.
+  showLegacyOnlineIndicator: boolean;
   name?: string;
   onActivated?: SduiResolvedAction;
 }
 
-export function BaseUserSearchTile({
+function InternalBaseUserSearchTile({
   actionComponent,
   analyticsContext,
   contextText,
   displayName,
   image,
-  isOnline,
+  showLegacyOnlineIndicator,
   name,
   onActivated,
-}: BaseUserSearchTileProps): React.JSX.Element {
+}: InternalBaseUserSearchTileProps): React.JSX.Element {
   const username = name?.trim() ?? "";
   const visibleName = displayName?.trim() || username;
 
@@ -44,12 +46,13 @@ export function BaseUserSearchTile({
     <div
       data-sdui-user-search-tile
       className={classNames({
-        "[&_.sdui-tile-title::before]:[content:'']": isOnline,
-        "[&_.sdui-tile-title::before]:inline-block": isOnline,
-        "[&_.sdui-tile-title::before]:size-200": isOnline,
-        "[&_.sdui-tile-title::before]:radius-circle": isOnline,
-        "[&_.sdui-tile-title::before]:bg-system-success": isOnline,
-        "[&_.sdui-tile-title::before]:[margin-inline-end:var(--size-100)]": isOnline,
+        "[&_.sdui-tile-title::before]:[content:'']": showLegacyOnlineIndicator,
+        "[&_.sdui-tile-title::before]:inline-block": showLegacyOnlineIndicator,
+        "[&_.sdui-tile-title::before]:size-200": showLegacyOnlineIndicator,
+        "[&_.sdui-tile-title::before]:radius-circle": showLegacyOnlineIndicator,
+        "[&_.sdui-tile-title::before]:bg-system-success": showLegacyOnlineIndicator,
+        "[&_.sdui-tile-title::before]:[margin-inline-end:var(--size-100)]":
+          showLegacyOnlineIndicator,
       })}
     >
       <SduiBadgeTile
@@ -77,3 +80,7 @@ export function BaseUserSearchTile({
     </div>
   );
 }
+
+export type BaseUserSearchTileProps = WithFriendMenuProps;
+
+export const BaseUserSearchTile = withFriendMenu(InternalBaseUserSearchTile);

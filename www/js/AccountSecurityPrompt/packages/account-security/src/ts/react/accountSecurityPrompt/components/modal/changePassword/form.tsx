@@ -1,13 +1,16 @@
 import React, { useState } from "react";
 import { DialogBody, Icon, ProgressCircle } from "@rbx/foundation-ui";
 import * as Passwords from "../../../../../common/request/types/passwords";
-import ChallengeInputControl from "../../../../common/challengeInputControl";
+import AccountSecurityInput from "../../../../common/accountSecurityInput";
 import { validateChained, validateEquals, validateTrue } from "../../../../common/inputValidation";
 import {
-  ChallengeDialogFooter,
+  AccountSecurityDialogFooter,
   FooterButtonConfig,
-} from "../../../../common/challengeDialogFooter";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../../common/challengeDialogHeader";
+} from "../../../../common/accountSecurityDialogFooter";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../../common/accountSecurityDialogHeader";
 import {
   CHANGE_PASSWORD_SUGGESTED_CHARACTER_COUNT,
   FORGOT_PASSWORD_SUPPORT_URL,
@@ -139,7 +142,7 @@ const ModalChangePasswordForm: React.FC<ModalFragmentProps> = () => {
 
   return (
     <React.Fragment>
-      <ChallengeDialogHeader
+      <AccountSecurityDialogHeader
         headerText={resources.Header.CreateAStrongPassword}
         buttonType={HeaderButtonType.BACK}
         buttonAction={returnToIntro(dispatch)}
@@ -147,7 +150,7 @@ const ModalChangePasswordForm: React.FC<ModalFragmentProps> = () => {
         headerInfo={null}
       />
       <DialogBody className="account-security-prompt-form flex flex-col gap-large max-[542px]:gap-small">
-        <ChallengeInputControl
+        <AccountSecurityInput
           showFeedback
           className={INPUT_CLASS_NAME}
           id="inputCurrentPassword"
@@ -166,7 +169,7 @@ const ModalChangePasswordForm: React.FC<ModalFragmentProps> = () => {
           handleSubmit={changePassword}
           onChange={clearRequestError}
         />
-        <ChallengeInputControl
+        <AccountSecurityInput
           showFeedback
           className={INPUT_CLASS_NAME}
           id="inputNewPassword"
@@ -198,7 +201,7 @@ const ModalChangePasswordForm: React.FC<ModalFragmentProps> = () => {
           handleSubmit={changePassword}
           onChange={clearRequestError}
         />
-        <ChallengeInputControl
+        <AccountSecurityInput
           showFeedback
           className={INPUT_CLASS_NAME}
           id="inputNewPasswordAgain"
@@ -227,7 +230,7 @@ const ModalChangePasswordForm: React.FC<ModalFragmentProps> = () => {
           onChange={clearRequestError}
         />
       </DialogBody>
-      <ChallengeDialogFooter positiveButton={positiveButton} negativeButton={null} />
+      <AccountSecurityDialogFooter positiveButton={positiveButton} negativeButton={null} />
     </React.Fragment>
   );
 };

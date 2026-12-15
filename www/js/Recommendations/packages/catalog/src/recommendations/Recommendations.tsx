@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { initRobloxBadgesFrameworkAgnostic } from "roblox-badges";
+import {
+  PERSONALIZED_RECOMMENDATIONS_SURFACE_KEYS,
+  usePersonalizedRecommendationsGate,
+} from "@rbx/personalized-recommendations-menu";
 import RecommendationsService, {
   CatalogMetadata,
   RecommendationsMetadata,
@@ -16,6 +20,7 @@ import {
 import getABTestEnrollment from "./getABTestEnrollment";
 import experimentConstants from "./experimentConstants";
 import RecommendationsCarousel from "./RecommendationsCarousel";
+import { getPersonalizedRecommendationsSurface } from "./personalizedRecommendationsSurface";
 
 type RecommendationsProps = {
   recommendationType: number;
@@ -63,6 +68,10 @@ const Recommendations: React.FC<RecommendationsProps> = ({
   onItemClick,
 }) => {
   const { translate } = useTranslation();
+  const personalizedRecommendationsSurface = getPersonalizedRecommendationsSurface(pageName);
+  const showPersonalizedRecommendationsMenu = usePersonalizedRecommendationsGate(
+    personalizedRecommendationsSurface,
+  );
   const [items, setItems] = useState<RecommendedItem[]>([]);
   const [recommendationNumRows, setRecommendationNumRows] = useState(1);
   const [absoluteCatalogUrl, setAbsoluteCatalogUrl] = useState("");
@@ -323,6 +332,11 @@ const Recommendations: React.FC<RecommendationsProps> = ({
       numberOfItems={numberOfItems}
       isPremiumIconOnItemTilesEnabled={library.isPremiumIconOnItemTilesEnabled}
       isPremiumPriceOnItemTilesEnabled={library.isPremiumPriceOnItemTilesEnabled}
+      personalizedRecommendationsSurfaceKey={
+        personalizedRecommendationsSurface &&
+        PERSONALIZED_RECOMMENDATIONS_SURFACE_KEYS[personalizedRecommendationsSurface]
+      }
+      showPersonalizedRecommendationsMenu={showPersonalizedRecommendationsMenu}
     />
   );
 };

@@ -55,12 +55,23 @@ const getLocalCreditsBannerInfo = (
         icon: null,
       };
     case LocalCreditBannerStage.SERVICE_PAUSE:
+      // Shown to every /redeem visitor during a redemption outage.
       return {
-        // the wording here is still TBD, these would be updated and translated in a later PR
-        bannerTitle: "Redemption Outage",
+        bannerTitle: translate("Heading.RedemptionOutageBanner") || "Redemption Outage",
         bannerContent:
-          "Code redemptions will be unavailable on Month 00, 2023. Service will resume soon.",
+          translate("Message.RedemptionOutageBanner") ||
+          "We’re having trouble redeeming some gift cards right now. If your code doesn’t work, please hold on to it and try again later.",
         icon: "warning",
+      };
+    case LocalCreditBannerStage.SERVICE_UPDATE:
+      // Shown to every /redeem visitor with an update on a redemption outage, e.g. that it is fixed.
+      return {
+        bannerTitle:
+          translate("Heading.RedemptionOutageUpdateBanner") || "Redemption Outage Update",
+        bannerContent:
+          translate("Message.RedemptionOutageUpdateBanner") ||
+          "We’ve fixed the issue that affected some gift card redemptions. If your code didn’t work earlier, try it again now.",
+        icon: null,
       };
     default:
       return {
@@ -79,8 +90,11 @@ function RedeemGiftCard({ translate, intl, pinPlaceholder, showTwentyPercentMore
   const localCreditDataset = document.getElementById("redeem-gift-card-container")?.dataset;
   const localCreditBannerStage =
     localCreditDataset?.localCreditBannerStage ?? LocalCreditBannerStage.NOT_STARTED;
+  // payments-web-subsite marks every visitor eligible only for the stages it knows, which
+  // doesn't include SERVICE_UPDATE, so that stage skips the eligibility flag.
   const isEligibleForLocalCredits =
-    localCreditDataset?.isEligibleForLocalCreditBanner?.toLowerCase() === "true";
+    localCreditDataset?.isEligibleForLocalCreditBanner?.toLowerCase() === "true" ||
+    localCreditBannerStage === LocalCreditBannerStage.SERVICE_UPDATE;
   const { bannerTitle, bannerContent, icon } = getLocalCreditsBannerInfo(
     localCreditBannerStage,
     translate,

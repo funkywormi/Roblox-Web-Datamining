@@ -1,5 +1,5 @@
 import React, { createContext, ReactChild, ReactElement, useReducer, useState } from "react";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { createSystemFeedback } from "react-style-guide";
 import { RecoveryState } from "../../../common/request/types/accountRecovery";
 import { RequestService } from "../../../common/request";

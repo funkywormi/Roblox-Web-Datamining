@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   MARKETPLACE_OFFERS_FEATURE_KEY,
   buildCartPricingItem,
   mapAvailableOffersToSelections,
-  postCartPricing
-} from '../services/marketplaceSalesOffersService';
-import type { MarketplaceOfferSelection } from '../services/marketplaceSalesOffersService';
-import type { DiscountInformation } from '../components/discountInformation';
+  postCartPricing,
+} from "../services/marketplaceSalesOffersService";
+import type { MarketplaceOfferSelection } from "../services/marketplaceSalesOffersService";
+import type { DiscountInformation } from "../components/discountInformation";
 
 export type UseMarketplaceOffersOptions = {
   collectibleItemId?: string | null;
@@ -54,7 +54,7 @@ export default function useMarketplaceOffers({
   expectedPrice,
   isLimitedItem = false,
   open = false,
-  onPriceResolved
+  onPriceResolved,
 }: UseMarketplaceOffersOptions): UseMarketplaceOffersResult {
   // A free item (price 0) or a limited item is not eligible for offer discounts;
   // skip cart-pricing entirely.
@@ -95,7 +95,7 @@ export default function useMarketplaceOffers({
         const pricingResponse = await postCartPricing({
           featureKey: MARKETPLACE_OFFERS_FEATURE_KEY,
           items: [buildCartPricingItem(collectibleItemId, rentalOptionDays)],
-          ...(unselectedOffers?.length ? { unselectedOffers } : {})
+          ...(unselectedOffers?.length ? { unselectedOffers } : {}),
         });
 
         if (requestId !== pricingRequestIdRef.current) {
@@ -126,7 +126,7 @@ export default function useMarketplaceOffers({
         }
       }
     },
-    [collectibleItemId, rentalOptionDays, shouldSkipPricing]
+    [collectibleItemId, rentalOptionDays, shouldSkipPricing],
   );
 
   useEffect(() => {
@@ -151,7 +151,7 @@ export default function useMarketplaceOffers({
   const handleOfferCheckedChange = useCallback(
     (offerId: string, checked: boolean) => {
       const updatedSelections = offerSelectionsRef.current.map(offer =>
-        offer.offerId === offerId ? { ...offer, selected: checked } : offer
+        offer.offerId === offerId ? { ...offer, selected: checked } : offer,
       );
       offerSelectionsRef.current = updatedSelections;
       setOfferSelections(updatedSelections);
@@ -162,12 +162,12 @@ export default function useMarketplaceOffers({
 
       fetchCartPricing(unselected.length ? unselected : undefined).catch(() => undefined);
     },
-    [fetchCartPricing]
+    [fetchCartPricing],
   );
 
   const selectedOfferIds = useMemo(
     () => offerSelections.filter(offer => offer.selected).map(offer => offer.offerId),
-    [offerSelections]
+    [offerSelections],
   );
 
   return {
@@ -177,6 +177,6 @@ export default function useMarketplaceOffers({
     resolvedSavingsSummary,
     isPricingLoading,
     selectedOfferIds,
-    handleOfferCheckedChange
+    handleOfferCheckedChange,
   };
 }

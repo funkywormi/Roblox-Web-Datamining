@@ -73,7 +73,11 @@ function sendPlayGameClickedEvent(
   actionType?: string,
   context = playGameClickedEventContext,
 ): TEventProperties {
-  const { getPlayOnWeb: _getPlayOnWeb, ...joinDataEventProperties } = joinDataProperties;
+  const {
+    getPlayOnWeb: _getPlayOnWeb,
+    offersDownload: _offersDownload,
+    ...joinDataEventProperties
+  } = joinDataProperties;
   const mergedProperties: TEventProperties = {
     placeId,
     ...eventProperties,
@@ -87,7 +91,11 @@ function sendPlayGameClickedEvent(
   return mergedProperties;
 }
 
-function getJoinQueryString(eventProperties: TEventProperties, isEarlyTesting = false): string {
+function getJoinQueryString(
+  eventProperties: TEventProperties,
+  isEarlyTesting = false,
+  showedMaturityRating = false,
+): string {
   let joinQueryString = "";
 
   if (isJoinAttemptIdEnabled()) {
@@ -113,6 +121,9 @@ function getJoinQueryString(eventProperties: TEventProperties, isEarlyTesting = 
   if (isEarlyTesting) {
     joinQueryString += "&isEarlyTesting=true";
   }
+  if (showedMaturityRating) {
+    joinQueryString += "&showedMaturityRating=true";
+  }
 
   return joinQueryString;
 }
@@ -121,9 +132,10 @@ function getEncodedUniversalLink(
   placeId: string,
   eventProperties: TEventProperties = {},
   isEarlyTesting = false,
+  showedMaturityRating = false,
 ): string {
   return encodeURIComponent(
-    `${environmentUrls.websiteUrl}/games/start?placeid=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting)}`,
+    `${environmentUrls.websiteUrl}/games/start?placeid=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting, showedMaturityRating)}`,
   );
 }
 
@@ -133,9 +145,10 @@ function getEncodedAppLaunchLink(
   placeId: string,
   eventProperties: TEventProperties = {},
   isEarlyTesting = false,
+  showedMaturityRating = false,
 ): string {
   return encodeURIComponent(
-    `roblox://experiences/start?placeId=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting)}`,
+    `roblox://experiences/start?placeId=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting, showedMaturityRating)}`,
   );
 }
 
@@ -149,6 +162,7 @@ export const launchGame = (
   appsFlyerReferralProperties: TAppsFlyerReferralProperties = {},
   actionType?: string,
   isEarlyTesting = false,
+  showedMaturityRating = false,
 ): void => {
   const deviceMeta = getDeviceMeta();
   if (
@@ -168,11 +182,13 @@ export const launchGame = (
       placeId,
       playGameClickedEventProperties,
       isEarlyTesting,
+      showedMaturityRating,
     );
     const encodedAppLaunchLink = getEncodedAppLaunchLink(
       placeId,
       playGameClickedEventProperties,
       isEarlyTesting,
+      showedMaturityRating,
     );
     const afDeeplinkParams = composeQueryString({
       ...defaultAfReferralProperties,
@@ -209,6 +225,7 @@ export const launchGame = (
         referredByPlayerId,
         joinData,
         isEarlyTesting,
+        showedMaturityRating,
       ),
       playButtonConstants.eventStreamProperties(placeId, eventProperties),
       actionType,
@@ -222,6 +239,7 @@ export const launchGame = (
 export const launchLogin = (
   placeId: string,
   appsFlyerReferralProperties: TAppsFlyerReferralProperties = {},
+  showedMaturityRating = false,
 ): void => {
   const deviceMeta = getDeviceMeta();
   if (
@@ -231,8 +249,18 @@ export const launchLogin = (
     deviceMeta?.isChromeOs
   ) {
     const playGameClickedEventProperties = sendPlayGameClickedEvent({}, placeId, {});
-    const encodedUniversalLink = getEncodedUniversalLink(placeId, playGameClickedEventProperties);
-    const encodedAppLaunchLink = getEncodedAppLaunchLink(placeId, playGameClickedEventProperties);
+    const encodedUniversalLink = getEncodedUniversalLink(
+      placeId,
+      playGameClickedEventProperties,
+      false,
+      showedMaturityRating,
+    );
+    const encodedAppLaunchLink = getEncodedAppLaunchLink(
+      placeId,
+      playGameClickedEventProperties,
+      false,
+      showedMaturityRating,
+    );
     const afDeeplinkParams = composeQueryString({
       ...defaultAfReferralProperties,
       ...appsFlyerReferralProperties,
@@ -243,7 +271,17 @@ export const launchLogin = (
     );
   } else {
     launchPlayGame(
-      buildPlayGameProperties(undefined, placeId),
+      buildPlayGameProperties(
+        undefined,
+        placeId,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        false,
+        showedMaturityRating,
+      ),
       playButtonConstants.eventStreamProperties(placeId, {}),
     );
   }

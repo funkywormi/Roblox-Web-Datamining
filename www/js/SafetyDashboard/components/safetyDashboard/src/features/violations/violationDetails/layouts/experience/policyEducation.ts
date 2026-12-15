@@ -1,15 +1,9 @@
-import {
-  POLICY_EDUCATION_CONTENT_REGISTRY,
-  type PolicyEducationContent,
-} from "@rbx/not-approved-page-ui";
+import { ASSET_POLICY_EDUCATION_CONTENT_BY_ABUSE_TYPE } from "@rbx/not-approved-page-ui";
 
-/**
- * The policy education the Not Approved Page shows for a violation's abuse type translation key.
- * It stays keyed by translation key, because that is how the Not Approved Page's registry is keyed.
- */
-export const getPolicyEducation = (translationKey: string): PolicyEducationContent | undefined =>
-  Object.hasOwn(POLICY_EDUCATION_CONTENT_REGISTRY, translationKey)
-    ? POLICY_EDUCATION_CONTENT_REGISTRY[translationKey]
+/** The asset policy education for an abuse type, or undefined when it has none. */
+export const getPolicyEducation = (abuseType: string) =>
+  Object.hasOwn(ASSET_POLICY_EDUCATION_CONTENT_BY_ABUSE_TYPE, abuseType)
+    ? ASSET_POLICY_EDUCATION_CONTENT_BY_ABUSE_TYPE[abuseType]
     : undefined;
 
 /**

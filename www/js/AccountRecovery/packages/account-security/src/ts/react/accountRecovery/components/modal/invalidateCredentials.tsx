@@ -18,9 +18,11 @@ import {
   mapAccountRecoveryErrorToResource,
 } from "../../constants/resources";
 import {
+  AccountRecoveryError,
   CredentialCategory,
   CredentialCategoryGroup,
 } from "../../../../common/request/types/accountRecovery";
+import { showRecoveryNoLongerActive } from "./recoveryNoLongerActive";
 
 type IconName = TIconProps["name"];
 
@@ -293,6 +295,10 @@ const ModalInvalidateCredentials: React.FC = () => {
     queryFn: async () => {
       const result =
         await requestService.accountRecoveryApi.getCredentialsToInvalidate(recoverySessionId);
+      if (result.isError && result.error === AccountRecoveryError.RECOVERY_SESSION_SUPERSEDED) {
+        showRecoveryNoLongerActive(dispatch, modalStateAndProps);
+        return [];
+      }
       if (result.isError) {
         throw new Error(mapAccountRecoveryErrorToResource(resources, result.error));
       }
@@ -352,6 +358,9 @@ const ModalInvalidateCredentials: React.FC = () => {
         recoverySessionId,
         true,
       );
+      if (result.isError && result.error === AccountRecoveryError.RECOVERY_SESSION_SUPERSEDED) {
+        showRecoveryNoLongerActive(dispatch, modalStateAndProps);
+      }
       if (result.isError) {
         throw new Error(mapAccountRecoveryErrorToResource(resources, result.error));
       }

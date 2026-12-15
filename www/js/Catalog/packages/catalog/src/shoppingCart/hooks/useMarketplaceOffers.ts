@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { descriptionWithoutInlineExpiration } from "@rbx/www-common/offer-expiration";
+import { descriptionWithoutInlineExpiration } from "@rbx/marketplace-common/offer-expiration";
 import {
   MARKETPLACE_OFFER_DISCOUNT_TYPE,
   MARKETPLACE_OFFERS_FEATURE_KEY,

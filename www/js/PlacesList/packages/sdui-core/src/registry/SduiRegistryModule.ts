@@ -4,6 +4,7 @@ import type {
   ActionType,
   SduiActionHandlerConfig,
   SduiActionTelemetryHandler,
+  SduiClientHintHandler,
   SduiComponentDefinition,
   SduiErrorReporter,
   SduiImpressionHandlerConfig,
@@ -14,6 +15,10 @@ import {
   createSduiActionHandlerRegistry,
   type SduiActionHandlerRegistry,
 } from "./SduiActionHandlerRegistry";
+import {
+  createSduiClientHintHandlerRegistry,
+  type SduiClientHintHandlerRegistry,
+} from "./SduiClientHintHandlerRegistry";
 import { createSduiComponentRegistry, type SduiComponentRegistry } from "./SduiComponentRegistry";
 import {
   createSduiImpressionHandlerRegistry,
@@ -30,6 +35,8 @@ export interface SduiRegistryModule {
   actionHandlers?: Partial<Record<ActionType, SduiActionHandlerConfig>>;
   impressionHandlers?: Record<string, SduiImpressionHandlerConfig | undefined>;
   telemetryHandlers?: Record<string, SduiActionTelemetryHandler>;
+  /** Handlers keyed by the names templates list in `HydrationDataSpec.client_hints`. */
+  clientHintHandlers?: Record<string, SduiClientHintHandler>;
 }
 
 export interface SduiRegistryOverride<TKey> {
@@ -42,18 +49,19 @@ export type SduiComponentOverride = SduiRegistryOverride<UiComponentType>;
 export type SduiActionOverride = SduiRegistryOverride<ActionType>;
 export type SduiImpressionOverride = SduiRegistryOverride<string>;
 export type SduiTelemetryOverride = SduiRegistryOverride<string>;
+export type SduiClientHintOverride = SduiRegistryOverride<string>;
 
 export interface SduiRegistryOverridePolicy {
   readonly components?: readonly SduiComponentOverride[];
   readonly actionHandlers?: readonly SduiActionOverride[];
   readonly impressionHandlers?: readonly SduiImpressionOverride[];
   readonly telemetryHandlers?: readonly SduiTelemetryOverride[];
+  readonly clientHintHandlers?: readonly SduiClientHintOverride[];
 }
 
 type SduiRegistryCompositionDiagnosticSeverity = "warning" | "error";
 
 type SduiRegistryCompositionDiagnosticCode =
-  | "FallbackDefinitionIgnored"
   | "UnnecessaryOverride"
   | "MissingOverrideDefinition"
   | "DuplicateOverridePolicy"
@@ -62,7 +70,12 @@ type SduiRegistryCompositionDiagnosticCode =
 interface SduiRegistryCompositionDiagnostic {
   readonly severity: SduiRegistryCompositionDiagnosticSeverity;
   readonly code: SduiRegistryCompositionDiagnosticCode;
-  readonly registry: "components" | "actionHandlers" | "impressionHandlers" | "telemetryHandlers";
+  readonly registry:
+    | "components"
+    | "actionHandlers"
+    | "impressionHandlers"
+    | "telemetryHandlers"
+    | "clientHintHandlers";
   readonly key: string;
   readonly owner?: string;
   readonly reason?: string;
@@ -74,6 +87,7 @@ export interface SduiRegistries {
   actionHandlerRegistry: SduiActionHandlerRegistry;
   impressionHandlerRegistry: SduiImpressionHandlerRegistry;
   telemetryHandlerNameRegistry: SduiTelemetryHandlerNameRegistry;
+  clientHintHandlerRegistry: SduiClientHintHandlerRegistry;
 }
 
 export interface ComposeSduiRegistriesOptions {
@@ -100,7 +114,7 @@ interface OwnedRegistryDefinition<T> {
 }
 
 /**
- * Everything needed to fill one of the four registries: which field on a
+ * Everything needed to fill one of the registries: which field on a
  * module carries its definitions, which override rules govern it, and how to
  * write to and seal the underlying registry.
  */
@@ -242,16 +256,10 @@ function fillRegistryFromModules<T>(
       spec.register(key, firstDefinition.definition);
       for (const duplicateDefinition of duplicateDefinitions) {
         const message = `SDUI registry module "${duplicateDefinition.owner}" provided fallback ${spec.kind} "${key}", but the more specific module "${firstDefinition.owner}" already defined it; the fallback definition was ignored`;
-        // Commented out so this does not report to the SDUI error reporter; log to the console instead.
-        // reportDiagnostics({
-        //   severity: "warning",
-        //   code: "FallbackDefinitionIgnored",
-        //   registry: spec.kind,
-        //   key,
-        //   owner: duplicateDefinition.owner,
-        //   message,
-        // });
-        console.warn(`[sdui-core] ${SduiErrorName.RegistryCompositionWarning}: ${message}`);
+        // Expected collision: the first definition wins. Omit the error reporter so
+        // this stays off production telemetry. reportError console.warns only when
+        // NODE_ENV is not production.
+        reportError(SduiErrorName.RegistryCompositionWarning, message);
       }
       continue;
     }
@@ -322,6 +330,7 @@ export function composeSduiRegistries(
   const actionHandlerRegistry = createSduiActionHandlerRegistry();
   const impressionHandlerRegistry = createSduiImpressionHandlerRegistry();
   const telemetryHandlerNameRegistry = createSduiTelemetryHandlerNameRegistry();
+  const clientHintHandlerRegistry = createSduiClientHintHandlerRegistry();
 
   const reportDiagnostics = (diagnostic: SduiRegistryCompositionDiagnostic): void => {
     reportCompositionDiagnostic(diagnostic, errorReporter, pageContext);
@@ -373,11 +382,23 @@ export function composeSduiRegistries(
       telemetryHandlerNameRegistry.lock();
     },
   });
+  fillRegistryFromModules(modules, reportDiagnostics, {
+    kind: "clientHintHandlers",
+    definitionsOf: registryModule => registryModule.clientHintHandlers,
+    overrideRules: overridePolicy.clientHintHandlers,
+    register: (key, definition) => {
+      clientHintHandlerRegistry.registerClientHintHandler(key, definition);
+    },
+    lock: () => {
+      clientHintHandlerRegistry.lock();
+    },
+  });
 
   return {
     componentRegistry,
     actionHandlerRegistry,
     impressionHandlerRegistry,
     telemetryHandlerNameRegistry,
+    clientHintHandlerRegistry,
   };
 }

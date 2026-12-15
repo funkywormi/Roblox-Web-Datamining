@@ -1,4 +1,5 @@
 import React from "react";
+import { List, ListItem, ListItemTrailingIcon } from "@rbx/foundation-ui";
 import { TUserSettingAndOptions, UserSetting, TDoNotDisturbTimeWindow } from "@rbx/user-settings";
 import useGetSettingsAndOptions from "../../apis/hooks/useGetSettingsAndOptions";
 import useWrappedTranslation from "../../userSettings/hooks/useWrappedTranslation";
@@ -8,6 +9,7 @@ import parentalControlsTranslationConstants from "../../userSettings/constants/c
 import useDoNotDisturbTimePickerModal from "../hooks/modals/useDoNotDisturbTimePickerModal";
 import ToggleWithParentalConsent from "./ToggleWithParentalConsent";
 import { TSettingUpdateProps } from "../../../types/settingUpdateTypes";
+import { useGetSettingsUiPolicyQuery } from "../../apis/universalAppConfigurationApi";
 
 /*
   A toggle component for Do Not Disturb setting with time pickers
@@ -29,6 +31,8 @@ export const DoNotDisturbToggle = ({
 } & TSettingUpdateProps): JSX.Element => {
   const { translate } = useWrappedTranslation();
   const { notifications } = parentalControlsTranslationConstants;
+  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
+  const isHintTextEnabled = uiPolicy?.isSettingsHintTextEnabledForAllSettings ?? false;
 
   // Retrieve settings to determine current time window
   const [settingsAndOptions] = useGetSettingsAndOptions(childUserId);
@@ -90,6 +94,51 @@ export const DoNotDisturbToggle = ({
     </React.Fragment>
   );
 
+  const formatTime = (minutes: number): string =>
+    minutesToTimeString(
+      minutes,
+      translate(notifications.doNotDisturb.timeLabels.am),
+      translate(notifications.doNotDisturb.timeLabels.pm),
+    );
+
+  const getTimeRows = (isToggleOn: boolean): React.ReactNode => (
+    <React.Fragment>
+      {isToggleOn && timeWindow && (
+        <List className="stroke-standard stroke-default radius-large clip">
+          <ListItem
+            isContained={false}
+            size="Medium"
+            divider="Full"
+            title={translate(notifications.doNotDisturb.startTime)}
+            metadata={formatTime(timeWindow.startTimeMinutes)}
+            trailing={
+              <ListItemTrailingIcon
+                name="icon-regular-chevron-large-right"
+                className="rtl:[transform:scaleX(-1)]"
+              />
+            }
+            onSelect={() => startTimeModalService.open()}
+          />
+          <ListItem
+            isContained={false}
+            size="Medium"
+            divider="None"
+            title={translate(notifications.doNotDisturb.endTime)}
+            metadata={formatTime(timeWindow.endTimeMinutes)}
+            trailing={
+              <ListItemTrailingIcon
+                name="icon-regular-chevron-large-right"
+                className="rtl:[transform:scaleX(-1)]"
+              />
+            }
+            onSelect={() => endTimeModalService.open()}
+          />
+        </List>
+      )}
+      {timePickerModals}
+    </React.Fragment>
+  );
+
   return (
     <ToggleWithParentalConsent
       onUpdateSetting={onUpdateSetting}
@@ -98,7 +147,7 @@ export const DoNotDisturbToggle = ({
       settingName={settingName}
       childUserId={childUserId}
       description={description}
-      getAdditionalContent={getAdditionalContent}
+      getAdditionalContent={isHintTextEnabled ? getTimeRows : getAdditionalContent}
     />
   );
 };

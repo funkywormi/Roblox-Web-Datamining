@@ -9,7 +9,7 @@ import {
 } from "roblox-thumbnails";
 import { Button } from "@rbx/core-ui/legacy/react-style-guide";
 import { withTranslations, WithTranslationsProps } from "@rbx/core-scripts/react";
-import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { RobuxGiftErrorType } from "../constants/TypeDefinitions";
 import { translationConfig } from "../translation.config";
 import { GiftingProductsStep } from "../hooks/useGiftingProducts";
@@ -59,7 +59,7 @@ const ContactSupportContainer: FC<ContactSupportContainerProps> = ({ className, 
         dangerouslySetInnerHTML={{
           __html:
             translate(contactSupport, {
-              contactSupportStart: `<a href="${urlService.getAbsoluteUrl(
+              contactSupportStart: `<a href="${getAbsoluteUrl(
                 URLs.supportUrl,
               )}" class="text-link">`,
               contactSupportEnd: "</a>",

@@ -1,5 +1,5 @@
-import React from 'react';
-import clsx from 'clsx';
+import React from "react";
+import clsx from "clsx";
 
 /** Private-use code point for the Robux icon in marketplace embeddable strings. */
 export const EMBEDDABLE_ROBUX_ICON_CODE_POINT = 0xe002;
@@ -9,7 +9,7 @@ const EMBEDDABLE_ROBUX_CHARACTER = String.fromCodePoint(EMBEDDABLE_ROBUX_ICON_CO
 /** Matches the Robux embeddable character and common escaped literal forms from APIs. */
 const EMBEDDABLE_ROBUX_TOKEN_PATTERN = new RegExp(
   `${EMBEDDABLE_ROBUX_CHARACTER}|\\\\u\\{E002\\}|\\\\uE002`,
-  'gi'
+  "gi",
 );
 
 export function containsEmbeddableRobuxIcon(text: string): boolean {
@@ -20,8 +20,8 @@ export function containsEmbeddableRobuxIcon(text: string): boolean {
 /** Plain-text fallback for aria labels and other non-rich contexts. */
 export function stripEmbeddableCodes(text: string): string {
   return text
-    .replace(EMBEDDABLE_ROBUX_TOKEN_PATTERN, ' Robux ')
-    .replace(/\s{2,}/g, ' ')
+    .replace(EMBEDDABLE_ROBUX_TOKEN_PATTERN, " Robux ")
+    .replace(/\s{2,}/g, " ")
     .trim();
 }
 
@@ -32,7 +32,7 @@ export function parseEmbeddableText(text: string): React.ReactNode[] {
 
   const nodes: React.ReactNode[] = [];
   let lastIndex = 0;
-  const pattern = new RegExp(EMBEDDABLE_ROBUX_TOKEN_PATTERN.source, 'gi');
+  const pattern = new RegExp(EMBEDDABLE_ROBUX_TOKEN_PATTERN.source, "gi");
   let match = pattern.exec(text);
 
   while (match) {
@@ -45,9 +45,9 @@ export function parseEmbeddableText(text: string): React.ReactNode[] {
     nodes.push(
       <span
         key={`robux-icon-${matchIndex}`}
-        className='icon-robux-16x16 inline-block align-text-bottom'
+        className="icon-robux-16x16 inline-block align-text-bottom"
         aria-hidden
-      />
+      />,
     );
 
     lastIndex = matchIndex + match[0].length;
@@ -69,7 +69,7 @@ export type EmbeddableTextProps = {
 
 export const EmbeddableText: React.FC<EmbeddableTextProps> = ({ text, className, id }) => {
   return (
-    <span id={id} className={clsx('inline', className)}>
+    <span id={id} className={clsx("inline", className)}>
       {parseEmbeddableText(text)}
     </span>
   );

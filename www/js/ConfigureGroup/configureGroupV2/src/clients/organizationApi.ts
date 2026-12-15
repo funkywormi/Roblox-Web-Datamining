@@ -1,6 +1,5 @@
 import type {
   Organization as OrganizationResponseModel,
-  PermissionsResponseModel,
   RoleMetadata as RoleMetadataModel,
   Invitation as InvitationModel,
   AllInvitationsResponseModel,
@@ -37,7 +36,6 @@ const universesApi = new UniversesApi(configuration);
 const userApi = new UserApi(configuration);
 
 export type Organization = OrganizationResponseModel;
-export type OrganizationPermissions = PermissionsResponseModel;
 export type RoleMetadata = RoleMetadataModel;
 export type Member = {
   userId?: string;
@@ -265,15 +263,6 @@ const userClient = {
     userId: string,
   ): Promise<SuccessResponse> => {
     return userApi.v1OrganizationsOrganizationIdUsersUserIdDelete({
-      organizationId,
-      userId,
-    });
-  },
-  getUserPermissions: async (
-    organizationId: string,
-    userId: string,
-  ): Promise<PermissionsResponseModel> => {
-    return userApi.v1OrganizationsOrganizationIdUsersUserIdPermissionsGet({
       organizationId,
       userId,
     });

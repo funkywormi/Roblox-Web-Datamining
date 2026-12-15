@@ -1,4 +1,5 @@
-import React, { type ReactNode } from "react";
+import React, { type ReactNode, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { resolveAppDownload, type ResolvedAppDownload } from "@rbx/app-download";
 import { InstallInstructionsWithTranslation } from "@rbx/app-download/InstallInstructions";
 import TokenizedDownloadButton from "@rbx/app-download/TokenizedDownloadButton";
@@ -12,6 +13,7 @@ import {
   PlayabilityStatus,
 } from "@rbx/game-play-button";
 import { EventContext } from "@rbx/unified-logging";
+import { applyAppRunningCheck } from "@rbx/www-common/install-status";
 import metadataConstants from "../constants/metadataConstants";
 import eventStreamConstants, {
   EventStreamMetadata,
@@ -33,16 +35,21 @@ import { usePlayOnWebVariant } from "../hooks/usePlayOnWebVariant";
 import usePlayButtonDownloadCtaExperiment from "../hooks/usePlayButtonDownloadCtaExperiment";
 import useGameDetailsForUniverseId from "../hooks/useGameDetailsForUniverseId";
 import isUnauthenticatedSupportedCrawler from "../utils/isUnauthenticatedSupportedCrawler";
+import OverflowMenu from "../components/OverflowMenu";
 
 type TPlayButtonProps = {
   attributionId: string;
+  overflowMenuContainerPortal: HTMLElement | null;
 };
 
 const renderInstallInstructions = (download: ResolvedAppDownload): ReactNode => (
   <InstallInstructionsWithTranslation downloadLink={download.link} />
 );
 
-function PlayButtonContents({ attributionId }: TPlayButtonProps): JSX.Element {
+function PlayButtonContents({
+  attributionId,
+  overflowMenuContainerPortal,
+}: TPlayButtonProps): JSX.Element {
   const { translate } = useTranslation();
   const {
     universeId = "",
@@ -67,10 +74,18 @@ function PlayButtonContents({ attributionId }: TPlayButtonProps): JSX.Element {
         privatePlaytestInfo: undefined,
       }
     : fetchedPlayability;
-  const { playOnWebVariant, isLoading: isPlayOnWebVariantLoading } = usePlayOnWebVariant(
-    universeId,
-    !isCrawler,
-  );
+  const {
+    playOnWebVariant,
+    isLoading: isPlayOnWebVariantLoading,
+    isInMagicButtonArm,
+  } = usePlayOnWebVariant(universeId, !isCrawler);
+  // The server's app-running check writes the install prediction only in the MagicButton arm, so
+  // it's applied once the arm is known. It's applied once per page and never throws.
+  useEffect(() => {
+    if (isInMagicButtonArm != null) {
+      applyAppRunningCheck({ inArm: isInMagicButtonArm });
+    }
+  }, [isInMagicButtonArm]);
   const { gameDetails } = useGameDetailsForUniverseId(universeId);
   const { experienceDetailsNoticeType, shouldShowVpcPlayButtonUpsells, isFetchingPolicy } =
     useGetAppPolicyData();
@@ -240,6 +255,11 @@ function PlayButtonContents({ attributionId }: TPlayButtonProps): JSX.Element {
         playabilityStatusCtaOverrides={playabilityStatusCtaOverrides}
         pageContext={EventContext.GameDetail}
         playOnWebVariant={playOnWebVariant}
+        renderOverflowMenu={props =>
+          overflowMenuContainerPortal == null
+            ? null
+            : createPortal(<OverflowMenu {...props} />, overflowMenuContainerPortal)
+        }
       />
       <ContextualMessage
         playabilityStatus={playabilityStatus}

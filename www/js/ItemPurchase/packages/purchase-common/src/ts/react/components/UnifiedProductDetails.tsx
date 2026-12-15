@@ -1,11 +1,11 @@
-import React from 'react';
-import { type PurchaseTranslate } from '../itemPurchase/useTranslate';
-import { Icon } from '@rbx/foundation-ui';
+import React from "react";
+import { type PurchaseTranslate } from "../itemPurchase/useTranslate";
+import { Icon } from "@rbx/foundation-ui";
 
-import AssetName from '../itemPurchase/components/AssetName';
-import PriceLabel from '../itemPurchase/components/PriceLabel';
-import itemPurchaseConstants from '../itemPurchase/constants/itemPurchaseConstants';
-import type { DiscountInformation } from './discountInformation';
+import AssetName from "../itemPurchase/components/AssetName";
+import PriceLabel from "../itemPurchase/components/PriceLabel";
+import itemPurchaseConstants from "../itemPurchase/constants/itemPurchaseConstants";
+import type { DiscountInformation } from "./discountInformation";
 
 const { resources } = itemPurchaseConstants;
 
@@ -30,11 +30,11 @@ const UnifiedProductDetails: React.FC<UnifiedProductDetailsProps> = ({
   priceSuffix,
   thumbnailSizePx = 150,
   rentalOptionDays = null,
-  discountInformation
+  discountInformation,
 }) => {
   const thumbnailContainerStyle: React.CSSProperties = {
-    maxWidth: '40vw',
-    maxHeight: '40vw'
+    maxWidth: "40vw",
+    maxHeight: "40vw",
   };
 
   const hasDiscount =
@@ -43,21 +43,22 @@ const UnifiedProductDetails: React.FC<UnifiedProductDetailsProps> = ({
   const renderPrice = () => {
     if (hasDiscount) {
       return (
-        <div className='flex flex-row items-center flex-wrap gap-x-small'>
-          <span className='flex flex-row items-center'>
-            <PriceLabel translate={translate} price={expectedPrice} color='' useFreeText={false} />
-            {priceSuffix && <span className='text-robux'>{priceSuffix}</span>}
+        <div className="flex flex-row items-center flex-wrap gap-x-small">
+          <span className="flex flex-row items-center">
+            <PriceLabel translate={translate} price={expectedPrice} color="" useFreeText={false} />
+            {priceSuffix && <span className="text-robux">{priceSuffix}</span>}
           </span>
           <span
-            className='flex flex-row items-center'
-            style={{ textDecoration: 'line-through', opacity: 0.6 }}>
+            className="flex flex-row items-center"
+            style={{ textDecoration: "line-through", opacity: 0.6 }}
+          >
             <PriceLabel
               translate={translate}
               price={discountInformation.originalPrice ?? 0}
-              color=''
+              color=""
               useFreeText={false}
             />
-            {priceSuffix && <span className='text-robux'>{priceSuffix}</span>}
+            {priceSuffix && <span className="text-robux">{priceSuffix}</span>}
           </span>
         </div>
       );
@@ -65,8 +66,8 @@ const UnifiedProductDetails: React.FC<UnifiedProductDetailsProps> = ({
 
     if (displayPrice) {
       return (
-        <div className='flex flex-row items-center'>
-          <span className='text-robux'>
+        <div className="flex flex-row items-center">
+          <span className="text-robux">
             {displayPrice}
             {priceSuffix}
           </span>
@@ -75,44 +76,46 @@ const UnifiedProductDetails: React.FC<UnifiedProductDetailsProps> = ({
     }
 
     return (
-      <div className='flex flex-row items-center'>
-        <PriceLabel translate={translate} price={expectedPrice} color='' useFreeText={false} />
-        {priceSuffix && <span className='text-robux'>{priceSuffix}</span>}
+      <div className="flex flex-row items-center">
+        <PriceLabel translate={translate} price={expectedPrice} color="" useFreeText={false} />
+        {priceSuffix && <span className="text-robux">{priceSuffix}</span>}
       </div>
     );
   };
 
   return (
-    <div className='flex flex-row items-center gap-large'>
+    <div className="flex flex-row items-center gap-large">
       <div
-        className='relative shrink-0 unified-modal-thumbnail-container'
-        style={thumbnailContainerStyle}>
+        className="relative shrink-0 unified-modal-thumbnail-container"
+        style={thumbnailContainerStyle}
+      >
         <div
-          className='rounded'
-          style={{ width: '100%', height: '100%', backgroundColor: 'rgba(255,255,255,0.06)' }}
+          className="rounded"
+          style={{ width: "100%", height: "100%", backgroundColor: "rgba(255,255,255,0.06)" }}
         />
         <div
-          className='absolute unified-modal-thumbnail'
+          className="absolute unified-modal-thumbnail"
           style={{
             inset: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}>
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           {thumbnail}
         </div>
       </div>
 
-      <div className='min-w-0 flex flex-col gap-small'>
-        <span className='text-body-large break-words'>
+      <div className="min-w-0 flex flex-col gap-small">
+        <span className="text-body-large break-words">
           <AssetName name={assetName} />
         </span>
         {rentalOptionDays != null && rentalOptionDays > 0 && (
-          <div className='flex flex-row items-center gap-small'>
-            <Icon name='icon-regular-clock' />
+          <div className="flex flex-row items-center gap-small">
+            <Icon name="icon-regular-clock" />
             <span>
               {translate(resources.timedOptionDaysTimerStartsWhenYouBuy, {
-                days: rentalOptionDays
+                days: rentalOptionDays,
               }) || `${rentalOptionDays} days (Timer starts when you buy)`}
             </span>
           </div>

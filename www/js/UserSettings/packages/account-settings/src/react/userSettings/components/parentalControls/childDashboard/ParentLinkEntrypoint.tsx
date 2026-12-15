@@ -16,7 +16,7 @@ export const ParentLinkEntrypoint = (): JSX.Element => {
 
   const description = accountInfo?.UserAbove13
     ? translate(addParentLink.descriptionForTeen)
-    : translate(addParentLink.description);
+    : translate(addParentLink.descriptionForU13);
 
   return (
     <div className="parental-controls-welcome">

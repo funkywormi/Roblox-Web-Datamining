@@ -183,10 +183,6 @@ export const getAbuseReportRevampUrl = ({
   });
   return `/report-abuse/?${params.toString()}`;
 };
-export const getReportUrl = (userId: number): string =>
-  urlService.getAbsoluteUrl(
-    `/abusereport/userprofile?id=${userId}&redirecturl=${encodeURIComponent(window.location.href)}`,
-  );
 
 // Translations settings
 export const translationsMoreInfo = "https://en.help.roblox.com/hc/en-us/articles/40269095851284";

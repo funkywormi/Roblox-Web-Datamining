@@ -1,5 +1,6 @@
 import { EnvironmentUrls } from "@rbx/environment-urls";
-import { httpService, uuidService } from "@rbx/core-scripts/legacy/core-utilities";
+import { post, get } from "@rbx/core-scripts/http";
+import { generateRandomUuid } from "@rbx/core-lib/uuid";
 import type { AxiosResponse } from "@rbx/core-scripts/http";
 import { Product } from "../constants/TypeDefinitions";
 
@@ -30,12 +31,12 @@ export const preparePayment = async (
       productId,
     },
     messageForRecipientTranslationKey,
-    idempotencyKey: verifiedPhoneId ?? uuidService.generateRandomUuid(),
+    idempotencyKey: verifiedPhoneId ?? generateRandomUuid(),
     verifiedPhoneId,
     recipientUserId,
   };
 
-  return httpService.post(urlConfig, requestBody);
+  return post(urlConfig, requestBody);
 };
 
 const getProductsConfig = () => ({
@@ -51,7 +52,7 @@ export type GetProductsResponse = {
 
 export const getProducts = async (): Promise<AxiosResponse<GetProductsResponse>> => {
   const urlConfig = getProductsConfig();
-  return httpService.get(urlConfig);
+  return get(urlConfig);
 };
 
 const getGiftingMetadataConfig = () => ({
@@ -87,7 +88,7 @@ export const getGiftingMetadata = async (
   const requestBody = {
     recipientUserId,
   };
-  return httpService.get(urlConfig, requestBody);
+  return get(urlConfig, requestBody);
 };
 
 const getUsernameConfig = () => ({
@@ -108,5 +109,5 @@ export const getUserName = async (userId: number): Promise<AxiosResponse<GetUser
     userIds: [userId],
   };
 
-  return httpService.post(urlConfig, params);
+  return post(urlConfig, params);
 };

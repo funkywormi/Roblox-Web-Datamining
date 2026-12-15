@@ -1,8 +1,8 @@
-import { EnvironmentUrls } from '@rbx/environment-urls';
-import * as httpService from '@rbx/core-scripts/http';
-import { descriptionWithoutInlineExpiration } from '@rbx/www-common/offer-expiration';
-import { toPurchasableRentalOptionDays } from '@rbx/www-common/timed-option-purchases';
-import type { DiscountInformation } from '../components/discountInformation';
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import * as httpService from "@rbx/core-scripts/http";
+import { descriptionWithoutInlineExpiration } from "@rbx/marketplace-common/offer-expiration";
+import { toPurchasableRentalOptionDays } from "@rbx/marketplace-common/timed-option-purchases";
+import type { DiscountInformation } from "../components/discountInformation";
 
 export type CartPricingItemRequest = {
   collectibleItemId: string;
@@ -49,11 +49,11 @@ export type MarketplaceOfferSelection = {
 /** Feature key for marketplace-sales `/cart-pricing` on single-item purchase.
  * Confirm with marketplace-sales that this is the correct key for catalog item purchase
  * (sitetest currently uses `MARKETPLACE_CART`). */
-export const MARKETPLACE_OFFERS_FEATURE_KEY = 'MARKETPLACE_CART';
+export const MARKETPLACE_OFFERS_FEATURE_KEY = "MARKETPLACE_CART";
 
 export function buildCartPricingItem(
   collectibleItemId: string,
-  rentalOptionDays?: number | null
+  rentalOptionDays?: number | null,
 ): CartPricingItemRequest {
   const rentalDays = toPurchasableRentalOptionDays(rentalOptionDays);
   if (rentalDays != null && rentalDays > 0) {
@@ -64,7 +64,7 @@ export function buildCartPricingItem(
 }
 
 export function mapAvailableOffersToSelections(
-  availableOffers: CartPricingAvailableOffer[] | null | undefined
+  availableOffers: CartPricingAvailableOffer[] | null | undefined,
 ): MarketplaceOfferSelection[] {
   return (
     availableOffers?.reduce<MarketplaceOfferSelection[]>((selections, offer) => {
@@ -76,7 +76,7 @@ export function mapAvailableOffersToSelections(
           // Drop the inline date only when the clock badge will actually render.
           localizedText: descriptionWithoutInlineExpiration(localizedText, expirationTimeUtc),
           selected: offer.selected ?? false,
-          ...(expirationTimeUtc ? { expirationTimeUtc } : {})
+          ...(expirationTimeUtc ? { expirationTimeUtc } : {}),
         });
       }
       return selections;
@@ -85,11 +85,11 @@ export function mapAvailableOffersToSelections(
 }
 
 export async function postCartPricing(
-  request: CartPricingRequest
+  request: CartPricingRequest,
 ): Promise<CartPricingResponse | null> {
   const urlConfig = {
     url: `${EnvironmentUrls.apiGatewayUrl}/marketplace-sales/v1/cart-pricing`,
-    withCredentials: true
+    withCredentials: true,
   };
 
   try {
@@ -109,5 +109,5 @@ export default {
   buildCartPricingItem,
   mapAvailableOffersToSelections,
   postCartPricing,
-  MARKETPLACE_OFFERS_FEATURE_KEY
+  MARKETPLACE_OFFERS_FEATURE_KEY,
 };

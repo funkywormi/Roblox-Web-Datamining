@@ -1,13 +1,22 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import classNames from "classnames";
-import { getCurrentUser } from "@rbx/www-common/user";
+import type { GetPlayOnWeb } from "@rbx/www-common/game-launch";
+import {
+  getInstallPrediction,
+  type InstallPrediction,
+  installStatusTelemetry,
+} from "@rbx/www-common/install-status";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { Button } from "@rbx/foundation-ui";
 import * as NavigationService from "@rbx/navigation/auth-links";
 import ExperimentationService from "@rbx/experimentation";
 import { ValidHttpUrl } from "@rbx/core-scripts/util/url";
 import { fireEvent } from "@rbx/www-common/event-tracker";
-import playButtonConstants from "../constants/playButtonConstants";
+import playButtonConstants, {
+  playButtonGamePlayIntentEventCtx,
+  playOnWebFallbackDialogClickEventContext,
+} from "../constants/playButtonConstants";
 import { PlayabilityStatus } from "../constants/playabilityStatus";
 import {
   buttonWidths,
@@ -53,7 +62,9 @@ import UnplayableButton from "./UnplayableButton";
 import useLaunchGameWithPlayableUxTreatment from "../hooks/useLaunchGameWithPlayableUxTreatment";
 import useMobileWebSignupForPlay from "../hooks/useMobileWebSignupForPlay";
 import usePurchaseProductData from "../hooks/usePurchaseProductData";
+import usePlayOnWeb from "../hooks/usePlayOnWeb";
 import useWasmJoinId from "../hooks/useWasmJoinId";
+import { openPlayOnWeb } from "../utils/openPlayOnWeb";
 import { AgeCheckNeededButton } from "./AgeCheckNeededButton";
 import LoadingButton from "./LoadingButton";
 import "./playButton.css";
@@ -182,6 +193,17 @@ export type TPlayButtonProps = {
   hideIcon?: boolean;
   analyticsCallback?: () => void;
   pageContext: TPlayButtonPageContext;
+  /** Play on Web for the install dialog to offer if the app doesn't start. */
+  getPlayOnWeb?: GetPlayOnWeb;
+  /** With `getPlayOnWeb`, the install dialog offers Play on Web and Download. */
+  offersDownload?: boolean;
+  /**
+   * Called first on a Playable click, inside the click. `true` means it opened Play on Web
+   * instead, so the click doesn't launch the app.
+   */
+  playOnWebInstead?: () => boolean;
+  // Set true when the caller has already shown the complete IARC rating before launch.
+  hasShownCompleteIarcRating?: boolean;
 };
 
 // Uses the host's QueryClientProvider, like usePlayabilityStatus, which every host already calls.
@@ -196,13 +218,17 @@ export const PlayButton = ({
   appsFlyerReferralProperties = EMPTY_OBJECT,
   iconClassName = "icon icon-filled-play-large size-700",
   buttonWidth = buttonWidths.full,
-  buttonClassName = "btn-common-play-game-lg game-play-button-lg",
+  buttonClassName = "game-play-button-lg",
   disableLoadingState = false,
   skipPlayabilityFetch = false,
   buttonText = undefined,
   hideIcon = false,
   analyticsCallback = undefined,
   pageContext,
+  getPlayOnWeb,
+  offersDownload = false,
+  playOnWebInstead,
+  hasShownCompleteIarcRating = false,
 }: TPlayButtonProps): React.JSX.Element => {
   const [isExperienceVoiceEnabled, setIsExperienceVoiceEnabled] = useState<boolean | undefined>(
     undefined,
@@ -266,9 +292,14 @@ export const PlayButton = ({
   const doGameLaunch = useCallback(() => {
     handleShareLinkEventLogging(placeId, universeId);
 
-    const joinData = getJoindata(
-      eventProperties.launchData != null ? String(eventProperties.launchData) : undefined,
-    );
+    const joinData = {
+      ...getJoindata(
+        eventProperties.launchData != null ? String(eventProperties.launchData) : undefined,
+      ),
+      ...(getPlayOnWeb == null
+        ? {}
+        : { getPlayOnWeb, ...(offersDownload ? { offersDownload } : {}) }),
+    };
 
     launchGame(
       placeId,
@@ -278,6 +309,9 @@ export const PlayButton = ({
       eventProperties,
       joinData,
       appsFlyerReferralProperties,
+      undefined,
+      false,
+      hasShownCompleteIarcRating,
     );
   }, [
     placeId,
@@ -287,6 +321,9 @@ export const PlayButton = ({
     rootPlaceId,
     privateServerLinkCode,
     gameInstanceId,
+    getPlayOnWeb,
+    offersDownload,
+    hasShownCompleteIarcRating,
   ]);
 
   const { doGameLaunchWithPlayableUxTreatment, playableUxTreatmentModal } =
@@ -319,6 +356,12 @@ export const PlayButton = ({
         onClick={async (e: React.MouseEvent<HTMLButtonElement>) => {
           e.preventDefault();
           e.stopPropagation();
+
+          // Before any await, so the new tab opens within the click's user activation.
+          if (status === PlayabilityStatus.Playable && playOnWebInstead?.() === true) {
+            analyticsCallback?.();
+            return;
+          }
 
           if (status === PlayabilityStatus.Playable) {
             if (elegibleToSeeVoiceUpsell && isExperienceVoiceEnabled) {
@@ -371,7 +414,7 @@ export const PlayButton = ({
               if (isMobileWebSignupEnabled) {
                 launchSignup(placeId);
               } else {
-                launchLogin(placeId, appsFlyerReferralProperties);
+                launchLogin(placeId, appsFlyerReferralProperties, hasShownCompleteIarcRating);
               }
             }
           }
@@ -385,6 +428,118 @@ export const PlayButton = ({
         {buttonText && <span className="play-button-text">{buttonText}</span>}
       </Button>
       <div id="id-verification-container" />
+      {playableUxTreatmentModal}
+    </React.Fragment>
+  );
+};
+
+type TMagicPlayButtonProps = Omit<
+  TPlayButtonProps,
+  "status" | "getPlayOnWeb" | "offersDownload" | "playOnWebInstead"
+> & {
+  wasmJoinId: string | undefined;
+};
+
+/**
+ * The `MagicButton` variant's Play button. It looks like the Play button, and its click reads the
+ * install prediction: `not-installed` opens Play on Web in a new tab, inside the click. `installed`
+ * and `unknown` launch the app like the Play button, and if the app hasn't started by the install
+ * dialog's last read, the dialog offers Play on Web and Download. Play on Web needs the user's
+ * WASM join ID; without it every click launches the app, and the dialog offers Download only.
+ */
+const MagicPlayButton = ({
+  wasmJoinId,
+  ...playButtonProps
+}: TMagicPlayButtonProps): React.JSX.Element => {
+  const { placeId, rootPlaceId, universeId, privateServerLinkCode, gameInstanceId } =
+    playButtonProps;
+  const { eventProperties, hasShownCompleteIarcRating } = playButtonProps;
+  // The Play click already went through the playable UX treatment, so the dialog's Play on Web
+  // opens the tab directly. The dialog reads it after the click, so it's read through a ref.
+  const playOnWebRef = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    playOnWebRef.current = wasmJoinId
+      ? () => {
+          openPlayOnWeb({
+            placeId,
+            rootPlaceId,
+            universeId,
+            privateServerLinkCode,
+            gameInstanceId,
+            eventProperties,
+            wasmJoinId,
+            eventContext: playOnWebFallbackDialogClickEventContext,
+            showedMaturityRating: hasShownCompleteIarcRating,
+          });
+        }
+      : undefined;
+  }, [
+    wasmJoinId,
+    placeId,
+    rootPlaceId,
+    universeId,
+    privateServerLinkCode,
+    gameInstanceId,
+    eventProperties,
+    hasShownCompleteIarcRating,
+  ]);
+  const getPlayOnWeb = useCallback<GetPlayOnWeb>(() => playOnWebRef.current, []);
+
+  // The click's prediction, logged with the join attempt once Play on Web opens. The launcher logs
+  // the clicks that launch the app, with the Play button's origin as the surface; a click routed to
+  // WASM logs the same surface, so the two routes compare by surface.
+  const predictionAtClick = useRef<InstallPrediction | null>(null);
+  const reportPlayOnWebClick = useCallback(({ joinAttemptId }: { joinAttemptId?: string }) => {
+    const prediction = predictionAtClick.current;
+    if (prediction == null) {
+      return;
+    }
+    predictionAtClick.current = null;
+    installStatusTelemetry.onClick({
+      prediction,
+      routed: "wasm",
+      surface: playButtonGamePlayIntentEventCtx,
+      launchType: "startGame",
+      ...(joinAttemptId == null ? {} : { joinAttemptId }),
+    });
+  }, []);
+  // With the playable UX treatment, like the Play on Web button.
+  const { playOnWeb, playableUxTreatmentModal } = usePlayOnWeb(
+    {
+      placeId,
+      rootPlaceId,
+      universeId,
+      privateServerLinkCode,
+      gameInstanceId,
+      eventProperties,
+      wasmJoinId,
+      onOpened: reportPlayOnWebClick,
+      showedMaturityRating: hasShownCompleteIarcRating,
+    },
+    playButtonProps.pageContext,
+  );
+  const playOnWebInstead = useCallback(() => {
+    if (!wasmJoinId) {
+      return false;
+    }
+    const prediction = getInstallPrediction();
+    if (prediction.state !== "not-installed") {
+      return false;
+    }
+    predictionAtClick.current = prediction;
+    playOnWeb();
+    return true;
+  }, [wasmJoinId, playOnWeb]);
+
+  return (
+    <React.Fragment>
+      <PlayButton
+        {...playButtonProps}
+        status={PlayabilityStatus.Playable}
+        getPlayOnWeb={getPlayOnWeb}
+        offersDownload
+        playOnWebInstead={playOnWebInstead}
+      />
       {playableUxTreatmentModal}
     </React.Fragment>
   );
@@ -421,6 +576,8 @@ export type TDefaultPlayButtonProps = {
   >;
   pageContext: TPlayButtonPageContext;
   playOnWebVariant?: TPlayOnWebVariant;
+  // Set true when the caller has already shown the complete IARC rating before launch.
+  hasShownCompleteIarcRating?: boolean;
 };
 
 export const DefaultPlayButton = ({
@@ -449,6 +606,7 @@ export const DefaultPlayButton = ({
   playabilityStatusCtaOverrides,
   pageContext,
   playOnWebVariant = PlayOnWebVariant.None,
+  hasShownCompleteIarcRating = false,
 }: TDefaultPlayButtonProps): React.JSX.Element => {
   // Share the purchase button's product-data loading (react-query dedupes the
   // fetch) so the secondary button is withheld until the purchase button is ready,
@@ -484,6 +642,7 @@ export const DefaultPlayButton = ({
           pageContext={pageContext}
           eventProperties={eventProperties}
           appsFlyerReferralProperties={appsFlyerReferralProperties}
+          hasShownCompleteIarcRating={hasShownCompleteIarcRating}
         />
       ),
     },
@@ -499,6 +658,7 @@ export const DefaultPlayButton = ({
           gameInstanceId={gameInstanceId}
           eventProperties={eventProperties}
           appsFlyerReferralProperties={appsFlyerReferralProperties}
+          hasShownCompleteIarcRating={hasShownCompleteIarcRating}
         />
       ),
     },
@@ -515,6 +675,8 @@ export const DefaultPlayButton = ({
           eventProperties={eventProperties}
           wasmJoinId={wasmJoinId}
           playOnWebVariant={PlayOnWebVariant.TwoButton}
+          pageContext={pageContext}
+          hasShownCompleteIarcRating={hasShownCompleteIarcRating}
         />
       ),
     },
@@ -547,6 +709,7 @@ export const DefaultPlayButton = ({
           buttonClassName={buttonClassName}
           iconClassName={iconClassName}
           pageContext={pageContext}
+          hasShownCompleteIarcRating={hasShownCompleteIarcRating}
         />
       );
       break;
@@ -557,6 +720,32 @@ export const DefaultPlayButton = ({
       const ctaOverride = playabilityStatusCtaOverrides?.[playabilityStatus];
       if (ctaOverride !== undefined) {
         primaryButton = ctaOverride;
+        break;
+      }
+
+      // One Play button, with Play on Web in the install dialog if the app doesn't start
+      if (
+        playabilityStatus === PlayabilityStatus.Playable &&
+        playOnWebVariant === PlayOnWebVariant.MagicButton
+      ) {
+        primaryButton = (
+          <MagicPlayButton
+            universeId={universeId}
+            placeId={placeId}
+            rootPlaceId={rootPlaceId}
+            privateServerLinkCode={privateServerLinkCode}
+            gameInstanceId={gameInstanceId}
+            eventProperties={eventProperties}
+            appsFlyerReferralProperties={appsFlyerReferralProperties}
+            disableLoadingState={disableLoadingState}
+            skipPlayabilityFetch={skipPlayabilityFetch}
+            buttonClassName={buttonClassName}
+            iconClassName={iconClassName}
+            pageContext={pageContext}
+            hasShownCompleteIarcRating={hasShownCompleteIarcRating}
+            wasmJoinId={wasmJoinId}
+          />
+        );
         break;
       }
 
@@ -582,6 +771,8 @@ export const DefaultPlayButton = ({
               eventProperties={eventProperties}
               wasmJoinId={wasmJoinId}
               playOnWebVariant={PlayOnWebVariant.OneButton}
+              pageContext={pageContext}
+              hasShownCompleteIarcRating={hasShownCompleteIarcRating}
             />
           );
           break;
@@ -603,6 +794,7 @@ export const DefaultPlayButton = ({
           buttonClassName={buttonClassName}
           iconClassName={iconClassName}
           pageContext={pageContext}
+          hasShownCompleteIarcRating={hasShownCompleteIarcRating}
         />
       );
       break;
@@ -685,6 +877,7 @@ export const DefaultPlayButton = ({
             eventProperties={eventProperties}
             appsFlyerReferralProperties={appsFlyerReferralProperties}
             pageContext={pageContext}
+            hasShownCompleteIarcRating={hasShownCompleteIarcRating}
           />
         );
         break;

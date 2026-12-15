@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import classNames from "classnames";
 import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import environmentUrls from "@rbx/environment-urls";
@@ -22,10 +22,17 @@ import {
 import { assetUrl } from "@rbx/www-common/asset";
 import VerifiedBadgeIcon from "@rbx/www-common/components/verified-badge";
 import EntrypointExposure from "@rbx/community-telemetry/EntrypointExposure";
-import { getNavCapability, type PlusNavEntries, useNavCapability } from "../util/navCapabilities";
+import {
+  getNavCapability,
+  type InboxNameRead,
+  type PlusNavEntries,
+  useNavCapability,
+} from "../util/navCapabilities";
 import { useMyLibraryNavEnabled } from "../util/myLibraryNav";
 import { useNavLocation } from "../util/navLocation";
 import { useNavHref } from "../util/navHref";
+import { useNavServerHints } from "../util/navServerHints";
+import { useCachedInboxName, useLogInboxNameExposure } from "./useIsInboxName";
 import {
   StateLayer,
   blackbirdPathRegex,
@@ -179,6 +186,79 @@ const NavItem = ({
   );
 };
 
+type MessagesNavItemProps = { currentPath: string; notification?: string };
+type InboxNameExposureProps = { isDrawerOpen: boolean; isMessagesPage: boolean };
+
+const messagesPathRegex = /^\/([a-z]{2}\/)?my\/messages(\/|$)/;
+
+const MessagesNavLink = ({
+  isInboxName,
+  currentPath,
+  notification,
+}: MessagesNavItemProps & { isInboxName: boolean }) => {
+  const t = useTranslations("CommonUI.Features");
+  return (
+    <NavItem
+      path="/my/messages/#!/inbox"
+      isCurrentPath={messagesPathRegex.test(currentPath)}
+      icon={isInboxName ? "icon-regular-envelope" : "icon-regular-speech-bubble-align-center"}
+      text={isInboxName ? t("Label.Inbox") : t("Label.sMessages")}
+      notification={notification}
+    />
+  );
+};
+
+const StreamedMessagesNavLink = ({
+  inboxNameStream,
+  useStreamedValue,
+  exposure,
+  ...props
+}: MessagesNavItemProps & {
+  inboxNameStream: Promise<InboxNameRead>;
+  useStreamedValue: <T>(promise: Promise<T>) => T;
+  exposure: InboxNameExposureProps;
+}) => {
+  const read = useStreamedValue(inboxNameStream);
+  useLogInboxNameExposure(read, exposure);
+  return <MessagesNavLink isInboxName={read.ok && read.isInboxName} {...props} />;
+};
+
+const CachedMessagesNavLink = ({
+  userId,
+  exposure,
+  ...props
+}: MessagesNavItemProps & {
+  userId: number;
+  exposure: InboxNameExposureProps;
+}) => {
+  const { isInboxName, read } = useCachedInboxName(userId);
+  useLogInboxNameExposure(read, exposure);
+  return <MessagesNavLink isInboxName={isInboxName} {...props} />;
+};
+
+const MessagesNavItem = ({
+  userId,
+  isDrawerOpen,
+  ...props
+}: MessagesNavItemProps & { userId: number; isDrawerOpen: boolean }) => {
+  const { inboxNameStream } = useNavServerHints();
+  const useStreamedValue = useNavCapability("useStreamedValue");
+  const exposure = { isDrawerOpen, isMessagesPage: messagesPathRegex.test(props.currentPath) };
+  if (inboxNameStream == null || useStreamedValue == null) {
+    return <CachedMessagesNavLink userId={userId} exposure={exposure} {...props} />;
+  }
+  return (
+    <Suspense fallback={<MessagesNavLink isInboxName={false} {...props} />}>
+      <StreamedMessagesNavLink
+        inboxNameStream={inboxNameStream}
+        useStreamedValue={useStreamedValue}
+        exposure={exposure}
+        {...props}
+      />
+    </Suspense>
+  );
+};
+
 const CommunitiesNavItem = ({ currentPath }: { currentPath: string }) => {
   const t = useTranslations("CommonUI.Features");
   const telemetry = (
@@ -313,7 +393,13 @@ export const EventNavItem = () => {
 
 const plusAbbreviate = (num: number, limit: number) => (num > limit ? `${limit}+` : num.toString());
 
-export default function LeftNavigation({ user }: { user: AuthenticatedUser }) {
+export default function LeftNavigation({
+  user,
+  isDrawerOpen = false,
+}: {
+  user: AuthenticatedUser;
+  isDrawerOpen?: boolean;
+}) {
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const id = user.id!;
   const liveNameForDisplay = (useNavCapability("useLiveUserNameForDisplay") ?? useDisplayName)(
@@ -397,11 +483,10 @@ export default function LeftNavigation({ user }: { user: AuthenticatedUser }) {
           text={t("Label.sProfile")}
         />
         <BlackbirdNavItem currentPath={currentPath} />
-        <NavItem
-          path="/my/messages/#!/inbox"
-          isCurrentPath={/^\/([a-z]{2}\/)?my\/messages(\/|$)/.test(currentPath)}
-          icon="icon-regular-speech-bubble-align-center"
-          text={t("Label.sMessages")}
+        <MessagesNavItem
+          userId={id}
+          isDrawerOpen={isDrawerOpen}
+          currentPath={currentPath}
           notification={messageUnreadCount ? plusAbbreviate(messageUnreadCount, 500) : undefined}
         />
         <NavItem

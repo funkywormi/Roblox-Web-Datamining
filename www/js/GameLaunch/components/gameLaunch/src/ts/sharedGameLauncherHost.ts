@@ -1,4 +1,3 @@
-import { isMac, isWindows } from "@rbx/core-scripts/meta/device";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";
 import { getBrowserTrackerId } from "@rbx/www-common/browser-tracker";
 import { trackDotnetAppShellCounter } from "@rbx/www-common/observability/app-shell/dotnet";
@@ -8,17 +7,15 @@ import type {
   GameLaunchHost,
   LaunchDialogParams,
 } from "@rbx/www-common/game-launch";
+import { registerInstallStatusTelemetry } from "@rbx/www-common/install-status";
 
 // ProtocolHandlerClientInterface fields; the flags come from data-* attributes, so they're unchecked.
 export type ClientInterfaceState = {
   isInstalling: boolean;
   robloxLocale: string;
   gameLocale: string;
-  playerChannel: string;
-  studioChannel: string;
   isDuarAutoOptInEnabled: unknown;
   isDuarOptOutDisabled: unknown;
-  isOmitPlayerChannelForWinAndMacEnabled: unknown;
 };
 
 export type SharedGameLauncherDeps = {
@@ -32,7 +29,7 @@ export type SharedGameLauncherDeps = {
   openProtocolUrl: (url: string) => void;
 };
 
-export const createSharedGameLauncherHost = ({
+const createHost = ({
   state,
   getPlaceLauncherBaseUrl,
   triggerEvent,
@@ -46,16 +43,12 @@ export const createSharedGameLauncherHost = ({
     placeLauncherUrl: getPlaceLauncherBaseUrl(),
     robloxLocale: state.robloxLocale,
     gameLocale: state.gameLocale,
-    playerChannel: state.playerChannel,
-    studioChannel: state.studioChannel,
     isDuarAutoOptInEnabled: Boolean(state.isDuarAutoOptInEnabled),
     isDuarOptOutDisabled: Boolean(state.isDuarOptOutDisabled),
-    isOmitPlayerChannelForWinAndMacEnabled: Boolean(state.isOmitPlayerChannelForWinAndMacEnabled),
   }),
   getBrowserTrackerId,
   isAuthenticated,
   getUserId: userId,
-  isWindowsOrMac: () => isWindows() || isMac(),
   onEvent: (name, event) => {
     if (name === "startClientAttempted") {
       trackDotnetAppShellCounter("GameLaunch", { outcome: "attempted" });
@@ -85,3 +78,9 @@ export const createSharedGameLauncherHost = ({
     openProtocolUrl(url);
   },
 });
+
+export const createSharedGameLauncherHost = (deps: SharedGameLauncherDeps): GameLaunchHost => {
+  // The launch observer in this bundle reports through it. Registering never throws.
+  registerInstallStatusTelemetry("dotnet");
+  return createHost(deps);
+};

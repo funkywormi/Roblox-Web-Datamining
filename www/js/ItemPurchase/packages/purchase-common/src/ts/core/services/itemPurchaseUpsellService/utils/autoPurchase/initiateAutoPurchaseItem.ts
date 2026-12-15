@@ -3,21 +3,21 @@
  * This method was implemented in the WebSites: https://github.rbx.com/Roblox/web-platform/blob/186bc2798a9b636ef94f884de652d9554e4518ad/Web/RobloxWebSite/js/ItemPurchaseForDialog/ItemPurchaseForDialog.js#L99
  * In order to control the auto purchase flow, we have to rewrite part of the method.
  */
-import { EnvironmentUrls } from '@rbx/environment-urls';
-import { sendEventWithTarget, targetTypes } from '@rbx/core-scripts/event-stream';
-import { UrlSearchParams } from '@rbx/core-lib/url';
-import { getCurrentUser } from '@rbx/www-common/user';
-import { generateRandomUuid } from '@rbx/core-lib/uuid';
-import * as httpService from '@rbx/core-scripts/http';
-import type { UpsellTranslationResource } from '../../constants/serviceTypeDefinitions';
-import getLegacyServices from '../common/legacyServices';
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import { sendEventWithTarget, targetTypes } from "@rbx/core-scripts/event-stream";
+import { UrlSearchParams } from "@rbx/core-lib/url";
+import { getCurrentUser } from "@rbx/www-common/user/client";
+import { generateRandomUuid } from "@rbx/core-lib/uuid";
+import * as httpService from "@rbx/core-scripts/http";
+import type { UpsellTranslationResource } from "../../constants/serviceTypeDefinitions";
+import getLegacyServices from "../common/legacyServices";
 import {
   ItemPurchaseObject,
   PurchaseResponse,
-  PurchaseResponseError
-} from '../../constants/serviceTypeDefinitions';
-import LoadingOverlay from '../../components/LoadingOverlay';
-import openNewPurchaseSucceededModal from '../../modals/openNewPurchaseSucceededModal';
+  PurchaseResponseError,
+} from "../../constants/serviceTypeDefinitions";
+import LoadingOverlay from "../../components/LoadingOverlay";
+import openNewPurchaseSucceededModal from "../../modals/openNewPurchaseSucceededModal";
 import {
   ASSET_TYPE_ENUM,
   COLLECTIBLE_ITEM_INSTANCE_PURCHASE_API,
@@ -25,17 +25,17 @@ import {
   GAME_PASS_PURCHASE_API,
   ORIGINAL_PURCHASE_API,
   SUBSCRIPTION_PURCHASE_WITH_ROBUX_API,
-  UPSELL_COUNTER_NAMES
-} from '../../constants/upsellConstants';
-import { invalidateCurrentAutoPurchaseFlow } from '../common/invalidationHelpers';
-import openTryAgainLaterErrorModal from '../../modals/openTryAgainLaterErrorModal';
-import reportCounter from '../common/reportCounter';
+  UPSELL_COUNTER_NAMES,
+} from "../../constants/upsellConstants";
+import { invalidateCurrentAutoPurchaseFlow } from "../common/invalidationHelpers";
+import openTryAgainLaterErrorModal from "../../modals/openTryAgainLaterErrorModal";
+import reportCounter from "../common/reportCounter";
 
 // Uses the .NET ItemPurchase error view when that bundle is loaded, otherwise the try-again modal.
 function openErrorView(
   error: Record<string, unknown>,
   itemPurchaseObj: ItemPurchaseObject,
-  translationResource: UpsellTranslationResource
+  translationResource: UpsellTranslationResource,
 ) {
   const itemPurchase = getLegacyServices().ItemPurchase;
   if (itemPurchase) {
@@ -51,16 +51,16 @@ function getAssetAcquiredAnalyticsVariables(itemId: string | undefined) {
 
   return {
     assetId: itemId,
-    category: param('Category'),
-    creatorId: param('CreatorId'),
-    genre: param('GenreCsv'),
-    page: param('Page'),
-    position: param('Position'),
-    searchKeyword: param('SearchKeyword'),
-    sortAggregation: param('SortAggregation'),
-    sortType: param('SortType'),
+    category: param("Category"),
+    creatorId: param("CreatorId"),
+    genre: param("GenreCsv"),
+    page: param("Page"),
+    position: param("Position"),
+    searchKeyword: param("SearchKeyword"),
+    sortAggregation: param("SortAggregation"),
+    sortType: param("SortType"),
     userId: getCurrentUser()?.id,
-    searchId: param('SearchId')
+    searchId: param("SearchId"),
   };
 }
 
@@ -68,14 +68,14 @@ async function purchaseWithUrl(
   urlString: string,
   itemPurchaseObj: ItemPurchaseObject,
   loadingOverlay: LoadingOverlay,
-  translationResource: UpsellTranslationResource
+  translationResource: UpsellTranslationResource,
 ): Promise<void> {
   const urlConfig = {
     url: urlString,
     withCredentials: true,
     retryable: false,
     noCache: true,
-    noPragma: true
+    noPragma: true,
   };
   try {
     const requestBody = {
@@ -87,11 +87,11 @@ async function purchaseWithUrl(
       collectibleItemId: itemPurchaseObj.itemDetail?.collectibleItemId,
       collectibleProductId: itemPurchaseObj.itemDetail?.collectibleProductId,
       expectedPurchaserId: getCurrentUser()?.id,
-      expectedPurchaserType: 'User',
+      expectedPurchaserType: "User",
       idempotencyKey: generateRandomUuid(),
       // Marketplace offers the user accepted; required for the discounted
       // expectedPrice to be honored by the collectible purchase API.
-      ...(itemPurchaseObj.offerIds?.length ? { offerIds: itemPurchaseObj.offerIds } : {})
+      ...(itemPurchaseObj.offerIds?.length ? { offerIds: itemPurchaseObj.offerIds } : {}),
     };
 
     const response = await httpService.post<PurchaseResponse>(urlConfig, requestBody);
@@ -100,7 +100,7 @@ async function purchaseWithUrl(
     if (purchaseResult.statusCode === 500) {
       reportCounter(
         UPSELL_COUNTER_NAMES.AutoPurchaseErrorFromPurchaseApi,
-        itemPurchaseObj.assetType
+        itemPurchaseObj.assetType,
       );
       if (purchaseResult.showDivID === undefined) {
         purchaseResult.showDivID = purchaseResult.showDivId;
@@ -116,7 +116,7 @@ async function purchaseWithUrl(
 
     if (itemPurchaseObj.isLibrary) {
       const obj = getAssetAcquiredAnalyticsVariables(purchaseResult.assetId);
-      sendEventWithTarget('LibraryAssetAcquired', 'Marketplace', obj, targetTypes.WWW);
+      sendEventWithTarget("LibraryAssetAcquired", "Marketplace", obj, targetTypes.WWW);
     }
 
     reportCounter(UPSELL_COUNTER_NAMES.AutoPurchaseSucceed, itemPurchaseObj.assetType);
@@ -131,16 +131,16 @@ async function purchaseWithUrl(
     reportCounter(UPSELL_COUNTER_NAMES.AutoPurchaseFailed, itemPurchaseObj.assetType);
 
     const purchaseErrData = purchaseErr as PurchaseResponseError;
-    if (typeof purchaseErr !== 'object' || !('responseText' in purchaseErrData.request)) {
+    if (typeof purchaseErr !== "object" || !("responseText" in purchaseErrData.request)) {
       return Promise.reject(purchaseErrData.request);
     }
 
     const purchaseError = purchaseErrData.request;
-    if (purchaseError.responseText === 'Bad Request') {
+    if (purchaseError.responseText === "Bad Request") {
       openTryAgainLaterErrorModal(itemPurchaseObj, translationResource);
     } else {
       try {
-        const errObj = JSON.parse(purchaseError.responseText || '') as { [key: string]: unknown };
+        const errObj = JSON.parse(purchaseError.responseText || "") as { [key: string]: unknown };
         openErrorView(errObj, itemPurchaseObj, translationResource);
         invalidateCurrentAutoPurchaseFlow();
       } catch (parseErr) {
@@ -155,20 +155,20 @@ async function purchaseSubscriptionWithRobux(
   urlString: string,
   itemPurchaseObj: ItemPurchaseObject,
   loadingOverlay: LoadingOverlay,
-  translationResource: UpsellTranslationResource
+  translationResource: UpsellTranslationResource,
 ): Promise<void> {
   const urlConfig = {
     url: urlString,
     withCredentials: true,
     retryable: false,
     noCache: true,
-    noPragma: true
+    noPragma: true,
   };
   try {
     await httpService.post(urlConfig, {
       priceInRobux: itemPurchaseObj.expectedPrice,
       // Idempotency key for this purchase request (matches the item-purchase body above).
-      idempotencyKey: generateRandomUuid()
+      idempotencyKey: generateRandomUuid(),
     });
 
     reportCounter(UPSELL_COUNTER_NAMES.AutoPurchaseSucceed, itemPurchaseObj.assetType);
@@ -194,19 +194,19 @@ export default async function initiateAutoPurchaseItem(
     | null
     | undefined = undefined,
   loadingOverlay: LoadingOverlay,
-  translationResource: UpsellTranslationResource
+  translationResource: UpsellTranslationResource,
 ): Promise<void> {
-  if (itemPurchaseObj.itemContainerElemClassList?.contains('btn-disabled-primary')) {
+  if (itemPurchaseObj.itemContainerElemClassList?.contains("btn-disabled-primary")) {
     return Promise.resolve();
   }
 
   const gamePassPurchasingUrl = `${EnvironmentUrls.apiGatewayUrl}${GAME_PASS_PURCHASE_API.replace(
-    '{productId}',
-    itemPurchaseObj.productId
+    "{productId}",
+    itemPurchaseObj.productId,
   )}`;
   const economyApiUrl = `${EnvironmentUrls.economyApi}${ORIGINAL_PURCHASE_API.replace(
-    '{productId}',
-    itemPurchaseObj.productId
+    "{productId}",
+    itemPurchaseObj.productId,
   )}`;
 
   let collectibleItemPurchaseApiURL;
@@ -216,8 +216,8 @@ export default async function initiateAutoPurchaseItem(
       : COLLECTIBLE_ITEM_PURCHASE_API;
 
     collectibleItemPurchaseApiURL = `${EnvironmentUrls.apiGatewayUrl}${collectibleApiPath.replace(
-      '{collectibleItemId}',
-      itemPurchaseObj.itemDetail.collectibleItemId
+      "{collectibleItemId}",
+      itemPurchaseObj.itemDetail.collectibleItemId,
     )}`;
   }
 
@@ -228,7 +228,7 @@ export default async function initiateAutoPurchaseItem(
       expectedCurrency: itemPurchaseObj.expectedCurrency,
       expectedPromoId: itemPurchaseObj.expectedPromoId?.toString(),
       expectedSellerId: itemPurchaseObj.expectedSellerId,
-      userAssetId: itemPurchaseObj.userAssetId?.toString()
+      userAssetId: itemPurchaseObj.userAssetId?.toString(),
     });
   }
 
@@ -238,14 +238,14 @@ export default async function initiateAutoPurchaseItem(
     const subscriptionPurchaseUrl = `${
       EnvironmentUrls.apiGatewayUrl
     }${SUBSCRIPTION_PURCHASE_WITH_ROBUX_API.replace(
-      '{subscriptionTargetKey}',
-      itemPurchaseObj.itemDetail.subscriptionTargetKey
+      "{subscriptionTargetKey}",
+      itemPurchaseObj.itemDetail.subscriptionTargetKey,
     )}`;
     return purchaseSubscriptionWithRobux(
       subscriptionPurchaseUrl,
       itemPurchaseObj,
       loadingOverlay,
-      translationResource
+      translationResource,
     );
   }
 
@@ -254,7 +254,7 @@ export default async function initiateAutoPurchaseItem(
       gamePassPurchasingUrl,
       itemPurchaseObj,
       loadingOverlay,
-      translationResource
+      translationResource,
     );
   }
 
@@ -263,7 +263,7 @@ export default async function initiateAutoPurchaseItem(
       collectibleItemPurchaseApiURL,
       itemPurchaseObj,
       loadingOverlay,
-      translationResource
+      translationResource,
     );
   }
 

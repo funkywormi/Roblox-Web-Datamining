@@ -1,22 +1,22 @@
-import * as httpService from '@rbx/core-scripts/http';
-import { EnvironmentUrls } from '@rbx/environment-urls';
-import { PurchaseWarning } from '../constants/serviceTypeDefinitions';
+import * as httpService from "@rbx/core-scripts/http";
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import { PurchaseWarning } from "../constants/serviceTypeDefinitions";
 import {
   ACK_PURCHASE_WARNING_API,
-  PURCHASE_WARNING_REQUEST_TIMEOUT
-} from '../constants/upsellConstants';
+  PURCHASE_WARNING_REQUEST_TIMEOUT,
+} from "../constants/upsellConstants";
 
 export default async function acknowledgePurchaseWarning(
   action: string,
-  onAcknowledgedCallback: () => void
+  onAcknowledgedCallback: () => void,
 ): Promise<void> {
   const requestBody = {
-    acknowledgement: `Confirmed${action}`
+    acknowledgement: `Confirmed${action}`,
   };
   const urlConfig = {
     url: `${EnvironmentUrls.apiGatewayUrl}${ACK_PURCHASE_WARNING_API}`,
     withCredentials: true,
-    timeout: PURCHASE_WARNING_REQUEST_TIMEOUT
+    timeout: PURCHASE_WARNING_REQUEST_TIMEOUT,
   };
 
   try {

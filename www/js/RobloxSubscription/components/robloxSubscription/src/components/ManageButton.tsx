@@ -1,3 +1,4 @@
+import { ProductType } from "@rbx/client-subscriptions-api/v2";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { Button } from "@rbx/foundation-ui";
 import { useCallback, useState, useMemo } from "react";
@@ -20,8 +21,12 @@ const ManageButton: FC<ManageButtonProps> = ({ robloxSubscriptionProduct }) => {
 
   const subscriptionsManagementUrl = useMemo(() => {
     const url = new URL("/my/account#!/subscriptions", window.location.origin);
+    const urlProductType =
+      robloxSubscriptionProduct.productKey.type === ProductType.Blackbird
+        ? "RobloxPlus"
+        : robloxSubscriptionProduct.productKey.type;
     url.searchParams.append("id", robloxSubscriptionProduct.productKey.id);
-    url.searchParams.append("type", robloxSubscriptionProduct.productKey.type);
+    url.searchParams.append("type", urlProductType);
     return url.toString();
   }, [robloxSubscriptionProduct.productKey.id, robloxSubscriptionProduct.productKey.type]);
 

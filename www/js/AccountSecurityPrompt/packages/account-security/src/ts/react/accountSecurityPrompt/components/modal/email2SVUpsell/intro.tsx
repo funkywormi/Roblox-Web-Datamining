@@ -3,11 +3,14 @@ import { window } from "@rbx/core-lib/browser";
 import { DialogBody, ProgressCircle } from "@rbx/foundation-ui";
 import * as PromptAssignments from "../../../../../common/request/types/promptAssignments";
 import {
-  ChallengeDialogFooter,
+  AccountSecurityDialogFooter,
   FooterButtonConfig,
-} from "../../../../common/challengeDialogFooter";
+} from "../../../../common/accountSecurityDialogFooter";
 
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../../common/challengeDialogHeader";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../../common/accountSecurityDialogHeader";
 import {
   ACCOUNT_SETTINGS_SECURITY_PATH,
   EMAIL_HIGHLIGHT_REDIRECT_URL_SIGNIFIER,
@@ -92,7 +95,7 @@ const ModalEmail2SVUpsell: React.FC<ModalFragmentProps> = ({ closeModal }: Modal
 
   return (
     <React.Fragment>
-      <ChallengeDialogHeader
+      <AccountSecurityDialogHeader
         headerText={resources.Header.Email2SVUpsell}
         buttonType={HeaderButtonType.CLOSE}
         buttonAction={closeModalAndDismissTemporary}
@@ -107,7 +110,7 @@ const ModalEmail2SVUpsell: React.FC<ModalFragmentProps> = ({ closeModal }: Modal
         </p>
         <p className="text-caption-small content-system-alert xsmall">{requestError}</p>
       </DialogBody>
-      <ChallengeDialogFooter positiveButton={positiveButton} negativeButton={null} />
+      <AccountSecurityDialogFooter positiveButton={positiveButton} negativeButton={null} />
     </React.Fragment>
   );
 };

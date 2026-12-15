@@ -636,7 +636,6 @@ function RedeemGiftCardForm({
         onGetPlusModalAutoOpenFailed={handleGetPlusModalAutoOpenFailed}
         preferredGetPlusSubscriptionTargetKey={preferredGetPlusSubscriptionTargetKey}
       />
-      <div id="react-captcha-container" />
       <ErrorBoundary
         onError={(err: unknown) => {
           trackCriticalError("Error_ConfirmationModal_Crash", null, err);

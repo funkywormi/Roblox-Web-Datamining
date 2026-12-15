@@ -1,7 +1,8 @@
 import classNames from "classnames";
-import type { MouseEvent } from "react";
-import { Badge, IconButton } from "@rbx/foundation-ui";
+import type { MouseEvent, Ref } from "react";
+import { Badge, IconButton, Tooltip, TooltipTrigger } from "@rbx/foundation-ui";
 import useChatTranslate from "../../hooks/useChatTranslate";
+import type { TChatWindowShortcut } from "../../hooks/useChatWindowShortcut";
 import type { TChatConversation } from "../../types/chat";
 import type { TChatDisabledReason } from "../../utils/chatEnabledState";
 import ConversationList from "./ConversationList";
@@ -27,6 +28,8 @@ type TChatBarProps = {
   onToggleCollapsed: () => void;
   onOpenGroupInviteDialog: () => void;
   onLoadMore?: () => void;
+  launcherRef?: Ref<HTMLDivElement>;
+  shortcut?: TChatWindowShortcut;
 };
 
 const ChatBar = ({
@@ -43,8 +46,46 @@ const ChatBar = ({
   onToggleCollapsed,
   onOpenGroupInviteDialog,
   onLoadMore,
+  launcherRef,
+  shortcut,
 }: TChatBarProps) => {
   const translate = useChatTranslate();
+
+  const launcher = (
+    <div
+      ref={launcherRef}
+      className="react-chat-top-radius flex width-full min-height-[48px] shrink-0 items-center justify-between gap-small bg-surface-100 padding-x-small padding-y-small cursor-pointer"
+      role="button"
+      tabIndex={0}
+      onClick={onToggleCollapsed}
+      onKeyDown={event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onToggleCollapsed();
+        }
+      }}
+      aria-expanded={!isCollapsed}
+      aria-keyshortcuts={shortcut?.keys}
+    >
+      <div className="flex grow-1 items-center gap-small">
+        <span className="text-title-medium content-emphasis">{translate("Heading.Chat")}</span>
+        {unreadConversationCount > 0 && <Badge label={String(unreadConversationCount)} />}
+      </div>
+      {canCreateGroup && (
+        <IconButton
+          ariaLabel={translate("Label.SpanTitle.CreateGroupNeeds2More")}
+          icon="icon-regular-pencil-square"
+          size="Small"
+          variant="Utility"
+          isCircular
+          onClick={(event: MouseEvent<HTMLButtonElement>) => {
+            event.stopPropagation();
+            onOpenGroupInviteDialog();
+          }}
+        />
+      )}
+    </div>
+  );
 
   return (
     <section
@@ -54,37 +95,16 @@ const ChatBar = ({
       )}
       aria-label={translate("Heading.Chat")}
     >
-      <div
-        className="react-chat-top-radius flex width-full min-height-[48px] shrink-0 items-center justify-between gap-small bg-surface-100 padding-x-small padding-y-small cursor-pointer"
-        role="button"
-        tabIndex={0}
-        onClick={onToggleCollapsed}
-        onKeyDown={event => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onToggleCollapsed();
-          }
-        }}
-        aria-expanded={!isCollapsed}
-      >
-        <div className="flex grow-1 items-center gap-small">
-          <span className="text-title-medium content-emphasis">{translate("Heading.Chat")}</span>
-          {unreadConversationCount > 0 && <Badge label={String(unreadConversationCount)} />}
-        </div>
-        {canCreateGroup && (
-          <IconButton
-            ariaLabel={translate("Label.SpanTitle.CreateGroupNeeds2More")}
-            icon="icon-regular-pencil-square"
-            size="Small"
-            variant="Utility"
-            isCircular
-            onClick={(event: MouseEvent<HTMLButtonElement>) => {
-              event.stopPropagation();
-              onOpenGroupInviteDialog();
-            }}
-          />
-        )}
-      </div>
+      {shortcut ? (
+        <Tooltip
+          position="top-center"
+          title={`${translate("Action.OpenChat", undefined, "Open chat")} (${shortcut.label})`}
+        >
+          <TooltipTrigger asChild>{launcher}</TooltipTrigger>
+        </Tooltip>
+      ) : (
+        launcher
+      )}
       {!isCollapsed && (
         <ConversationList
           conversations={conversations}

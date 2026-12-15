@@ -41,5 +41,3 @@ export const getScreentimeChartYAxis = (dataMax: number): ScreentimeChartYAxis =
 
   return { max, ticks };
 };
-
-export default getScreentimeChartYAxis;

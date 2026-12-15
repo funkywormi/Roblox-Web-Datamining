@@ -1,5 +1,5 @@
 import ExperimentationService from "@rbx/experimentation";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 
 export const VIP_SERVERS_LAYER = "VIPServers.Web";
 

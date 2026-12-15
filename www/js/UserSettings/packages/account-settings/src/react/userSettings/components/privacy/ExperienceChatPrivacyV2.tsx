@@ -264,7 +264,7 @@ export const ExperienceChatPrivacyV2 = ({
             ? uiPolicy?.showRemoteOnlySettingsForAnyLinkedParent === true
               ? privacyTranslationConstants.tfRestrictedExperienceChatPageParentSideWithNotifications
               : privacyTranslationConstants.tfRestrictedExperienceChatPageParentSide
-            : privacyTranslationConstants.parentSideExperienceChatDescriptionV2,
+            : privacyTranslationConstants.parentSideExperienceChatDescriptionV3,
           {
             linkStart: `<a class="text-link" href=${experienceChatHelpPageUrl} target="_blank" rel="noreferrer">`,
             linkEnd: "</a>",
@@ -278,7 +278,7 @@ export const ExperienceChatPrivacyV2 = ({
       {translate(
         shouldShowTFRestrictiveCommsCopy
           ? privacyTranslationConstants.tfRestrictedExperienceChatChildSide
-          : privacyTranslationConstants.experienceChatSettingDescriptionV2,
+          : privacyTranslationConstants.experienceChatSettingDescriptionV3,
       )}{" "}
       <a className="text-link" href={experienceChatHelpPageUrl} target="_blank" rel="noreferrer">
         {translate(parentalControlsTranslationConstants.perExperienceScreentime.viewDetailsButton)}
@@ -302,10 +302,10 @@ export const ExperienceChatPrivacyV2 = ({
                 child?.userId
                   ? shouldShowTFRestrictiveCommsCopy
                     ? privacyTranslationConstants.tfRestrictedExperienceChatSettingParentSide
-                    : privacyTranslationConstants.parentSideExperienceChatSettingDescriptionV2
+                    : privacyTranslationConstants.parentSideExperienceChatSettingDescriptionV3
                   : shouldShowTFRestrictiveCommsCopy
                     ? privacyTranslationConstants.tfRestrictedExperienceChatChildSide
-                    : privacyTranslationConstants.experienceChatSettingDescriptionV2,
+                    : privacyTranslationConstants.experienceChatSettingDescriptionV3,
               )}
               className="section-content"
               settingName={UserSetting.whoCanChatWithMeInExperiences}
@@ -324,10 +324,10 @@ export const ExperienceChatPrivacyV2 = ({
                 child?.userId
                   ? shouldShowTFRestrictiveCommsCopy
                     ? privacyTranslationConstants.tfRestrictedDirectChatSettingParentSide
-                    : privacyTranslationConstants.parentSideDirectChatDescriptionV2
+                    : privacyTranslationConstants.parentSideDirectChatDescriptionV3
                   : shouldShowTFRestrictiveCommsCopy
                     ? privacyTranslationConstants.tfRestrictedDirectChatChildSide
-                    : privacyTranslationConstants.directChatDescriptionV2,
+                    : privacyTranslationConstants.directChatDescriptionV3,
               )}
               className="section-content"
               settingName={UserSetting.whoCanWhisperChatWithMeInExperiences}

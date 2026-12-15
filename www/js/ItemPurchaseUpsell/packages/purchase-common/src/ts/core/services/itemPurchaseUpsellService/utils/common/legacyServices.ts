@@ -1,4 +1,4 @@
-import { window } from '@rbx/core-lib/browser';
+import { window } from "@rbx/core-lib/browser";
 
 /** Services other .NET bundles register on `window.Roblox`. Absent on Next.js. */
 type LegacyServices = {

@@ -79,6 +79,11 @@ export const FeatureLoginPage = {
   ErrorPasskeyOnlyAccount: "Error.PasskeyOnlyAccount",
 };
 
+// Strings from the Authentication.CrossDevice namespace that the login page also shows
+export const AuthenticationCrossDevice = {
+  LabelInvalidLocationError: "Label.InvalidLocationError",
+};
+
 // Here are strings used by email verification modal
 export const FeatureSignupComplianceModal = {
   HeadingVerifiedParentalConsentModalAddHeader: "Heading.VerifiedParentalConsentModal.AddHeader",

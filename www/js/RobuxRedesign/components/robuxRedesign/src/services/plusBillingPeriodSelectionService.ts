@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import ExperimentationService from "@rbx/experimentation";
 import { trackCounter, trackError } from "../observability";
 

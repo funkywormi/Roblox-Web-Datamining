@@ -7,11 +7,11 @@ export default class LoadingOverlay {
 
   private spinnerSpan: HTMLSpanElement | null = null;
 
-  private readonly loadingOverlayElementId: string = 'loading-overlay';
+  private readonly loadingOverlayElementId: string = "loading-overlay";
 
   private _loadingMessage: string | undefined;
 
-  public show = (message?: string  ): this => {
+  public show = (message?: string): this => {
     const overlayDiv = this.getOrCreateOverlayDiv();
     const contentDiv = this.getOrCreateContentDiv(overlayDiv);
     this.getOrCreateSpinnerSpan(contentDiv);
@@ -31,7 +31,7 @@ export default class LoadingOverlay {
     this.loadingMessageSpan = null;
   };
 
-  public updateMessage = (message?: string  ): void => {
+  public updateMessage = (message?: string): void => {
     this._loadingMessage = message;
     this.updateOrCreateMessage(message);
   };
@@ -40,7 +40,7 @@ export default class LoadingOverlay {
     return this._loadingMessage;
   }
 
-  private readonly updateOrCreateMessage = (message?: string  ): void => {
+  private readonly updateOrCreateMessage = (message?: string): void => {
     if (!this.overlayDiv) {
       return;
     }
@@ -52,9 +52,9 @@ export default class LoadingOverlay {
     if (this.loadingMessageSpan) {
       this.loadingMessageSpan.innerText = message;
     } else {
-      const messageSpan = document.createElement('span');
+      const messageSpan = document.createElement("span");
       messageSpan.innerText = message;
-      messageSpan.classList.add('loading-message');
+      messageSpan.classList.add("loading-message");
       this.getOrCreateContentDiv(this.overlayDiv).appendChild(messageSpan);
       this.loadingMessageSpan = messageSpan;
     }
@@ -65,8 +65,8 @@ export default class LoadingOverlay {
       return this.contentDiv;
     }
 
-    const contentDiv = document.createElement('div');
-    contentDiv.classList.add('loading-overlay-content');
+    const contentDiv = document.createElement("div");
+    contentDiv.classList.add("loading-overlay-content");
     this.contentDiv = contentDiv;
     overlayDiv.appendChild(contentDiv);
     return contentDiv;
@@ -85,10 +85,10 @@ export default class LoadingOverlay {
       return overlayDivPreExisting;
     }
 
-    const overlayDiv = document.createElement('div');
+    const overlayDiv = document.createElement("div");
     this.overlayDiv = overlayDiv;
     overlayDiv.id = this.loadingOverlayElementId;
-    overlayDiv.classList.add('loading-overlay');
+    overlayDiv.classList.add("loading-overlay");
     document.body.appendChild(overlayDiv);
     return overlayDiv;
   };
@@ -97,8 +97,8 @@ export default class LoadingOverlay {
     if (this.spinnerSpan) {
       return this.spinnerSpan;
     }
-    const spinnerSpan = document.createElement('span');
-    spinnerSpan.classList.add('spinner', 'spinner-default');
+    const spinnerSpan = document.createElement("span");
+    spinnerSpan.classList.add("spinner", "spinner-default");
     contentDiv.appendChild(spinnerSpan);
     this.spinnerSpan = spinnerSpan;
     return spinnerSpan;

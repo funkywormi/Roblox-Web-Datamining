@@ -12,7 +12,6 @@ export type ContentMaturityLabelProps = {
   headerDisplayName: string | null;
   communicationContainsStrongLanguage: boolean;
   contentContainsStrongLanguage: boolean;
-  hideAgeBracket: boolean;
   translate: TranslateFunction;
 };
 
@@ -23,7 +22,6 @@ export const ContentMaturityLabel = ({
   headerDisplayName,
   communicationContainsStrongLanguage,
   contentContainsStrongLanguage,
-  hideAgeBracket,
   translate,
 }: ContentMaturityLabelProps): JSX.Element => {
   const locale = new Intl().getRobloxLocale();
@@ -53,21 +51,16 @@ export const ContentMaturityLabel = ({
   }
 
   if (isDisplayAgeRecommendationDetails) {
-    if (hideAgeBracket && !experienceGuidelines.descriptorDisplayNames) {
-      return <React.Fragment />;
-    }
     return (
       <div className="age-rating-details col-xs-12 section-content">
-        {!hideAgeBracket && (
-          <a
-            className="age-rating-age-bracket text-lead text-link"
-            href={urlConstants.experienceGuidelinesPolicyPageUrl(locale)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {experienceGuidelines.ageRecommendationBracket}
-          </a>
-        )}
+        <a
+          className="age-rating-age-bracket text-lead text-link"
+          href={urlConstants.experienceGuidelinesPolicyPageUrl(locale)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {experienceGuidelines.ageRecommendationBracket}
+        </a>
         <span className="age-rating-display-name text">
           {experienceGuidelines.descriptorDisplayNames}
         </span>

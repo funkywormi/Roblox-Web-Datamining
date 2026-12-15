@@ -84,6 +84,7 @@ export const ChildVisibilityAndPrivateServersRoutes = ({
       <SettingsList
         subPages={pagesWithCurrentValues}
         routingPath={visibilityAndPrivateServersPage?.path}
+        isGrouped
       />
       {displayVisibility && subpages[SettingCategoryPageName.Visibility] && (
         <Route path={subpages[SettingCategoryPageName.Visibility]?.path}>

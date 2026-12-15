@@ -1,21 +1,16 @@
-import { EnvironmentUrls } from '@rbx/environment-urls';
-import { getAbsoluteUrl, getUrlWithQueries } from '@rbx/core-scripts/util/url';
-import type { DeveloperProductRequestLocationType } from '../types/purchase';
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import { getAbsoluteUrl, getUrlWithQueries } from "@rbx/core-scripts/util/url";
+import type { DeveloperProductRequestLocationType } from "../types/purchase";
 
-const {
-  economyApi,
-  catalogApi,
-  apiGatewayUrl,
-  twoStepVerificationApi,
-  vngGamesShopUrl
-} = EnvironmentUrls;
+const { economyApi, catalogApi, apiGatewayUrl, twoStepVerificationApi, vngGamesShopUrl } =
+  EnvironmentUrls;
 
 export default {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   getRobuxUpgradesUrl: (source: string) =>
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    getUrlWithQueries('/Upgrades/Robux.aspx', { ctx: source }),
-  getAvatarPageUrl: () => getAbsoluteUrl('/my/avatar'),
+    getUrlWithQueries("/Upgrades/Robux.aspx", { ctx: source }),
+  getAvatarPageUrl: () => getAbsoluteUrl("/my/avatar"),
   getPurchaseItemUrl: (productId: string | number) =>
     `${economyApi}/v1/purchases/products/${productId}`,
   getItemDetailsUrl: (itemId: string | number, itemType: string) =>
@@ -46,7 +41,7 @@ export default {
   /** @param productId NOT developer product id */
   postPurchaseDeveloperProductUrl: (
     productId: string | number,
-    requestLocationType: DeveloperProductRequestLocationType = 'ExperienceDetailPage'
+    requestLocationType: DeveloperProductRequestLocationType = "ExperienceDetailPage",
   ) =>
     `${apiGatewayUrl}/developer-products/v1/developer-products/${productId}/purchase?requestLocationType=${requestLocationType}` as const,
   /** @param productId NOT game pass id */
@@ -55,5 +50,5 @@ export default {
   postPurchaseSubscriptionWithRobuxUrl: (subscriptionTargetKey: string) =>
     `${apiGatewayUrl}/v1/subscriptions/purchase-with-robux/${subscriptionTargetKey}`,
   postPrepareFiatSubscriptionPurchaseUrl: (subscriptionTargetKey: string) =>
-    `${apiGatewayUrl}/v1/subscriptions/prepare-purchase/${subscriptionTargetKey}/web`
+    `${apiGatewayUrl}/v1/subscriptions/prepare-purchase/${subscriptionTargetKey}/web`,
 };

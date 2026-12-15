@@ -1016,9 +1016,16 @@ const AppContainer = () => {
     canCreateGroup: isCreateGroupShown,
     onToggleCollapsed,
     onOpenGroupInviteDialog,
+    launcherRef,
+    shortcut,
   }: Pick<
     ComponentProps<typeof ChatBar>,
-    "isCollapsed" | "canCreateGroup" | "onToggleCollapsed" | "onOpenGroupInviteDialog"
+    | "isCollapsed"
+    | "canCreateGroup"
+    | "onToggleCollapsed"
+    | "onOpenGroupInviteDialog"
+    | "launcherRef"
+    | "shortcut"
   >) => (
     <ChatBar
       conversations={mergedConversations}
@@ -1034,6 +1041,8 @@ const AppContainer = () => {
       onToggleCollapsed={onToggleCollapsed}
       onOpenGroupInviteDialog={onOpenGroupInviteDialog}
       onLoadMore={chatData.fetchNextPage}
+      launcherRef={launcherRef}
+      shortcut={shortcut}
     />
   );
 
@@ -1112,15 +1121,19 @@ const AppContainer = () => {
           onToggleCollapsed={toggleCollapsed}
           onToggleExpanded={toggleExpanded}
           onOpenGroupInviteDialog={openGroupInviteDialog}
-          collapsedBar={renderChatBar({
-            isCollapsed: true,
-            canCreateGroup,
-            onToggleCollapsed: toggleCollapsed,
-            onOpenGroupInviteDialog: () => {
-              openGroupInviteDialog();
-              toggleCollapsed();
-            },
-          })}
+          renderCollapsedBar={(launcherRef, shortcut) =>
+            renderChatBar({
+              isCollapsed: true,
+              canCreateGroup,
+              onToggleCollapsed: toggleCollapsed,
+              onOpenGroupInviteDialog: () => {
+                openGroupInviteDialog();
+                toggleCollapsed();
+              },
+              launcherRef,
+              shortcut,
+            })
+          }
           list={
             <ConversationList
               conversations={mergedConversations}

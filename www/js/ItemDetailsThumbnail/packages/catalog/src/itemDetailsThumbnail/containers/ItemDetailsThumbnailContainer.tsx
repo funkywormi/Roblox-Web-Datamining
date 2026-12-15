@@ -1,16 +1,25 @@
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import { localStorageService } from "core-roblox-utilities";
 import { sendEvent } from "@rbx/core-scripts/event-stream";
-import { AxiosResponse } from "core-utilities";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import type { AxiosResponse } from "core-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { ItemCardUtils, ItemCardRestrictions, ItemStatus } from "react-style-guide";
 import {
-  AvatarAccoutrementService,
   AccoutrementAsset,
-  ItemDetailsHydrationService,
   TItemDetailRequestEntry,
   TDetailEntry,
 } from "@rbx/legacy-webapp-types/Roblox";
+import {
+  isAnimation as isAnimationAccoutrementRules,
+  getAssetTypeNameById,
+  isAccessoryType,
+  getAssetTypeById,
+  removeAssetTypesFromAvatar,
+  addAssetToAvatar,
+  buildMetaForAsset,
+  insertAssetMetaIntoAssetList,
+} from "@rbx/avatar-common/accoutrement-rules";
+import { getItemDetails } from "@rbx/catalog/itemDetailsHydrationService/services/itemDetailsHydrationService";
 import translationConfig from "../translation.config";
 import ItemDetailsThumbnailView from "../components/ItemDetailsThumbnailView";
 import ThumbnailUI from "../components/ThumbnailUI";
@@ -27,6 +36,7 @@ import ItemDetailsThumbnailService, {
 import {
   mode3DLocalStorage,
   profileBackgroundAssetTypeId,
+  avatarSpawnEffectAssetTypeId,
   makeupAssetTypes,
   makeupTopOrder,
 } from "../constants/itemDetailsThumbnailConstants";
@@ -93,11 +103,7 @@ export const ItemDetailsThumbnailContainer = ({
   }, []);
 
   const getAssetDetails = useCallback(async () => {
-    return ItemDetailsHydrationService.getItemDetails(
-      [{ id: targetId, itemType: "asset" }],
-      undefined,
-      true,
-    );
+    return getItemDetails([{ id: targetId, itemType: "asset" }], undefined, true);
   }, [targetId]);
 
   const getAssetDetailsArray = useCallback(async (targetIds: Array<number>) => {
@@ -108,7 +114,7 @@ export const ItemDetailsThumbnailContainer = ({
         id: item,
       }),
     );
-    return ItemDetailsHydrationService.getItemDetails(items);
+    return getItemDetails(items);
   }, []);
 
   const getBundleDetails = useCallback(async () => {
@@ -275,11 +281,7 @@ export const ItemDetailsThumbnailContainer = ({
           setitemStatuses(ItemCardUtils.mapItemStatusIconsAndLabels(asset.itemStatus));
           setParsedTargetId(targetId);
           setTypeId(asset.assetType);
-          setIsAnimation(
-            AvatarAccoutrementService.isAnimation(
-              AvatarAccoutrementService.getAssetTypeNameById(asset.assetType),
-            ),
-          );
+          setIsAnimation(isAnimationAccoutrementRules(getAssetTypeNameById(asset.assetType)));
           setDetailsLoaded(true);
           setCurrentItem(asset);
         })
@@ -337,9 +339,7 @@ export const ItemDetailsThumbnailContainer = ({
           const assetTypeId = Number(assetTypeKey);
           if (
             bundleAssetTypeCounts[assetTypeId]! > 1 &&
-            AvatarAccoutrementService.isAccessoryType(
-              AvatarAccoutrementService.getAssetTypeNameById(assetTypeId),
-            )
+            isAccessoryType(getAssetTypeNameById(assetTypeId))
           ) {
             overrideEligibleTypes.add(assetTypeId);
           }
@@ -362,18 +362,13 @@ export const ItemDetailsThumbnailContainer = ({
 
           // Skip asset types the client avatar rules don't recognize yet (new
           // asset types) — placing them would dereference an undefined assetType.
-          if (AvatarAccoutrementService.getAssetTypeById(asset.assetType) === undefined) {
+          if (getAssetTypeById(asset.assetType) === undefined) {
             return;
           }
 
-          const assetTypesToUnequip = AvatarAccoutrementService.getAssetTypeById(
-            asset.assetType,
-          )?.assetTypesToUnequip;
+          const assetTypesToUnequip = getAssetTypeById(asset.assetType)?.assetTypesToUnequip;
           if (assetTypesToUnequip) {
-            avatarAssetList = AvatarAccoutrementService.removeAssetTypesFromAvatar(
-              assetTypesToUnequip,
-              avatarAssetList,
-            );
+            avatarAssetList = removeAssetTypesFromAvatar(assetTypesToUnequip, avatarAssetList);
           }
 
           // For override-eligible types, unequip the user's current assets of the type only
@@ -385,7 +380,7 @@ export const ItemDetailsThumbnailContainer = ({
             clearedOverrideTypes.add(asset.assetType);
           }
 
-          avatarAssetList = AvatarAccoutrementService.addAssetToAvatar(
+          avatarAssetList = addAssetToAvatar(
             ItemDetailsThumbnailService.convertAssetDetailsToAsset(asset),
             avatarAssetList,
             clearAssetsOfSameType,
@@ -395,20 +390,19 @@ export const ItemDetailsThumbnailContainer = ({
       } else if (currentItem !== undefined) {
         // A newly introduced asset type may not yet be known to the client avatar
         // rules (getAssetTypeById returns undefined). We can't place it on the
-        // avatar, so fall back to the item thumbnail instead of crashing.
-        if (AvatarAccoutrementService.getAssetTypeById(currentItem.assetType) === undefined) {
+        // avatar, so fall back to the item thumbnail instead of crashing. Spawn effects are known
+        // but never drawn on the avatar render; Try On is hidden for them, and this is a fallback.
+        if (
+          getAssetTypeById(currentItem.assetType) === undefined ||
+          currentItem.assetType === avatarSpawnEffectAssetTypeId
+        ) {
           setAvatarTryOnErrored(true);
           return;
         }
 
-        const assetTypesToUnequip = AvatarAccoutrementService.getAssetTypeById(
-          currentItem.assetType,
-        )?.assetTypesToUnequip;
+        const assetTypesToUnequip = getAssetTypeById(currentItem.assetType)?.assetTypesToUnequip;
         if (assetTypesToUnequip) {
-          avatarAssetList = AvatarAccoutrementService.removeAssetTypesFromAvatar(
-            assetTypesToUnequip,
-            avatarAssetList,
-          );
+          avatarAssetList = removeAssetTypesFromAvatar(assetTypesToUnequip, avatarAssetList);
         }
 
         const isMakeupAsset =
@@ -417,7 +411,7 @@ export const ItemDetailsThumbnailContainer = ({
           currentItem.assetType === makeupAssetTypes.eyeMakeup;
 
         if (lcSortEnabled) {
-          const currentItemWithMeta = AvatarAccoutrementService.buildMetaForAsset(
+          const currentItemWithMeta = buildMetaForAsset(
             ItemDetailsThumbnailService.convertAssetDetailsToAsset(currentItem),
             avatarAssetList,
             true,
@@ -425,14 +419,9 @@ export const ItemDetailsThumbnailContainer = ({
           if (isMakeupAsset) {
             currentItemWithMeta.meta = { ...currentItemWithMeta.meta, order: makeupTopOrder };
           }
-          avatarAssetList = AvatarAccoutrementService.insertAssetMetaIntoAssetList(
+          avatarAssetList = insertAssetMetaIntoAssetList(
             currentItemWithMeta,
-            AvatarAccoutrementService.addAssetToAvatar(
-              currentItemWithMeta,
-              avatarAssetList,
-              true,
-              false,
-            ),
+            addAssetToAvatar(currentItemWithMeta, avatarAssetList, true, false),
           );
         } else {
           const convertedAsset =
@@ -440,12 +429,7 @@ export const ItemDetailsThumbnailContainer = ({
           if (isMakeupAsset) {
             convertedAsset.meta = { ...convertedAsset.meta, order: makeupTopOrder };
           }
-          avatarAssetList = AvatarAccoutrementService.addAssetToAvatar(
-            convertedAsset,
-            avatarAssetList,
-            true,
-            false,
-          );
+          avatarAssetList = addAssetToAvatar(convertedAsset, avatarAssetList, true, false);
         }
       }
       const avatarRenderAssetList = new Array<TAvatarRenderAsset>();
@@ -516,6 +500,9 @@ export const ItemDetailsThumbnailContainer = ({
   const isProfileBackground = currentItem?.assetType === profileBackgroundAssetTypeId;
   const is3DDisabledForAssetType = isProfileBackground;
 
+  // Web avatar renders skip spawn effects, so Try On would show the avatar without the effect.
+  const isTryOnDisabledForAssetType = currentItem?.assetType === avatarSpawnEffectAssetTypeId;
+
   // Pass backgroundId to the render endpoint when trying on a background
   const backgroundId = isProfileBackground ? currentItem?.id : undefined;
 
@@ -547,7 +534,7 @@ export const ItemDetailsThumbnailContainer = ({
         showMode3D={showMode3D && !is3DDisabledForAssetType}
         mode3DEnabled={mode3DEnabled}
         modePlayEnabled={modePlayEnabled}
-        showTryOn={showTryOn && tryOnForItem && !isAnimation}
+        showTryOn={showTryOn && tryOnForItem && !isAnimation && !isTryOnDisabledForAssetType}
         tryOnEnabled={tryOnEnabled && !avatarTryOnErrored}
         avatarDetailsLoaded={avatarAssets !== undefined && avatar !== undefined}
         itemRestrictions={itemRestrictions}

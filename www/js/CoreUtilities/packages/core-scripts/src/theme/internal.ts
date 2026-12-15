@@ -9,7 +9,7 @@ import {
 } from "@rbx/core-scripts/theme";
 import * as http from "@rbx/core-scripts/http";
 import realtime from "@rbx/core-scripts/realtime";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { appThemes } from "./constants";
 
 let inFlight: { cancelled: boolean } = { cancelled: true };

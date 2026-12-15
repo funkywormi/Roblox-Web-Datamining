@@ -11,6 +11,7 @@ import useTicketActions from "./useTicketActions";
 import { sendEvent, SupportCenterMetrics } from "../utils/eventStream";
 
 const MAX_USER_REPLIES_BEFORE_CREATOR_ACTION = 5;
+const MAX_USER_REPLY_LENGTH = 256;
 
 export enum TicketActionPlacement {
   ActivityList = 0,
@@ -42,7 +43,7 @@ const useTicketActionConfig = (ticket: UserTicket): TicketActionConfig | null =>
     renderControl: () => (
       <TicketTextInputControl
         minLength={10}
-        maxLength={1000}
+        maxLength={MAX_USER_REPLY_LENGTH}
         placeholder={translate("Label.EnterMessage")}
         onChange={value => {
           if (!hasLoggedReplyStartedRef.current && value.length > 0) {

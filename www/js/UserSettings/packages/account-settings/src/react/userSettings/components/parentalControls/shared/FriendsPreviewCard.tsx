@@ -1,7 +1,7 @@
 import React from "react";
 import PreviewCard from "../../../../common/components/routing/PreviewCard";
 import PreviewCardDescription from "../../../../common/components/PreviewCardDescription";
-import FriendsCarousel from "../parentDashboard/FriendsCarousel";
+import FriendsPreviewList from "../parentDashboard/FriendsPreviewList";
 import {
   useGetChildFriendsCountQuery,
   useGetChildFriendsQuery,
@@ -33,7 +33,7 @@ export const FriendsPreviewCard = ({
 
   const numberOfFriends = isCountError ? friendData?.PageItems.length : countData?.count;
 
-  const renderPreviewCard = (children: JSX.Element, displayLink: boolean, noPadding = false) => (
+  const renderPreviewCard = (children: JSX.Element, displayLink: boolean) => (
     <PreviewCard
       title={translate(
         parentalControlsTranslationConstants.friendManagement.previewCard.titleWithCount,
@@ -42,7 +42,6 @@ export const FriendsPreviewCard = ({
       linkText={linkText}
       linkPath={linkPath}
       displayLink={displayLink}
-      noPadding={noPadding}
       onClick={onLinkClick}
     >
       {children}
@@ -69,7 +68,7 @@ export const FriendsPreviewCard = ({
     );
   }
 
-  return renderPreviewCard(<FriendsCarousel userId={userId} />, true, true);
+  return renderPreviewCard(<FriendsPreviewList userId={userId} />, true);
 };
 
 export default FriendsPreviewCard;

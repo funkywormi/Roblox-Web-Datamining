@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { TSystemFeedbackService } from "react-style-guide";
 import { TranslateFunction } from "@rbx/core-scripts/react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import {
   getRedeemGiftCardConversionMetadata,
   TRANSLATION_KEYS,

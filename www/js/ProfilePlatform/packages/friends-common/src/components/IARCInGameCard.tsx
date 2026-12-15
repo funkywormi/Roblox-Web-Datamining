@@ -2,6 +2,7 @@ import { Fragment, JSX } from "react";
 import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import { Button as FoundationButton, Link as FoundationLink } from "@rbx/foundation-ui";
 import { Thumbnail2d, ThumbnailTypes, ThumbnailGameIconSize } from "@rbx/thumbnails";
+import { RatingIcon, useFullRatingIcon } from "../ratingDisplay";
 
 const IARCInGameCard = ({
   displayName,
@@ -28,6 +29,10 @@ const IARCInGameCard = ({
   sendGameRowClickEvent: () => void;
   startChat: () => void;
 }): JSX.Element => {
+  // The lighter surface is only for the rating logo. Otherwise keep the launched card color.
+  const ratingIcon = useFullRatingIcon(universeId);
+  const cardBackground = ratingIcon != null ? "bg-over-media-100" : "bg-over-media-300";
+
   const rowContent = (
     <Fragment>
       <span
@@ -50,6 +55,7 @@ const IARCInGameCard = ({
           {userPresence}
         </span>
       </span>
+      <RatingIcon universeId={universeId} />
     </Fragment>
   );
 
@@ -61,7 +67,7 @@ const IARCInGameCard = ({
       style={{ backgroundColor: "transparent", borderRadius: 0 }}
     >
       <div
-        className="in-game-friend-card--iarc flex flex-col items-start justify-center padding-y-large padding-x-large gap-medium radius-medium stroke-standard stroke-default bg-over-media-300 width-full"
+        className={`in-game-friend-card--iarc flex flex-col items-start justify-center padding-y-large padding-x-large gap-medium radius-medium stroke-standard stroke-default ${cardBackground} width-full`}
         style={{ boxSizing: "border-box" }}
       >
         {isRowClickable ? (

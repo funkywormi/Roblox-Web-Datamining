@@ -1,7 +1,15 @@
-import { hasInheritanceRequirement, hasRequirement } from "../../../core/utils/settingOptionsUtils";
+import {
+  configureOptionDescription,
+  hasInheritanceRequirement,
+  hasRequirement,
+} from "../../../core/utils/settingOptionsUtils";
 import { TSettingUpdateProps } from "../../../types/settingUpdateTypes";
 import React, { useEffect, useState } from "react";
 import { Toggle, Button } from "react-style-guide";
+import {
+  SettingsList,
+  SettingsToggleRow,
+} from "@rbx/account-settings-entry-points/settingsComponents";
 import { QueryStatus } from "@reduxjs/toolkit/dist/query";
 import {
   TUpdateUserSettingValueRequest,
@@ -18,6 +26,7 @@ import {
   booleanToOption,
   isOptionBlockedByParentalConsentV2,
   optionToBoolean,
+  optionToString,
 } from "../../userSettings/utils/parentalControls/parentalConsentUtils";
 import useGetPendingParentalConsentRequest from "../../userSettings/hooks/useGetPendingParentalConsentRequest";
 import useCancelConsentRequestModal from "../hooks/modals/useCancelConsentRequestModal";
@@ -27,6 +36,7 @@ import commonTranslationConstants from "../../userSettings/constants/contentCons
 import { useUpdateUserSettingValueV2Mutation } from "../../apis/userSettingsApi";
 import parentalControlsTranslationConstants from "../../userSettings/constants/contentConstants/parentalControlsTranslationConstants";
 import InlineUserInput from "./InlineUserInput";
+import { useGetSettingsUiPolicyQuery } from "../../apis/universalAppConfigurationApi";
 import {
   disableBackLinkInterrupt,
   enableBackLinkInterrupt,
@@ -57,6 +67,8 @@ export const ToggleWithParentalConsentV2 = ({
   auditHeader?: string;
 } & TSettingUpdateProps): JSX.Element => {
   const { translate } = useWrappedTranslation();
+  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
+  const isHintTextEnabled = uiPolicy?.isSettingsHintTextEnabledForAllSettings ?? false;
   const { snackbarService } = useSnackbar();
 
   const [updateSettingValueV2] = useUpdateUserSettingValueV2Mutation();
@@ -112,7 +124,7 @@ export const ToggleWithParentalConsentV2 = ({
   // Note: V2 may need a separate function, but using the V1 version for now
   const optionBlockedByInheritance = false;
 
-  const updateSettingValueHandler = async (newValue: boolean) => {
+  const updateSettingValueHandler = async (newValue: boolean, usePrologue = false) => {
     try {
       const newSetting = booleanToOption(newValue, settingName);
 
@@ -121,6 +133,7 @@ export const ToggleWithParentalConsentV2 = ({
         setting: settingName,
         value: newSetting,
         auditHeader,
+        ...(usePrologue && { usePrologue: true, useRequirementsMapV2: true }),
       };
       if (onUpdateSetting) {
         await onUpdateSetting(updateBody);
@@ -142,6 +155,12 @@ export const ToggleWithParentalConsentV2 = ({
   const onToggleHandler = async () => {
     if (pendingConsentValue) {
       cancelConsentRequestModalService.open();
+      return;
+    }
+    // Like the V2 radios: the prologue asks the parent, and the toggle keeps its saved value.
+    if (isHintTextEnabled && parentalConsentRequired) {
+      privacyEventService.authButtonClickSettingsAskMyParent(settingName);
+      await updateSettingValueHandler(!isToggleOn, true);
       return;
     }
     if (parentalConsentRequired && !isToggleOn !== currOptionAsBoolean) {
@@ -176,6 +195,72 @@ export const ToggleWithParentalConsentV2 = ({
     }
   }, [settingsAndOptions, settingName, settingsAndOptionsStatus]);
 
+  const parentalConsentComponents = (displayAskParentButton || pendingConsentValue) && (
+    <div className="request-consent-button-container">
+      {/* Ask parent button */}
+      {displayAskParentButton && !pendingConsentValue && (
+        <Button
+          className="ask-parent-button"
+          variant={Button.variants.primary}
+          onClick={async () => {
+            privacyEventService.authButtonClickSettingsAskMyParent(settingName);
+            await updateSettingValueHandler(isToggleOn);
+          }}
+        >
+          {translate(parentalControlsTranslationConstants.parentalConsents.askMyParent)}
+        </Button>
+      )}
+
+      {/* Cancel request button */}
+      {pendingConsentValue && (
+        <Button
+          className="cancel-request-button"
+          variant={Button.variants.secondary}
+          onClick={() => cancelConsentRequestModalService.open()}
+        >
+          {translate(parentalControlsTranslationConstants.parentalConsents.cancelRequest)}
+        </Button>
+      )}
+    </div>
+  );
+
+  if (isHintTextEnabled) {
+    let hint = pendingConsentValue
+      ? translate(commonTranslationConstants.hintText.vpcPending)
+      : configureOptionDescription(
+          settingConsentRequirements?.[settingName]?.[optionToString(oppositeOption)] ?? [],
+          translate,
+          childUserId,
+        );
+    // configureOptionDescription has no ParentConsentInherited case, so match V1 here.
+    if (!hint && parentalConsentRequired && !childUserId) {
+      hint = translate(commonTranslationConstants.hintText.vpcRequired);
+    }
+
+    return (
+      <React.Fragment>
+        <div
+          id={inputId}
+          className="parental-consent-toggle-container flex flex-col gap-small margin-bottom-medium"
+        >
+          <SettingsList>
+            <SettingsToggleRow
+              idPrefix={inputId}
+              label={label}
+              description={description}
+              isChecked={isToggleOn}
+              onCheckedChange={onToggleHandler}
+              isDisabled={optionBlockedByInheritance || optionUnavailable}
+              hint={hint}
+            />
+          </SettingsList>
+          {getAdditionalContent?.(isToggleOn)}
+        </div>
+        {cancelConsentRequestModal}
+      </React.Fragment>
+    );
+  }
+
   return (
     <React.Fragment>
       <div className="section-content parental-consent-toggle-container">
@@ -195,34 +280,7 @@ export const ToggleWithParentalConsentV2 = ({
 
         {description && <div className="small text">{description}</div>}
 
-        {(displayAskParentButton || pendingConsentValue) && (
-          <div className="request-consent-button-container">
-            {/* Ask parent button */}
-            {displayAskParentButton && !pendingConsentValue && (
-              <Button
-                className="ask-parent-button"
-                variant={Button.variants.primary}
-                onClick={async () => {
-                  privacyEventService.authButtonClickSettingsAskMyParent(settingName);
-                  await updateSettingValueHandler(isToggleOn);
-                }}
-              >
-                {translate(parentalControlsTranslationConstants.parentalConsents.askMyParent)}
-              </Button>
-            )}
-
-            {/* Cancel request button */}
-            {pendingConsentValue && (
-              <Button
-                className="cancel-request-button"
-                variant={Button.variants.secondary}
-                onClick={() => cancelConsentRequestModalService.open()}
-              >
-                {translate(parentalControlsTranslationConstants.parentalConsents.cancelRequest)}
-              </Button>
-            )}
-          </div>
-        )}
+        {parentalConsentComponents}
 
         {/* Additional content provided by parent component */}
         {getAdditionalContent?.(isToggleOn)}

@@ -7,18 +7,16 @@ export default function processDeveloperProductResult(
     !item?.ProductId ||
     item.PriceInRobux === null ||
     item.PriceInRobux === undefined ||
-    !item.Name ||
-    !item.DeveloperProductId
+    !item.Name
   ) {
     return null;
   }
   return {
-    targetId: item.DeveloperProductId,
     productId: item.ProductId,
     name: item.displayName || item.Name,
     priceInRobux: item.PriceInRobux,
     Description: item.displayDescription || item.Description,
-    iconImageAssetId: item.IconImageAssetId,
+    iconImageAssetId: item.displayIcon,
     priceDiscountDetails: item.PriceDiscountDetails ?? null,
   };
 }

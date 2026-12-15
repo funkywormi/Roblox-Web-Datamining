@@ -1,10 +1,10 @@
-import React from 'react';
-import * as DeviceMeta from '@rbx/core-scripts/meta/device';
-import { userId } from '../../utils/currentUser';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import urlConstants from '../constants/urlConstants';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { itemNamespaces, useItemTranslate, type PurchaseTranslate } from '../useTranslate';
+import React from "react";
+import * as DeviceMeta from "@rbx/core-scripts/meta/device";
+import { userId } from "../../utils/currentUser";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import urlConstants from "../constants/urlConstants";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import { itemNamespaces, useItemTranslate, type PurchaseTranslate } from "../useTranslate";
 
 const { resources, assetTypes, assetCategory } = itemPurchaseConstants;
 const { getInventoryUrl } = urlConstants;
@@ -14,10 +14,13 @@ interface OwnedItemButtonProps {
   assetType: number;
 }
 
-function OwnedItemButton({ translate, assetType }: OwnedItemButtonProps & { translate: PurchaseTranslate }) {
+function OwnedItemButton({
+  translate,
+  assetType,
+}: OwnedItemButtonProps & { translate: PurchaseTranslate }) {
   const deviceMetaData = DeviceMeta.getDeviceMeta();
   const legacyDeviceFlags: Record<string, unknown> = DeviceMeta;
-  const isInPhone = deviceMetaData?.deviceType === 'phone';
+  const isInPhone = deviceMetaData?.deviceType === "phone";
   const inventoryUrl = getInventoryUrl(userId()!);
   let assetCategoryType;
   if (
@@ -58,28 +61,31 @@ function OwnedItemButton({ translate, assetType }: OwnedItemButtonProps & { tran
 
   if (isNavigationToInAppAvatarEditorEnabled()) {
     return (
-      <a id='open-in-avatar-editor-button' href='/#' className='btn-fixed-width-lg btn-control-md'>
-        <span className='icon-nav-charactercustomizer' />
+      <a id="open-in-avatar-editor-button" href="/#" className="btn-fixed-width-lg btn-control-md">
+        <span className="icon-nav-charactercustomizer" />
       </a>
     );
   }
 
   if (assetCategoryType === assetCategory.Catalog && !isInPhone) {
     return (
-      <a id='edit-avatar-button' href='/my/avatar' className='btn-control-md'>
-        <span className='icon-nav-charactercustomizer' />
+      <a id="edit-avatar-button" href="/my/avatar" className="btn-control-md">
+        <span className="icon-nav-charactercustomizer" />
       </a>
     );
   }
 
   return (
-    <a id='inventory-button' href={inventoryUrl} className='btn-fixed-width-lg btn-control-md'>
+    <a id="inventory-button" href={inventoryUrl} className="btn-fixed-width-lg btn-control-md">
       {translate(resources.inventoryAction)}
     </a>
   );
 }
 
-export default function OwnedItemButtonWithTranslations({ translate, ...props }: OwnedItemButtonProps) {
+export default function OwnedItemButtonWithTranslations({
+  translate,
+  ...props
+}: OwnedItemButtonProps) {
   return (
     <SelfProvidedTranslate
       translate={translate}

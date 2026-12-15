@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import React from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import translationConfig from "./translation.config";
 import FriendRecommendations from "./components/FriendRecommendations";
 

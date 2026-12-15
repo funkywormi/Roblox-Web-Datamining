@@ -35,13 +35,13 @@ const OdpSettingManagement = (): JSX.Element | null => {
   }
   return (
     <React.Fragment>
-      <div className="rbx-divider" />
       <PreviewCard
         title={translate(parentalControlsTranslationConstants.settingManagement.heading)}
       >
         <SettingsList
           subPages={pages}
           isMainMenu
+          isGrouped
           onSelectPage={pageName => btnClickOdpManagedSetting(pageName, parentInfo?.parents)}
         />
       </PreviewCard>

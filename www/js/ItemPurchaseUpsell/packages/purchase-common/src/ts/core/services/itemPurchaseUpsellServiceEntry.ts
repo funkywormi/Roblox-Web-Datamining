@@ -1,12 +1,12 @@
-import { createElement } from 'react';
-import { render } from 'react-dom';
-import { document } from '@rbx/core-lib/browser';
-import ItemPurchaseUpsellService from './itemPurchaseUpsellService/itemPurchaseUpsellService';
+import { createElement } from "react";
+import { render } from "react-dom";
+import { document } from "@rbx/core-lib/browser";
+import ItemPurchaseUpsellService from "./itemPurchaseUpsellService/itemPurchaseUpsellService";
 import {
   setUpsellModalHostMounter,
-  UpsellModalHost
-} from './itemPurchaseUpsellService/modals/upsellModalHost';
-import '../../../css/itemPurchaseUpsell/itemPurchaseUpsell.css';
+  UpsellModalHost,
+} from "./itemPurchaseUpsellService/modals/upsellModalHost";
+import "../../../css/itemPurchaseUpsell/itemPurchaseUpsell.css";
 
 // This file exposes the ItemPurchaseUpsell Service to the global Roblox object.
 // Augment the global `Roblox` interface (the core-scripts stubs declare the other
@@ -17,11 +17,11 @@ declare global {
   }
 }
 
-if (typeof window.Roblox === 'undefined') {
+if (typeof window.Roblox === "undefined") {
   window.Roblox = {} as Roblox;
 }
 
-if (typeof window.Roblox.ItemPurchaseUpsellService === 'undefined') {
+if (typeof window.Roblox.ItemPurchaseUpsellService === "undefined") {
   window.Roblox.ItemPurchaseUpsellService = new ItemPurchaseUpsellService();
 
   // .NET pages have no React tree for the upsell modals to portal from, so give them a root of
@@ -33,7 +33,7 @@ if (typeof window.Roblox.ItemPurchaseUpsellService === 'undefined') {
       return;
     }
     hostMounted = true;
-    const container = document.createElement('div');
+    const container = document.createElement("div");
     document.body.appendChild(container);
     render(createElement(UpsellModalHost), container);
   });

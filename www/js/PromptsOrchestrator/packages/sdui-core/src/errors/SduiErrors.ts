@@ -17,6 +17,7 @@ export enum SduiErrorName {
   FailedToFindBindingSource = "FailedToFindBindingSource",
   FailedToFindTemplate = "FailedToFindTemplate",
   FailedToParseProp = "FailedToParseProp",
+  FailedToProcessClientHints = "FailedToProcessClientHints",
   FailedToResolveLocalizedLiteral = "FailedToResolveLocalizedLiteral",
   FailedToUpdateDataStores = "FailedToUpdateDataStores",
   HydrationContentTypeNotRegistered = "HydrationContentTypeNotRegistered",

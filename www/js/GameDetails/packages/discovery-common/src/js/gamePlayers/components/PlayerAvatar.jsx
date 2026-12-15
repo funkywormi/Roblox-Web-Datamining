@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { Thumbnail2d } from "@rbx/www-common/components/thumbnail";
+import { Thumbnail2d } from "@rbx/thumbnail-common";
 
 function PlayerAvatar({ playerId, altName }) {
   return (

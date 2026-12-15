@@ -1,11 +1,17 @@
 import { EnvironmentUrls } from "@rbx/environment-urls";
 
+export const accountPickerStrings = {
+  LabelSignedOut: "Label.SignedOut",
+} as const;
+
 export const accountSwitcherStrings = {
   ActionSwitch: "Action.Switch",
   ActionAdd: "Action.Add",
   ActionAddAccount: "Action.AddAccount",
+  ActionAddAnAccount: "Action.AddAnAccount",
   ActionLogOutAllAccounts: "Action.LogoutAllAccounts",
   HeadingSwitchAccount: "Heading.SwitchAccount",
+  HeadingSwitchAccountSentenceCase: "Header.SwitchAccountSentenceCase",
   LabelAddAccountWithoutLoggingOut: "Label.AddAccountWithoutLoggingOut",
   LabelAddOrSwitchAccount: "Label.AddOrSwitchAccount",
   DescriptionAccountLimit: "Description.AccountLimit",
@@ -78,23 +84,3 @@ export const isLogoutAllButtonInSwitcherEnabled = false;
 export const modalContainerId = "navigation-account-switcher-container";
 
 export const accountSwitcherLayerName = "Accounts.AccountSwitcher";
-
-export const foundationAccountSwitcherListParameter = "isFoundationAccountSwitcherListEnabled";
-
-export enum ModalType {
-  AccountSwitcherModalType,
-  LogoutAllAccountsModalType,
-  LoginConfirmationForLogoutAllAccountsModalType,
-  SignupConfirmationForLogoutAllAccountsModalType,
-}
-
-export default {
-  accountSwitcherStrings,
-  urlConstants,
-  accountSwitcherBlobKey,
-  accountSwitcherMaxAccounts,
-  confirmationModalOrigins,
-  modalContainerId,
-  ModalType,
-  accountLimitErrorStrings,
-};

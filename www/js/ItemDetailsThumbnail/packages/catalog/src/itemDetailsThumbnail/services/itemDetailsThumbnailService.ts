@@ -1,6 +1,12 @@
-import { AxiosPromise, AxiosResponse, httpService } from "core-utilities";
+import { type AxiosPromise, type AxiosResponse } from "core-utilities";
+import { get, post } from "@rbx/core-scripts/http";
 import { Thumbnail } from "roblox-thumbnails";
-import { AvatarAccoutrementService, AccoutrementAsset } from "@rbx/legacy-webapp-types/Roblox";
+import { AccoutrementAsset } from "@rbx/legacy-webapp-types/Roblox";
+import {
+  isLayeredClothing,
+  getLayeredClothingAssetOrder,
+  getAssetTypeById,
+} from "@rbx/avatar-common/accoutrement-rules";
 import urlConfigs from "../constants/urlConfigs";
 import { thumbnailConstants } from "../constants/itemDetailsThumbnailConstants";
 
@@ -40,17 +46,17 @@ export type TScales = {
   bodyType: number;
 };
 export type TColors = {
-  headColor3: string;
-  torsoColor3: string;
-  rightArmColor3: string;
-  leftArmColor3: string;
-  rightLegColor3: string;
-  leftLegColor3: string;
+  headColor: string;
+  torsoColor: string;
+  rightArmColor: string;
+  leftArmColor: string;
+  rightLegColor: string;
+  leftLegColor: string;
 };
 export type TAvatarResultV2 = {
   scales: TScales;
   playerAvatarType: string;
-  bodyColor3s: TColors;
+  bodyColors: TColors;
   assets: Array<AccoutrementAsset>;
 };
 
@@ -110,12 +116,63 @@ export type T3DAssetThumbnailEntry = {
   imageUrl: string;
 };
 
+type TAvatarDefinitionV4 = {
+  avatarModel?: {
+    scales: TScales;
+    playerAvatarType: number | string;
+    bodyColors?: {
+      headColor: string;
+      torsoColor: string;
+      rightArmColor: string;
+      leftArmColor: string;
+      rightLegColor: string;
+      leftLegColor: string;
+    };
+    assets: Array<AccoutrementAsset>;
+  };
+};
+
+// V4 returns `playerAvatarType` as 1 (R6) or 3 (R15). Try-on still consumes the "R6"/"R15" string.
+const mapPlayerAvatarType = (value: number | string): string => {
+  if (typeof value === "string") {
+    return value;
+  }
+  return value === 1 ? "R6" : "R15";
+};
+
+const mapAvatarDefinitionV4 = (definition: TAvatarDefinitionV4): TAvatarResultV2 => {
+  const model = definition.avatarModel;
+  if (!model) {
+    throw new Error("GET /v4/avatar did not include avatarModel");
+  }
+  const colors = model.bodyColors;
+  if (!colors) {
+    throw new Error("GET /v4/avatar did not include avatarModel.bodyColors");
+  }
+  return {
+    scales: model.scales,
+    playerAvatarType: mapPlayerAvatarType(model.playerAvatarType),
+    bodyColors: {
+      headColor: colors.headColor,
+      torsoColor: colors.torsoColor,
+      rightArmColor: colors.rightArmColor,
+      leftArmColor: colors.leftArmColor,
+      rightLegColor: colors.rightLegColor,
+      leftLegColor: colors.leftLegColor,
+    },
+    assets: model.assets ?? [],
+  };
+};
+
 export const ItemDetailsThumbnailService = {
   getAvatar(): AxiosPromise<TAvatarResultV2> {
-    return httpService.get(urlConfigs.getAvatar);
+    return get<TAvatarDefinitionV4>(urlConfigs.getAvatar).then(response => ({
+      ...response,
+      data: mapAvatarDefinitionV4(response.data),
+    }));
   },
   getAvatarRules(): AxiosPromise<TAvatarRules> {
-    return httpService.get(urlConfigs.avatarRules);
+    return get(urlConfigs.avatarRules);
   },
   getColorHex(colorId: number, bodyColors: Array<TColor>): string {
     let hexColor = thumbnailConstants.defaultBodyColor;
@@ -157,14 +214,7 @@ export const ItemDetailsThumbnailService = {
       },
       avatarDefinition: {
         assets,
-        bodyColors: {
-          headColor: avatarData.bodyColor3s.headColor3,
-          leftArmColor: avatarData.bodyColor3s.leftArmColor3,
-          leftLegColor: avatarData.bodyColor3s.leftLegColor3,
-          rightArmColor: avatarData.bodyColor3s.rightArmColor3,
-          rightLegColor: avatarData.bodyColor3s.rightLegColor3,
-          torsoColor: avatarData.bodyColor3s.torsoColor3,
-        },
+        bodyColors: avatarData.bodyColors,
         scales: avatarData.scales,
         playerAvatarType: {
           playerAvatarType: avatarData.playerAvatarType,
@@ -174,7 +224,7 @@ export const ItemDetailsThumbnailService = {
     if (backgroundId !== undefined) {
       requestBody.avatarDefinition.backgroundRequestModel = { id: backgroundId };
     }
-    return httpService.post(urlConfigs.avatarRender, requestBody);
+    return post(urlConfigs.avatarRender, requestBody);
   },
   // This should be changed in the future, but the custom thumbnail endpoint UI wants <Thumbnail> for 2d and <unknown> for 3d
   postAvatarRender2D(
@@ -208,14 +258,7 @@ export const ItemDetailsThumbnailService = {
       },
       avatarDefinition: {
         assets,
-        bodyColors: {
-          headColor: avatarData.bodyColor3s.headColor3,
-          leftArmColor: avatarData.bodyColor3s.leftArmColor3,
-          leftLegColor: avatarData.bodyColor3s.leftLegColor3,
-          rightArmColor: avatarData.bodyColor3s.rightArmColor3,
-          rightLegColor: avatarData.bodyColor3s.rightLegColor3,
-          torsoColor: avatarData.bodyColor3s.torsoColor3,
-        },
+        bodyColors: avatarData.bodyColors,
         scales: avatarData.scales,
         playerAvatarType: {
           playerAvatarType: avatarData.playerAvatarType,
@@ -225,17 +268,17 @@ export const ItemDetailsThumbnailService = {
     if (backgroundId !== undefined) {
       requestBody.avatarDefinition.backgroundRequestModel = { id: backgroundId };
     }
-    return httpService.post(urlConfigs.avatarRender, requestBody);
+    return post(urlConfigs.avatarRender, requestBody);
   },
   convertAssetToAvatarRenderAsset(asset: AccoutrementAsset): TAvatarRenderAsset {
     let meta = {} as TMeta;
-    if (AvatarAccoutrementService.isLayeredClothing(asset.assetType.id)) {
+    if (isLayeredClothing(asset.assetType.id)) {
       meta = {
         ...asset.meta,
         order:
           asset.meta?.order !== undefined
             ? asset.meta.order
-            : AvatarAccoutrementService.getLayeredClothingAssetOrder(asset.assetType.id),
+            : getLayeredClothingAssetOrder(asset.assetType.id),
         version: 1,
       } as TMeta;
       return {
@@ -257,7 +300,7 @@ export const ItemDetailsThumbnailService = {
         },
       ],
     };
-    return httpService.post(urlConfigs.assetItemDetails, requestBody);
+    return post(urlConfigs.assetItemDetails, requestBody);
   },
   postAssetDetailsArray(targetIds: Array<number>): AxiosPromise<TAssetDetailsResult> {
     const items = new Array<unknown>();
@@ -270,12 +313,12 @@ export const ItemDetailsThumbnailService = {
     const requestBody = {
       items,
     };
-    return httpService.post(urlConfigs.assetItemDetails, requestBody);
+    return post(urlConfigs.assetItemDetails, requestBody);
   },
   convertAssetDetailsToAsset(assetDetail: TTryOnAsset): AccoutrementAsset {
     return {
       id: assetDetail.id,
-      assetType: AvatarAccoutrementService.getAssetTypeById(assetDetail.assetType),
+      assetType: getAssetTypeById(assetDetail.assetType),
       meta: assetDetail.meta !== undefined ? assetDetail.meta : undefined,
     } as AccoutrementAsset;
   },
@@ -283,13 +326,13 @@ export const ItemDetailsThumbnailService = {
     const requestBody = {
       bundleIds: [targetId],
     };
-    return httpService.get(urlConfigs.bundleItemDetails, requestBody);
+    return get(urlConfigs.bundleItemDetails, requestBody);
   },
   get3DAssetThumbnail(targetId: number | string): AxiosPromise<unknown> {
     const requestBody = {
       assetId: targetId,
     };
-    return httpService.get(urlConfigs.asset3DThumbnail, requestBody);
+    return get(urlConfigs.asset3DThumbnail, requestBody);
   },
   get2DAssetThumbnail(targetId: number | string): AxiosPromise<Thumbnail> {
     const requestBody = {
@@ -297,21 +340,21 @@ export const ItemDetailsThumbnailService = {
       size: thumbnailConstants.size,
       format: thumbnailConstants.format,
     };
-    return httpService.get(urlConfigs.asset2DThumbnail, requestBody);
+    return get(urlConfigs.asset2DThumbnail, requestBody);
   },
   get3DAnimatedAssetThumbnail(targetId: number | string): AxiosPromise<unknown> {
     const requestBody = {
       assetId: targetId,
     };
 
-    return httpService.get(urlConfigs.animation3DThumbnail, requestBody);
+    return get(urlConfigs.animation3DThumbnail, requestBody);
   },
   get3DOutfitThumbnail(targetId: number | string): AxiosPromise<unknown> {
     const requestBody = {
       outfitId: targetId,
     };
 
-    return httpService.get(urlConfigs.outfits3DThumbnail, requestBody);
+    return get(urlConfigs.outfits3DThumbnail, requestBody);
   },
   get2DBundleThumbnail(targetId: number | string): AxiosPromise<Thumbnail> {
     const requestBody = {
@@ -320,7 +363,7 @@ export const ItemDetailsThumbnailService = {
       format: thumbnailConstants.format,
       isCircular: false,
     };
-    return httpService.get(urlConfigs.asset2DThumbnail, requestBody);
+    return get(urlConfigs.asset2DThumbnail, requestBody);
   },
   getBatch(targetId: number | string, type: string): AxiosPromise<unknown> {
     const requestBody = [
@@ -332,7 +375,7 @@ export const ItemDetailsThumbnailService = {
       },
     ];
 
-    return httpService.post(urlConfigs.batchThumbnail, requestBody).then(response => {
+    return post(urlConfigs.batchThumbnail, requestBody).then(response => {
       const modifiedResponse = { ...response };
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
       const [firstElement] = (response.data as any)?.data || [];

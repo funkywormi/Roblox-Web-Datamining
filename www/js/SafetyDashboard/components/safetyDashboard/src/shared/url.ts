@@ -68,3 +68,13 @@ export const getCreateAppealUrl = (userId: number | null): string =>
  */
 export const getAppealEligibilityUrl = (userId: number | null, violationId: string): string =>
   `${environmentUrls.apiGatewayUrl}/moderation-appeal-service/v2/users/${userId}/violations/${violationId}/appeal-eligibility`;
+
+// Alternate domains without a create host, as in navigation's getDevelopUrl.
+const DOMAINS_WITHOUT_CREATE = ["robloxapp.vnggames.com"];
+
+/** The experience's page in Creator Hub, where its creator manages it. */
+export const getCreatorHubExperienceUrl = (universeId: string): string => {
+  const { domain } = environmentUrls;
+  const createDomain = DOMAINS_WITHOUT_CREATE.includes(domain) ? "roblox.com" : domain;
+  return `https://create.${createDomain}/dashboard/creations/experiences/${universeId}/overview`;
+};

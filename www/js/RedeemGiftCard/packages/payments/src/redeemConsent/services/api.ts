@@ -1,5 +1,5 @@
 import type { AxiosResponse } from "axios";
-import { httpService } from "core-utilities";
+import { get } from "@rbx/core-scripts/http";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 
 type LocalCreditRedemptionConsent = {
@@ -15,5 +15,5 @@ export const getLocalCreditRedemptionConsent = async (): Promise<
   AxiosResponse<LocalCreditRedemptionConsent>
 > => {
   const urlConfig = getLocalCreditRedemptionConsentConfig();
-  return httpService.get<LocalCreditRedemptionConsent>(urlConfig);
+  return get<LocalCreditRedemptionConsent>(urlConfig);
 };

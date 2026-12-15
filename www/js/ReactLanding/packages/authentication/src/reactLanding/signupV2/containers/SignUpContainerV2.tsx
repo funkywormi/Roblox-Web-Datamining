@@ -60,15 +60,15 @@ export type SignUpContainerV2FormProps = Omit<
 export type SignUpContainerV2Props = {
   treatment: SignUpV2Treatment;
   telemetry: AuthFlowTelemetry;
-  /** Overrides the `ctx` of the submit button click event. */
-  eventContext?: string;
+  /** The `ctx` of the form's events. The controller resolves its default. */
+  eventContext: string;
   formProps: SignUpContainerV2FormProps;
   addAuthMethodLabels: AddAuthMethodPageLabels;
   passwordRequirements?: PasswordRequirementItem[];
   passkeyRegistrationError: string;
   passkeyAttemptError: string;
   buildSignupParams: (password: string) => TSignupParams;
-  signupCompletionOptions: Omit<SubmitSignupOptions, "params">;
+  signupCompletionOptions: Omit<SubmitSignupOptions, "params" | "eventContext">;
   submitSignupRequest?: (options: SubmitSignupOptions) => Promise<void>;
   onSignupError: (error: unknown) => void;
   onPasskeyRegistrationRejected?: () => void;
@@ -177,17 +177,14 @@ const SignUpContainerV2 = ({
       await submitSignupRequest({
         params,
         ...signupCompletionOptions,
+        eventContext,
       });
     } catch (error) {
       const outcome = classifySignupError(error, () => false);
       if (isPasskeySubmission && outcome.type === "passkeyRegistrationFailed") {
         // This branch returns before `onSignupError`, so it is the only place a
         // rejected passkey bind can be recorded.
-        sendSignupErrorShownEvent(
-          EVENT_CONSTANTS.context.schematizedSignupForm,
-          outcome,
-          parseErrorCode(error),
-        );
+        sendSignupErrorShownEvent(eventContext, outcome, parseErrorCode(error));
         formProps.onUsernameChange("");
         onPasskeyRegistrationRejected?.();
         recoverFromPasskeyRegistrationFailure();
@@ -242,9 +239,7 @@ const SignUpContainerV2 = ({
     let outcome: PasskeyAttemptOutcome;
     try {
       outcome = await attemptPasskey(formProps.username, {
-        ctx: isDeliberateRetry
-          ? EVENT_CONSTANTS.context.addAuthMethodPage
-          : EVENT_CONSTANTS.context.schematizedSignupForm,
+        ctx: isDeliberateRetry ? EVENT_CONSTANTS.context.addAuthMethodPage : eventContext,
         trigger: isDeliberateRetry
           ? EVENT_CONSTANTS.field.deliberateRetry
           : EVENT_CONSTANTS.field.autoPrompt,

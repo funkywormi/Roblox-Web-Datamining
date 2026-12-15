@@ -6,7 +6,8 @@ import { useAbuseReportAnalytics } from "../../analytics/AbuseReportAnalyticsCon
 import { blockUser, isBlockedUser, unblockUser } from "../../api/userBlock";
 import { getApiErrorMessage } from "../../analytics/analyticsService";
 import Eyebrow from "../Eyebrow";
-import Footer from "../Footer";
+import Footer, { type FooterItem } from "../Footer";
+import Subtitle, { type SubtitleValue } from "../Subtitle";
 import { useLayoutSlots } from "../LayoutSlots";
 
 type BlockToggleConfig = {
@@ -46,6 +47,7 @@ const useBlockToggle = (
     blockToggle ? "loading" : "hidden",
   );
   const [isBlocked, setIsBlocked] = useState<boolean | undefined>(undefined);
+  const [isBlockRequestPending, setIsBlockRequestPending] = useState(false);
   const [snackbar, setSnackbar] = useState<SnackbarState>({ isVisible: false, message: "" });
   const { sendEvent, EventName } = useAbuseReportAnalytics();
 
@@ -79,11 +81,15 @@ const useBlockToggle = (
   }, [blockToggle?.userId]);
 
   const handleBlockToggle = (checked: boolean) => {
-    if (!blockToggle?.userId) {
+    if (!blockToggle?.userId || isBlockRequestPending) {
       return;
     }
+    setIsBlockRequestPending(true);
+    setIsBlocked(checked);
+
+    let request: Promise<void>;
     if (checked) {
-      blockUser(blockToggle.userId)
+      request = blockUser(blockToggle.userId)
         .then(() => {
           if (blockToggle.blockedSnackbarMessage) {
             setSnackbar({
@@ -93,6 +99,7 @@ const useBlockToggle = (
           }
         })
         .catch((error: unknown) => {
+          setIsBlocked(false);
           setState("error");
           sendEvent(EventName.Error, {
             error_message: getApiErrorMessage("blockUser", error, "Failed to block user"),
@@ -100,7 +107,7 @@ const useBlockToggle = (
         });
       sendEvent(EventName.DidBlockUser, {});
     } else {
-      unblockUser(blockToggle.userId)
+      request = unblockUser(blockToggle.userId)
         .then(() => {
           if (blockToggle.unblockedSnackbarMessage) {
             setSnackbar({
@@ -110,6 +117,7 @@ const useBlockToggle = (
           }
         })
         .catch((error: unknown) => {
+          setIsBlocked(true);
           setState("error");
           sendEvent(EventName.Error, {
             error_message: getApiErrorMessage("unblockUser", error, "Failed to unblock user"),
@@ -117,7 +125,12 @@ const useBlockToggle = (
         });
       sendEvent(EventName.DidUnblockUser, {});
     }
-    setIsBlocked(checked);
+
+    request
+      .finally(() => {
+        setIsBlockRequestPending(false);
+      })
+      .catch(() => undefined);
   };
 
   return {
@@ -125,6 +138,7 @@ const useBlockToggle = (
     isBlocked,
     blockToggleState: state,
     handleBlockToggle,
+    isBlockRequestPending,
     snackbar,
     handleSnackbarClose,
   };
@@ -141,6 +155,7 @@ const ConfirmationNode = ({
   blockToggle,
   helpline,
   title,
+  subtitle,
   eyebrow,
   footerItems,
 }: {
@@ -151,12 +166,19 @@ const ConfirmationNode = ({
   blockToggle?: BlockToggleConfig;
   helpline?: HelplineConfig;
   title: TranslateInputOrString;
+  subtitle?: SubtitleValue;
   eyebrow?: TranslateInputOrString;
-  footerItems?: TranslateInputOrString[];
+  footerItems?: FooterItem[];
 }): React.ReactElement => {
   const { translate, translateToStringOnly } = useArTranslation();
-  const { isBlocked, blockToggleState, handleBlockToggle, snackbar, handleSnackbarClose } =
-    useBlockToggle(blockToggle, translateToStringOnly);
+  const {
+    isBlocked,
+    blockToggleState,
+    handleBlockToggle,
+    isBlockRequestPending,
+    snackbar,
+    handleSnackbarClose,
+  } = useBlockToggle(blockToggle, translateToStringOnly);
   const { sendEvent, EventName } = useAbuseReportAnalytics();
   const { Body, Actions, Description } = useLayoutSlots();
 
@@ -172,9 +194,12 @@ const ConfirmationNode = ({
       <Body>
         <Eyebrow eyebrow={eyebrow} />
         <Description>
-          <h3 className="text-heading-medium margin-y-none padding-bottom-medium">
-            {translate(title)}
-          </h3>
+          <div>
+            <h3 className="text-heading-medium margin-y-none padding-bottom-medium">
+              {translate(title)}
+            </h3>
+            <Subtitle subtitle={subtitle} />
+          </div>
         </Description>
         <div className="text-body-small padding-bottom-medium">{translate(message)}</div>
         {blockToggle && blockToggleState === "visible" && (
@@ -183,6 +208,7 @@ const ConfirmationNode = ({
               className="[&_*]:cursor-pointer cursor-pointer"
               label={translateToStringOnly(blockToggle.label)}
               isDisabled={isBlocked === undefined}
+              aria-busy={isBlockRequestPending}
               isChecked={Boolean(isBlocked)}
               onCheckedChange={handleBlockToggle}
               size="Medium"

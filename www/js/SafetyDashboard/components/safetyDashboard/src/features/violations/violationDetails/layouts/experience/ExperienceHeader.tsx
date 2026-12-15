@@ -1,9 +1,10 @@
-import { Fragment, type CSSProperties } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { useTranslation } from "@rbx/core-scripts/react";
+import { Link, Media } from "@rbx/foundation-ui";
+import { getCreatorHubExperienceUrl } from "../../../../../shared/url";
 import type { EnrichedViolation } from "../../../util/violations";
 import type { ExperienceLayout } from "../../../util/resolveViolationLayout";
 import PolicyNames from "./PolicyNames";
-import Timestamp from "../../Timestamp";
 
 interface Props {
   violation: EnrichedViolation;
@@ -16,7 +17,7 @@ interface Props {
  */
 const POLICIES_MARK = "\u0000";
 
-/** A long experience name wraps to two lines, then ends with an ellipsis. */
+/** A long experience or place name wraps to two lines, then ends with an ellipsis. */
 const twoLines: CSSProperties = {
   display: "-webkit-box",
   WebkitBoxOrient: "vertical",
@@ -24,12 +25,12 @@ const twoLines: CSSProperties = {
   overflow: "hidden",
 };
 
-/** "Your experience broke the rules against <policies>", with the policies as elements. */
+/** "Your game broke the rules against <policies>", with the policies as elements. */
 const BrokeRulesAgainst = ({ violation }: { violation: EnrichedViolation }) => {
   const { translate } = useTranslation();
   const [before, after = ""] = translate("Label.TypeBrokeRulesAgainst", {
-    // The experience layout always names an experience, whatever the evidence calls the content.
-    type: translate("Label.TypeLower.Experience"),
+    // Always "game", as in the violations list, whatever the evidence calls the content.
+    type: translate("Label.TypeLower.Game"),
     policies: POLICIES_MARK,
   }).split(POLICIES_MARK);
 
@@ -42,21 +43,79 @@ const BrokeRulesAgainst = ({ violation }: { violation: EnrichedViolation }) => {
   );
 };
 
-/** Leads with the experience's name, then the policies it broke. */
-const ExperienceHeader = ({ violation, layout }: Props) => (
-  <div className="flex flex-col gap-xsmall padding-bottom-small">
-    <span className="text-heading-small content-emphasis" style={twoLines}>
-      {layout.experienceName}
-    </span>
-    <span className="text-body-large content-default">
-      {violation.hasVisibleAbuseTypes ? (
-        <BrokeRulesAgainst violation={violation} />
-      ) : (
-        violation.i18n.rejectionTitle
-      )}
-    </span>
-    <Timestamp timestamp={violation.create_time} />
-  </div>
-);
+/** Leads with the experience's icon and name, then the policies it broke. */
+const ExperienceHeader = ({ violation, layout }: Props) => {
+  const [failedIconUrl, setFailedIconUrl] = useState<string>();
+  const { experienceName, experienceId, experienceIconUrl, placeName } = layout;
+  const creatorHubUrl = experienceId && getCreatorHubExperienceUrl(experienceId);
+  const icon = experienceIconUrl && experienceIconUrl !== failedIconUrl && (
+    <Media
+      src={experienceIconUrl}
+      alt=""
+      aspectRatio="1:1"
+      containerClassName="size-1500 medium:size-1900 shrink-0 radius-medium stroke-standard stroke-default bg-shift-200"
+      onError={() => {
+        setFailedIconUrl(experienceIconUrl);
+      }}
+    />
+  );
+
+  return (
+    <div className="flex items-center gap-medium padding-bottom-small">
+      {icon &&
+        (creatorHubUrl ? (
+          // The same link as the name, so it stays out of the tab order and screen readers.
+          <a
+            href={creatorHubUrl}
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            {icon}
+          </a>
+        ) : (
+          icon
+        ))}
+      <div className="flex flex-col gap-xsmall min-width-0">
+        {creatorHubUrl ? (
+          <Link
+            href={creatorHubUrl}
+            target="_blank"
+            rel="noreferrer"
+            isExternal={false}
+            color="Emphasis"
+            className="text-heading-small medium:text-heading-medium self-start max-width-full"
+          >
+            {/* The link lays out as inline-flex, so the two-line clamp goes on its text. */}
+            <span className="min-width-0" style={twoLines}>
+              {experienceName}
+            </span>
+          </Link>
+        ) : (
+          <span
+            className="text-heading-small medium:text-heading-medium content-emphasis"
+            style={twoLines}
+          >
+            {experienceName}
+          </span>
+        )}
+        {placeName && (
+          <span className="text-body-small content-default" style={twoLines}>
+            {placeName}
+          </span>
+        )}
+        <span className="text-body-medium content-default">
+          {violation.hasVisibleAbuseTypes ? (
+            <BrokeRulesAgainst violation={violation} />
+          ) : (
+            violation.i18n.rejectionTitle
+          )}
+        </span>
+      </div>
+    </div>
+  );
+};
 
 export default ExperienceHeader;

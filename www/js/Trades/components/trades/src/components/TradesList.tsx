@@ -26,11 +26,7 @@ import {
   isFreeTradesUpsellDismissed,
   markFreeTradesUpsellDismissed,
 } from "../utils/freeTradesUpsellDismiss";
-import {
-  isMobile as detectMobile,
-  formatShortMonthDate,
-  isMonthlyWindow,
-} from "../utils/tradesUtils";
+import { isMobile as detectMobile, isMonthlyWindow } from "../utils/tradesUtils";
 import useTradesPager from "../hooks/useTradesPager";
 import useTradeQuota from "../hooks/useTradeQuota";
 import FilterChips, { FilterChipOption } from "./FilterChips";
@@ -387,9 +383,6 @@ export const TradesList = ({ systemFeedbackService }: TradesListProps): JSX.Elem
               message={translate(quotaMessageKey, {
                 number: tradeQuota.remaining,
                 maxNumber: tradeQuota.total,
-              })}
-              endsLabel={translate("Label.EndsDate", {
-                date: formatShortMonthDate(tradesConstants.freeTradesEndDate),
               })}
             />
           )}

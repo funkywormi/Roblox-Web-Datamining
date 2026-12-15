@@ -1,6 +1,6 @@
 import { ComponentProps, CSSProperties, useCallback, useContext, useEffect, useState } from "react";
 import { ErrorBoundary } from "@sentry/react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { useCurrentUser } from "@rbx/www-common/user";
 import { Button, SheetRoot } from "@rbx/foundation-ui";
 import { useFullKeyTranslations } from "@rbx/www-common/i18n";
 import { window } from "@rbx/core-lib/browser";
@@ -27,7 +27,7 @@ export function SendRobuxButton({
   const [sheetOpen, setSheetOpen] = useState(false);
   const { trackTransferSendImpression, trackTransferSendSheetView } = useContext(TrackingContext);
 
-  const isAuthed = Boolean(getCurrentUser()?.id);
+  const isAuthed = useCurrentUser() != null;
 
   const handleSheetChange = useCallback(
     (isOpen: boolean) => {

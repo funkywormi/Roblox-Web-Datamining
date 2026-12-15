@@ -8,6 +8,7 @@ import {
   CancelPendingConsentErrorCode,
   childSettingsUrl,
   childSettingsV2Url,
+  childSettingsGenericUrl,
   childrenInfoUrl,
   getAnswerConsentRequestEndpoint,
   getRemoveLinkUrl,
@@ -31,6 +32,12 @@ import {
   getVerificationPageUrl,
 } from "../userSettings/constants/urlConstants";
 import baseApi from "./common/baseApi";
+import {
+  getGenericSettingsAndOptionsParams,
+  toSettingsAndOptionsV2Body,
+  TSettingsAndOptionsRequest,
+  TSettingsAndOptionsResponse,
+} from "./common/genericSettingsAndOptions";
 import {
   ParentConsentStatus,
   ParentConsentType,
@@ -557,12 +564,20 @@ export const parentalControlsApi = baseApi.injectEndpoints({
       },
       providesTags: (result, error, childUserId) => [getChildSettingsCacheTag(childUserId)],
     }),
-    getChildSettingsV2: builder.query<TUserSettingsAndOptionsV2Body, number>({
-      query: (childUserId: number): TBaseQueryArgs => ({
-        url: childSettingsV2Url,
-        queryParams: { childUserId },
-      }),
-      onQueryStarted: async (childUserId, { dispatch, queryFulfilled }) => {
+    getChildSettingsV2: builder.query<
+      TUserSettingsAndOptionsV2Body,
+      TSettingsAndOptionsRequest & { childUserId: number }
+    >({
+      query: ({ childUserId, readsGenericSettings }): TBaseQueryArgs => {
+        if (readsGenericSettings) {
+          return {
+            url: childSettingsGenericUrl,
+            queryParams: getGenericSettingsAndOptionsParams({ childUserId: String(childUserId) }),
+          };
+        }
+        return { url: childSettingsV2Url, queryParams: { childUserId } };
+      },
+      onQueryStarted: async ({ childUserId }, { dispatch, queryFulfilled }) => {
         try {
           const { data } = await queryFulfilled;
           // When an ODP fetches the signed-in user's own child-settings, skip updateSettingConsentRequirementsState
@@ -579,21 +594,9 @@ export const parentalControlsApi = baseApi.injectEndpoints({
           // error handling is handled in transformErrorResponse callback below.
         }
       },
-      transformResponse: (response: TUserSettingsAndOptionsV2Body) => {
-        const cleanedResponse = { ...response };
-        Object.entries(response).forEach(setting => {
-          const [settingName, settingsAndOptions] = setting;
-          if (
-            settingsAndOptions?.options === undefined ||
-            settingsAndOptions?.options?.length === 0
-          ) {
-            // If there are no options, remove the setting from the response.
-            delete cleanedResponse[settingName as keyof TUserSettingsAndOptionsV2Body];
-          }
-        });
-        return cleanedResponse;
-      },
-      providesTags: (result, error, childUserId) => [getChildSettingsCacheTag(childUserId)],
+      transformResponse: (response: TSettingsAndOptionsResponse, _meta, request) =>
+        toSettingsAndOptionsV2Body(response, request),
+      providesTags: (result, error, { childUserId }) => [getChildSettingsCacheTag(childUserId)],
     }),
     removeChildLink: builder.mutation<void, number>({
       query: (childUserId: number): TBaseQueryArgs => ({
@@ -706,3 +709,33 @@ export const {
   useGetParentLinkSettingsQuery,
   useUpdateParentLinkSettingsMutation,
 } = parentalControlsApi;
+
+/**
+ * Removes a pending consent from the "ALL" and every type-specific pending consents cache.
+ */
+export const removePendingConsentFromCaches = (
+  dispatch: (action: ReturnType<typeof parentalControlsApi.util.updateQueryData>) => unknown,
+  childUserId: number,
+  consentId: string,
+): void => {
+  dispatch(
+    parentalControlsApi.util.updateQueryData(
+      "getParentalConsents",
+      { childUserId, consentStatus: ParentConsentStatus.Pending },
+      draft => {
+        removeConsentFromCache(draft, consentId);
+      },
+    ),
+  );
+  ALL_CONSENT_TYPES.forEach(consentType => {
+    dispatch(
+      parentalControlsApi.util.updateQueryData(
+        "getParentalConsents",
+        { childUserId, consentStatus: ParentConsentStatus.Pending, consentType },
+        draft => {
+          removeConsentFromCache(draft, consentId);
+        },
+      ),
+    );
+  });
+};

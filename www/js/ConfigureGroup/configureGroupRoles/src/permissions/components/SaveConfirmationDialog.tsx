@@ -60,7 +60,6 @@ const SaveConfirmationDialog: FunctionComponent<SaveConfirmationDialogProps> = (
     }
   }
 
-  const grantWarning = translate('SaveConfirmation.GrantWarningV2');
   const acknowledgeLabel = translate('Action.AcknowledgeMemberPermissions');
   const acknowledgeLabelId = useId();
 
@@ -88,9 +87,16 @@ const SaveConfirmationDialog: FunctionComponent<SaveConfirmationDialogProps> = (
               {translate('SaveConfirmation.Title')}
             </DialogTitle>
           </div>
-          <div className='text-body-medium content-default'>{grantWarning}</div>
+          <div className='text-body-medium content-default'>
+            {translate('SaveConfirmation.Summary')}
+          </div>
           {grantedList?.length ? (
-            <PermissionList permissions={grantedList} translate={translate} />
+            <div className='flex flex-col gap-x-small'>
+              <div className='text-body-medium content-default'>
+                {translate('SaveConfirmation.GrantSummary')}
+              </div>
+              <PermissionList permissions={grantedList} translate={translate} />
+            </div>
           ) : null}
           {revokedList?.length ? (
             <div className='flex flex-col gap-x-small'>

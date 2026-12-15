@@ -45,6 +45,7 @@ export interface SduiPlayButtonProps extends SduiRendererInjectedProps {
   hidePlayableIcon?: boolean;
   hideIfLoading?: boolean;
   hideIfUnplayable?: boolean;
+  hasShownCompleteIarcRating?: boolean;
 }
 
 function normalizeId(value: string | number | undefined): string | undefined {
@@ -175,6 +176,7 @@ function SduiPlayButtonContents({
   hidePlayableIcon,
   hideIfLoading,
   hideIfUnplayable,
+  hasShownCompleteIarcRating,
 }: {
   universeId: string;
   placeId: string;
@@ -186,6 +188,7 @@ function SduiPlayButtonContents({
   hidePlayableIcon?: boolean;
   hideIfLoading?: boolean;
   hideIfUnplayable?: boolean;
+  hasShownCompleteIarcRating: boolean;
 }) {
   const { pageContext, sessionStore, analyticsReporter, errorReporter } = useSduiServices();
   const { playabilityStatus, demoModeAvailable, refetchPlayabilityData } =
@@ -303,6 +306,7 @@ function SduiPlayButtonContents({
       buttonText={playableText}
       hideIcon={hidePlayableIcon}
       pageContext={playButtonPageContext}
+      hasShownCompleteIarcRating={hasShownCompleteIarcRating}
     />
   );
 
@@ -332,6 +336,7 @@ function SduiPlayButtonContents({
         shouldShowVpcPlayButtonUpsells={shouldShowVpcPlayButtonUpsells}
         demoModeAvailable={demoModeAvailable}
         pageContext={playButtonPageContext}
+        hasShownCompleteIarcRating={hasShownCompleteIarcRating}
         playabilityStatusCtaOverrides={{
           [PlayabilityStatus.Playable]: renderPlayableButton(PlayabilityStatus.Playable),
           [PlayabilityStatus.GuestProhibited]: renderPlayableButton(
@@ -352,6 +357,7 @@ export function SduiPlayButton({
   hidePlayableIcon,
   hideIfLoading,
   hideIfUnplayable,
+  hasShownCompleteIarcRating = false,
   analyticsContext,
 }: SduiPlayButtonProps) {
   const normalizedUniverseId = normalizeId(universeId);
@@ -373,6 +379,7 @@ export function SduiPlayButton({
       hidePlayableIcon={hidePlayableIcon}
       hideIfLoading={hideIfLoading}
       hideIfUnplayable={hideIfUnplayable}
+      hasShownCompleteIarcRating={hasShownCompleteIarcRating}
     />
   );
 }

@@ -212,7 +212,7 @@ function configureGroupPageController(
       ctrl.currentSubmenuOption = toState.submenuOption;
     } else {
       // If we are attempting to access an invalid state, show default page
-      ctrl.currentMenuOption = ctrl.menuOptions[0];
+      [ctrl.currentMenuOption] = ctrl.menuOptions;
       ctrl.currentSubmenuOption = ctrl.submenuOptions ? ctrl.submenuOptions[0] : undefined;
       $location.path(ctrl.currentMenuOption.name).replace();
     }
@@ -228,7 +228,8 @@ function configureGroupPageController(
           ctrl.menuOptions = result.menuOptions;
           ctrl.menuOptionNameValidity = result.menuOptionNameValidity;
           ctrl.submenuOptionNameValidity = result.submenuOptionNameValidity;
-          updateState(toState);
+          // Use the current state, not toState: the user may have navigated while the menu loaded.
+          updateState($state.current);
         },
         function (error) {
           $log.debug('Unable to build menu');

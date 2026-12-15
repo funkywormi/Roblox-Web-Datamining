@@ -1,17 +1,21 @@
-import React from 'react';
-import { renderToString } from 'react-dom/server';
-import { escapeHtml } from '@rbx/core-scripts/format/string';
-import UnifiedPurchaseCompletionModal from '../../components/UnifiedPurchaseCompletionModal';
-import urlConstants from '../constants/urlConstants';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import PriceLabel from '../components/PriceLabel';
-import AssetName from '../components/AssetName';
-import BalanceAfterSaleText from '../components/BalanceAfterSaleText';
-import TransactionVerb from '../../enums/TransactionVerb';
-import FoundationPurchaseModal from '../components/FoundationPurchaseModal';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { purchasingNamespaces, usePurchasingTranslate, type PurchaseTranslate } from '../useTranslate';
-import type { ModalService } from '../types/modal';
+import React from "react";
+import { renderToString } from "react-dom/server";
+import { escapeHtml } from "@rbx/core-scripts/format/string";
+import UnifiedPurchaseCompletionModal from "../../components/UnifiedPurchaseCompletionModal";
+import urlConstants from "../constants/urlConstants";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import PriceLabel from "../components/PriceLabel";
+import AssetName from "../components/AssetName";
+import BalanceAfterSaleText from "../components/BalanceAfterSaleText";
+import TransactionVerb from "../../enums/TransactionVerb";
+import FoundationPurchaseModal from "../components/FoundationPurchaseModal";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import {
+  purchasingNamespaces,
+  usePurchasingTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
+import type { ModalService } from "../types/modal";
 
 const { getAvatarPageUrl } = urlConstants;
 const { resources } = itemPurchaseConstants;
@@ -42,15 +46,19 @@ interface PurchaseConfirmationModalProps {
 }
 
 export default function createPurchaseConfirmationModal({
-  customPurchaseConfirmationModal
+  customPurchaseConfirmationModal,
 }: {
   customPurchaseConfirmationModal?: React.ComponentType<CustomPurchaseConfirmationModalProps>;
 }): [React.ComponentType<PurchaseConfirmationModalProps>, ModalService] {
   let setOpenFn: ((open: boolean) => void) | null = null;
 
   const modalService = {
-    open: () => { setOpenFn?.(true); },
-    close: () => { setOpenFn?.(false); }
+    open: () => {
+      setOpenFn?.(true);
+    },
+    close: () => {
+      setOpenFn?.(false);
+    },
   };
 
   function PurchaseConfirmationModalInner({
@@ -60,16 +68,16 @@ export default function createPurchaseConfirmationModal({
     assetName,
     assetType,
     assetIsWearable = false,
-    assetTypeDisplayName = '',
+    assetTypeDisplayName = "",
     sellerName,
     isPlace = false,
     isPrivateServer = false,
     onAccept = null,
     onDecline = null,
-    transactionVerb = '',
+    transactionVerb = "",
     itemDelayed = false,
     currentRobuxBalance,
-    shouldShowUnifiedPurchaseCompletionModal = false
+    shouldShowUnifiedPurchaseCompletionModal = false,
   }: PurchaseConfirmationModalProps & { translate: PurchaseTranslate }) {
     const [open, setOpen] = React.useState(false);
     React.useEffect(() => {
@@ -101,7 +109,7 @@ export default function createPurchaseConfirmationModal({
       assetName: renderToString(<AssetName name={assetName} />),
       assetType: assetTypeDisplayName || assetType,
       seller: escapeHtml(sellerName),
-      robux: renderToString(<PriceLabel {...{ price: expectedPrice }} />)
+      robux: renderToString(<PriceLabel {...{ price: expectedPrice }} />),
     };
     let messagePromptResource;
     if (transactionVerb === TransactionVerb.Bought) {
@@ -121,8 +129,8 @@ export default function createPurchaseConfirmationModal({
       <div
         dangerouslySetInnerHTML={{
           __html: `${translate(messagePromptResource, assetInfo)} ${
-            itemDelayed ? translate(resources.itemGrantDelayMessage) : ''
-          }`
+            itemDelayed ? translate(resources.itemGrantDelayMessage) : ""
+          }`,
         }}
       />
     );
@@ -138,7 +146,7 @@ export default function createPurchaseConfirmationModal({
             window.location.reload();
           }
         },
-        itemName: assetName
+        itemName: assetName,
       });
     }
 
@@ -175,18 +183,19 @@ export default function createPurchaseConfirmationModal({
           setOpen(false);
           onDecline?.();
         }}
-        footerText={!isPrivateServer && (
-          <BalanceAfterSaleText
-            expectedPrice={expectedPrice}
-            currentRobuxBalance={currentRobuxBalance}
-          />
-        )}
+        footerText={
+          !isPrivateServer && (
+            <BalanceAfterSaleText
+              expectedPrice={expectedPrice}
+              currentRobuxBalance={currentRobuxBalance}
+            />
+          )
+        }
         actionButtonShow={!!actionButtonText}
         disableActionButton={itemDelayed}
       />
     );
   }
-
 
   function PurchaseConfirmationModal({ translate, ...props }: PurchaseConfirmationModalProps) {
     return (

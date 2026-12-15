@@ -1,8 +1,10 @@
-import { window } from '@rbx/core-lib/browser';
-import ItemPurchaseUpsellService, { type UpsellHostTranslations } from './itemPurchaseUpsellService';
+import { window } from "@rbx/core-lib/browser";
+import ItemPurchaseUpsellService, {
+  type UpsellHostTranslations,
+} from "./itemPurchaseUpsellService";
 
 // Inlined by Next.js at build time; undefined in the Rspack SCC build.
-export const isNextJs = process.env.NEXT_PUBLIC_IS_NEXTJS === 'true';
+export const isNextJs = process.env.NEXT_PUBLIC_IS_NEXTJS === "true";
 
 type RobloxGlobal = { Roblox?: { ItemPurchaseUpsellService?: ItemPurchaseUpsellService } };
 
@@ -16,7 +18,7 @@ let localService: ItemPurchaseUpsellService | undefined;
  * there's no such bundle, so a local instance is created with the host's translations.
  */
 export default function getItemPurchaseUpsellService(
-  hostTranslations: UpsellHostTranslations
+  hostTranslations: UpsellHostTranslations,
 ): ItemPurchaseUpsellService | undefined {
   if (!isNextJs) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- untyped .NET global

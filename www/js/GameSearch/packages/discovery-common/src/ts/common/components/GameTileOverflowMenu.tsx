@@ -13,7 +13,11 @@ import {
   MenuItem,
 } from "@rbx/foundation-ui";
 import { fireEvent } from "@rbx/www-common/event-tracker";
-import { FeatureGameDetails, FeaturePlacesList } from "../constants/translationConstants";
+import {
+  FeatureGameDetails,
+  FeaturePlacesList,
+  FeatureUserLibrary,
+} from "../constants/translationConstants";
 import { userSignal, gameTile } from "../constants/configConstants";
 import { GameTileOverflowMenuActionType } from "../constants/eventStreamConstants";
 import { getAbuseReportRevampUrl } from "../constants/abuseReportConstants";
@@ -65,6 +69,7 @@ type TGameTileOverflowMenuProps = {
   adCreativeAssetId?: string;
   onReportExperience?: () => void;
   onRemoveFromFavorites?: () => void;
+  isSaveRenameEnabled?: boolean;
   translate: TranslateFunction;
 };
 
@@ -89,6 +94,7 @@ const GameTileOverflowMenu = ({
   adCreativeAssetId,
   onReportExperience,
   onRemoveFromFavorites,
+  isSaveRenameEnabled = false,
   translate,
 }: TGameTileOverflowMenuProps): JSX.Element | null => {
   const [isWhyThisAdModalOpen, setIsWhyThisAdModalOpen] = useState(false);
@@ -213,11 +219,13 @@ const GameTileOverflowMenu = ({
         case GameTileOverflowMenuItems.RemoveFromFavorites:
           items.push({
             value: GameTileOverflowMenuItems.RemoveFromFavorites,
-            title: translate(
-              FeatureGameDetails.ActionRemoveFromFavorites,
-              undefined,
-              "Remove from Favorites",
-            ),
+            title: isSaveRenameEnabled
+              ? translate(FeatureUserLibrary.ActionRemoveFromSaved, undefined, "Remove from Saved")
+              : translate(
+                  FeatureGameDetails.ActionRemoveFromFavorites,
+                  undefined,
+                  "Remove from Favorites",
+                ),
             onSelect: () => {
               onRemoveFromFavorites?.();
               sendActionEvent(
@@ -245,6 +253,7 @@ const GameTileOverflowMenu = ({
     redirectToReportAd,
     onReportExperience,
     onRemoveFromFavorites,
+    isSaveRenameEnabled,
   ]);
 
   if (menuItems.length === 0) {

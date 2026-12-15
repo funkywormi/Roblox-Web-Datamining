@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Route } from "react-router-dom";
+import { useTranslation } from "react-utilities";
 import { UserSetting } from "@rbx/user-settings";
 import { TSettingUpdateProps } from "../../../../../types/settingUpdateTypes";
 import { TChildSettingsInfo } from "../../../../../types/childrenInfoTypes";
@@ -13,9 +14,10 @@ import useGetSettingsAndOptionsV2 from "../../../../apis/hooks/useGetSettingsAnd
 import StudioCollaboration from "../../privacy/StudioCollaboration";
 import ExperienceChatPrivacyV2 from "../../privacy/ExperienceChatPrivacyV2";
 import PresetChatPrivacy from "../../privacy/PresetChatPrivacy";
-import { useGetSettingsUiPolicyQuery } from "../../../../apis/universalAppConfigurationApi";
 import PartySettingsV2 from "../../privacy/PartySettingsV2";
 import { shouldDisplayExperienceChatSubtab } from "../../../utils/experienceChatVisibilityUtils";
+import { getTranslatedOptionValue } from "../../../constants/contentConstants/consentTranslationConstants";
+import { getStudioCollaborationOptions } from "../../../constants/privacy/privacyConstants";
 
 export const ChildCommunicationRoutes = ({
   child,
@@ -27,9 +29,9 @@ export const ChildCommunicationRoutes = ({
   communicationPage: TSettingsPage;
   subpages: Record<string, TSettingsPage>;
 } & TSettingUpdateProps): JSX.Element => {
+  const { translate } = useTranslation();
   const [settingsAndOptions] = useGetSettingsAndOptions(child.userId);
   const [settingsAndOptionsV2] = useGetSettingsAndOptionsV2(child.userId);
-  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
 
   const { canSeeChatTerminology } = child;
 
@@ -99,9 +101,37 @@ export const ChildCommunicationRoutes = ({
       delete pages[SettingCategoryPageName.PresetChat];
     }
 
+    const studioCollaborationValue =
+      settingsAndOptionsV2?.[UserSetting.allowCrossAgeGroupStudioCollaboration]?.currentValue;
+    const studioCollaborationLabel = getStudioCollaborationOptions().find(
+      option => option.value === studioCollaborationValue,
+    )?.label;
+    const currentValueLabels: Record<string, string | undefined> = {
+      [SettingCategoryPageName.VoiceDataUsage]: getTranslatedOptionValue(
+        settingsAndOptions?.[UserSetting.allowVoiceDataUsage]?.currentValue,
+        translate,
+      ),
+      [SettingCategoryPageName.StudioCollaboration]: studioCollaborationLabel
+        ? translate(studioCollaborationLabel)
+        : getTranslatedOptionValue(studioCollaborationValue, translate),
+      [SettingCategoryPageName.PresetChat]: getTranslatedOptionValue(
+        settingsAndOptionsV2?.[UserSetting.allowPresetChat]?.currentValue,
+        translate,
+      ),
+    };
+    Object.entries(currentValueLabels).forEach(([name, label]) => {
+      const page = pages[name];
+      if (page && label) {
+        pages[name] = { ...page, currentValueComponent: <span>{label}</span> };
+      }
+    });
+
     return pages;
   }, [
     subpages,
+    settingsAndOptions,
+    settingsAndOptionsV2,
+    translate,
     displayPartySettings,
     displayExperienceChatSettings,
     displayVoiceDataSettings,
@@ -113,7 +143,11 @@ export const ChildCommunicationRoutes = ({
 
   return (
     <React.Fragment>
-      <SettingsList subPages={communicationSubpages} routingPath={communicationPage.path} />
+      <SettingsList
+        subPages={communicationSubpages}
+        routingPath={communicationPage.path}
+        isGrouped
+      />
       {displayExperienceChatSettings &&
         communicationSubpages[SettingCategoryPageName.ExperienceChat] && (
           <Route path={subpages[SettingCategoryPageName.ExperienceChat]?.path}>

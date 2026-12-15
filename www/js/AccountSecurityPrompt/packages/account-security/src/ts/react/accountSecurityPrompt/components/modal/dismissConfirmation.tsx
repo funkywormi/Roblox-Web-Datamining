@@ -1,8 +1,14 @@
 import React, { useState } from "react";
 import { DialogBody, ProgressCircle } from "@rbx/foundation-ui";
 import * as PromptAssignments from "../../../../common/request/types/promptAssignments";
-import { ChallengeDialogFooter, FooterButtonConfig } from "../../../common/challengeDialogFooter";
-import { ChallengeDialogHeader, HeaderButtonType } from "../../../common/challengeDialogHeader";
+import {
+  AccountSecurityDialogFooter,
+  FooterButtonConfig,
+} from "../../../common/accountSecurityDialogFooter";
+import {
+  AccountSecurityDialogHeader,
+  HeaderButtonType,
+} from "../../../common/accountSecurityDialogHeader";
 import { LOG_PREFIX } from "../../app.config";
 import { ModalFragmentProps } from "../../constants/types";
 import useAccountSecurityPromptContext from "../../hooks/useAccountSecurityPromptContext";
@@ -91,7 +97,7 @@ const ModalDismissConfirmation: React.FC<ModalFragmentProps> = ({
 
   return (
     <React.Fragment>
-      <ChallengeDialogHeader
+      <AccountSecurityDialogHeader
         headerText={resources.Header.AreYouSure}
         buttonType={HeaderButtonType.HIDDEN}
         buttonAction={closeModal}
@@ -102,7 +108,10 @@ const ModalDismissConfirmation: React.FC<ModalFragmentProps> = ({
         <div className="modal-lock-icon" />
         <p>{bodyMessage}</p>
       </DialogBody>
-      <ChallengeDialogFooter positiveButton={positiveButton} negativeButton={negativeButton} />
+      <AccountSecurityDialogFooter
+        positiveButton={positiveButton}
+        negativeButton={negativeButton}
+      />
     </React.Fragment>
   );
 };

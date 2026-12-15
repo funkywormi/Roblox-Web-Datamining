@@ -1,4 +1,4 @@
-import { AccountSwitcherService, CaptchaConstants } from "Roblox";
+import { AccountSwitcherService } from "Roblox";
 import { fido2Util } from "@rbx/core-scripts/legacy/core-roblox-utilities";
 import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
@@ -17,8 +17,12 @@ import {
   reactLoginPageContainer,
   reactWebAppLoginPageContainer,
 } from "@rbx/authentication-common/constants/browserConstants";
+import { captchaErrorCodes } from "@rbx/authentication-common/constants/captchaConstants";
 import EVENT_CONSTANTS from "@rbx/authentication-common/constants/eventsConstants";
-import { FeatureLoginPage } from "@rbx/authentication-common/constants/translationConstants";
+import {
+  AuthenticationCrossDevice,
+  FeatureLoginPage,
+} from "@rbx/authentication-common/constants/translationConstants";
 import RobloxEventTracker from "@rbx/authentication-common/eventTracker";
 import { CredentialType } from "@rbx/authentication-common/types/loginTypes";
 import { navigateToPage } from "@rbx/authentication-common/utils/browserUtils";
@@ -45,7 +49,7 @@ export const shouldOpenSwitchAccountFromQueryString = (): boolean => {
 
 // Mapping from captchaErrorCode to loginErrorCode
 export const getLoginErrorCodeFromCaptchaErrorCode = (captchaErrorCode: number): number => {
-  const { failedToLoadProviderScript, failedToVerify } = CaptchaConstants.errorCodes;
+  const { failedToLoadProviderScript, failedToVerify } = captchaErrorCodes;
   const { captchaLoadFailed, captchaVerifyFailed, captchaUnknownError } = errorCodes;
   switch (captchaErrorCode) {
     case failedToLoadProviderScript:
@@ -208,6 +212,9 @@ export const mapLoginErrorCodeToTranslationKey = (
       return FeatureLoginPage.ResponseLoginBlocked;
     case errorCodes.passkeyOnlyAccount:
       return FeatureLoginPage.ErrorPasskeyOnlyAccount;
+    // A quick login code redeemed from a different IP address than the one that created it.
+    case errorCodes.networkChanged:
+      return AuthenticationCrossDevice.LabelInvalidLocationError;
     default:
       return FeatureLoginPage.MessageUnknownErrorTryAgain;
   }

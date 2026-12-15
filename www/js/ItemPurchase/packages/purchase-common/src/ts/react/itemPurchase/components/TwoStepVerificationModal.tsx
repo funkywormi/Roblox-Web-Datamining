@@ -1,15 +1,15 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { getAbsoluteUrl } from '@rbx/core-scripts/endpoints';
-import { TwoStepVerificationChallenge } from '@rbx/account-security/challenge/twoStepVerification';
-import { TwoStepVerification } from '@rbx/account-security/challenge';
-import { userId } from '../../utils/currentUser';
+import React, { useEffect, useState, useCallback } from "react";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
+import { TwoStepVerificationChallenge } from "@rbx/account-security/challenge/twoStepVerification";
+import { TwoStepVerification } from "@rbx/account-security/challenge";
+import { userId } from "../../utils/currentUser";
 import {
   checkTwoStepVerificationEnabled,
   generateTwoStepVerificationToken,
-  redeemTwoStepVerificationChallenge
-} from '../services/twoStepVerificationService';
-import FoundationPurchaseModal from './FoundationPurchaseModal';
-import { type PurchaseTranslate } from '../useTranslate';
+  redeemTwoStepVerificationChallenge,
+} from "../services/twoStepVerificationService";
+import FoundationPurchaseModal from "./FoundationPurchaseModal";
+import { type PurchaseTranslate } from "../useTranslate";
 
 interface TSystemFeedbackService {
   loading: (message?: string, overrideTimeoutShow?: number, overrideTimeoutHide?: number) => void;
@@ -22,7 +22,7 @@ function TwoStepVerificationModal({
   translate,
   isTwoStepVerificationActive,
   stopTwoStepVerification,
-  systemFeedbackService
+  systemFeedbackService,
 }: {
   translate: PurchaseTranslate;
   isTwoStepVerificationActive: boolean;
@@ -43,7 +43,7 @@ function TwoStepVerificationModal({
         if (token) {
           setChallengeToken(token);
         } else {
-          systemFeedbackService.warning(translate('Response.VerificationError'));
+          systemFeedbackService.warning(translate("Response.VerificationError"));
         }
       } else {
         setShowEnablePrompt(true);
@@ -56,16 +56,16 @@ function TwoStepVerificationModal({
       if (!challengeToken) return;
       const redeemRes = await redeemTwoStepVerificationChallenge(
         challengeToken,
-        challengeRes.verificationToken
+        challengeRes.verificationToken,
       );
       stopTwoStepVerification();
       if (redeemRes) {
-        systemFeedbackService.success(translate('Response.SuccessfulVerificationV2'));
+        systemFeedbackService.success(translate("Response.SuccessfulVerificationV2"));
       } else {
-        systemFeedbackService.warning(translate('Response.VerificationError'));
+        systemFeedbackService.warning(translate("Response.VerificationError"));
       }
     },
-    [challengeToken, stopTwoStepVerification, systemFeedbackService, translate]
+    [challengeToken, stopTwoStepVerification, systemFeedbackService, translate],
   );
 
   const handleChallengeInvalidated = useCallback(async () => {
@@ -75,11 +75,11 @@ function TwoStepVerificationModal({
       if (token) {
         setChallengeToken(token);
       } else {
-        systemFeedbackService.warning(translate('Response.VerificationError'));
+        systemFeedbackService.warning(translate("Response.VerificationError"));
         stopTwoStepVerification();
       }
     } else {
-      systemFeedbackService.warning(translate('Response.VerificationError'));
+      systemFeedbackService.warning(translate("Response.VerificationError"));
       stopTwoStepVerification();
     }
   }, [totalAttempts, stopTwoStepVerification, systemFeedbackService, translate]);
@@ -88,12 +88,12 @@ function TwoStepVerificationModal({
     <React.Fragment>
       <FoundationPurchaseModal
         open={showEnablePrompt}
-        title={translate('Heading.TwoStepVerificationRequiredV3')}
-        body={<p>{translate('Message.TwoStepVerificationRequiredV4')}</p>}
-        actionButtonText={translate('Action.GoToSecurity')}
-        neutralButtonText={translate('Action.Cancel')}
+        title={translate("Heading.TwoStepVerificationRequiredV3")}
+        body={<p>{translate("Message.TwoStepVerificationRequiredV4")}</p>}
+        actionButtonText={translate("Action.GoToSecurity")}
+        neutralButtonText={translate("Action.Cancel")}
         onAction={() => {
-          window.location.href = getAbsoluteUrl('/my/account#!/security');
+          window.location.href = getAbsoluteUrl("/my/account#!/security");
         }}
         onNeutral={() => {
           setShowEnablePrompt(false);
@@ -103,7 +103,7 @@ function TwoStepVerificationModal({
       />
       {challengeToken && (
         <TwoStepVerificationChallenge
-          userId={String(userId() ?? '')}
+          userId={String(userId() ?? "")}
           challengeId={challengeToken}
           actionType={TwoStepVerification.ActionType.RobuxSpend}
           renderInline={false}

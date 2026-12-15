@@ -16,9 +16,9 @@ const HideForumEntityModal = ({ translate }: WithTranslationsProps): JSX.Element
 
   const shouldShow = useMemo(() => {
     const isValidType = isHidePost || isHideComment;
-    const isParamsDefined = !!groupId && !!categoryId && !!postId && !!threadId && !!commentId;
+    const isParamsDefined = !!groupId && !!categoryId && !!postId && !!commentId;
     return isValidType && isParamsDefined;
-  }, [isHideComment, isHidePost, groupId, categoryId, postId, threadId, commentId]);
+  }, [isHideComment, isHidePost, groupId, categoryId, postId, commentId]);
 
   useEffect(() => {
     if (shouldShow) {
@@ -43,14 +43,14 @@ const HideForumEntityModal = ({ translate }: WithTranslationsProps): JSX.Element
     : translate('Description.HideCommentConfirmationFooter');
 
   const handleHide = async () => {
-    if (!groupId || !categoryId || !postId || !threadId || !commentId) return;
+    if (!groupId || !categoryId || !postId || !commentId) return;
 
     // Close immediately so the UI can update right away.
     closeHideDialog();
 
     try {
       // hide is implemented as "hide forum comment" (post uses root comment id)
-      await forumsService.hideForumComment(groupId, categoryId, postId, threadId, commentId);
+      await forumsService.hideForumComment(groupId, categoryId, postId, commentId, threadId);
       systemFeedbackService.success(
         isHidePost ? translate('Response.PostHidden') : translate('Response.CommentHidden')
       );

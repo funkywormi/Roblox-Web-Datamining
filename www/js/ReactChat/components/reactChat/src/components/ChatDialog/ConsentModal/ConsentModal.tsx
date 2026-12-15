@@ -65,6 +65,7 @@ const ConsentModal = ({
     // via the focusable Close button below.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
+      data-chat-consent-modal=""
       className="flex items-center justify-center padding-xlarge"
       style={{
         position: "fixed",

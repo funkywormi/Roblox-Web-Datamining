@@ -1,4 +1,4 @@
-import { TranslationConfig } from "react-utilities";
+import type { TranslationConfig } from "react-utilities";
 
 export const FEATURE_NAME = "Account Recovery" as const;
 export const LOG_PREFIX = "Account Recovery:" as const;
@@ -108,6 +108,7 @@ export const ACCOUNT_RECOVERY_LANGUAGE_RESOURCES = [
   "Heading.RecoverySuccess",
   "Heading.ResetPassword",
   "Heading.RobloxAccountRecovery",
+  "Heading.SomethingWentWrong",
   "Heading.SaveTwoStepMethod",
   "Heading.TwoStepMethodAdded",
   "Heading.UpdateEmail",
@@ -142,6 +143,8 @@ export const ACCOUNT_RECOVERY_LANGUAGE_RESOURCES = [
   "Message.Error.InvalidEmailOrPhoneOrRecoveryAccount",
   "Message.Error.InvalidPassword",
   "Message.Error.RecoveryIntentDenied",
+  "Message.Error.RecoveryNoLongerActive",
+  "Message.Error.RestartRecovery",
   "Message.Error.TooManyRequests",
   "Message.Error.TryADifferentOne",
   "Message.Error.PasskeyRegistrationError",

@@ -1,4 +1,5 @@
 import type { ComponentType, Key, ReactElement } from "react";
+import type { QueryClient } from "@tanstack/react-query";
 import { ActionType } from "@rbx/service-contracts-proto/roblox/apppageplatform/shared/v1beta1/actions_pb.js";
 import {
   UiComponentType,
@@ -414,6 +415,23 @@ export type SduiActionTelemetryHandler = (
   actionConfig: ActionConfig,
   analyticsContext: AnalyticsContext | undefined,
   ctx: SduiActionContext,
+) => void;
+
+/** What a client hint handler can use besides the subtrees it was handed. */
+export interface SduiClientHintContext {
+  /** The query client every SDUI entry point renders under, so a prefetch fills the cache components read. */
+  queryClient: QueryClient;
+  pageContext: SduiPageContext;
+}
+
+/**
+ * Runs for a template `HydrationDataSpec.client_hints` name. Receives the input-data subtree of
+ * every row on the response whose template declares the hint, once per response. Runs in the
+ * browser only, after the response is applied; must not throw for unexpected data shapes.
+ */
+export type SduiClientHintHandler = (
+  subtrees: readonly Record<string, unknown>[],
+  context: SduiClientHintContext,
 ) => void;
 
 export type SduiTelemetryHandlerNameResolver = (

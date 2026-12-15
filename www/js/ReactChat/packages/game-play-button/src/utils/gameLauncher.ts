@@ -24,6 +24,7 @@ const launchSharedGame = (
     privateServerLinkCode,
     referredByPlayerId,
     isEarlyTesting,
+    showedMaturityRating,
   } = playGameProperties;
   if (placeId == null) {
     return undefined;
@@ -71,6 +72,7 @@ const launchSharedGame = (
       eventId: joinData?.eventId,
       referredByPlayerId,
       isEarlyTesting: isEarlyTesting === true ? "true" : undefined,
+      showedMaturityRating: showedMaturityRating === true ? "true" : undefined,
     }),
   );
 };

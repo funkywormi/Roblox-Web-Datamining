@@ -70,16 +70,16 @@ const DeveloperProductCard = ({
   const thumbnailComponent = useMemo(() => {
     return (
       <Thumbnail2d
-        type={ThumbnailTypes.developerProductIcon}
+        type={ThumbnailTypes.assetThumbnail}
         size={ThumbnailGamePassIconSize.size150}
-        targetId={developerProduct.targetId}
+        targetId={developerProduct.iconImageAssetId ?? 0}
         format={ThumbnailFormat.webp}
         altName={developerProduct.name}
         imgClassName="thumbnail"
         containerClass="gear-passes-asset"
       />
     );
-  }, [developerProduct.name, developerProduct.targetId]);
+  }, [developerProduct.name, developerProduct.iconImageAssetId]);
 
   const onPurchase = useCallback(() => {
     itemPurchaseService.start();
@@ -118,6 +118,8 @@ const DeveloperProductCard = ({
               expectedSellerId={sellerId} // sellerId is not used in dev product purchase request
               expectedPrice={developerProduct.priceInRobux}
               saleLocationId={universeId}
+              requestLocationType="WebExperienceDetailsPage"
+              surface={{ scopeType: "web", page: { pageType: "experienceDetail", universeId } }}
               showSuccessBanner={false}
               discountInformation={toDiscountInformation(
                 developerProduct.priceInRobux,

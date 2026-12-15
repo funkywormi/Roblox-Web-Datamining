@@ -53,4 +53,9 @@ export type ResolvedThumbnail = (
 ) & {
   /** Transport retries the batch request took, counted like @rbx/thumbnails `retryAttempts`. */
   transportRetries?: number;
+  /**
+   * Set when `prefetchThumbnail2d` resolved this result, not a mounted tile. A tile that mounts on
+   * it waited for nothing, so its load timing and retry count aren't comparable with other loads.
+   */
+  prefetched?: boolean;
 };

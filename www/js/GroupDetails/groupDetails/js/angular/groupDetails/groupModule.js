@@ -12,7 +12,6 @@ const group = angular
     'modal',
     'socialLinksJumbotron',
     'thumbnails',
-    'captchaV2',
     'groupPayouts',
     'groupList',
     'systemFeedback',

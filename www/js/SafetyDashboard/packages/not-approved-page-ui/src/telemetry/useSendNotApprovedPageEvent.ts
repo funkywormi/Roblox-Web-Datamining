@@ -18,16 +18,15 @@ export default function useSendNotApprovedPageEvent(): (
   additionalProperties?: AdditionalProperties,
 ) => void {
   const { sendAnalyticsEvent, platform, readOnly } = useNotApprovedUIConfig();
-  const { isKidsTreatment, ixpData } = useNotApprovedPagePunishment();
-  const isKidsTreatmentAssigned = ixpData?.FFlagKidsNotApprovedPageTreatment2 === true;
+  const { isKidsTreatment } = useNotApprovedPagePunishment();
 
   return useCallback(
     (eventType: EventTypes, additionalProperties?: AdditionalProperties) => {
       sendNotApprovedPageEvent(sendAnalyticsEvent, platform, eventType, readOnly ?? false, {
         ...additionalProperties,
-        ...(isKidsTreatmentAssigned ? { isKidsTreatment } : {}),
+        isKidsTreatment,
       });
     },
-    [sendAnalyticsEvent, platform, readOnly, isKidsTreatment, isKidsTreatmentAssigned],
+    [sendAnalyticsEvent, platform, readOnly, isKidsTreatment],
   );
 }

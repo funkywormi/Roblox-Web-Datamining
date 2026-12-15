@@ -208,5 +208,6 @@
     "Heading.ProfilePictureSaved": "Profile picture saved successfully",
     "Title.DoMoreWithFriends": "Do more with friends",
     "Action.AddFriends": "Add friends",
-    "Action.ViewMarketplace": "View marketplace"
+    "Action.ViewMarketplace": "View marketplace",
+    "Label.InsigniaPlus": "Plus"
 }

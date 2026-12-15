@@ -1,4 +1,4 @@
-import { seoName } from "core-utilities";
+import { formatSeoName } from "@rbx/core-scripts/format/string";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import { animationConstants } from "../constants/itemDetailsThumbnailConstants";
 import urlConfigs from "../constants/urlConfigs";
@@ -8,7 +8,7 @@ export const getItemLink = (itemId: number, itemName: string, itemType: string):
   if (itemType === "Bundle") {
     urlType = urlConfigs.bundleRootUrlTemplate;
   }
-  return `${EnvironmentUrls.websiteUrl}/${urlType}/${itemId}/${seoName.formatSeoName(itemName)}`;
+  return `${EnvironmentUrls.websiteUrl}/${urlType}/${itemId}/${formatSeoName(itemName)}`;
 };
 
 export const getAnimationIcon = (assetTypeId: number): string => {

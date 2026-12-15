@@ -6,18 +6,31 @@ import { AccountRecoveryActionType } from "../../store/action";
 import ModalState from "../../store/modalState";
 import { FooterButtonConfig } from "../../../common/modalFooter";
 import { mapAccountRecoveryErrorToResource } from "../../constants/resources";
+import { AccountRecoveryError } from "../../../../common/request/types/accountRecovery";
+import { showRecoveryNoLongerActive } from "./recoveryNoLongerActive";
 
 const ModalSaveOrDeleteTwoStepMethod: React.FC = () => {
   const {
-    state: { modalStateAndProps, requestService, recoverySessionId, resources },
+    state: { modalStateAndProps, requestService, recoverySessionId, resources, recover2sv },
     dispatch,
   } = useAccountRecoveryContext();
+
+  // A 2SV recovery exists to remove a method the user can no longer pass, which
+  // settings can't do, so a superseded 2SV recovery has to start again.
+  const endIfSuperseded = (error: AccountRecoveryError | null): boolean => {
+    if (error !== AccountRecoveryError.RECOVERY_SESSION_SUPERSEDED) return false;
+    showRecoveryNoLongerActive(dispatch, modalStateAndProps, recover2sv);
+    return true;
+  };
 
   const { data: currentTwoStepMethod = "", isLoading: initializing } = useQuery({
     queryKey: ["currentTwoStepMethod", recoverySessionId],
     queryFn: async () => {
       const result =
         await requestService.accountRecoveryApi.getCurrentTwoStepMethod(recoverySessionId);
+      if (result.isError && endIfSuperseded(result.error)) {
+        return "";
+      }
       if (result.isError) {
         throw new Error(String(result.error));
       }
@@ -54,6 +67,7 @@ const ModalSaveOrDeleteTwoStepMethod: React.FC = () => {
         currentTwoStepMethod,
       );
       if (result.isError) {
+        endIfSuperseded(result.error);
         throw new Error(mapAccountRecoveryErrorToResource(resources, result.error));
       }
     },

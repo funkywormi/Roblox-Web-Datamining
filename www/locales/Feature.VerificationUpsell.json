@@ -50,7 +50,7 @@
     "Action.FinishSetup": "Finish Setup",
     "Action.LogoutWithRisk": "Accept Risk of Losing Account and Log Out",
     "Response.TooManyAttemptsTryAgainLater": "Too many attempts. Please try again later.",
-    "Action.AddPhoneNumber": "Add Phone Number",
+    "Action.AddPhoneNumber": "Add phone number",
     "Description.VerificationCodeSmsFeesMayApply": "You will receive a one-time verification code via WhatsApp or SMS. Message and data rates may apply.",
     "Label.PhoneNumber": "Phone number",
     "Heading.VerifyYourPhone": "Verify Your Phone",
@@ -91,8 +91,8 @@
     "Description.AddPhoneBody": "You will receive a one-time verification code via WhatsApp or SMS. Message and data rates may apply.",
     "Label.Dialog.EditPhoneCurrentNumber": "Current Number:",
     "Description.Dialog.EditPhoneWarning": "The phone number will not change until the new phone number has been verified.",
-    "Action.Dialog.EditPhonePrimary": "Edit Phone",
-    "Action.Dialog.EditPhoneSecondary": "Remove Phone Number",
+    "Action.Dialog.EditPhonePrimary": "Edit phone number",
+    "Action.Dialog.EditPhoneSecondary": "Remove phone number",
     "Heading.Dialog.RemovePhone": "Remove Phone",
     "Action.Dialog.RemovePhonePrimary": "Remove",
     "Action.Dialog.RemovePhoneSecondary": "Cancel",
@@ -179,5 +179,11 @@
     "Action.ContinueM2V2": "Continue with limited access",
     "AgeCheckUpsellBannerM2": "Get the full Roblox experience with an age check.",
     "Label.PlayAndChatWithPeopleYourAge": "Play and chat with people your age",
-    "Label.AgeCheckOnlyTakesAMoment": "An age check only takes a moment."
+    "Label.AgeCheckOnlyTakesAMoment": "An age check only takes a moment.",
+    "Heading.FinishAccountSetupSentenceCase": "Finish account setup",
+    "Action.SendCode": "Send code",
+    "Action.SignOut": "Sign out",
+    "Description.LogoutEmailUpsellBody": "Add an email so you can get back into your account if you forget your password. If you sign out without one, you may lose your game progress, items, and Robux.",
+    "Heading.CheckYourEmailSentenceCase": "Check your email",
+    "Action.ChangeEmailSentenceCase": "Change email"
 }

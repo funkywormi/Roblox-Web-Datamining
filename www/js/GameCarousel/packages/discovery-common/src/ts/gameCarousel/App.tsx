@@ -2,6 +2,7 @@ import React from "react";
 import { Route, Router } from "react-router-dom";
 import { withTranslations } from "@rbx/core-scripts/react";
 import { SystemFeedbackProvider } from "@rbx/core-ui";
+import { PageSessionProvider } from "../common/utils/PageSessionContext";
 import translations from "./translation.config";
 import GamesOmniFeed from "../gamesPage/GamesOmniFeed";
 import SortDetailV2 from "../sortDetail/SortDetailV2";
@@ -21,23 +22,25 @@ export function ChartsRoutes(props: Props): JSX.Element {
   useBindChartsSduiRouter();
 
   return (
-    <SystemFeedbackProvider>
-      <Route
-        exact
-        path={["/charts", `${localeRouteRegex}/charts`]}
-        render={routeProps => <ChartsMainIxpWrapper {...props} {...routeProps} />}
-      />
-      <Route
-        exact
-        path={["/charts/:sortName", `${localeRouteRegex}/charts/:sortName`]}
-        component={ChartsSeeAllIxpWrapper}
-      />
-      <Route
-        exact
-        path={["/charts/v2/:sortName", `${localeRouteRegex}/charts/v2/:sortName`]}
-        component={SortDetailV2}
-      />
-    </SystemFeedbackProvider>
+    <PageSessionProvider persistInHistory>
+      <SystemFeedbackProvider>
+        <Route
+          exact
+          path={["/charts", `${localeRouteRegex}/charts`]}
+          render={routeProps => <ChartsMainIxpWrapper {...props} {...routeProps} />}
+        />
+        <Route
+          exact
+          path={["/charts/:sortName", `${localeRouteRegex}/charts/:sortName`]}
+          component={ChartsSeeAllIxpWrapper}
+        />
+        <Route
+          exact
+          path={["/charts/v2/:sortName", `${localeRouteRegex}/charts/v2/:sortName`]}
+          component={SortDetailV2}
+        />
+      </SystemFeedbackProvider>
+    </PageSessionProvider>
   );
 }
 

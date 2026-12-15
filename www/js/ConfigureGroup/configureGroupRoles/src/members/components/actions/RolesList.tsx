@@ -51,7 +51,7 @@ const RolesList: FunctionComponent<RolesListProps> = ({
     [],
   );
 
-  const assignableRoleIds = useMemo(
+  const assignableRoleIdSet = useMemo(
     () => new Set(assignableRoles.map((role) => role.id)),
     [assignableRoles],
   );
@@ -81,7 +81,7 @@ const RolesList: FunctionComponent<RolesListProps> = ({
               <MenuLabel title={translate('Label.CurrentRoles')} />
               <MenuSection>
                 {currentRoles.map((role) => {
-                  const isRemovable = assignableRoleIds.has(role.id);
+                  const isRemovable = assignableRoleIdSet.has(role.id);
                   return (
                     <MenuItem
                       key={role.id}

@@ -6,7 +6,7 @@
  * to the redirect. sessionStorage survives the same-tab redirect to the Buy Robux
  * page and back, and is scoped to this WebApp's read/write sites.
  */
-const STORAGE_KEY_PREFIX = 'RBXUpsellOfferIds:';
+const STORAGE_KEY_PREFIX = "RBXUpsellOfferIds:";
 
 function storageKey(upsellUuid: string): string {
   return `${STORAGE_KEY_PREFIX}${upsellUuid}`;
@@ -35,7 +35,7 @@ export function readUpsellOfferIds(upsellUuid: string | undefined): string[] {
     }
     const parsed = JSON.parse(raw) as unknown;
     if (Array.isArray(parsed)) {
-      return parsed.filter((id): id is string => typeof id === 'string');
+      return parsed.filter((id): id is string => typeof id === "string");
     }
     return [];
   } catch {

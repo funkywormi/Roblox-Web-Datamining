@@ -1,18 +1,18 @@
-import React from 'react';
-import { escapeHtml } from '@rbx/core-scripts/format/string';
-import { removeUrlLocale, supportLocalizedUrls } from '@rbx/core-scripts/endpoints';
-import { getDeviceMeta } from '@rbx/core-scripts/meta/device';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
-import type { UpsellTranslationResource } from '../constants/serviceTypeDefinitions';
-import { ItemDetailElementDataset } from '../constants/serviceTypeDefinitions';
-import formattingRobux from '../utils/common/formattingRobux';
-import { GAMES_PAGE_PREFIX, LANG_KEYS, UPSELL_COUNTER_NAMES } from '../constants/upsellConstants';
-import reportCounter from '../utils/common/reportCounter';
-import { redirectToRobuxStore } from '../utils/common/redirectionHelpers';
-import getGamePassThumbnailUrl from '../utils/common/getGamePassThumbnailUrl';
-import openUnifiedRobuxUpsellModal from './openUnifiedRobuxUpsellModal';
-import openDialog from './openDialog';
-import ItemPreviewThumbnail from '../../../../react/components/ItemPreviewThumbnail';
+import React from "react";
+import { escapeHtml } from "@rbx/core-scripts/format/string";
+import { removeUrlLocale, supportLocalizedUrls } from "@rbx/core-scripts/endpoints";
+import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
+import type { UpsellTranslationResource } from "../constants/serviceTypeDefinitions";
+import { ItemDetailElementDataset } from "../constants/serviceTypeDefinitions";
+import formattingRobux from "../utils/common/formattingRobux";
+import { GAMES_PAGE_PREFIX, LANG_KEYS, UPSELL_COUNTER_NAMES } from "../constants/upsellConstants";
+import reportCounter from "../utils/common/reportCounter";
+import { redirectToRobuxStore } from "../utils/common/redirectionHelpers";
+import getGamePassThumbnailUrl from "../utils/common/getGamePassThumbnailUrl";
+import openUnifiedRobuxUpsellModal from "./openUnifiedRobuxUpsellModal";
+import openDialog from "./openDialog";
+import ItemPreviewThumbnail from "../../../../react/components/ItemPreviewThumbnail";
 
 export default function openInsufficientRobuxExceedLargestPackageModal(
   robuxShortfallPrice: number,
@@ -20,7 +20,7 @@ export default function openInsufficientRobuxExceedLargestPackageModal(
   itemDetail: ItemDetailElementDataset,
   translationResource: UpsellTranslationResource,
   shouldShowUnifiedPurchaseModal = false,
-  thumbnail?: React.ReactNode
+  thumbnail?: React.ReactNode,
 ): void {
   const robuxNeeded = formattingRobux(robuxShortfallPrice);
   const expectedPrice = parseInt(itemDetail.expectedPrice, 10);
@@ -47,15 +47,15 @@ export default function openInsufficientRobuxExceedLargestPackageModal(
     avatarPreview +
     translationResource.get(LANG_KEYS.insufficientRobuxExceedLargestPackageMessage, {
       divTagStart: "<div class='modal-message-block text-center border-top'>",
-      divTagEnd: '</div>',
-      robuxNeeded
+      divTagEnd: "</div>",
+      robuxNeeded,
     });
 
   paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
     triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
     isMidPurchaseStep: true,
     viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL_EXCEED_LARGEST_PACKAGE,
-    purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.VIEW_SHOWN
+    purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.VIEW_SHOWN,
   });
   reportCounter(UPSELL_COUNTER_NAMES.UpsellExceedLargestShown, itemDetail.assetType);
 
@@ -65,15 +65,15 @@ export default function openInsufficientRobuxExceedLargestPackageModal(
       isMidPurchaseStep: true,
       viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL_EXCEED_LARGEST_PACKAGE,
       purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-      viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.GO_TO_ROBUX_STORE
+      viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.GO_TO_ROBUX_STORE,
     });
     reportCounter(
       UPSELL_COUNTER_NAMES.UpsellExceedLargestGoToRobuxStoreClicked,
-      itemDetail?.assetType
+      itemDetail?.assetType,
     );
     redirectToRobuxStore(
       getDeviceMeta()?.isTablet ?? false,
-      getDeviceMeta()?.isUniversalApp ?? false
+      getDeviceMeta()?.isUniversalApp ?? false,
     );
     return false;
   }
@@ -84,7 +84,7 @@ export default function openInsufficientRobuxExceedLargestPackageModal(
       isMidPurchaseStep: true,
       viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL_EXCEED_LARGEST_PACKAGE,
       purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-      viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL
+      viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL,
     });
     reportCounter(UPSELL_COUNTER_NAMES.UpsellCancelled, itemDetail?.assetType);
   }
@@ -93,14 +93,14 @@ export default function openInsufficientRobuxExceedLargestPackageModal(
     const thumbnailNode =
       isPrivateServer && thumbnail
         ? thumbnail
-        : ItemPreviewThumbnail({ thumbnailImageUrl: thumbnailImageUrl ?? '' });
+        : ItemPreviewThumbnail({ thumbnailImageUrl: thumbnailImageUrl ?? "" });
     openUnifiedRobuxUpsellModal({
-      variant: 'tooExpensive',
+      variant: "tooExpensive",
       expectedPrice,
       assetName: itemDetail.itemName,
       thumbnail: thumbnailNode,
       onAccept,
-      onCancel
+      onCancel,
     });
     return;
   }
@@ -112,11 +112,12 @@ export default function openInsufficientRobuxExceedLargestPackageModal(
     onAccept,
     onDecline: () => {
       paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-        triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
+        triggerContext:
+          paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
         isMidPurchaseStep: true,
         viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL_EXCEED_LARGEST_PACKAGE,
         purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-        viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL
+        viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL,
       });
       reportCounter(UPSELL_COUNTER_NAMES.UpsellExceedLargestCancelled, itemDetail?.assetType);
     },
@@ -124,6 +125,6 @@ export default function openInsufficientRobuxExceedLargestPackageModal(
     allowHtmlContentInBody: true,
     allowHtmlContentInFooter: false,
     fieldValidationRequired: true,
-    xToCancel: true
+    xToCancel: true,
   });
 }

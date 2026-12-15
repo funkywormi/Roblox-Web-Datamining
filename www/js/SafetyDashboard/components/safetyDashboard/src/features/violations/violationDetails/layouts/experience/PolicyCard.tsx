@@ -11,14 +11,14 @@ interface Props {
   onClose: () => void;
   /** The policy's name as the violation shows it, e.g. "Violent Content and Gore". */
   policyName?: string;
-  education?: PolicyEducationContent;
+  education?: Pick<PolicyEducationContent, "ruleDescription" | "ruleDescriptionBullets">;
   /** The policy's section on the Community Standards page. */
   communityStandardsSection?: string;
 }
 
 /**
- * Explains one policy a violation broke: the policy's name, its policy education (the same copy as
- * the Not Approved Page), and a link to the policy's section of the Community Standards.
+ * Explains one policy a violation broke: the policy's name, its asset policy education, and a
+ * link to the policy's section of the Community Standards.
  */
 const PolicyCard = ({ open, onClose, policyName, education, communityStandardsSection }: Props) => {
   const { translate } = useTranslation();
@@ -51,7 +51,7 @@ const PolicyCard = ({ open, onClose, policyName, education, communityStandardsSe
             {policyName}
           </DialogTitle>
 
-          <div className="flex flex-col gap-small">
+          <div>
             {descriptionLines.map(line => (
               <p key={line} className="text-body-medium content-default margin-none">
                 {line}
@@ -59,7 +59,7 @@ const PolicyCard = ({ open, onClose, policyName, education, communityStandardsSe
             ))}
 
             {bulletLines.length > 0 && (
-              <ul className="flex flex-col gap-xsmall padding-left-small margin-none">
+              <ul className="padding-left-small margin-none">
                 {bulletLines.map(line => (
                   <li key={line} className="flex flex-row gap-small">
                     <span className="text-body-medium content-default">{BULLET}</span>
@@ -74,9 +74,12 @@ const PolicyCard = ({ open, onClose, policyName, education, communityStandardsSe
             href={getCommunityStandardsUrl(communityStandardsSection)}
             target="_blank"
             rel="noreferrer"
+            isExternal={false}
+            color="Emphasis"
+            underline="always"
             className="text-body-medium"
           >
-            {translate("Action.ViewRules")}
+            {translate("ViewStandard.RuleExpl.Asset")}
           </Link>
         </DialogBody>
       </DialogContent>

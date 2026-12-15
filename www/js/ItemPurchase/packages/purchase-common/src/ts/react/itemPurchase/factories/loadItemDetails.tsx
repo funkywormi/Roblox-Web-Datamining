@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
-import type { AxiosPromise } from '@rbx/core-scripts/http';
-import itemDetailsService from '../services/itemDetailsService';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import type { CatalogItemDetails, ItemDetail } from '../types/itemDetails';
-import type { PurchaseErrorResponse } from '../types/purchase';
+import { useState, useEffect, useCallback } from "react";
+import type { AxiosPromise } from "@rbx/core-scripts/http";
+import itemDetailsService from "../services/itemDetailsService";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import type { CatalogItemDetails, ItemDetail } from "../types/itemDetails";
+import type { PurchaseErrorResponse } from "../types/purchase";
 
 const { errorMessages } = itemPurchaseConstants;
 
@@ -14,13 +14,13 @@ const initialItemDetail: ItemDetail = {
   owned: false,
   isPurchasable: false,
   id: 0,
-  itemType: '',
+  itemType: "",
   assetType: 0,
-  name: '',
-  description: '',
+  name: "",
+  description: "",
   productId: 0,
   creatorTargetId: 0,
-  creatorName: '',
+  creatorName: "",
   price: null,
   loading: true,
   loadFailure: false,
@@ -28,12 +28,12 @@ const initialItemDetail: ItemDetail = {
   hasLimitedPrivateSales: false,
   isPublicDomain: false,
   premiumPriceInRobux: null,
-  assetTypeDisplayName: '',
+  assetTypeDisplayName: "",
   offSaleDeadline: null,
   unitsAvailableForConsumption: 0,
   isLimited: false,
   resellerAvailable: false,
-  priceStatus: ''
+  priceStatus: "",
 };
 
 function LoadItemDetails(itemMethod: ItemMethod, itemId: number, itemType: string) {
@@ -43,12 +43,12 @@ function LoadItemDetails(itemMethod: ItemMethod, itemId: number, itemType: strin
     setItemDetail(prev => ({
       ...prev,
       loading: false,
-      loadFailure: true
+      loadFailure: true,
     }));
   };
   const loadItemDetail = useCallback(() => {
     itemMethod(itemId, itemType)
-      .then((result) => {
+      .then(result => {
         const { data } = result;
         const item: ItemDetail = {
           ...initialItemDetail,
@@ -68,12 +68,12 @@ function LoadItemDetails(itemMethod: ItemMethod, itemId: number, itemType: strin
           isPublicDomain: data.price === 0,
           offSaleDeadline: data.offSaleDeadline,
           isLimited:
-            data.itemRestrictions.includes('Limited') ||
-            data.itemRestrictions.includes('LimitedUnique'),
+            data.itemRestrictions.includes("Limited") ||
+            data.itemRestrictions.includes("LimitedUnique"),
           unitsAvailableForConsumption:
             data.unitsAvailableForConsumption !== undefined ? data.unitsAvailableForConsumption : 0,
-          priceStatus: data.priceStatus !== undefined ? data.priceStatus : '',
-          itemRestrictions: data.itemRestrictions
+          priceStatus: data.priceStatus !== undefined ? data.priceStatus : "",
+          itemRestrictions: data.itemRestrictions,
         };
         if (data.premiumPricing !== undefined) {
           item.premiumPriceInRobux = data.premiumPricing.premiumPriceInRobux;
@@ -129,7 +129,7 @@ function LoadItemDetails(itemMethod: ItemMethod, itemId: number, itemType: strin
 
   return {
     itemDetail,
-    loadItemDetail
+    loadItemDetail,
   };
 }
 

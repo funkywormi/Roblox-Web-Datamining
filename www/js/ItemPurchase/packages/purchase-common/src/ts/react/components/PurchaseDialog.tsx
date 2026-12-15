@@ -1,18 +1,18 @@
-import React from 'react';
+import React from "react";
 import {
   Button,
   Dialog,
   DialogBody,
   DialogContent,
   DialogFooter,
-  DialogTitle
-} from '@rbx/foundation-ui';
-import { SelfProvidedTranslate } from '../itemPurchase/SelfProvidedTranslate';
+  DialogTitle,
+} from "@rbx/foundation-ui";
+import { SelfProvidedTranslate } from "../itemPurchase/SelfProvidedTranslate";
 import {
   purchasingNamespaces,
   usePurchasingTranslate,
-  type PurchaseTranslate
-} from '../itemPurchase/useTranslate';
+  type PurchaseTranslate,
+} from "../itemPurchase/useTranslate";
 
 export type PurchaseDialogProps = {
   titleText?: string;
@@ -56,7 +56,7 @@ const PurchaseDialogInner = ({
   onAccept,
   onDecline,
   onCancel,
-  translate
+  translate,
 }: PurchaseDialogProps & { translate: PurchaseTranslate }): React.JSX.Element => {
   const preventDismiss = (event: Event) => {
     if (!dismissable) {
@@ -67,53 +67,55 @@ const PurchaseDialogInner = ({
   const dismissHandlers = { onEscapeKeyDown: preventDismiss, onPointerDownOutside: preventDismiss };
 
   return (
-  <Dialog
-    open
-    onOpenChange={(nextOpen: boolean) => {
-      if (!nextOpen) {
-        onCancel();
-      }
-    }}
-    isModal
-    size='Medium'
-    hasCloseAffordance={hasCloseAffordance}
-    closeLabel={translate('Action.Close') || 'Close'}>
-    <DialogContent className='relative width-full' {...dismissHandlers}>
-      <DialogBody className='purchase-dialog-body gap-large flex flex-col'>
-        <DialogTitle
-          className={
-            hasCloseAffordance
-              ? 'purchase-dialog-title-with-close text-heading-medium'
-              : 'text-heading-medium'
-          }>
-          {titleText}
-        </DialogTitle>
-        {imageUrl && (
-          <div className='flex justify-center'>
-            <img className='modal-thumb' src={imageUrl} alt='' />
-          </div>
-        )}
-        {bodyContent && renderContent(bodyContent, allowHtmlContentInBody)}
-      </DialogBody>
-      <DialogFooter className='gap-small flex flex-col'>
-        <div className='gap-small flex flex-row-reverse'>
-          <Button variant='Emphasis' className='fill basis-0' onClick={onAccept}>
-            {acceptText}
-          </Button>
-          {showDecline && declineText && (
-            <Button variant='Standard' className='fill basis-0' onClick={onDecline}>
-              {declineText}
-            </Button>
+    <Dialog
+      open
+      onOpenChange={(nextOpen: boolean) => {
+        if (!nextOpen) {
+          onCancel();
+        }
+      }}
+      isModal
+      size="Medium"
+      hasCloseAffordance={hasCloseAffordance}
+      closeLabel={translate("Action.Close") || "Close"}
+    >
+      <DialogContent className="relative width-full" {...dismissHandlers}>
+        <DialogBody className="purchase-dialog-body gap-large flex flex-col">
+          <DialogTitle
+            className={
+              hasCloseAffordance
+                ? "purchase-dialog-title-with-close text-heading-medium"
+                : "text-heading-medium"
+            }
+          >
+            {titleText}
+          </DialogTitle>
+          {imageUrl && (
+            <div className="flex justify-center">
+              <img className="modal-thumb" src={imageUrl} alt="" />
+            </div>
           )}
-        </div>
-        {footerText?.trim() && (
-          <div className='text-footer text-center'>
-            {renderContent(footerText, allowHtmlContentInFooter)}
+          {bodyContent && renderContent(bodyContent, allowHtmlContentInBody)}
+        </DialogBody>
+        <DialogFooter className="gap-small flex flex-col">
+          <div className="gap-small flex flex-row-reverse">
+            <Button variant="Emphasis" className="fill basis-0" onClick={onAccept}>
+              {acceptText}
+            </Button>
+            {showDecline && declineText && (
+              <Button variant="Standard" className="fill basis-0" onClick={onDecline}>
+                {declineText}
+              </Button>
+            )}
           </div>
-        )}
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+          {footerText?.trim() && (
+            <div className="text-footer text-center">
+              {renderContent(footerText, allowHtmlContentInFooter)}
+            </div>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

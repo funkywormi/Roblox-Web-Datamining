@@ -356,7 +356,10 @@ export const observabilityRegistry = {
       ],
     },
     limitedTimeBonus: {
-      errors: ["ResolveLimitedTimeBonusExpirationInvalidTimestamp"],
+      errors: [
+        "ResolveLimitedTimeBonusExpirationInvalidTimestamp",
+        "OfferRedemptionWindowInvalidLifetime",
+      ],
     },
   },
 } as const satisfies RegistryInput;

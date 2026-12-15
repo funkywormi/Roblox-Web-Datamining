@@ -761,6 +761,16 @@ export const screentimePages = {
   },
 } satisfies Record<string, TSettingsPage>;
 
+export const accountDataRequestPages = {
+  [PrivacySettingName.CreateDataRequest]: {
+    name: PrivacySettingName.CreateDataRequest,
+    path: `${
+      privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion].path
+    }/${PrivacySettingName.CreateDataRequest}`,
+    titleTranslationKey: pageTitles[PrivacySettingName.CreateDataRequest],
+  },
+} satisfies Record<string, TSettingsPage>;
+
 export const allPrivacyPages: TSettingsPage[] = [
   {
     name: SettingCategoryPageName.PrivacySettingCategoriesList,
@@ -772,6 +782,7 @@ export const allPrivacyPages: TSettingsPage[] = [
   ...Object.values(visibilityAndPrivateServersPages),
   ...Object.values(contentRestrictionsPages),
   ...Object.values(screentimePages),
+  ...Object.values(accountDataRequestPages),
 ];
 
 export type LegallySensitivePageMapping = {

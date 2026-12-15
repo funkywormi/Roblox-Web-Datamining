@@ -3,8 +3,9 @@ import { Button } from "@rbx/foundation-ui";
 import { useArTranslation } from "../../util/translate/arTranslation";
 import { TranslateInputOrString } from "../../util/translate/translate";
 import Eyebrow from "../Eyebrow";
-import Footer from "../Footer";
+import Footer, { type FooterItem } from "../Footer";
 import PreviewBox from "../PreviewBox";
+import Subtitle, { type SubtitleValue } from "../Subtitle";
 import type { ReviewNode as ReviewNodeType } from "../../hooks/abuseSheetFlow/types";
 import { useLayoutSlots } from "../LayoutSlots";
 
@@ -14,6 +15,7 @@ const ReviewNode = ({
   isSubmitting,
   nextButtonText,
   title,
+  subtitle,
   eyebrow,
   preview,
   details,
@@ -23,10 +25,11 @@ const ReviewNode = ({
   isSubmitting?: boolean;
   nextButtonText: TranslateInputOrString;
   title: TranslateInputOrString;
+  subtitle?: SubtitleValue;
   eyebrow?: TranslateInputOrString;
   preview?: ReviewNodeType["preview"];
   details: ReviewNodeType["details"];
-  footerItems?: TranslateInputOrString[];
+  footerItems?: FooterItem[];
 }): React.ReactElement => {
   const { translate } = useArTranslation();
   const { Body, Actions, Description } = useLayoutSlots();
@@ -36,9 +39,12 @@ const ReviewNode = ({
       <Body>
         <Eyebrow eyebrow={eyebrow} />
         <Description>
-          <h3 className="text-heading-medium margin-y-none padding-bottom-medium">
-            {translate(title)}
-          </h3>
+          <div>
+            <h3 className="text-heading-medium margin-y-none padding-bottom-medium">
+              {translate(title)}
+            </h3>
+            <Subtitle subtitle={subtitle} />
+          </div>
         </Description>
         {preview && (
           <div className="padding-bottom-medium">

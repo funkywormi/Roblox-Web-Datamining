@@ -24,20 +24,6 @@ import {
 export const optionToString = (option: TOptionValue): string =>
   typeof option !== "string" ? option.toString() : option;
 
-export const isParentConsentRequestInCooldown = (
-  settingName: ParentConsentSettingName,
-): boolean => {
-  const cooldownKey = `Roblox.ParentalRequest.${settingName}CooldownExpirationTime`;
-  const cooldownTimestamp = localStorageService.getLocalStorage(cooldownKey) as string | undefined;
-
-  if (cooldownTimestamp) {
-    const cooldownTime = new Date(cooldownTimestamp);
-    const currentTime = new Date();
-    return currentTime < cooldownTime;
-  }
-  return false;
-};
-
 export const clearParentConsentCooldown = (settingName: ParentConsentSettingName): void => {
   const cooldownKey = `Roblox.ParentalRequest.${settingName}CooldownExpirationTime`;
   localStorageService.removeLocalStorage(cooldownKey);

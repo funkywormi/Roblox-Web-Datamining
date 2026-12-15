@@ -6,10 +6,10 @@ import {
   ThumbnailGameIconSize,
   ThumbnailFormat,
 } from "@rbx/thumbnails";
-import type { DevNode } from "../hooks/abuseSheetFlow/types";
+import type { ReviewNode } from "../hooks/abuseSheetFlow/types";
 import { useArTranslation } from "../util/translate/arTranslation";
 
-type Preview = NonNullable<DevNode["preview"]>;
+type Preview = NonNullable<ReviewNode["preview"]>;
 
 const UserPreview = ({
   preview,

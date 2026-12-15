@@ -1,4 +1,4 @@
-import { CurrentUser, EventStream, CaptchaService, GameLauncher, Guac } from "Roblox";
+import { CurrentUser, EventStream, GameLauncher, Guac } from "Roblox";
 import React, { useState, useEffect, useContext, Fragment } from "react";
 import PropTypes from "prop-types";
 import { withTranslations } from "react-utilities";
@@ -57,9 +57,6 @@ const FriendCard = ({
   // local state used for following tab only
   const [isFollowed, setIsFollowed] = useState(true);
   const [isSendingRequest, setIsSendingRequest] = useState(false);
-  const [captchaActivated, setCaptchaActivated] = useState(false);
-  const [dxBlob, setDxBlob] = useState("");
-  const [captchaId, setCaptchaId] = useState("");
   // used one time only to turn menu off when user unfollow deleted user
   const [toggleMenuOff, setToggleMenuOff] = useState(false);
 
@@ -223,29 +220,6 @@ const FriendCard = ({
     />
   );
 
-  useEffect(() => {
-    const captchaOptions = {
-      captchaActionType: "followUser",
-      captchaActivated,
-      captchaError: () => {
-        setCaptchaActivated(false);
-      },
-      captchaSuccess: data => {
-        setCaptchaActivated(false);
-        followFriend(id, data).then(() => setIsFollowed(true));
-      },
-      captchaReturnTokenInSuccessCb: true,
-      captchaDismissed: () => {
-        setCaptchaActivated(false);
-      },
-      endCaptcha: () => {
-        setCaptchaActivated(false);
-      },
-      inputParams: { dataExchange: dxBlob, unifiedCaptchaId: captchaId },
-    };
-    CaptchaService.openCaptcha(captchaOptions);
-  }, [captchaActivated]);
-
   return (
     <AvatarCardItem.Default id={id} disableCard={isDeleted || isSendingRequest || id < 0}>
       <AvatarCardItem.Content>
@@ -291,20 +265,7 @@ const FriendCard = ({
                 title={translate("Action.Follow")}
                 onClick={e => {
                   e.preventDefault();
-                  followFriend(id).then(
-                    () => setIsFollowed(true),
-                    error => {
-                      const captchaFields = error.message;
-                      try {
-                        const jsonData = JSON.parse(captchaFields);
-                        setDxBlob(jsonData.dxBlob);
-                        setCaptchaId(jsonData.unifiedCaptchaId);
-                      } catch (err) {
-                        setDxBlob(captchaFields);
-                      }
-                      setCaptchaActivated(true);
-                    },
-                  );
+                  followFriend(id).then(() => setIsFollowed(true));
                 }}
               />
             )}

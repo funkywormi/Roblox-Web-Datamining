@@ -6,7 +6,10 @@ import {
   ThumbnailGamePassIconSize,
   ThumbnailTypes,
 } from "@rbx/thumbnails";
-import { withTranslations, WithTranslationsProps } from "@rbx/core-scripts/legacy/react-utilities";
+import {
+  withTranslations,
+  type WithTranslationsProps,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { usePlayabilityStatus } from "@rbx/game-play-button";
 import { Container, Grid } from "@rbx/ui";
 import { Loading } from "@rbx/core-ui/legacy/react-style-guide";
@@ -17,22 +20,12 @@ import { TGetGameDetails } from "../../common/types/bedev1Types";
 import { getDeveloperProductDetails } from "../services/developerProductDetailsService";
 import { getGameDetails } from "../../common/services/bedev1Services";
 import DeveloperProductMetadata from "./DeveloperProductMetadata";
+import useMediaQuery from "../hooks/useMediaQuery";
 
 const DeveloperProductDetailsPage = ({ translate }: WithTranslationsProps): JSX.Element => {
   const WINDOW_BREAKPOINT_QUERY = "(max-width: 768px)";
 
-  const [screenSizeMatch, setScreenSizeMatch] = useState(
-    window.matchMedia(WINDOW_BREAKPOINT_QUERY),
-  );
-  useEffect(() => {
-    const handleWindowResize = () => {
-      setScreenSizeMatch(window.matchMedia(WINDOW_BREAKPOINT_QUERY));
-    };
-    window.addEventListener("resize", handleWindowResize);
-    return () => {
-      window.removeEventListener("resize", handleWindowResize);
-    };
-  }, []);
+  const isSmallScreen = useMediaQuery(WINDOW_BREAKPOINT_QUERY);
 
   const { universeId, productId } = useParams<{ universeId: string; productId: string }>();
 
@@ -83,9 +76,9 @@ const DeveloperProductDetailsPage = ({ translate }: WithTranslationsProps): JSX.
   const thumbnailHolder = (
     <div className="thumbnail-holder">
       <Thumbnail2d
-        type={ThumbnailTypes.developerProductIcon}
+        type={ThumbnailTypes.assetThumbnail}
         size={ThumbnailGamePassIconSize.size150}
-        targetId={productDetails?.TargetId}
+        targetId={productDetails.DisplayIconImageAssetId ?? 0}
         format={ThumbnailFormat.webp}
         altName={productDetails?.Name}
         imgClassName="thumbnail gear-passes-asset"
@@ -93,7 +86,7 @@ const DeveloperProductDetailsPage = ({ translate }: WithTranslationsProps): JSX.
     </div>
   );
 
-  if (screenSizeMatch.matches) {
+  if (isSmallScreen) {
     // format for small mobile screens
     return (
       <Container

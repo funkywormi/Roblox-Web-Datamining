@@ -34,6 +34,7 @@ export type AssetsExplorerProps = {
   isOwnPage: boolean;
   toolbar?: ReactNode;
   catalogMetadata?: CatalogMetadata;
+  isSaveRenameEnabled?: boolean;
 };
 
 const toLayoutData = ({
@@ -60,6 +61,7 @@ const AssetsExplorer = ({
   isOwnPage,
   toolbar,
   catalogMetadata,
+  isSaveRenameEnabled = false,
 }: AssetsExplorerProps) => {
   const translate = useItemsTranslate();
   const [layoutData, setLayoutData] = useState<LayoutData>(() =>
@@ -164,9 +166,12 @@ const AssetsExplorer = ({
                   <div className="small text get-more">
                     <pre className="get-more-text">
                       {splitStringToMultipleLines.wrapStringByLines(
-                        translate(getExploreMessageKey(currentData.itemSection), {
-                          itemsPlural: category?.displayName ?? "",
-                        }),
+                        translate(
+                          getExploreMessageKey(currentData.itemSection, isSaveRenameEnabled),
+                          {
+                            itemsPlural: category?.displayName ?? "",
+                          },
+                        ),
                         2,
                       )}
                     </pre>
@@ -200,7 +205,11 @@ const AssetsExplorer = ({
                 })}
               >
                 <div className="section-content-off">
-                  <span>{translate(getInventoryEmptyMessageKey(isOwnPage, pageType))}</span>{" "}
+                  <span>
+                    {translate(
+                      getInventoryEmptyMessageKey(isOwnPage, pageType, isSaveRenameEnabled),
+                    )}
+                  </span>{" "}
                   {showMessageToFindNewItems(pageType, category, subcategory) &&
                     newItemsMessage && (
                       <span>

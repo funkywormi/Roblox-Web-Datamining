@@ -1,4 +1,4 @@
-import * as upsellUtil from '@rbx/core-scripts/util/upsell';
+import * as upsellUtil from "@rbx/core-scripts/util/upsell";
 
 export function removeUrlQueryParameterNoRedirection() {
   if (!window.history) {
@@ -7,7 +7,7 @@ export function removeUrlQueryParameterNoRedirection() {
   const urlObj = new URL(window.location.href);
   urlObj.searchParams.delete(upsellUtil.constants.UPSELL_QUERY_PARAM_KEY);
   const newUrl = urlObj.href;
-  window.history.pushState({ path: newUrl }, '', newUrl);
+  window.history.pushState({ path: newUrl }, "", newUrl);
 }
 
 export function invalidateCurrentAutoPurchaseFlow() {

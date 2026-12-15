@@ -7,7 +7,9 @@ import { groupsConfig } from '../translation.config';
 import { Group } from '../../shared/types';
 import forumsService from '../services/forumsService';
 import { logGroupForumsClickEvent } from '../../shared/utils/logging';
-import useCommunityTier from '../../shared/communityTier/useCommunityTier';
+import useCommunityTier, {
+  useCommunityTierRequirements
+} from '../../shared/communityTier/useCommunityTier';
 import { CommunityTierValues } from '../../shared/communityTier/types';
 import { useCommunityProductFeatures } from '../../shared/contexts/CommunityProductFeaturesContext';
 import communityTierConstants, {
@@ -80,8 +82,18 @@ const GroupForumsUpsell = ({
    */
   const isGateResolving = isLoadingFeatures || isLoadingTier;
 
+  /**
+   * Group detail no longer carries the owner's requirement breakdown, so read it
+   * from group settings, and only once the gate is showing. The viewer can manage
+   * categories, so is a member and settings answers. While it loads, or if it
+   * fails or reports no tier, show the rows derived from the tier instead of
+   * holding back the gate.
+   */
+  const { tierInfo: settingsTierInfo } = useCommunityTierRequirements(group.id, isTierGated);
+  const requirements = (settingsTierInfo ?? tierInfo)?.requirements;
+
   const forumsRequirements =
-    tierInfo?.requirements.filter(
+    requirements?.filter(
       requirement => FORUMS_REQUIREMENT_LABEL_KEYS[requirement.requirementKey]
     ) ?? [];
 

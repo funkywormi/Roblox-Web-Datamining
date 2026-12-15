@@ -1,10 +1,16 @@
 import React, { useState } from "react";
-import { IModalService, Loading } from "react-style-guide";
+import { Loading } from "react-style-guide";
 import { currentUserHasVerifiedBadge, fetchTranslations } from "roblox-badges";
 import { QueryStatus } from "@reduxjs/toolkit/dist/query";
 import { useTranslation } from "react-utilities";
-import { ChallengeAbandonedError, useSnackbar } from "@rbx/user-settings";
-import useSettingsModal, { useSettingsInfoModal } from "./useSettingsModal";
+import { TextInput } from "@rbx/foundation-ui";
+import {
+  ChallengeAbandonedError,
+  IModalService,
+  useSettingsInfoModal,
+  useSettingsModal,
+  useSnackbar,
+} from "@rbx/user-settings";
 import commonTranslationConstants from "../../../userSettings/constants/contentConstants/commonTranslationConstants";
 import accountInfoTranslationConstants from "../../../userSettings/constants/contentConstants/accountInfoTranslationConstants";
 import { robuxIcon } from "../../../userSettings/constants/usernameConstants";
@@ -43,7 +49,7 @@ const useChangeUsernameModal = (
     setNewUsername("");
   };
 
-  const onHide = () => {
+  const onDismiss = () => {
     clearState();
     hybridNavigation(hybridEvents.closeUpdateUsernameModal);
   };
@@ -56,8 +62,10 @@ const useChangeUsernameModal = (
   };
 
   const [successModal, successModalService] = useSettingsInfoModal(
-    commonTranslationConstants.modal.success.title,
-    changeUsername.changeUsernameSuccessDescription,
+    translate(commonTranslationConstants.modal.success.title),
+    translate(changeUsername.changeUsernameSuccessDescription),
+    translate(commonTranslationConstants.modal.submitButtonText),
+    translate(commonTranslationConstants.modal.closeBtn),
   );
 
   const validateUsername = async (username: string) => {
@@ -97,7 +105,7 @@ const useChangeUsernameModal = (
   const verifiedBadgeUsernameChangeWarning =
     fetchTranslations().translatedVerifiedBadgeUsernameChangeText;
 
-  const priceDescription =
+  const priceLabel =
     hasDiscount && basePrice != null ? (
       <span
         dangerouslySetInnerHTML={{
@@ -118,62 +126,50 @@ const useChangeUsernameModal = (
       />
     );
 
-  const usernameInputSection = (
-    <React.Fragment>
-      <br />
-      <br />
-      <div className="form-horizontal">
-        <div className="form-group">
-          <input
-            id="desired-username-text-box"
-            name="username"
-            className="form-control input-field"
-            placeholder={translate(changeUsername.usernamePlaceholder)}
-            autoComplete="off"
-            value={newUsername}
-            onChange={async e => {
-              setNewUsername(e.target.value);
-              await validateUsername(e.target.value);
-            }}
-          />
-          <p className="text-error form-control-label modal-error-message">
-            {getUsernameErrorMessage()}
-          </p>
-        </div>
-      </div>
-      {hasVerifiedBadge ? verifiedBadgeUsernameChangeWarning : translate(changeUsername.disclaimer)}
-    </React.Fragment>
-  );
-
   const renderChangeUsernameBody = (): JSX.Element => {
     if (!hasFreeNameChange && isPriceLoading) {
       return <Loading />;
     }
     if (isPriceUnavailable) {
       return (
-        <p className="text-error modal-error-message">
+        <p className="text-body-medium text-alert">
           {translate(commonTranslationConstants.modal.error.body)}
         </p>
       );
     }
     return (
-      <React.Fragment>
-        {hasFreeNameChange
-          ? translate(changeUsername.changeUsernameFreeDescription)
-          : priceDescription}
-        {usernameInputSection}
-      </React.Fragment>
+      <TextInput
+        id="desired-username-text-box"
+        name="username"
+        size="Medium"
+        autoComplete="off"
+        label={
+          hasFreeNameChange ? translate(changeUsername.changeUsernameFreeDescription) : priceLabel
+        }
+        value={newUsername}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+          setNewUsername(e.target.value);
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
+          validateUsername(e.target.value);
+        }}
+        hasError={getUsernameErrorMessage() !== ""}
+        error={getUsernameErrorMessage() !== "" ? getUsernameErrorMessage() : undefined}
+        helperText={
+          hasVerifiedBadge
+            ? verifiedBadgeUsernameChangeWarning
+            : translate(changeUsername.disclaimer)
+        }
+      />
     );
   };
 
-  const changeUsernameBody = renderChangeUsernameBody();
-
   const [changeUsernameModal, changeUsernameModalService] = useSettingsModal({
-    titleResourceId: changeUsername.modalTitle,
-    translatedBody: changeUsernameBody,
-    actionButtonTextResourceId: hasFreeNameChange
-      ? commonTranslationConstants.updateAction
-      : changeUsername.buyBtn,
+    translatedTitle: translate(changeUsername.modalTitle),
+    translatedBody: renderChangeUsernameBody(),
+    translatedActionButtonText: translate(
+      hasFreeNameChange ? commonTranslationConstants.updateAction : changeUsername.buyBtn,
+    ),
+    translatedCloseLabel: translate(commonTranslationConstants.modal.closeBtn),
     disableActionButton:
       getUsernameErrorMessage() !== "" ||
       newUsername === "" ||
@@ -181,9 +177,12 @@ const useChangeUsernameModal = (
       isPriceUnavailable ||
       updateUserNameStatus.status === QueryStatus.pending ||
       updateUserNameStatus.status === QueryStatus.fulfilled,
-    onAction: submitChangeUsername,
-    onHide,
-    size: "md",
+    onAction: () => {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      submitChangeUsername();
+    },
+    onDismiss,
+    size: "Medium",
   });
 
   const modals = (

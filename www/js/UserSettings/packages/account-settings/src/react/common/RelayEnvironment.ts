@@ -1,12 +1,5 @@
-import { Environment, Network, RecordSource, Store } from "relay-runtime";
-// Persisted mutations go as POSTs, which the settings surface's updateUserSetting needs.
-import { fetchFn } from "../settingsSurface/RelayEnvironment";
+import { createSettingsSurfaceEnvironment } from "@rbx/account-settings-entry-points/settingsSurface";
 
-function createRelayEnvironment() {
-  return new Environment({
-    network: Network.create(fetchFn),
-    store: new Store(new RecordSource()),
-  });
-}
-
-export const RelayEnvironment = createRelayEnvironment();
+// The settings surfaces on these pages use this environment instead of their own, so the pages
+// and their surfaces share one store: a write on a surface updates the page's queries too.
+export const RelayEnvironment = createSettingsSurfaceEnvironment();

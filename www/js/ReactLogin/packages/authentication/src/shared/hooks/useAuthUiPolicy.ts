@@ -5,13 +5,11 @@ export type AuthUiPolicy = {
   isLoading: boolean;
   isExternalIdentityLoginExcluded: boolean;
   isExternalIdentityOtherSignInOptionsExcluded: boolean;
-  isSsoLinkCandidateEnabled?: boolean;
 };
 
 const failClosedPolicy: Omit<AuthUiPolicy, "isLoading"> = {
   isExternalIdentityLoginExcluded: true,
   isExternalIdentityOtherSignInOptionsExcluded: true,
-  isSsoLinkCandidateEnabled: false,
 };
 
 function useAuthUiPolicy(): AuthUiPolicy {
@@ -25,7 +23,6 @@ function useAuthUiPolicy(): AuthUiPolicy {
           isExternalIdentityLoginExcluded: response?.ExcludeExternalIdentityLogin !== false,
           isExternalIdentityOtherSignInOptionsExcluded:
             response?.ExcludeExternalIdentityOtherSignInOptions !== false,
-          isSsoLinkCandidateEnabled: response?.IsSsoLinkCandidateEnabled === true,
         });
       },
       () => {

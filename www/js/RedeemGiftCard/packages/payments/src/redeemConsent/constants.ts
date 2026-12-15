@@ -1,11 +1,11 @@
-import { urlService } from "core-utilities";
+import { getUrlWithLocale } from "@rbx/core-scripts/util/url";
 
 export const giftCardTermsURL = "http://www.roblox.com/giftcardterms";
 
 export const privacyPolicyURL = (locale: string) => {
-  return urlService.getUrlWithLocale("/info/privacy", locale);
+  return getUrlWithLocale("/info/privacy", locale);
 };
 
 export const termsOfUseURL = (locale: string) => {
-  return urlService.getUrlWithLocale("/info/terms", locale);
+  return getUrlWithLocale("/info/terms", locale);
 };

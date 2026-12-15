@@ -38,12 +38,16 @@ export const PrivateServerPrivacy = ({
     featureName: AMPFeaturesConstants.IsCoppaApplicable,
   });
 
-  const updatePrivateServerPrivacy = async (newPrivacyLevel: UserPrivacyLevel) => {
+  const updatePrivateServerPrivacy = async (
+    newPrivacyLevel: UserPrivacyLevel,
+    { usePrologue = false }: { usePrologue?: boolean } = {},
+  ) => {
     try {
       const updateBody: TUpdateUserSettingValueRequest = {
         childUserId: child?.userId,
         setting: UserSetting.privateServerPrivacy,
         value: newPrivacyLevel,
+        ...(usePrologue && { usePrologue: true }),
       };
       if (onUpdateSetting) {
         await onUpdateSetting(updateBody);

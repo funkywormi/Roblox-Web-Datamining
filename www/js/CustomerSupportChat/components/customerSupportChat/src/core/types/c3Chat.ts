@@ -13,7 +13,17 @@ export type C3Interaction = {
   /** Items to show instead of `message` on a bot message. Unchecked, as the server sent them. */
   content?: readonly unknown[];
   response?: C3ContentResponse;
+  /** Why an `end_conversation` message ended the chat. */
+  endReason?: C3EndReason;
 };
+
+export enum C3EndReason {
+  Completed = "completed",
+  Escalated = "escalated",
+  Safety = "safety",
+  Error = "error",
+  Inactivity = "inactivity",
+}
 
 export type C3ChatMessage = C3Interaction & {
   isUser: boolean;

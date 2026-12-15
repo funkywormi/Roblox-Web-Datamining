@@ -67,18 +67,20 @@ export const base64StringToArrayBuffer = (base64String: string): ArrayBuffer =>
 export const generateSigningKeyPairUnextractable = async (): Promise<CryptoKeyPair> =>
   crypto.subtle.generateKey(SIGNATURE_KEY_SPEC, false, ["sign"]);
 
+export const textEncode = (str: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(str);
+
 /**
  * Signs the passed data with the passed private key.
  *
  * @param {CryptoKey} privateKey The private key.
- * @param {string} data The string-encoded data to sign.
+ * @param {string} data The data to sign, encoded as UTF-8.
  * @returns A base-64-encoded signature.
  */
 export const sign = async (privateKey: CryptoKey, data: string): Promise<string> => {
   const bufferResult = await crypto.subtle.sign(
     SIGNATURE_ALGORITHM_SPEC,
     privateKey,
-    stringToArrayBuffer(data),
+    textEncode(data),
   );
   return arrayBufferToBase64String(bufferResult);
 };
@@ -93,8 +95,6 @@ export const exportPublicKeyAsSpki = async (publicKey: CryptoKey): Promise<strin
   const publicKeyArrayBuffer = await crypto.subtle.exportKey("spki", publicKey);
   return arrayBufferToBase64String(publicKeyArrayBuffer);
 };
-
-export const textEncode = (str: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(str);
 
 /**
  * Converts the passed string to a URL-safe base-64-encoded string.

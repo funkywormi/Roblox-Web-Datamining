@@ -11,6 +11,7 @@ export type AuthFlow = (typeof authFlow)[keyof typeof authFlow];
 export const authSource = {
   legacy: "legacy",
   signupV2: "signupV2",
+  preAuthLandingModal: "preAuthLandingModal",
 } as const;
 
 export type AuthSource = (typeof authSource)[keyof typeof authSource];

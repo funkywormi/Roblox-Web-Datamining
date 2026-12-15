@@ -1,15 +1,15 @@
-import React from 'react';
-import { Button, Dialog, DialogBody, DialogContent, DialogFooter, Icon } from '@rbx/foundation-ui';
-import UnifiedPurchaseHeading from './UnifiedPurchaseHeading';
-import UnifiedProductDetails from './UnifiedProductDetails';
-import { LANG_KEYS } from '../../core/services/itemPurchaseUpsellService/constants/upsellConstants';
-import useModalShownTracking from '../hooks/useModalShownTracking';
-import { SelfProvidedTranslate } from '../itemPurchase/SelfProvidedTranslate';
+import React from "react";
+import { Button, Dialog, DialogBody, DialogContent, DialogFooter, Icon } from "@rbx/foundation-ui";
+import UnifiedPurchaseHeading from "./UnifiedPurchaseHeading";
+import UnifiedProductDetails from "./UnifiedProductDetails";
+import { LANG_KEYS } from "../../core/services/itemPurchaseUpsellService/constants/upsellConstants";
+import useModalShownTracking from "../hooks/useModalShownTracking";
+import { SelfProvidedTranslate } from "../itemPurchase/SelfProvidedTranslate";
 import {
   purchasingNamespaces,
   usePurchasingTranslate,
-  type PurchaseTranslate
-} from '../itemPurchase/useTranslate';
+  type PurchaseTranslate,
+} from "../itemPurchase/useTranslate";
 
 export type UnifiedRobuxUpsellTooExpensiveModalProps = {
   translate?: PurchaseTranslate;
@@ -33,9 +33,9 @@ const UnifiedRobuxUpsellTooExpensiveModalInner: React.FC<
   onCancel,
   loading = false,
   currentRobuxBalance,
-  open = false
+  open = false,
 }) => {
-  useModalShownTracking('UnifiedRobuxUpsellTooExpensiveModal', open);
+  useModalShownTracking("UnifiedRobuxUpsellTooExpensiveModal", open);
 
   return (
     <Dialog
@@ -46,13 +46,14 @@ const UnifiedRobuxUpsellTooExpensiveModalInner: React.FC<
         }
       }}
       isModal
-      size='Large'
-      type='Default'
-      closeLabel={translate('Action.Close') || 'Close'}
-      hasCloseAffordance>
-      <DialogContent className='relative width-full'>
-        <DialogBody className='gap-large flex flex-col'>
-          <div className='margin-bottom-xsmall'>
+      size="Large"
+      type="Default"
+      closeLabel={translate("Action.Close") || "Close"}
+      hasCloseAffordance
+    >
+      <DialogContent className="relative width-full">
+        <DialogBody className="gap-large flex flex-col">
+          <div className="margin-bottom-xsmall">
             <UnifiedPurchaseHeading
               translate={translate}
               titleText={translate(LANG_KEYS.insufficientRobuxHeadingNew)}
@@ -67,17 +68,18 @@ const UnifiedRobuxUpsellTooExpensiveModalInner: React.FC<
           />
         </DialogBody>
 
-        <DialogFooter className='gap-small flex flex-col mt-[40px]'>
-          <div className='flex flex-row-reverse'>
+        <DialogFooter className="gap-small flex flex-col mt-[40px]">
+          <div className="flex flex-row-reverse">
             <Button
               aria-label={translate(LANG_KEYS.insufficientRobuxHeadingNew)}
-              variant='Emphasis'
-              className=' fill'
+              variant="Emphasis"
+              className=" fill"
               onClick={onAction}
               isDisabled={loading}
-              data-testid='purchase-confirm-button'>
-              <div className='fill basis-0 inline-flex items-center gap-medium leading-none'>
-                <Icon name='icon-filled-arrow-up-right-from-square' className='align-middle' />
+              data-testid="purchase-confirm-button"
+            >
+              <div className="fill basis-0 inline-flex items-center gap-medium leading-none">
+                <Icon name="icon-filled-arrow-up-right-from-square" className="align-middle" />
                 {translate(LANG_KEYS.buyRobux)}
               </div>
             </Button>

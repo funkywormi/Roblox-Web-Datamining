@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { useCurrentUser } from "@rbx/www-common/user";
 import { useTranslations } from "@rbx/www-common/i18n";
 import {
   Dialog,
@@ -27,7 +27,7 @@ export function RobuxGiftingModal() {
 
   const translate = useTranslations("Feature.GiftingProducts");
   const { handleCopyUrl, handleShareLink, qrImgSrc } = useRobuxGifting(giftingUrl, deviceMeta);
-  const currentUser = getCurrentUser();
+  const currentUser = useCurrentUser();
   const isLoggedIn = currentUser != null;
   const wasOpenRef = useRef(false);
 

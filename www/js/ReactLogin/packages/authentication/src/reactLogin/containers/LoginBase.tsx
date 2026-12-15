@@ -138,6 +138,10 @@ import { resolveLoginExperiments } from "../utils/loginExperimentUtils";
 import useForcePasswordlessLoginHandoff from "../hooks/useForcePasswordlessLoginHandoff";
 import { getLoginPageSupportAttributes } from "../../forcePasswordlessLogin/contract";
 import useAuthUiPolicy from "../../shared/hooks/useAuthUiPolicy";
+import {
+  isPasskeyAutofillSuspended,
+  registerPasskeyAutofill,
+} from "../../shared/utils/passkeyAutofill";
 import { isStudioEmbeddedWebView } from "../../shared/utils/ssoEligibilityUtils";
 
 export type LoginControllerProps = {
@@ -939,6 +943,8 @@ export const LoginController = ({ render }: LoginControllerProps): React.JSX.Ele
 
   const attemptPasskeyLogin = async (mediation = "conditional") => {
     const isRequired = mediation === "required";
+    // A dialog over the page (the SSO link step-up) has WebAuthn to itself; autofill re-arms after.
+    if (!isRequired && isPasskeyAutofillSuspended()) return;
     // Only one WebAuthn request can be pending, so a pending autofill request would block the
     // prompt; it is re-armed if the prompt doesn't sign in.
     if (isRequired) {
@@ -954,12 +960,14 @@ export const LoginController = ({ render }: LoginControllerProps): React.JSX.Ele
     if (passkeyAbortControllerRef.current.signal.aborted) {
       passkeyAbortControllerRef.current = new AbortController();
     }
+    const controller = passkeyAbortControllerRef.current;
     // network call to get passkey challenge to sign.
     let challenge: Awaited<ReturnType<typeof getPasskeyChallenge>> | null = null;
     try {
       challenge = await getPasskeyChallenge();
       // signed passkeyCredential to be sent.
     } catch (error) {
+      if (controller.signal.aborted) return;
       sendPasskeyLoginClientErrorEvent(
         passkeyLoginClientErrorSteps.challengeFetch,
         String(parseErrorCode(error) ?? "unknown"),
@@ -969,18 +977,21 @@ export const LoginController = ({ render }: LoginControllerProps): React.JSX.Ele
       return;
     }
 
+    if (controller.signal.aborted) return;
     try {
       const signedCreds = await signPasskeyCredential(
         challenge.authenticationOptions,
         mediation,
-        passkeyAbortControllerRef.current.signal,
+        controller.signal,
       );
+      if (controller.signal.aborted) return;
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
       const code = fido2Util.formatCredentialAuthenticationResponseWeb(
         signedCreds as PublicKeyCredential,
       );
       handlePasskeyLoginSubmit(challenge.sessionId, code);
     } catch (error) {
+      if (passkeyAbortControllerRef.current !== controller) return;
       // If this rejection is the result of an abort signal, instantiate a new AbortController so we can retry the get operation if necessary.
       // This explicit any cast is required to get around a TS bug that complains about unknown/any type.
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unnecessary-type-assertion, @typescript-eslint/no-explicit-any
@@ -1074,6 +1085,17 @@ export const LoginController = ({ render }: LoginControllerProps): React.JSX.Ele
 
     void updatePasskeySupportState();
   }, []);
+
+  // Lets a dialog over the page take WebAuthn for its own passkey prompt: it aborts the pending
+  // autofill request, which would otherwise claim the passkey and sign in instead.
+  useEffect(
+    () =>
+      registerPasskeyAutofill({
+        abort: () => passkeyAbortControllerRef.current.abort(),
+        rearm: () => setPasskeyAttempt(attempt => attempt + 1),
+      }),
+    [],
+  );
 
   // Passkey call. Always calls- will probably break on unsupported browsers.
   useEffect(() => {

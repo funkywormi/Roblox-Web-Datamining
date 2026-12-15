@@ -13,13 +13,23 @@ const App = ({ canViewInventory }: { canViewInventory: string | undefined }) => 
   const catalog = useTranslations("Feature.Catalog");
   const assetTypes = useTranslations("Common.AssetTypes");
   const controls = useTranslations("CommonUI.Controls");
+  const features = useTranslations("CommonUI.Features");
+  const userLibrary = useTranslations("Feature.UserLibrary");
   const translate = useMemo(
     () =>
       createItemsTranslate(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-        [inventory, favorites, catalog, assetTypes, controls] as unknown as NamespaceTranslator[],
+        [
+          inventory,
+          favorites,
+          catalog,
+          assetTypes,
+          controls,
+          features,
+          userLibrary,
+        ] as unknown as NamespaceTranslator[],
       ),
-    [inventory, favorites, catalog, assetTypes, controls],
+    [inventory, favorites, catalog, assetTypes, controls, features, userLibrary],
   );
 
   return (

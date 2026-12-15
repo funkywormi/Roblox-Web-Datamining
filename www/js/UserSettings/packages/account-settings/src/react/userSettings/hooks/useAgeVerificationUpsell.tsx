@@ -122,10 +122,10 @@ const useAgeVerificationUpsell = (): UseAgeVerificationUpsellResult => {
       // Fetch fresh settingsAndOptionsV2 FIRST before invalidating tags
       // This prevents race conditions with invalidation-triggered refetches
       freshSettingsData = await dispatch(
-        getUserSettingsAndOptionsV2.initiate(undefined, {
-          forceRefetch: true,
-          subscribe: false,
-        }),
+        getUserSettingsAndOptionsV2.initiate(
+          { readsGenericSettings: uiPolicy?.readGenericSettings ?? false },
+          { forceRefetch: true, subscribe: false },
+        ),
       ).unwrap();
     } catch (e) {
       // silence errors

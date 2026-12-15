@@ -54,6 +54,29 @@ export default function useCommunityTier(groupId: number): UseCommunityTierResul
 }
 
 /**
+ * The tier's requirement breakdown, sourced from group settings. Group detail no
+ * longer carries `requirements` (they describe the owner's account), so a member
+ * surface that shows them reads settings instead.
+ *
+ * Only for member surfaces: group settings returns 403 for guests. Pass
+ * `enabled: false` until the requirements are actually shown, so a surface that
+ * does not need them makes no settings call. Shares the configure page's cache
+ * entry.
+ */
+export function useCommunityTierRequirements(
+  groupId: number,
+  enabled: boolean
+): UseCommunityTierResult {
+  const { data: tierInfo, isLoading, isError } = useQuery({
+    queryKey: getCommunityTierQueryKey(groupId),
+    queryFn: () => communityTierService.getGroupTierInfo(groupId),
+    enabled: groupId > 0 && enabled
+  });
+
+  return { tierInfo, isLoading, isError };
+}
+
+/**
  * Community tier plus re-evaluation, sourced from group settings. Only for
  * owner/manager surfaces — group settings returns 403 for non-members.
  */

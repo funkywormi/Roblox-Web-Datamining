@@ -1,5 +1,5 @@
 import { EnvironmentUrls } from "@rbx/environment-urls";
-import { httpService } from "@rbx/core-scripts/legacy/core-utilities";
+import { get } from "@rbx/core-scripts/http";
 import type { AxiosResponse } from "@rbx/core-scripts/http";
 
 const getUserSearchConfig = () => ({
@@ -50,5 +50,5 @@ export const getUsers = async (
     globalSessionId: sessionId,
   };
 
-  return httpService.get(urlConfig, params);
+  return get(urlConfig, params);
 };

@@ -1,4 +1,5 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise } from "core-utilities";
+import { get } from "@rbx/core-scripts/http";
 import experimentConstants from "../constants/experimentConstants";
 
 export type TLCSortExperiementValues = {
@@ -13,8 +14,6 @@ export const experimentationService = {
     layerName: string,
     parameters: string[],
   ): AxiosPromise<TLCSortExperiementValues> {
-    return httpService.get(
-      experimentConstants.url.getExperimentationValues(projectId, layerName, parameters),
-    );
+    return get(experimentConstants.url.getExperimentationValues(projectId, layerName, parameters));
   },
 };

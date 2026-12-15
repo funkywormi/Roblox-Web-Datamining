@@ -12,7 +12,6 @@ import {
 import { composeQueryString } from "@rbx/core-scripts/util/url";
 import { generateRandomUuid } from "@rbx/core-lib/uuid";
 import { getDeviceMeta, isIos13Ipad } from "@rbx/core-scripts/meta/device";
-import { getSignupUrl } from "@rbx/navigation/auth-links";
 import { fireEvent } from "@rbx/www-common/event-tracker";
 import {
   showAvatarVideoOptInOverlay,
@@ -46,6 +45,8 @@ const {
   ageCheckUpsellFeatureName,
   ageCheckUpsellNamespace,
   counterEvents,
+  mobileWebSignupEntryParameter,
+  mobileWebSignupEntryValue,
 } = playButtonConstants;
 
 type TEventProperties = Record<string, string | number | undefined>;
@@ -72,7 +73,11 @@ function sendPlayGameClickedEvent(
   actionType?: string,
   context = playGameClickedEventContext,
 ): TEventProperties {
-  const { getPlayOnWeb: _getPlayOnWeb, ...joinDataEventProperties } = joinDataProperties;
+  const {
+    getPlayOnWeb: _getPlayOnWeb,
+    offersDownload: _offersDownload,
+    ...joinDataEventProperties
+  } = joinDataProperties;
   const mergedProperties: TEventProperties = {
     placeId,
     ...eventProperties,
@@ -86,7 +91,11 @@ function sendPlayGameClickedEvent(
   return mergedProperties;
 }
 
-function getJoinQueryString(eventProperties: TEventProperties, isEarlyTesting = false): string {
+function getJoinQueryString(
+  eventProperties: TEventProperties,
+  isEarlyTesting = false,
+  showedMaturityRating = false,
+): string {
   let joinQueryString = "";
 
   if (isJoinAttemptIdEnabled()) {
@@ -112,6 +121,9 @@ function getJoinQueryString(eventProperties: TEventProperties, isEarlyTesting = 
   if (isEarlyTesting) {
     joinQueryString += "&isEarlyTesting=true";
   }
+  if (showedMaturityRating) {
+    joinQueryString += "&showedMaturityRating=true";
+  }
 
   return joinQueryString;
 }
@@ -120,9 +132,10 @@ function getEncodedUniversalLink(
   placeId: string,
   eventProperties: TEventProperties = {},
   isEarlyTesting = false,
+  showedMaturityRating = false,
 ): string {
   return encodeURIComponent(
-    `${environmentUrls.websiteUrl}/games/start?placeid=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting)}`,
+    `${environmentUrls.websiteUrl}/games/start?placeid=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting, showedMaturityRating)}`,
   );
 }
 
@@ -132,9 +145,10 @@ function getEncodedAppLaunchLink(
   placeId: string,
   eventProperties: TEventProperties = {},
   isEarlyTesting = false,
+  showedMaturityRating = false,
 ): string {
   return encodeURIComponent(
-    `roblox://experiences/start?placeId=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting)}`,
+    `roblox://experiences/start?placeId=${placeId}${getJoinQueryString(eventProperties, isEarlyTesting, showedMaturityRating)}`,
   );
 }
 
@@ -148,6 +162,7 @@ export const launchGame = (
   appsFlyerReferralProperties: TAppsFlyerReferralProperties = {},
   actionType?: string,
   isEarlyTesting = false,
+  showedMaturityRating = false,
 ): void => {
   const deviceMeta = getDeviceMeta();
   if (
@@ -167,11 +182,13 @@ export const launchGame = (
       placeId,
       playGameClickedEventProperties,
       isEarlyTesting,
+      showedMaturityRating,
     );
     const encodedAppLaunchLink = getEncodedAppLaunchLink(
       placeId,
       playGameClickedEventProperties,
       isEarlyTesting,
+      showedMaturityRating,
     );
     const afDeeplinkParams = composeQueryString({
       ...defaultAfReferralProperties,
@@ -208,6 +225,7 @@ export const launchGame = (
         referredByPlayerId,
         joinData,
         isEarlyTesting,
+        showedMaturityRating,
       ),
       playButtonConstants.eventStreamProperties(placeId, eventProperties),
       actionType,
@@ -221,6 +239,7 @@ export const launchGame = (
 export const launchLogin = (
   placeId: string,
   appsFlyerReferralProperties: TAppsFlyerReferralProperties = {},
+  showedMaturityRating = false,
 ): void => {
   const deviceMeta = getDeviceMeta();
   if (
@@ -230,8 +249,18 @@ export const launchLogin = (
     deviceMeta?.isChromeOs
   ) {
     const playGameClickedEventProperties = sendPlayGameClickedEvent({}, placeId, {});
-    const encodedUniversalLink = getEncodedUniversalLink(placeId, playGameClickedEventProperties);
-    const encodedAppLaunchLink = getEncodedAppLaunchLink(placeId, playGameClickedEventProperties);
+    const encodedUniversalLink = getEncodedUniversalLink(
+      placeId,
+      playGameClickedEventProperties,
+      false,
+      showedMaturityRating,
+    );
+    const encodedAppLaunchLink = getEncodedAppLaunchLink(
+      placeId,
+      playGameClickedEventProperties,
+      false,
+      showedMaturityRating,
+    );
     const afDeeplinkParams = composeQueryString({
       ...defaultAfReferralProperties,
       ...appsFlyerReferralProperties,
@@ -242,7 +271,17 @@ export const launchLogin = (
     );
   } else {
     launchPlayGame(
-      buildPlayGameProperties(undefined, placeId),
+      buildPlayGameProperties(
+        undefined,
+        placeId,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        false,
+        showedMaturityRating,
+      ),
       playButtonConstants.eventStreamProperties(placeId, {}),
     );
   }
@@ -254,11 +293,15 @@ const gamePagePathPattern = /^(\/[a-z]{2}(-[a-z]{2})?)?\/games\/[0-9]+(\/|$)/i;
 export const launchSignup = (placeId: string): void => {
   sendPlayGameClickedEvent({}, placeId, {});
   // The game page also renders on /games/start (WASM links), which isn't a game page returnUrl.
-  const gamePagePath = `/games/${placeId}`;
-  const returnLocation = gamePagePathPattern.test(window.location.pathname)
-    ? undefined
-    : { pathname: gamePagePath, search: "", href: getAbsoluteUrl(gamePagePath) };
-  window.location.assign(getSignupUrl(false, returnLocation));
+  const returnUrl = gamePagePathPattern.test(window.location.pathname)
+    ? window.location.href
+    : getAbsoluteUrl(`/games/${placeId}`);
+  // Not through getSignupUrl: its /account/signupredir rewrite keeps only returnUrl.
+  const signupQuery = composeQueryString({
+    returnUrl,
+    [mobileWebSignupEntryParameter]: mobileWebSignupEntryValue,
+  });
+  window.location.assign(`${getAbsoluteUrl("/CreateAccount")}?${signupQuery}`);
 };
 
 // The global type declares this service as required, but it is only installed by the

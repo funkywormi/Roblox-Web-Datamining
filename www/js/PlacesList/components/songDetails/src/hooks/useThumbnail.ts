@@ -5,7 +5,7 @@ import {
   retryPendingThumbnail,
   THUMBNAIL_PENDING,
   type ThumbnailFormat,
-} from "@rbx/www-common/components/thumbnail";
+} from "@rbx/thumbnail-common";
 
 export type UseThumbnailParams = {
   assetId: number | string;

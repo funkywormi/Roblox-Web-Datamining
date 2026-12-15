@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode } from "react";
 import {
   Button,
   Dialog,
@@ -8,8 +8,8 @@ import {
   DialogTitle,
   Divider,
   IconButton,
-  ProgressCircle
-} from '@rbx/foundation-ui';
+  ProgressCircle,
+} from "@rbx/foundation-ui";
 
 // Controlled FUI replacement for the core-ui createModal + RobloxSimpleModal shell.
 // The X, backdrop, escape and the Cancel button all resolve to onNeutral.
@@ -37,14 +37,14 @@ const FoundationPurchaseModal = ({
   thumbnail = null,
   footerText = null,
   actionButtonShow = false,
-  actionButtonText = '',
-  neutralButtonText = '',
+  actionButtonText = "",
+  neutralButtonText = "",
   onAction,
   onNeutral,
   onClose,
   loading = false,
   disableActionButton = false,
-  closeLabel = 'Close'
+  closeLabel = "Close",
 }: FoundationPurchaseModalProps) => (
   <Dialog
     open={open}
@@ -59,7 +59,8 @@ const FoundationPurchaseModal = ({
     type="Default"
     hasCloseAffordance={false}
     hasMarginTop={false}
-    closeLabel={closeLabel}>
+    closeLabel={closeLabel}
+  >
     <DialogContent className="relative width-full">
       <IconButton
         icon="icon-regular-x"
@@ -67,8 +68,16 @@ const FoundationPurchaseModal = ({
         variant="OverMedia"
         size="Large"
         isCircular
-        onClick={() => { onClose?.(); onNeutral?.(); }}
-        style={{ position: 'absolute', top: 'var(--size-300)', right: 'var(--size-300)', zIndex: 1 }}
+        onClick={() => {
+          onClose?.();
+          onNeutral?.();
+        }}
+        style={{
+          position: "absolute",
+          top: "var(--size-300)",
+          right: "var(--size-300)",
+          zIndex: 1,
+        }}
       />
       <DialogTitle className="padding-x-xlarge padding-top-xlarge padding-bottom-medium">
         {title}
@@ -88,12 +97,13 @@ const FoundationPurchaseModal = ({
                 variant="Emphasis"
                 onClick={onAction}
                 isDisabled={disableActionButton}
-                style={{ minWidth: '7rem' }}>
+                style={{ minWidth: "7rem" }}
+              >
                 {actionButtonText}
               </Button>
             )}
             {neutralButtonText && (
-              <Button variant="Standard" onClick={onNeutral} style={{ minWidth: '7rem' }}>
+              <Button variant="Standard" onClick={onNeutral} style={{ minWidth: "7rem" }}>
                 {neutralButtonText}
               </Button>
             )}

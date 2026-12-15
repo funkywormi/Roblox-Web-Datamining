@@ -32,11 +32,8 @@ export type GameLaunchConfig = {
   placeLauncherUrl: string;
   robloxLocale: ParamValue;
   gameLocale: ParamValue;
-  playerChannel: string;
-  studioChannel: string;
   isDuarAutoOptInEnabled: boolean;
   isDuarOptOutDisabled: boolean;
-  isOmitPlayerChannelForWinAndMacEnabled: boolean;
 };
 
 // Roblox.Hybrid.Game.LAUNCH_MODES that .NET's appHybridClientInterface uses.
@@ -66,7 +63,6 @@ export type GameLaunchHost = {
   getBrowserTrackerId: () => string | false;
   isAuthenticated: () => boolean;
   getUserId: () => number | string | null;
-  isWindowsOrMac: () => boolean;
   onEvent: (name: GameLaunchEventName, event: GameLaunchEvent) => void;
   // Shows the install dialog; `launch` retries the same launch from it.
   onLaunchStarted: (params: LaunchDialogParams, launch: () => Promise<void>) => void;
@@ -224,11 +220,6 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
     otherParams.browsertrackerid = host.getBrowserTrackerId();
     otherParams.robloxLocale = config.robloxLocale;
     otherParams.gameLocale = config.gameLocale;
-    if (studio) {
-      otherParams.channel = config.studioChannel;
-    } else if (!config.isOmitPlayerChannelForWinAndMacEnabled || !host.isWindowsOrMac()) {
-      otherParams.channel = config.playerChannel;
-    }
     if (!studio && config.isDuarAutoOptInEnabled && !otherParams.LaunchExp) {
       otherParams.LaunchExp = config.isDuarOptOutDisabled ? "InApp" : "PreferInApp";
     }

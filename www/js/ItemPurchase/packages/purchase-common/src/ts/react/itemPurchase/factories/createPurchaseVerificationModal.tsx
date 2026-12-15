@@ -1,14 +1,18 @@
-import React from 'react';
-import { renderToString } from 'react-dom/server';
-import { escapeHtml } from '@rbx/core-scripts/format/string';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import PriceLabel from '../components/PriceLabel';
-import AssetName from '../components/AssetName';
-import BalanceAfterSaleText from '../components/BalanceAfterSaleText';
-import FoundationPurchaseModal from '../components/FoundationPurchaseModal';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { purchasingNamespaces, usePurchasingTranslate, type PurchaseTranslate } from '../useTranslate';
-import type { ModalService } from '../types/modal';
+import React from "react";
+import { renderToString } from "react-dom/server";
+import { escapeHtml } from "@rbx/core-scripts/format/string";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import PriceLabel from "../components/PriceLabel";
+import AssetName from "../components/AssetName";
+import BalanceAfterSaleText from "../components/BalanceAfterSaleText";
+import FoundationPurchaseModal from "../components/FoundationPurchaseModal";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import {
+  purchasingNamespaces,
+  usePurchasingTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
+import type { ModalService } from "../types/modal";
 
 const { resources } = itemPurchaseConstants;
 
@@ -28,31 +32,36 @@ interface PurchaseVerificationModalProps {
   currentRobuxBalance?: number;
 }
 
-export default function createPurchaseVerificationModal(): [React.ComponentType<PurchaseVerificationModalProps>, ModalService] {
+export default function createPurchaseVerificationModal(): [
+  React.ComponentType<PurchaseVerificationModalProps>,
+  ModalService,
+] {
   let setOpenFn: ((open: boolean) => void) | null = null;
 
   function PurchaseVerificationModalInner({
     translate,
-    title = '',
+    title = "",
     expectedPrice,
-    displayPrice = '',
+    displayPrice = "",
     thumbnail,
     assetName,
     assetType,
-    assetTypeDisplayName = '',
+    assetTypeDisplayName = "",
     sellerName,
     isPlace = false,
     onAction,
     loading = false,
-    currentRobuxBalance
+    currentRobuxBalance,
   }: PurchaseVerificationModalProps & { translate: PurchaseTranslate }) {
     const [open, setOpen] = React.useState(false);
     React.useEffect(() => {
       setOpenFn = setOpen;
-      return () => { if (setOpenFn === setOpen) setOpenFn = null; };
+      return () => {
+        if (setOpenFn === setOpen) setOpenFn = null;
+      };
     }, []);
 
-    const isFiatSubscription = !!(assetType === 'Subscription' && displayPrice);
+    const isFiatSubscription = !!(assetType === "Subscription" && displayPrice);
 
     let defaultTitle;
     let actionButtonText;
@@ -62,12 +71,12 @@ export default function createPurchaseVerificationModal(): [React.ComponentType<
       seller: escapeHtml(sellerName),
       robux: isFiatSubscription
         ? `<span class="text-robux">${escapeHtml(displayPrice)}</span>`
-        : renderToString(<PriceLabel {...{ price: expectedPrice }} />)
+        : renderToString(<PriceLabel {...{ price: expectedPrice }} />),
     };
     let bodyMessageResource = isPlace
       ? resources.promptBuyAccessMessage
       : resources.promptBuyMessage;
-    if (!isPlace && assetInfo.seller === '') {
+    if (!isPlace && assetInfo.seller === "") {
       bodyMessageResource = resources.promptBuySimplifiedMessage;
     }
 
@@ -91,7 +100,7 @@ export default function createPurchaseVerificationModal(): [React.ComponentType<
     const body = (
       <div
         dangerouslySetInnerHTML={{
-          __html: translate(bodyMessageResource, assetInfo)
+          __html: translate(bodyMessageResource, assetInfo),
         }}
       />
     );
@@ -106,12 +115,14 @@ export default function createPurchaseVerificationModal(): [React.ComponentType<
         actionButtonText={actionButtonText}
         onAction={onAction}
         onNeutral={() => setOpen(false)}
-        footerText={isFiatSubscription ? null : (
-          <BalanceAfterSaleText
-            expectedPrice={expectedPrice}
-            currentRobuxBalance={currentRobuxBalance}
-          />
-        )}
+        footerText={
+          isFiatSubscription ? null : (
+            <BalanceAfterSaleText
+              expectedPrice={expectedPrice}
+              currentRobuxBalance={currentRobuxBalance}
+            />
+          )
+        }
         loading={loading}
         actionButtonShow
       />
@@ -119,8 +130,12 @@ export default function createPurchaseVerificationModal(): [React.ComponentType<
   }
 
   const modalService = {
-    open: () => { setOpenFn?.(true); },
-    close: () => { setOpenFn?.(false); }
+    open: () => {
+      setOpenFn?.(true);
+    },
+    close: () => {
+      setOpenFn?.(false);
+    },
   };
 
   function PurchaseVerificationModal({ translate, ...props }: PurchaseVerificationModalProps) {

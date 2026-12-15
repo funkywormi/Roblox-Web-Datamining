@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { EventContext } from "@rbx/unified-logging";
 import environmentUrls from "@rbx/environment-urls";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import Presence from "@rbx/presence";
 import { TFriend } from "../types/friendsCarousel";
 import FriendTileContent from "./FriendTileContent";
@@ -10,10 +10,12 @@ import FriendTilePopover from "./FriendTilePopover";
 import useFriendsCarouselClickTracker from "../hooks/useFriendsCarouselClickTracker";
 import FriendCarouselNames from "../constants/friendCarouselNames";
 import { unavailableFriendName } from "../constants/friendsCarouselConstants";
+import { useFullRatingIcon } from "../ratingDisplay";
 
 const DROPDOWN_WIDTH = 240;
-const DROPDOWN_WIDTH_INGAME = 315;
-const DROPDOWN_WIDTH_INGAME_IARC = 260;
+const DROPDOWN_WIDTH_INGAME = 260;
+// The app join card widens from 260 to 300 to fit the rating logo.
+const DROPDOWN_WIDTH_INGAME_WITH_LOGO = 300;
 
 const FriendTile = ({
   friend,
@@ -27,8 +29,6 @@ const FriendTile = ({
   sortId,
   sortPosition,
   totalNumberOfFriends,
-  isIARCJoinCardRedesignEnabled,
-  isIARCJoinCardGameRowClickableEnabled,
 }: {
   friend: TFriend;
   friendIndex: number;
@@ -41,14 +41,13 @@ const FriendTile = ({
   sortId: number | undefined;
   sortPosition: number | undefined;
   totalNumberOfFriends: number;
-  isIARCJoinCardRedesignEnabled: boolean;
-  isIARCJoinCardGameRowClickableEnabled: boolean;
 }): JSX.Element => {
   const userProfileUrl = `${environmentUrls.websiteUrl}/users/${friend.id}/profile`;
   const displayName = friend.combinedName ?? translate(unavailableFriendName);
 
   const presence = Presence.usePresence(friend.id, undefined);
   const isInGame = presence.gameId != null;
+  const ratingIcon = useFullRatingIcon(isInGame ? presence.universeId : null);
   const userPresenceFull = isInGame ? presence.lastLocation : null;
 
   const userPresence =
@@ -118,8 +117,6 @@ const FriendTile = ({
               translate={translate}
               gameUrl={gameUrl}
               canChat={canChat}
-              isIARCJoinCardRedesignEnabled={isIARCJoinCardRedesignEnabled}
-              isIARCJoinCardGameRowClickableEnabled={isIARCJoinCardGameRowClickableEnabled}
               sendGameRowClickEvent={sendGameRowClickEvent}
             />
           ) : (
@@ -129,8 +126,8 @@ const FriendTile = ({
         dropdownWidth={
           userPresence == null
             ? DROPDOWN_WIDTH
-            : isIARCJoinCardRedesignEnabled
-              ? DROPDOWN_WIDTH_INGAME_IARC
+            : ratingIcon != null
+              ? DROPDOWN_WIDTH_INGAME_WITH_LOGO
               : DROPDOWN_WIDTH_INGAME
         }
       />

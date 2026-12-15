@@ -1,7 +1,8 @@
 import React from "react";
 import { useTranslation } from "@rbx/core-scripts/react";
 import { formatNumber } from "@rbx/core-scripts/format/number";
-import { Icon } from "@rbx/foundation-ui";
+import { Icon, ListItem } from "@rbx/foundation-ui";
+import { SettingsList } from "@rbx/account-settings-entry-points/settingsComponents";
 import PreviewCard from "../../../../common/components/routing/PreviewCard";
 import parentalControlsTranslationConstants from "../../../constants/contentConstants/parentalControlsTranslationConstants";
 
@@ -24,19 +25,22 @@ export const RobuxBalanceCard = ({
 
   return (
     <PreviewCard title={translate(giftRobux.heading)} linkText={linkText} linkPath={linkPath}>
-      <div className="robux-balance-card padding-large flex items-center justify-between gap-medium">
-        <div className="flex flex-col gap-xsmall">
-          <div className="flex items-center gap-xsmall">
-            <Icon name="icon-filled-robux" size="Medium" />
-            <span className="text-heading-small content-emphasis">
-              {robuxBalance === undefined ? "" : formatNumber(robuxBalance)}
-            </span>
-          </div>
-          <span className="text-label-medium content-muted">
-            {translate(giftRobux.balanceLabel)}
-          </span>
-        </div>
-        {action}
+      <div className="margin-top-medium">
+        <SettingsList>
+          <ListItem
+            isContained={false}
+            size="Large"
+            divider="None"
+            leading={
+              <div className="flex items-center justify-center width-1000">
+                <Icon name="icon-filled-robux" size="Medium" />
+              </div>
+            }
+            title={robuxBalance === undefined ? "" : formatNumber(robuxBalance)}
+            metadata={translate(giftRobux.balanceLabel)}
+            trailing={action}
+          />
+        </SettingsList>
       </div>
     </PreviewCard>
   );

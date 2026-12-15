@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
-import { renderToString } from 'react-dom/server';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import PriceLabel from '../components/PriceLabel';
-import BalanceAfterSaleText from '../components/BalanceAfterSaleText';
-import FoundationPurchaseModal from '../components/FoundationPurchaseModal';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { purchasingNamespaces, usePurchasingTranslate, type PurchaseTranslate } from '../useTranslate';
-import type { ModalService } from '../types/modal';
+import React, { useState } from "react";
+import { renderToString } from "react-dom/server";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import PriceLabel from "../components/PriceLabel";
+import BalanceAfterSaleText from "../components/BalanceAfterSaleText";
+import FoundationPurchaseModal from "../components/FoundationPurchaseModal";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import {
+  purchasingNamespaces,
+  usePurchasingTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
+import type { ModalService } from "../types/modal";
 
 const { resources } = itemPurchaseConstants;
 
@@ -18,16 +22,27 @@ interface PriceChangedModalProps {
   loading?: boolean;
 }
 
-export default function createPriceChangedModal(): [React.ComponentType<PriceChangedModalProps>, ModalService] {
+export default function createPriceChangedModal(): [
+  React.ComponentType<PriceChangedModalProps>,
+  ModalService,
+] {
   let setOpenFn: ((open: boolean) => void) | null = null;
 
-  function PriceChangedModalInner({ translate, expectedPrice, currentPrice, onAction, loading = false }: PriceChangedModalProps & { translate: PurchaseTranslate }) {
+  function PriceChangedModalInner({
+    translate,
+    expectedPrice,
+    currentPrice,
+    onAction,
+    loading = false,
+  }: PriceChangedModalProps & { translate: PurchaseTranslate }) {
     const [open, setOpen] = React.useState(false);
     const [checked, setChecked] = useState(false);
 
     React.useEffect(() => {
       setOpenFn = setOpen;
-      return () => { if (setOpenFn === setOpen) setOpenFn = null; };
+      return () => {
+        if (setOpenFn === setOpen) setOpenFn = null;
+      };
     }, []);
 
     const body = (
@@ -36,21 +51,23 @@ export default function createPriceChangedModal(): [React.ComponentType<PriceCha
           dangerouslySetInnerHTML={{
             __html: translate(resources.priceChangedMessage, {
               robuxBefore: renderToString(
-                <PriceLabel {...{ price: expectedPrice, color: 'gray' }} />
+                <PriceLabel {...{ price: expectedPrice, color: "gray" }} />,
               ),
-              robuxAfter: renderToString(<PriceLabel {...{ price: currentPrice, color: 'gray' }} />)
-            })
+              robuxAfter: renderToString(
+                <PriceLabel {...{ price: currentPrice, color: "gray" }} />,
+              ),
+            }),
           }}
         />
-        <div className='modal-checkbox checkbox'>
+        <div className="modal-checkbox checkbox">
           <input
-            id='modal-checkbox-input'
-            name='agreementCheckBox'
-            type='checkbox'
+            id="modal-checkbox-input"
+            name="agreementCheckBox"
+            type="checkbox"
             checked={checked}
           />
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions,jsx-a11y/click-events-have-key-events */}
-          <label onClick={() => setChecked(!checked)} htmlFor='modal-checkbox-input'>
+          <label onClick={() => setChecked(!checked)} htmlFor="modal-checkbox-input">
             {translate(resources.agreeAndPayLabel)}
           </label>
         </div>
@@ -74,7 +91,6 @@ export default function createPriceChangedModal(): [React.ComponentType<PriceCha
     );
   }
 
-
   function PriceChangedModal({ translate, ...props }: PriceChangedModalProps) {
     return (
       <SelfProvidedTranslate
@@ -87,8 +103,12 @@ export default function createPriceChangedModal(): [React.ComponentType<PriceCha
   }
 
   const modalService = {
-    open: () => { setOpenFn?.(true); },
-    close: () => { setOpenFn?.(false); }
+    open: () => {
+      setOpenFn?.(true);
+    },
+    close: () => {
+      setOpenFn?.(false);
+    },
   };
 
   return [PriceChangedModal, modalService];

@@ -167,7 +167,6 @@ export const validationMessages = {
   passwordTooSimple: "Response.PasswordComplexity",
   passwordLowComplexity: "Response.PasswordLowComplexity",
   passwordTooSimilarToUsername: "Response.PasswordTooSimilarToUsername",
-  passwordInvalid: "Response.InvalidPassword",
   birthdayInvalid: "Response.InvalidBirthday",
   javascriptRequired: "Response.JavaScriptRequired",
   unknownError: "Response.UnknownError",

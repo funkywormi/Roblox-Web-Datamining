@@ -11,6 +11,8 @@ const UrlCustomParamsSchema = z.optional(
     assetType: z.optional(z.string()), // This is for the item asset type in the report
     assetTypeId: z.optional(z.string()), // This is for the item asset type id in the report where name doesn't work
     adCreativeAssetId: z.optional(z.string()),
+    // Asset version number the reporter viewed
+    version: z.catch(z.optional(z.union([z.string(), z.number()])), undefined),
   }),
 );
 export type CustomUrlParamsType = z.infer<typeof UrlCustomParamsSchema>;

@@ -16,6 +16,7 @@ export type TOpenPlayOnWebParams = {
   joinData?: JoinDataProperties;
   // The playGameClicked event context, for a click from somewhere other than the Play on Web button.
   eventContext?: string;
+  showedMaturityRating?: boolean;
 };
 
 /**
@@ -34,6 +35,7 @@ export const openPlayOnWeb = ({
     eventProperties?.launchData != null ? String(eventProperties.launchData) : undefined,
   ),
   eventContext,
+  showedMaturityRating = false,
 }: TOpenPlayOnWebParams): void => {
   firePlayOnWebClickCounter();
   const { joinAttemptId, joinAttemptOrigin } = sendPlayOnWebClickEvents(
@@ -66,6 +68,9 @@ export const openPlayOnWeb = ({
   }
   if (wasmJoinId) {
     url.searchParams.set(WASM_HASH_PARAM, wasmJoinId);
+  }
+  if (showedMaturityRating) {
+    url.searchParams.set("showedMaturityRating", "true");
   }
   window.open(url.toString(), "_blank", "noopener");
 };

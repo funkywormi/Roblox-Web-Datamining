@@ -6,6 +6,7 @@ import { appDownloadNamespaces } from "@rbx/app-download";
 import { gamePlayButtonNamespaces } from "@rbx/game-play-button";
 import { TranslationProviderSCC } from "@rbx/www-common/i18n/scc";
 import { fireEvent } from "@rbx/www-common/event-tracker";
+import { registerInstallStatusTelemetry } from "@rbx/www-common/install-status";
 import { gameDetailsPage } from "../common/constants/configConstants";
 import InviteLinkInvalidModal from "./components/InviteLinkInvalidModal";
 import CarouselContainer from "./containers/CarouselContainer";
@@ -36,7 +37,11 @@ import isUnauthenticatedSupportedCrawler from "./utils/isUnauthenticatedSupporte
 import { gameDetailsQueryOptions } from "./hooks/useGameDetailsForUniverseId";
 import carouselService from "./services/carouselService";
 
-const playButtonNamespaces = [...appDownloadNamespaces, ...gamePlayButtonNamespaces];
+const playButtonNamespaces = [
+  ...appDownloadNamespaces,
+  ...gamePlayButtonNamespaces,
+  "Feature.NotApproved",
+] as const;
 
 const insertGameTitleLicenseBadge = (): void => {
   const title = document.querySelector<HTMLHeadingElement>(".game-title-container > h1.game-name");
@@ -150,11 +155,34 @@ export default (): void => {
   }
 
   if (playButtonConstants.gameDetailsPlayButtonContainer()) {
+    // This bundle's copy of install status reports the app-running check the Play button applies
+    // and the magic Play button's Play on Web clicks; the GameLaunch bundle's reports the launches.
+    // Registering never throws.
+    // To avoid duplicate side effects and logic, we render the overflow menu from the play button
+    // code. In the future, we should extract out some of the play button logic so that we can
+    // mount the overflow menu separately. Or, better yet as part of a page redesign,
+    // we convert all the containers to React and pass through props or context like normal.
+    const overflowMenuContainerPortal = (() => {
+      const container = document.querySelector<HTMLElement>(".favorite-follow-vote-share");
+      if (container instanceof HTMLUListElement) {
+        const li = document.createElement("li");
+        li.classList.add("game-overflow-menu-container");
+        container.prepend(li);
+        return li;
+      }
+      return null;
+    })();
+    // This bundle's copy of install status reports the magic Play button's Play on Web clicks; the
+    // GameLaunch bundle's reports the launches. Registering never throws.
+    registerInstallStatusTelemetry("dotnet");
     renderWithErrorBoundary(
       <QueryClientProvider client={queryClient}>
         <TranslationProviderSCC namespaces={playButtonNamespaces}>
           <WasmRedirect />
-          <PlayButton attributionId={attributionId} />
+          <PlayButton
+            attributionId={attributionId}
+            overflowMenuContainerPortal={overflowMenuContainerPortal}
+          />
         </TranslationProviderSCC>
       </QueryClientProvider>,
       playButtonConstants.gameDetailsPlayButtonContainer(),

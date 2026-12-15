@@ -25,7 +25,7 @@ const usePlayOnWebImpression = (
       (isVisible, observer) => {
         if (isVisible && !hasFiredRef.current) {
           hasFiredRef.current = true;
-          firePlayOnWebImpressionCounter();
+          firePlayOnWebImpressionCounter("playOnWebButton");
           observer.disconnect();
         }
       },

@@ -1,7 +1,8 @@
 import classNames from "classnames";
-import type { ReactNode } from "react";
-import { Badge, IconButton } from "@rbx/foundation-ui";
+import type { ReactNode, Ref } from "react";
+import { Badge, IconButton, Tooltip, TooltipTrigger } from "@rbx/foundation-ui";
 import useChatTranslate from "../../hooks/useChatTranslate";
+import { useChatWindowShortcut, type TChatWindowShortcut } from "../../hooks/useChatWindowShortcut";
 
 type TChatWindowProps = {
   isCollapsed: boolean;
@@ -14,7 +15,10 @@ type TChatWindowProps = {
   /** Show Create Group: chat and group chat are on and the conversation list isn't empty. */
   canCreateGroup: boolean;
   /** Shown instead of the window while it is collapsed: the same bar as the floating chat. */
-  collapsedBar: ReactNode;
+  renderCollapsedBar: (
+    launcherRef: Ref<HTMLDivElement>,
+    shortcut: TChatWindowShortcut | undefined,
+  ) => ReactNode;
   /** The conversation list. Mounted only while it is shown. */
   list: ReactNode;
   /** The conversation pane. Stays mounted while the window is collapsed; the caller keeps drafts across chat switches. */
@@ -35,7 +39,7 @@ const ChatWindow = ({
   isConversationPaneActive,
   unreadConversationCount,
   canCreateGroup,
-  collapsedBar,
+  renderCollapsedBar,
   list,
   children,
   onToggleCollapsed,
@@ -43,13 +47,20 @@ const ChatWindow = ({
   onOpenGroupInviteDialog,
 }: TChatWindowProps) => {
   const translate = useChatTranslate();
+  const { shortcut, windowRef, conversationPaneRef, launcherRef } = useChatWindowShortcut({
+    isEnabled: !isSinglePane,
+    isCollapsed,
+    onToggleCollapsed,
+  });
   const unreadBadge =
     unreadConversationCount > 0 ? <Badge label={String(unreadConversationCount)} /> : null;
   const isListPaneShown = !isSinglePane || !isConversationPaneActive;
   const isConversationPaneShown = !isSinglePane || isConversationPaneActive;
+  const minimizeLabel = translate("Label.MinimizeChat", undefined, "Minimize chat");
   const minimizeButton = (
     <IconButton
-      ariaLabel={translate("Label.MinimizeChat", undefined, "Minimize chat")}
+      ariaLabel={minimizeLabel}
+      aria-keyshortcuts={shortcut?.keys}
       icon="icon-regular-chevron-large-down"
       size="Small"
       variant="Utility"
@@ -60,8 +71,9 @@ const ChatWindow = ({
 
   return (
     <div className="flex flex-col items-end">
-      {isCollapsed && collapsedBar}
+      {isCollapsed && renderCollapsedBar(launcherRef, shortcut)}
       <section
+        ref={windowRef}
         className={classNames(
           "react-chat-window react-chat-top-radius flex pointer-events-auto bg-surface-100 stroke-standard stroke-muted shadow-transient-high clip content-default",
           {
@@ -98,6 +110,7 @@ const ChatWindow = ({
           {!isCollapsed && isListPaneShown && list}
         </div>
         <div
+          ref={conversationPaneRef}
           className="react-chat-window-conversation-pane flex min-width-0 grow-1 flex-col"
           data-testid="react-chat-window-conversation-pane"
           hidden={!isConversationPaneShown}
@@ -120,7 +133,13 @@ const ChatWindow = ({
                 isCircular
                 onClick={onToggleExpanded}
               />
-              {minimizeButton}
+              {shortcut ? (
+                <Tooltip position="top-center" title={`${minimizeLabel} (${shortcut.label})`}>
+                  <TooltipTrigger asChild>{minimizeButton}</TooltipTrigger>
+                </Tooltip>
+              ) : (
+                minimizeButton
+              )}
             </div>
           )}
           {children}

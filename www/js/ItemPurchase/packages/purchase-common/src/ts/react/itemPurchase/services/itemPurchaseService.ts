@@ -1,5 +1,5 @@
-import * as httpService from '@rbx/core-scripts/http';
-import urlConstants from '../constants/urlConstants';
+import * as httpService from "@rbx/core-scripts/http";
+import urlConstants from "../constants/urlConstants";
 import type {
   DeveloperProductPurchaseResponse,
   DeveloperProductRequestLocationType,
@@ -8,8 +8,8 @@ import type {
   PrepareFiatSubscriptionPurchaseResponse,
   BulkPurchaseResponse,
   CollectibleItemPurchaseResponse,
-  ItemPurchaseResponse
-} from '../types/purchase';
+  ItemPurchaseResponse,
+} from "../types/purchase";
 
 const {
   getPurchaseItemUrl,
@@ -19,7 +19,7 @@ const {
   postPurchaseDeveloperProductUrl,
   postPurchaseGamePassUrl,
   postPurchaseSubscriptionWithRobuxUrl,
-  postPrepareFiatSubscriptionPurchaseUrl
+  postPrepareFiatSubscriptionPurchaseUrl,
 } = urlConstants;
 
 export default {
@@ -27,7 +27,7 @@ export default {
     const urlConfig = {
       url: getPurchaseCollectibleItemUrl(collectibleItemId),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.post<CollectibleItemPurchaseResponse>(urlConfig, params);
   },
@@ -35,18 +35,18 @@ export default {
     const urlConfig = {
       url: getPurchaseCollectibleItemInstanceUrl(collectibleItemId),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.post<CollectibleItemPurchaseResponse>(urlConfig, params);
   },
   purchaseDeveloperProduct: (
     productId: number,
     request: object,
-    requestLocationType?: DeveloperProductRequestLocationType
+    requestLocationType?: DeveloperProductRequestLocationType,
   ) => {
     const urlConfig = {
       url: postPurchaseDeveloperProductUrl(productId, requestLocationType),
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.post<DeveloperProductPurchaseResponse>(urlConfig, request);
   },
@@ -54,7 +54,7 @@ export default {
     const urlConfig = {
       url: postPurchaseGamePassUrl(productId),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.post<GamePassPurchaseResponse>(urlConfig, request);
   },
@@ -62,21 +62,21 @@ export default {
     const urlConfig = {
       url: getPurchaseItemUrl(productId),
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.post<ItemPurchaseResponse>(urlConfig, params);
   },
   purchaseSubscriptionWithRobux: (subscriptionTargetKey: string, request: object) => {
     const urlConfig = {
       url: postPurchaseSubscriptionWithRobuxUrl(subscriptionTargetKey),
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.post<SubscriptionWithRobuxPurchaseResponse>(urlConfig, request);
   },
   prepareFiatSubscriptionPurchase: (subscriptionTargetKey: string, request: object) => {
     const urlConfig = {
       url: postPrepareFiatSubscriptionPurchaseUrl(subscriptionTargetKey),
-      withCredentials: true
+      withCredentials: true,
     };
     return httpService.post<PrepareFiatSubscriptionPurchaseResponse>(urlConfig, request);
   },
@@ -84,18 +84,18 @@ export default {
     userId: number,
     productSurface: string,
     fulfillmentGroups: object,
-    idempotencyKey: string
+    idempotencyKey: string,
   ) => {
     const urlConfig = {
       url: `${postBulkPurchaseUrl()}?idempotencyKey.key=${idempotencyKey}`,
       retryable: true,
-      withCredentials: true
+      withCredentials: true,
     };
     const params = {
       purchasingUser: `users/${userId}`,
       context: { productSurface },
-      fulfillmentGroups: [fulfillmentGroups]
+      fulfillmentGroups: [fulfillmentGroups],
     };
     return httpService.post<BulkPurchaseResponse>(urlConfig, params);
-  }
+  },
 };

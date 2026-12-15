@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { fireEvent } from "roblox-event-tracker";
 import { TranslateFunction } from "@rbx/core-scripts/react";
-import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
+import { parseQueryString } from "@rbx/core-scripts/util/url";
 import { APICall, Feature, fireErrorCounter } from "../utils/apiEventsCounter";
 import { Product, RobuxGiftErrorType } from "../constants/TypeDefinitions";
 import {
@@ -116,7 +116,7 @@ export default function useGiftingProducts({
     void fetchProducts();
 
     let id: number | null = null;
-    const urlObject = urlService.parseQueryString();
+    const urlObject = parseQueryString();
     if (typeof urlObject.user === "string" && urlObject.user.length > 0) {
       id = USER_ID_REGEXP.test(urlObject.user) ? Number.parseInt(urlObject.user, 10) : Number.NaN;
     }

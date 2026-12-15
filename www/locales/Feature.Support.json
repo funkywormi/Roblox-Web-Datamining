@@ -269,5 +269,6 @@
     "Label.VideoID": "Video ID",
     "Response.InvalidDeveloperID": "Please enter a valid Developer ID.",
     "Response.InvalidVideoID": "Please enter a valid Video ID.",
-    "Response.AppealRequiresLogin": "Log in to submit an appeal in this category."
+    "Response.AppealRequiresLogin": "Log in to submit an appeal in this category.",
+    "Chat.Description.ConversationEndedInactivity": "This conversation has ended due to inactivity"
 }

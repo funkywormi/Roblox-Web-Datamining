@@ -1,5 +1,4 @@
 import { sendEventWithTarget } from "@rbx/core-scripts/event-stream";
-import { isBlackbirdUser } from "@rbx/core-scripts/meta/user";
 import { TradeDetail, TradeOffer, TradeSummary } from "../types";
 import { isCappedByFreeTrades } from "../utils/tradesUtils";
 import { getCachedCanTrade } from "./tradesApi";
@@ -45,7 +44,7 @@ type EventProperties = Record<string, string | number | boolean | null | undefin
  * events still emit a boolean.
  */
 const getIsUsingFreeTrades = (): boolean =>
-  isCappedByFreeTrades(getCachedCanTrade()?.freeTradesAllowance) && !isBlackbirdUser();
+  isCappedByFreeTrades(getCachedCanTrade()?.freeTradesAllowance);
 
 const withEventMetadata = (properties: EventProperties): EventProperties => ({
   ...properties,

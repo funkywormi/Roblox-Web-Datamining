@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-utilities";
 import { TUserSettingsAndOptionsV2Body, useSnackbar } from "@rbx/user-settings";
 import { useGetChildSettingsV2Query } from "../parentalControlsApi";
+import { useGetSettingsUiPolicyQuery } from "../universalAppConfigurationApi";
 import { useGetUserSettingsAndOptionsV2Query } from "../userSettingsApi";
 import {
   getSettingConsentRequirementsV2,
@@ -32,10 +33,14 @@ const useGetSettingsAndOptionsV2 = (
 ] => {
   const { translate } = useTranslation();
   const { snackbarService } = useSnackbar();
+  const { data: uiPolicy } = useGetSettingsUiPolicyQuery(undefined, { skip });
+  const readsGenericSettings = uiPolicy?.readGenericSettings ?? false;
   const userQuery = useGetUserSettingsAndOptionsV2Query(
-    skip || childUserId !== undefined ? skipToken : undefined,
+    skip || childUserId !== undefined ? skipToken : { readsGenericSettings },
   );
-  const childQuery = useGetChildSettingsV2Query(skip ? skipToken : (childUserId ?? skipToken));
+  const childQuery = useGetChildSettingsV2Query(
+    skip || childUserId === undefined ? skipToken : { childUserId, readsGenericSettings },
+  );
   const { data, isLoading, isError, isFetching } =
     childUserId !== undefined ? childQuery : userQuery;
   const consentRequirements = useMemo(() => data && getSettingConsentRequirementsV2(data), [data]);

@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Toggle, Button } from "react-style-guide";
+import {
+  SettingsList,
+  SettingsToggleRow,
+} from "@rbx/account-settings-entry-points/settingsComponents";
 import { TSettingUpdateProps } from "../../../types/settingUpdateTypes";
 
 import { QueryStatus } from "@reduxjs/toolkit/dist/query";
@@ -26,6 +30,7 @@ import commonTranslationConstants from "../../userSettings/constants/contentCons
 import { useUpdateUserSettingValueMutation } from "../../apis/userSettingsApi";
 import parentalControlsTranslationConstants from "../../userSettings/constants/contentConstants/parentalControlsTranslationConstants";
 import InlineUserInput from "./InlineUserInput";
+import { useGetSettingsUiPolicyQuery } from "../../apis/universalAppConfigurationApi";
 import {
   disableBackLinkInterrupt,
   enableBackLinkInterrupt,
@@ -60,6 +65,8 @@ export const ToggleWithParentalConsent = ({
   auditHeader?: string;
 } & TSettingUpdateProps): JSX.Element => {
   const { translate } = useWrappedTranslation();
+  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
+  const isHintTextEnabled = uiPolicy?.isSettingsHintTextEnabledForAllSettings ?? false;
   const { snackbarService } = useSnackbar();
 
   const [updateSettingValue] = useUpdateUserSettingValueMutation();
@@ -108,7 +115,7 @@ export const ToggleWithParentalConsent = ({
     oppositeOption,
   );
 
-  const updateSettingValueHandler = async (newValue: boolean) => {
+  const updateSettingValueHandler = async (newValue: boolean, usePrologue = false) => {
     const newSetting = booleanToOption(newValue, settingName);
 
     const updateBody: TUpdateUserSettingValueRequest = {
@@ -116,6 +123,7 @@ export const ToggleWithParentalConsent = ({
       setting: settingName,
       value: newSetting,
       auditHeader,
+      ...(usePrologue && { usePrologue: true }),
     };
     try {
       if (onUpdateSetting) {
@@ -138,6 +146,12 @@ export const ToggleWithParentalConsent = ({
   const onToggleHandler = async () => {
     if (pendingConsentValue) {
       cancelConsentRequestModalService.open();
+      return;
+    }
+    // Like the V2 radios: the prologue asks the parent, and the toggle keeps its saved value.
+    if (isHintTextEnabled && parentalConsentRequired) {
+      privacyEventService.authButtonClickSettingsAskMyParent(settingName);
+      await updateSettingValueHandler(!isToggleOn, true);
       return;
     }
     if (parentalConsentRequired && !isToggleOn !== currOptionAsBoolean) {
@@ -170,6 +184,67 @@ export const ToggleWithParentalConsent = ({
     }
   }, [settingsAndOptions, settingName, settingsAndOptionsStatus]);
 
+  const parentalConsentComponents = (displayAskParentButton || pendingConsentValue) && (
+    <div className="request-consent-button-container">
+      {/* Ask parent button */}
+      {displayAskParentButton && !pendingConsentValue && (
+        <Button
+          className="ask-parent-button"
+          variant={Button.variants.primary}
+          onClick={async () => {
+            privacyEventService.authButtonClickSettingsAskMyParent(settingName);
+            await updateSettingValueHandler(isToggleOn);
+          }}
+        >
+          {translate(parentalControlsTranslationConstants.parentalConsents.askMyParent)}
+        </Button>
+      )}
+
+      {/* Cancel request button */}
+      {pendingConsentValue && (
+        <Button
+          className="cancel-request-button"
+          variant={Button.variants.secondary}
+          onClick={() => cancelConsentRequestModalService.open()}
+        >
+          {translate(parentalControlsTranslationConstants.parentalConsents.cancelRequest)}
+        </Button>
+      )}
+    </div>
+  );
+
+  if (isHintTextEnabled) {
+    let hint: string | undefined;
+    if (pendingConsentValue) {
+      hint = translate(commonTranslationConstants.hintText.vpcPending);
+    } else if (parentalConsentRequired && !childUserId) {
+      hint = translate(commonTranslationConstants.hintText.vpcRequired);
+    }
+
+    return (
+      <React.Fragment>
+        <div
+          id={inputId}
+          className="parental-consent-toggle-container flex flex-col gap-small margin-bottom-medium"
+        >
+          <SettingsList>
+            <SettingsToggleRow
+              idPrefix={inputId}
+              label={label}
+              description={description}
+              isChecked={isToggleOn}
+              onCheckedChange={onToggleHandler}
+              isDisabled={optionBlockedByInheritance || optionUnavailable}
+              hint={hint}
+            />
+          </SettingsList>
+          {getAdditionalContent?.(isToggleOn)}
+        </div>
+        {cancelConsentRequestModal}
+      </React.Fragment>
+    );
+  }
+
   return (
     <React.Fragment>
       <div className="section-content parental-consent-toggle-container">
@@ -189,34 +264,7 @@ export const ToggleWithParentalConsent = ({
 
         {description && <div className="small text">{description}</div>}
 
-        {(displayAskParentButton || pendingConsentValue) && (
-          <div className="request-consent-button-container">
-            {/* Ask parent button */}
-            {displayAskParentButton && !pendingConsentValue && (
-              <Button
-                className="ask-parent-button"
-                variant={Button.variants.primary}
-                onClick={async () => {
-                  privacyEventService.authButtonClickSettingsAskMyParent(settingName);
-                  await updateSettingValueHandler(isToggleOn);
-                }}
-              >
-                {translate(parentalControlsTranslationConstants.parentalConsents.askMyParent)}
-              </Button>
-            )}
-
-            {/* Cancel request button */}
-            {pendingConsentValue && (
-              <Button
-                className="cancel-request-button"
-                variant={Button.variants.secondary}
-                onClick={() => cancelConsentRequestModalService.open()}
-              >
-                {translate(parentalControlsTranslationConstants.parentalConsents.cancelRequest)}
-              </Button>
-            )}
-          </div>
-        )}
+        {parentalConsentComponents}
 
         {/* Additional content provided by parent component */}
         {getAdditionalContent?.(isToggleOn)}

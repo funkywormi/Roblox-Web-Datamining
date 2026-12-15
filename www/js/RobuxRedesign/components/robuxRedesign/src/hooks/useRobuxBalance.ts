@@ -1,6 +1,6 @@
 /* eslint-disable no-void */
 import { useEffect, useState } from "react";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { getRobuxBalance } from "../services/economyService";
 
 export function useRobuxBalance(refetch = false): number | null | undefined {

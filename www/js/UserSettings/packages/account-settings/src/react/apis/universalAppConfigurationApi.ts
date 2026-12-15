@@ -2,12 +2,10 @@ import { Guac } from "Roblox";
 import baseApi from "./common/baseApi";
 import ApiCacheTag from "./common/cacheTagEnum";
 import {
-  TAbuseReportRevampPolicyBody,
   TDisplayNamesPolicyBody,
   TFreeCommunicationInfographicPolicyBody,
   TPrivateMessagesPolicyBody,
   TSettingsUIPolicyBody,
-  TVpcLaunchStatusBody,
   TAccountInfoAgeVerificationPolicyBody,
   TSettingsUIRequest,
   TAccountInfoAgeVerificationRequest,
@@ -69,27 +67,6 @@ export const univeralAppConfigurationApi = baseApi.injectEndpoints({
         }
       },
     }),
-    getAbuseReportRevampPolicy: builder.query<TAbuseReportRevampPolicyBody, void>({
-      queryFn: async () => {
-        try {
-          const data =
-            await Guac.callBehaviour<TAbuseReportRevampPolicyBody>("abuse-reporting-revamp");
-          return { data };
-        } catch (error) {
-          return { error: { status: "FETCH_ERROR", error: String(error) } };
-        }
-      },
-    }),
-    getVPCLaunchStatus: builder.query<TVpcLaunchStatusBody, void>({
-      queryFn: async () => {
-        try {
-          const data = await Guac.callBehaviour<TVpcLaunchStatusBody>("vpc-launch-status");
-          return { data };
-        } catch (error) {
-          return { error: { status: "FETCH_ERROR", error: JSON.stringify(error) } };
-        }
-      },
-    }),
     getAccountInfoAgeVerificationPolicy: builder.query<
       TAccountInfoAgeVerificationPolicyBody,
       TAccountInfoAgeVerificationRequest | void
@@ -119,7 +96,5 @@ export const {
   useGetPrivateMessagesPolicyQuery,
   useGetFreeCommunicationInfographicPolicyQuery,
   useGetDisplayNamesPolicyQuery,
-  useGetAbuseReportRevampPolicyQuery,
-  useGetVPCLaunchStatusQuery,
   useGetAccountInfoAgeVerificationPolicyQuery,
 } = univeralAppConfigurationApi;

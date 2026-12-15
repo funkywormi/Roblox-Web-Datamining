@@ -19,6 +19,10 @@ export const navigateToPage = (pageUrl: string): void => {
   window.location.href = pageUrl;
 };
 
+export const replacePage = (pageUrl: string): void => {
+  window.location.replace(pageUrl);
+};
+
 export const navigateToLogin = (): void => {
   window.location.href = "/login";
 

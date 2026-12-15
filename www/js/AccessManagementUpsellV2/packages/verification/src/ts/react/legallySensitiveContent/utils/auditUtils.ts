@@ -479,6 +479,27 @@ export const getAuditDataForConsent = (
               .labelDescriptionSourceContentId
         }
       ];
+    case ConsentName.parentUpdatesOptInGeneralMarketing: {
+      const constants = legallySensitiveContentConstants.parentUpdatesOptInGeneralMarketing;
+      return [
+        {
+          consentStringTemplate: translate(constants.titleTranslationKey),
+          sourceContentId: constants.titleSourceContentId
+        },
+        {
+          consentStringTemplate: translate(constants.descriptionTranslationKey),
+          sourceContentId: constants.descriptionSourceContentId
+        },
+        {
+          consentStringTemplate: translate(constants.yesOptionTranslationKey),
+          sourceContentId: constants.yesOptionSourceContentId
+        },
+        {
+          consentStringTemplate: translate(constants.skipOptionTranslationKey),
+          sourceContentId: constants.skipOptionSourceContentId
+        }
+      ];
+    }
     default:
       return [];
   }

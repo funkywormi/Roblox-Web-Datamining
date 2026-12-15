@@ -28,12 +28,12 @@ export type AccountRecoveryAction =
     } & ComponentStateAndProps)
   | {
       type: AccountRecoveryActionType.SET_USER_ID_TO_RECOVER;
-      userIdToRecover: number;
+      userIdToRecover: number | null;
     }
   | {
       type: AccountRecoveryActionType.SET_USER_NAMES;
-      username: string;
-      combinedName: string;
+      username: string | null;
+      combinedName: string | null;
     }
   | ({
       type: AccountRecoveryActionType.SET_MODAL_STATE;

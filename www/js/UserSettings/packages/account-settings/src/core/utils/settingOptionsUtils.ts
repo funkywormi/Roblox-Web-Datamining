@@ -25,7 +25,7 @@ const filterOptions = (
   );
 };
 
-const configureOptionDescription = (
+export const configureOptionDescription = (
   requiredActions: RequirementType[],
   translate: TranslateFunction,
   childUserId?: number,

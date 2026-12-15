@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { withTranslations, WithTranslationsProps } from "@rbx/core-scripts/react";
-import { urlService } from "@rbx/core-scripts/legacy/core-utilities";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { translations, URLs } from "../constants/Constants";
 import { translationConfig } from "../translation.config";
 
@@ -42,7 +42,7 @@ const GiftingProductsIntro: FC<GiftingProductsIntroProps> = ({ translate }) => {
           dangerouslySetInnerHTML={{
             __html:
               translate(reportUserSectionSubtitle, {
-                robloxSupportStart: `<a href="${urlService.getAbsoluteUrl(
+                robloxSupportStart: `<a href="${getAbsoluteUrl(
                   URLs.supportUrl,
                 )}" class="text-link">`,
                 robloxSupportEnd: "</a>",

@@ -28,8 +28,13 @@ import { qualifiedSignup } from "../services/affiliateLinksService";
 import getInvalidUsernameMessage from "@rbx/authentication-common/utils/usernameValidationUtils";
 import getInvalidPasswordMessage from "@rbx/authentication-common/utils/passwordValidationUtils";
 import { parseErrorCode } from "@rbx/authentication-common/utils/requestUtils";
-import { getUrlParamValue, navigateToPage } from "@rbx/authentication-common/utils/browserUtils";
+import {
+  getUrlParamValue,
+  navigateToPage,
+  replacePage,
+} from "@rbx/authentication-common/utils/browserUtils";
 import { cleanupIdentityVerificationResultToken } from "./identityVerificationUtils";
+import { isMobileWebSignup } from "./mobileWebSignupUtils";
 import { buildSignupBirthday } from "./signupRequestUtils";
 import {
   incrementEphemeralCounter,
@@ -240,6 +245,10 @@ export const handlePostSignup = async (returnUrl?: string, userId?: string): Pro
     console.error("Error applying auth intent data:", e);
   }
 
+  // Back from the game page would otherwise reload the mobile-web sign-up URL signed in, and the
+  // server answers that with the download page.
+  const goToPage = isMobileWebSignup() ? replacePage : navigateToPage;
+
   if (typeof returnUrl === "string" && returnUrl.length > 0) {
     const affiliateLink = getExperienceAffiliateReferralUrl(returnUrl);
     if (affiliateLink) {
@@ -264,9 +273,9 @@ export const handlePostSignup = async (returnUrl?: string, userId?: string): Pro
       });
     }
     const newUserReturnUrl = appendQueryParam(returnUrl, newUserParam);
-    sendConversionEvent(() => navigateToPage(newUserReturnUrl));
+    sendConversionEvent(() => goToPage(newUserReturnUrl));
   } else {
-    sendConversionEvent(() => navigateToPage(urlConstants.homePageNewUser));
+    sendConversionEvent(() => goToPage(urlConstants.homePageNewUser));
   }
 };
 

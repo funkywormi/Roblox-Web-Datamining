@@ -9,7 +9,13 @@ import { dateTimes } from "../../../constants/screentimeConstants";
 import screentimeUtils from "../../../utils/parentalControls/screentime/screentimeUtils";
 import { getScreentimeChartYAxis } from "../../../utils/parentalControls/screentime/screentimeChartAxis";
 
-export const ScreentimeChart = ({ userId }: { userId: number }): JSX.Element => {
+export const ScreentimeChart = ({
+  userId,
+  isCard = false,
+}: {
+  userId: number;
+  isCard?: boolean;
+}): JSX.Element => {
   const { data: screentimeData, isError, isLoading } = useGetWeeklyScreentimeQuery(userId);
   const { translate } = useTranslation();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -53,7 +59,13 @@ export const ScreentimeChart = ({ userId }: { userId: number }): JSX.Element => 
   }
 
   return (
-    <div className="screentime-chart-container">
+    <div
+      className={
+        isCard
+          ? "screentime-chart-card margin-top-medium padding-xlarge radius-large stroke-standard stroke-default content-default"
+          : "screentime-chart-container"
+      }
+    >
       {isError ? (
         <div className="screentime-error">
           {

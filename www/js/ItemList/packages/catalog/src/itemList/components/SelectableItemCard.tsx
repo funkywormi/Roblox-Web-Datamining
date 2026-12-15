@@ -2,8 +2,9 @@ import React from "react";
 import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { ItemCard, ItemCardUtils } from "react-style-guide";
 import { Thumbnail2d, ThumbnailTypes, DefaultThumbnailSize } from "roblox-thumbnails";
-import { TDetailEntry, AvatarAccoutrementService } from "@rbx/legacy-webapp-types/Roblox";
-import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
+import { TDetailEntry } from "@rbx/legacy-webapp-types/Roblox";
+import { getAssetTypeById } from "@rbx/avatar-common/accoutrement-rules";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/marketplace-common/timed-option-purchases";
 // TTimedOption is not part of workspace's Roblox legacy types; the package's own hydration
 // constants are where components/avatar takes it from too.
 import type { TTimedOption } from "../../itemDetailsHydrationService/constants/itemDetailsHydrationConstants";
@@ -171,9 +172,7 @@ export const SelectableItemCard = ({
       {showItemType &&
         item.itemType.toLowerCase() === "asset" &&
         (() => {
-          const catalogNameKey = AvatarAccoutrementService.getAssetTypeById(
-            item.assetType,
-          )?.catalogNameKey;
+          const catalogNameKey = getAssetTypeById(item.assetType)?.catalogNameKey;
           return catalogNameKey ? (
             <div className="xsmall font-caption-body text-label">{translate(catalogNameKey)}</div>
           ) : null;

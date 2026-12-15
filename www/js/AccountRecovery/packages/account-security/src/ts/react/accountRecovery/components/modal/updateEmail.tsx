@@ -4,10 +4,13 @@ import { FooterButtonConfig } from "../../../common/modalFooter";
 import useAccountRecoveryContext from "../../hooks/useAccountRecoveryContext";
 import ModalState from "../../store/modalState";
 import { mapAccountRecoveryErrorToResource } from "../../constants/resources";
+import { AccountRecoveryError } from "../../../../common/request/types/accountRecovery";
+import { showRecoveryNoLongerActive } from "./recoveryNoLongerActive";
 
 const ModalUpdateEmail: React.FC = () => {
   const {
     state: { resources, requestService, recoverySessionId, modalStateAndProps },
+    dispatch,
   } = useAccountRecoveryContext();
 
   const [requestInFlight, setRequestInFlight] = useState(false);
@@ -20,6 +23,13 @@ const ModalUpdateEmail: React.FC = () => {
   const handleSetEmail = async () => {
     setRequestInFlight(true);
     const setEmailResult = await requestService.accountRecoveryApi.setEmail(recoverySessionId);
+    if (
+      setEmailResult.isError &&
+      setEmailResult.error === AccountRecoveryError.RECOVERY_SESSION_SUPERSEDED
+    ) {
+      showRecoveryNoLongerActive(dispatch, modalStateAndProps);
+      return;
+    }
     if (setEmailResult.isError) {
       setRequestInFlight(false);
       setRequestError(mapAccountRecoveryErrorToResource(resources, setEmailResult.error));

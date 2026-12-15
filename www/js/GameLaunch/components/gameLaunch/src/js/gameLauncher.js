@@ -94,6 +94,7 @@ function joinMultiplayerGame(
   joinData,
   referredByPlayerId,
   isEarlyTesting,
+  showedMaturityRating,
 ) {
   let params = {
     placeId,
@@ -106,6 +107,9 @@ function joinMultiplayerGame(
   if (isEarlyTesting === true) {
     params.isEarlyTesting = "true";
   }
+  if (showedMaturityRating === true) {
+    params.showedMaturityRating = "true";
+  }
 
   if (gameLauncher.gameLaunchInterface.isJoinAttemptIdEnabled) {
     params = generateGameLaunchParams(params, joinAttemptId, joinAttemptOrigin);
@@ -115,6 +119,7 @@ function joinMultiplayerGame(
     gameLauncher.gameLaunchInterface.joinMultiplayerGame(
       guestCheckedParams,
       joinData?.getPlayOnWeb,
+      joinData?.offersDownload,
     ),
   );
   return deferred;
@@ -142,6 +147,7 @@ function joinGameInstance(
   joinAttemptOrigin,
   referredByPlayerId,
   getPlayOnWeb,
+  offersDownload,
 ) {
   let params = {
     placeId,
@@ -155,7 +161,11 @@ function joinGameInstance(
   }
 
   const deferred = AuthenticationChecker.restrictGuests(params).then(guestCheckedParams =>
-    gameLauncher.gameLaunchInterface.joinGameInstance(guestCheckedParams, getPlayOnWeb),
+    gameLauncher.gameLaunchInterface.joinGameInstance(
+      guestCheckedParams,
+      getPlayOnWeb,
+      offersDownload,
+    ),
   );
   return deferred;
 }
@@ -167,6 +177,7 @@ async function joinPrivateGame(
   joinAttemptId,
   joinAttemptOrigin,
   getPlayOnWeb,
+  offersDownload,
 ) {
   await gameLauncher.initialized;
   let params = {
@@ -179,7 +190,11 @@ async function joinPrivateGame(
     params = generateGameLaunchParams(params, joinAttemptId, joinAttemptOrigin);
   }
 
-  const deferred = gameLauncher.gameLaunchInterface.joinPrivateGame(params, getPlayOnWeb);
+  const deferred = gameLauncher.gameLaunchInterface.joinPrivateGame(
+    params,
+    getPlayOnWeb,
+    offersDownload,
+  );
   return deferred;
 }
 

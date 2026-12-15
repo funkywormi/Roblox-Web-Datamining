@@ -112,6 +112,7 @@ export const getResources = (translate: TranslateFunction) =>
       PasskeyUpsellModalTitle: translate("Heading.PasskeyUpsellModalTitle"),
       PasskeyUpsellModalSubtitle: translate("Heading.PasskeyUpsellModalSubtitle"),
       SaveTwoStepMethod: translate("Heading.SaveTwoStepMethod"),
+      SomethingWentWrong: translate("Heading.SomethingWentWrong"),
       CannotRecoverAccount: translate("Heading.CannotRecoverAccount"),
     },
     Label: {
@@ -158,6 +159,8 @@ export const getResources = (translate: TranslateFunction) =>
         ),
         InvalidPassword: translate("Message.Error.InvalidPassword"),
         RecoveryIntentDenied: translate("Message.Error.RecoveryIntentDenied"),
+        RecoveryNoLongerActive: translate("Message.Error.RecoveryNoLongerActive"),
+        RestartRecovery: translate("Message.Error.RestartRecovery"),
         TooManyRequests: translate("Message.Error.TooManyRequests"),
         TryADifferentOne: translate("Message.Error.TryADifferentOne"),
         PasskeyRegistrationError: translate("Message.Error.PasskeyRegistrationError"),
@@ -196,6 +199,9 @@ export const mapAccountRecoveryErrorToResource = (
 
     case AccountRecoveryError.TRY_A_DIFFERENT_CONTACT_METHOD:
       return resources.Message.Error.TryADifferentOne;
+
+    case AccountRecoveryError.RECOVERY_SESSION_SUPERSEDED:
+      return resources.Message.Error.RecoveryNoLongerActive;
 
     default:
       return resources.Message.UnknownError;

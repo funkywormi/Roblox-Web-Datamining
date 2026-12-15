@@ -5,7 +5,7 @@ import {
   ThumbnailFormat,
   ThumbnailGameIconSize,
 } from "roblox-thumbnails";
-import { List, ListItem, ProgressCircle } from "@rbx/foundation-ui";
+import { List, ListItem, ListItemTrailingIcon, ProgressCircle } from "@rbx/foundation-ui";
 import PreviewCardDescription from "../../../../common/components/PreviewCardDescription";
 import commonTranslationConstants from "../../../constants/contentConstants/commonTranslationConstants";
 import parentalControlsTranslationConstants from "../../../constants/contentConstants/parentalControlsTranslationConstants";
@@ -56,18 +56,24 @@ export const TopGamesPreviewList = ({
     );
   }
 
+  const previewGames = games.slice(0, topGamesPreviewCount);
+
   return (
-    <List>
-      {games.slice(0, topGamesPreviewCount).map(game => (
+    <List className="clip radius-large stroke-standard stroke-default">
+      {previewGames.map((game, index) => (
         <ListItem
           key={game.universeId}
           isContained={false}
-          size="Medium"
-          divider="None"
+          size="Small"
+          divider={index < previewGames.length - 1 ? "Inset" : "None"}
           title={game.name}
-          metadata={game.genre_l1 ?? ""}
+          metadata={game.genre_l1}
+          description={screentimeUtils.getCompactFormattedTime(
+            game.playTimeMinutes ?? 0,
+            translate,
+          )}
           leading={
-            <div className="size-1000 radius-small clip flex items-center justify-center">
+            <span className="flex size-1000 radius-medium clip">
               <Thumbnail2d
                 type={ThumbnailTypes.gameIcon}
                 size={ThumbnailGameIconSize.size256}
@@ -75,12 +81,13 @@ export const TopGamesPreviewList = ({
                 format={ThumbnailFormat.jpeg}
                 altName={game.name}
               />
-            </div>
+            </span>
           }
           trailing={
-            <span className="text-body-medium content-default">
-              {screentimeUtils.getCompactFormattedTime(game.playTimeMinutes ?? 0, translate)}
-            </span>
+            <ListItemTrailingIcon
+              name="icon-regular-chevron-large-right"
+              className="rtl:[transform:scaleX(-1)]"
+            />
           }
           onSelect={() => onSelectGame(game)}
         />

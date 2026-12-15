@@ -9,6 +9,9 @@ const PRIMARY_TOUCH_QUERY = "(pointer: coarse)";
 
 type PreferredInputListener = (preferredInput: PreferredInput) => void;
 
+type PrimaryTouchQuery = Pick<MediaQueryList, "matches" | "addListener" | "removeListener"> &
+  Partial<Pick<MediaQueryList, "addEventListener" | "removeEventListener">>;
+
 function fromCoarsePointer(matches: boolean): PreferredInput {
   return matches ? PreferredInput.Touch : PreferredInput.Pointer;
 }
@@ -34,16 +37,24 @@ export function observePreferredInput(listener: PreferredInputListener): () => v
     });
   };
 
-  const primaryTouchQuery =
+  const primaryTouchQuery: PrimaryTouchQuery | undefined =
     typeof window.matchMedia === "function" ? window.matchMedia(PRIMARY_TOUCH_QUERY) : undefined;
   if (primaryTouchQuery) {
     const handlePrimaryPointerChange = (): void => {
       listener(fromCoarsePointer(primaryTouchQuery.matches));
     };
-    primaryTouchQuery.addEventListener("change", handlePrimaryPointerChange);
-    cleanups.push(() => {
-      primaryTouchQuery.removeEventListener("change", handlePrimaryPointerChange);
-    });
+    // Safari < 14: MediaQueryList is not an EventTarget.
+    if (primaryTouchQuery.addEventListener) {
+      primaryTouchQuery.addEventListener("change", handlePrimaryPointerChange);
+      cleanups.push(() => {
+        primaryTouchQuery.removeEventListener?.("change", handlePrimaryPointerChange);
+      });
+    } else {
+      primaryTouchQuery.addListener(handlePrimaryPointerChange);
+      cleanups.push(() => {
+        primaryTouchQuery.removeListener(handlePrimaryPointerChange);
+      });
+    }
   }
 
   return runCleanups;

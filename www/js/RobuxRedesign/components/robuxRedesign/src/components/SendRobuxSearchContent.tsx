@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import { useTranslations } from "@rbx/www-common/i18n";
-import { getCurrentUser, userIdToNumber } from "@rbx/www-common/user";
+import { useCurrentUser, userIdToNumber } from "@rbx/www-common/user";
 import { SheetBody } from "@rbx/foundation-ui";
 import { TFriend } from "@rbx/friends-common/types/friendsCarousel";
 import { useUserSearch } from "../hooks/useUserSearch";
@@ -38,7 +38,7 @@ export function SendRobuxSearchContent({
   onSelectUser,
 }: SendRobuxSearchContentProps) {
   const translate = useTranslations("Feature.BuyRobux");
-  const currentUser = getCurrentUser();
+  const currentUser = useCurrentUser();
   const currentUserId = currentUser === undefined ? undefined : userIdToNumber(currentUser.id);
   const excludedUserIds = useMemo(
     () => (currentUserId !== undefined && currentUserId > 0 ? [currentUserId] : []),

@@ -1,25 +1,18 @@
-import { useState, useEffect, useCallback } from 'react';
-import { isAuthenticated } from '../../utils/currentUser';
-import itemDetailsService from '../services/itemDetailsService';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import itemDetailParsingUtils from '../util/itemDetailParsingUtils';
-import hydrateCollectibleItemDetails from '../util/hydrateCollectibleItemDetails';
-import ItemType from '../../enums/ItemType';
-import type {
-  CatalogItemDetails,
-  EconomyMetadata,
-  ParsedItemDetail
-} from '../types/itemDetails';
+import { useState, useEffect, useCallback } from "react";
+import { isAuthenticated } from "../../utils/currentUser";
+import itemDetailsService from "../services/itemDetailsService";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import itemDetailParsingUtils from "../util/itemDetailParsingUtils";
+import hydrateCollectibleItemDetails from "../util/hydrateCollectibleItemDetails";
+import ItemType from "../../enums/ItemType";
+import type { CatalogItemDetails, EconomyMetadata, ParsedItemDetail } from "../types/itemDetails";
 
 type ItemKey = { itemType: string; id: number };
 type CachedItemLookup = ItemKey & { inCache: true };
 
 const { errorMessages, maxBatchLoadRetries } = itemPurchaseConstants;
-const {
-  parseItemDetails,
-  parseItemPurchasableDetails,
-  parseItemPurchasableNonAuthDetails
-} = itemDetailParsingUtils;
+const { parseItemDetails, parseItemPurchasableDetails, parseItemPurchasableNonAuthDetails } =
+  itemDetailParsingUtils;
 
 function BatchLoadItemDetails(items: ItemKey[]) {
   const [economyMetadata, setEconomyMetadata] = useState<{ data: EconomyMetadata }>();
@@ -38,8 +31,8 @@ function BatchLoadItemDetails(items: ItemKey[]) {
       setItemDetails([
         {
           loading: false,
-          loadFailure: true
-        }
+          loadFailure: true,
+        },
       ]);
     }
   };
@@ -49,8 +42,8 @@ function BatchLoadItemDetails(items: ItemKey[]) {
       const unauthedEconomyMetadata = {
         data: {
           isMarketPlaceEnabled: false,
-          isItemsXchangeEnabled: false
-        }
+          isItemsXchangeEnabled: false,
+        },
       };
       setEconomyMetadata(unauthedEconomyMetadata);
       return;
@@ -66,7 +59,7 @@ function BatchLoadItemDetails(items: ItemKey[]) {
   }, []);
 
   async function parseResult(data: CatalogItemDetails | CachedItemLookup) {
-    if ('inCache' in data) {
+    if ("inCache" in data) {
       return cachedItems[data.itemType.toLowerCase()]?.[data.id];
     }
     let item = parseItemDetails({}, data);
@@ -87,7 +80,7 @@ function BatchLoadItemDetails(items: ItemKey[]) {
   async function processItemDetails(data: (CatalogItemDetails | CachedItemLookup)[]) {
     try {
       const result = (await Promise.all(data.map(item => parseResult(item)))).filter(
-        (item): item is ParsedItemDetail => item !== undefined
+        (item): item is ParsedItemDetail => item !== undefined,
       );
       setItemDetails(result);
 
@@ -118,14 +111,14 @@ function BatchLoadItemDetails(items: ItemKey[]) {
       nonCachedItems.map(item =>
         itemsToHydrate.push({
           itemType: item.itemType,
-          id: item.id
-        })
+          id: item.id,
+        }),
       );
       // Replaces window.Roblox ItemDetailsHydrationService.getItemDetails.
       const response = await itemDetailsService.postItemDetails(itemsToHydrate);
       result = response.data.data;
       await hydrateCollectibleItemDetails(result, ids =>
-        itemDetailsService.getCollectibleItemsDetails(ids)
+        itemDetailsService.getCollectibleItemsDetails(ids),
       );
     }
     const itemDetailsResult: (CatalogItemDetails | CachedItemLookup)[] = [];
@@ -146,7 +139,7 @@ function BatchLoadItemDetails(items: ItemKey[]) {
 
   const batchLoadItemDetails = useCallback(() => {
     fetchItemDetails()
-      .then((result) => {
+      .then(result => {
         try {
           processItemDetails(result);
         } catch {
@@ -174,7 +167,7 @@ function BatchLoadItemDetails(items: ItemKey[]) {
 
   return {
     itemDetails,
-    batchLoadItemDetails
+    batchLoadItemDetails,
   };
 }
 

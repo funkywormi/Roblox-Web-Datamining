@@ -817,6 +817,17 @@ configure-group-payouts .rbx-tab {
     filter: brightness(0) invert(1)
 }
 
+.text-content-editor-header-description {
+    margin: -8px 0 0;
+    padding: 0 12px
+}
+
+@media(max-width:991px) {
+    .text-content-editor-header-description {
+        text-align: center
+    }
+}
+
 .verified-badge-icon,
 .verified-badge-text-container {
     display: none

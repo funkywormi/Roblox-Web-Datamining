@@ -346,6 +346,11 @@ export type TOmniSearchContentDataModel = {
 };
 
 export type TOmniSearchGameDataModel = {
+  ageRatingDisplayText?: string;
+  ratingFullIconContentId?: string;
+  ratingFullIconAspectRatio?: number;
+  ratingMinimizedIconContentId?: string;
+  ratingMinimizedIconAspectRatio?: number;
   contentType: string; // 'Game'
   contentId: number; // universeId
   universeId: number;

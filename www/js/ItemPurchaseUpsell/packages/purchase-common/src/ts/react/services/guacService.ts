@@ -3,7 +3,7 @@
  * Multiple copies of this file exist in the codebase given that there currently is not a way
  * to share code across WebApps. If updating this file, please update all copies in the codebase.
  */
-import { callBehaviour } from '@rbx/core-scripts/guac';
+import { callBehaviour } from "@rbx/core-scripts/guac";
 
 type AppPolicyResponse = {
   /**
@@ -24,13 +24,13 @@ let responsePromise: Promise<AppPolicyResponse | null> | null = null;
 
 function getAppPolicy(): Promise<AppPolicyResponse | null> {
   if (!responsePromise) {
-    responsePromise = callBehaviour<AppPolicyResponse>('app-policy').catch(() => null);
+    responsePromise = callBehaviour<AppPolicyResponse>("app-policy").catch(() => null);
   }
   return responsePromise;
 }
 
 function shouldDisableRobloxPlusEntrypointsFromAppPolicy(
-  data: AppPolicyResponse | null | undefined
+  data: AppPolicyResponse | null | undefined,
 ): boolean {
   return data?.DisableRobloxPlusEntrypoints === true;
 }
@@ -56,11 +56,11 @@ async function getRobuxUpsellPersonalizedRecommendationsPolicy(): Promise<RobuxU
   return {
     showMarketplace: data?.showInContextPersonalizedRecommendationsMarketplaceBuyRobux === true,
     showExperienceDetails:
-      data?.showInContextPersonalizedRecommendationsExperienceDetailsBuyRobux === true
+      data?.showInContextPersonalizedRecommendationsExperienceDetailsBuyRobux === true,
   };
 }
 
 export default {
   getDisableRobloxPlusEntrypoints,
-  getRobuxUpsellPersonalizedRecommendationsPolicy
+  getRobuxUpsellPersonalizedRecommendationsPolicy,
 };

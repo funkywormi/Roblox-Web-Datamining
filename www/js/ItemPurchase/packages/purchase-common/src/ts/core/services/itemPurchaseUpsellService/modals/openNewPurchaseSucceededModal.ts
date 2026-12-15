@@ -1,28 +1,28 @@
-import { removeUrlLocale, supportLocalizedUrls } from '@rbx/core-scripts/endpoints';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
-import type { UpsellTranslationResource } from '../constants/serviceTypeDefinitions';
+import { removeUrlLocale, supportLocalizedUrls } from "@rbx/core-scripts/endpoints";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
+import type { UpsellTranslationResource } from "../constants/serviceTypeDefinitions";
 import {
   ASSET_TYPE_ENUM,
   GAMES_PAGE_PREFIX,
   LANG_KEYS,
-  UPSELL_COUNTER_NAMES
-} from '../constants/upsellConstants';
-import formattingRobux from '../utils/common/formattingRobux';
-import { redirectToCustomizeAvatar, redirectToItemPath } from '../utils/common/redirectionHelpers';
-import LoadingOverlay from '../components/LoadingOverlay';
-import { ItemPurchaseObject } from '../constants/serviceTypeDefinitions';
-import openDialog from './openDialog';
-import reportCounter from '../utils/common/reportCounter';
+  UPSELL_COUNTER_NAMES,
+} from "../constants/upsellConstants";
+import formattingRobux from "../utils/common/formattingRobux";
+import { redirectToCustomizeAvatar, redirectToItemPath } from "../utils/common/redirectionHelpers";
+import LoadingOverlay from "../components/LoadingOverlay";
+import { ItemPurchaseObject } from "../constants/serviceTypeDefinitions";
+import openDialog from "./openDialog";
+import reportCounter from "../utils/common/reportCounter";
 
 export default function openNewPurchaseSucceededModal(
   itemPurchaseObj: ItemPurchaseObject,
   robuxLeft: number,
   translationResource: UpsellTranslationResource,
-  loadingOverlay: LoadingOverlay
+  loadingOverlay: LoadingOverlay,
 ) {
   const bodyUserBalanceNow = `<span>${translationResource.get(
     LANG_KEYS.purchaseSucceededRobuxBalanceMessage,
-    { userRobuxBalance: formattingRobux(robuxLeft) }
+    { userRobuxBalance: formattingRobux(robuxLeft) },
   )}</span>`;
 
   const dialogBody = `<div class='item-content'>
@@ -33,7 +33,7 @@ export default function openNewPurchaseSucceededModal(
         </div>
         <div class='text-center'>
           ${translationResource.get(LANG_KEYS.purchaseSucceededMessage, {
-            assetName: itemPurchaseObj.assetName
+            assetName: itemPurchaseObj.assetName,
           })}
           ${bodyUserBalanceNow}
         </div>
@@ -51,17 +51,18 @@ export default function openNewPurchaseSucceededModal(
     acceptText,
     onAccept: () => {
       paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-        triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
+        triggerContext:
+          paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
         isMidPurchaseStep: true,
         viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.SUCCESS,
         purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
         viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.OK,
         eventMetadata: { item_type: itemPurchaseObj.assetType, item_id: itemPurchaseObj.productId },
-        isTerminalView: true
+        isTerminalView: true,
       });
       reportCounter(
         UPSELL_COUNTER_NAMES.AutoPurchaseSucceedEquipMyAvatar,
-        itemPurchaseObj.assetType
+        itemPurchaseObj.assetType,
       );
       let { itemPath } = itemPurchaseObj;
       if (supportLocalizedUrls) {
@@ -80,13 +81,14 @@ export default function openNewPurchaseSucceededModal(
       // Show the overlay to avoid go back to the page with the Buy Button still showing ups
       loadingOverlay.show();
       paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-        triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
+        triggerContext:
+          paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
         isMidPurchaseStep: true,
         viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.SUCCESS,
         purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
         viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL,
         eventMetadata: { item_type: itemPurchaseObj.assetType, item_id: itemPurchaseObj.productId },
-        isTerminalView: true
+        isTerminalView: true,
       });
       reportCounter(UPSELL_COUNTER_NAMES.AutoPurchaseSucceedBackToShop, itemPurchaseObj.assetType);
       redirectToItemPath(itemPurchaseObj.itemPath);
@@ -95,13 +97,14 @@ export default function openNewPurchaseSucceededModal(
     onCancel: () => {
       loadingOverlay.show();
       paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-        triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
+        triggerContext:
+          paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
         isMidPurchaseStep: true,
         viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.SUCCESS,
         purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
         viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL,
         eventMetadata: { item_type: itemPurchaseObj.assetType, item_id: itemPurchaseObj.productId },
-        isTerminalView: true
+        isTerminalView: true,
       });
       reportCounter(UPSELL_COUNTER_NAMES.AutoPurchaseSucceedClose, itemPurchaseObj.assetType);
       redirectToItemPath(itemPurchaseObj.itemPath);
@@ -112,6 +115,6 @@ export default function openNewPurchaseSucceededModal(
     fieldValidationRequired: true,
     showDecline: !isGamePassOrSubscription,
     dismissable: false,
-    xToCancel: true
+    xToCancel: true,
   });
 }

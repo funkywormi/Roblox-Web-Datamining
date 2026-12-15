@@ -22,6 +22,7 @@ import ModalSaveOrDeleteTwoStepMethod from "../components/modal/saveOrDeleteTwoS
 import ModalInvalidateCredentials from "../components/modal/invalidateCredentials";
 import ModalAccountSecured from "../components/modal/accountSecured";
 import ModalNoChangesMade from "../components/modal/noChangesMade";
+import ModalRecoveryNoLongerActive from "../components/modal/recoveryNoLongerActive";
 import ModalState from "../store/modalState";
 import {
   handleContinueRecovery,
@@ -71,6 +72,11 @@ const getModalSchema = (modalState: ModalState): ModalSchema | null => {
     case ModalState.NO_CHANGES_MADE:
       return {
         innerFragment: ModalNoChangesMade,
+        canClickBackdropOrEscToClose: false,
+      };
+    case ModalState.RECOVERY_NO_LONGER_ACTIVE:
+      return {
+        innerFragment: ModalRecoveryNoLongerActive,
         canClickBackdropOrEscToClose: false,
       };
     default:

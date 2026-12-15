@@ -1,15 +1,19 @@
-import React from 'react';
-import { renderToString } from 'react-dom/server';
-import { paymentFlowAnalyticsService } from '@rbx/payments/payments-flow-analytics';
-import { assetUrl } from '@rbx/www-common/asset';
-import moneyStack from '../../../../images/moneystack.png';
-import itemPurchaseConstants from '../constants/itemPurchaseConstants';
-import urlConstants from '../constants/urlConstants';
-import PriceLabel from '../components/PriceLabel';
-import FoundationPurchaseModal from '../components/FoundationPurchaseModal';
-import { SelfProvidedTranslate } from '../SelfProvidedTranslate';
-import { purchasingNamespaces, usePurchasingTranslate, type PurchaseTranslate } from '../useTranslate';
-import type { ModalService } from '../types/modal';
+import React from "react";
+import { renderToString } from "react-dom/server";
+import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
+import { assetUrl } from "@rbx/www-common/asset";
+import moneyStack from "../../../../images/moneystack.png";
+import itemPurchaseConstants from "../constants/itemPurchaseConstants";
+import urlConstants from "../constants/urlConstants";
+import PriceLabel from "../components/PriceLabel";
+import FoundationPurchaseModal from "../components/FoundationPurchaseModal";
+import { SelfProvidedTranslate } from "../SelfProvidedTranslate";
+import {
+  purchasingNamespaces,
+  usePurchasingTranslate,
+  type PurchaseTranslate,
+} from "../useTranslate";
+import type { ModalService } from "../types/modal";
 
 const { resources } = itemPurchaseConstants;
 
@@ -25,18 +29,18 @@ interface InsufficientFundsModalProps {
 function InsufficientFundsModalInner({
   translate,
   robuxNeeded,
-  source = '',
+  source = "",
   onAccept = null,
   open = false,
-  onClose = null
+  onClose = null,
 }: InsufficientFundsModalProps & { translate: PurchaseTranslate }) {
   let body = (
     <div
-      className='text-body-large'
+      className="text-body-large"
       dangerouslySetInnerHTML={{
         __html: translate(resources.insufficientFundsMessage, {
-          robux: renderToString(<PriceLabel translate={translate} price={robuxNeeded} />)
-        })
+          robux: renderToString(<PriceLabel translate={translate} price={robuxNeeded} />),
+        }),
       }}
     />
   );
@@ -49,10 +53,10 @@ function InsufficientFundsModalInner({
       title={translate(resources.insufficientFundsHeading)}
       thumbnail={
         <img
-          className='width-[284px] height-[183px]'
+          className="width-[284px] height-[183px]"
           src={assetUrl(moneyStack)}
-          alt=''
-          aria-hidden='true'
+          alt=""
+          aria-hidden="true"
         />
       }
       body={body}
@@ -60,11 +64,12 @@ function InsufficientFundsModalInner({
       actionButtonText={translate(resources.buyRobuxAction)}
       onAction={() => {
         paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-          triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
+          triggerContext:
+            paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
           isMidPurchaseStep: true,
           viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL,
           purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-          viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX
+          viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.BUY_ROBUX,
         });
         if (onAccept) {
           onAccept();
@@ -74,11 +79,12 @@ function InsufficientFundsModalInner({
       }}
       onNeutral={() => {
         paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
-          triggerContext: paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
+          triggerContext:
+            paymentFlowAnalyticsService.ENUM_TRIGGERING_CONTEXT.WEB_CATALOG_ROBUX_UPSELL,
           isMidPurchaseStep: true,
           viewName: paymentFlowAnalyticsService.ENUM_VIEW_NAME.ROBUX_UPSELL,
           purchaseEventType: paymentFlowAnalyticsService.ENUM_PURCHASE_EVENT_TYPE.USER_INPUT,
-          viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL
+          viewMessage: paymentFlowAnalyticsService.ENUM_VIEW_MESSAGE.CANCEL,
         });
         onClose?.();
       }}
@@ -98,21 +104,36 @@ function TranslatedModal({ translate, ...props }: InsufficientFundsModalProps) {
   );
 }
 
-export default function createInsufficientFundsModal(): [React.ComponentType<Omit<InsufficientFundsModalProps, 'translate'>>, ModalService] {
+export default function createInsufficientFundsModal(): [
+  React.ComponentType<Omit<InsufficientFundsModalProps, "translate">>,
+  ModalService,
+] {
   let setOpenFn: React.Dispatch<React.SetStateAction<boolean>> | null = null;
 
-  function ImperativeWrapper(props: Omit<InsufficientFundsModalProps, 'translate'>) {
+  function ImperativeWrapper(props: Omit<InsufficientFundsModalProps, "translate">) {
     const [open, setOpen] = React.useState(false);
     React.useEffect(() => {
       setOpenFn = setOpen;
-      return () => { if (setOpenFn === setOpen) setOpenFn = null; };
+      return () => {
+        if (setOpenFn === setOpen) setOpenFn = null;
+      };
     }, []);
-    return <TranslatedModal {...(props as InsufficientFundsModalProps)} open={open} onClose={() => setOpen(false)} />;
+    return (
+      <TranslatedModal
+        {...(props as InsufficientFundsModalProps)}
+        open={open}
+        onClose={() => setOpen(false)}
+      />
+    );
   }
 
   const modalService: ModalService = {
-    open: () => { setOpenFn?.(true); },
-    close: () => { setOpenFn?.(false); }
+    open: () => {
+      setOpenFn?.(true);
+    },
+    close: () => {
+      setOpenFn?.(false);
+    },
   };
 
   return [ImperativeWrapper, modalService];

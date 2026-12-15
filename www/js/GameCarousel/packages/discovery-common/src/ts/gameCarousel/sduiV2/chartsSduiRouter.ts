@@ -1,19 +1,38 @@
 import { useEffect } from "react";
 import { createBrowserHistory } from "history";
+import { window as browserWindow } from "@rbx/core-lib/browser";
 import { QueryParamStore } from "@rbx/sdui-core";
 import { subscribeToUrlChange } from "@rbx/www-common/navigation";
+import { preserveHistorySessionGroups } from "../../common/utils/historySessionStore";
 import { registerSduiClientRouter } from "../../sdui/v2/navigation/sduiClientRouter";
-import { window as browserWindow } from "@rbx/core-lib/browser";
 import {
+  getChartsFilterResetKeyFromSearch,
   serializeChartsFiltersToSearch,
   type ChartsRequestFilters,
 } from "./chartsPageConfiguration";
 
-export const chartsHistory = createBrowserHistory();
+const browserHistory = createBrowserHistory();
+const replaceChartsLocation = browserHistory.replace.bind(browserHistory);
+// history v4 replace rewrites history.state as { key, state }. See-all's
+// referral tracker and the filter rewrite both replace the current entry, so
+// the registered session groups have to be put back on every replace.
+browserHistory.replace = (path, state) => {
+  preserveHistorySessionGroups(() => {
+    replaceChartsLocation(path, state);
+  });
+};
+export const chartsHistory = browserHistory;
 
-// Set when a resolved-filter write updates the URL. The page already rendered
-// that response, so the following location change must not refetch it.
-let echoedFilterSearch: string | null = null;
+type ResolvedFilterWrite = {
+  resolvedFilterSearch: string;
+  requestFilterSearch: string;
+};
+
+// Per pathname, the last resolved-filter write: the filters it put on the URL
+// and the filters the feed was requested with. Kept for the document because
+// the SDUI API store keeps that feed cached for as long, so a remount on Back
+// can request it again with the same URL.
+const resolvedFilterWrites = new Map<string, ResolvedFilterWrite>();
 
 const chartsHistoryPath = (): string => {
   const { pathname, search, hash } = chartsHistory.location;
@@ -45,6 +64,7 @@ export function applyChartsFilter(filterSelections: ChartsRequestFilters): void 
     return;
   }
 
+  resolvedFilterWrites.delete(pathname);
   chartsHistory.push(`${pathname}${nextSearch}${hash}`);
 }
 
@@ -59,18 +79,22 @@ export function replaceChartsUrlWithResolvedFilters(filters: ChartsRequestFilter
     return;
   }
 
-  echoedFilterSearch = nextSearch;
+  resolvedFilterWrites.set(pathname, {
+    resolvedFilterSearch: getChartsFilterResetKeyFromSearch(nextSearch),
+    requestFilterSearch: getChartsFilterResetKeyFromSearch(search),
+  });
   chartsHistory.replace(`${pathname}${nextSearch}${hash}`);
 }
 
-export function isChartsFilterUrlEcho(search: string): boolean {
-  return echoedFilterSearch === search;
-}
-
-export function clearChartsFilterUrlEcho(search: string): void {
-  if (echoedFilterSearch === search) {
-    echoedFilterSearch = null;
-  }
+/**
+ * The filter search a page's feed request should use for this URL. After a
+ * resolved-filter write, the URL shows the server-resolved filters, but the
+ * feed was requested without them, so this maps back to the original filters.
+ */
+export function getChartsRequestFilterSearch(pathname: string, search: string): string {
+  const filterSearch = getChartsFilterResetKeyFromSearch(search);
+  const write = resolvedFilterWrites.get(pathname);
+  return write?.resolvedFilterSearch === filterSearch ? write.requestFilterSearch : filterSearch;
 }
 
 /**

@@ -27,7 +27,6 @@ import { useGetFeatureAccessQuery } from "../../../apis/accessManagementApi";
 import { Access } from "../../../../types/accessManagementTypes";
 import useGetSettingsAndOptions from "../../../apis/hooks/useGetSettingsAndOptions";
 import ScreentimeDescription from "../parentalControls/shared/ScreentimeDescription";
-import { useGetSettingsUiPolicyQuery } from "../../../apis/universalAppConfigurationApi";
 
 export const Screentime = (): JSX.Element => {
   const { translate } = useTranslation();
@@ -39,9 +38,6 @@ export const Screentime = (): JSX.Element => {
     UserSetting.dailyScreenTimeLimit,
   );
   const [updateUserSettingValue] = useUpdateUserSettingValueMutation();
-
-  const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
-  const rollbackUserControlledScreentime = uiPolicy?.rollbackUserControlledScreentime === true;
 
   const { data: userControlScreentimeLimitFeature } = useGetFeatureAccessQuery({
     featureName: AMPFeaturesConstants.ShouldUserControlScreentimeLimit,
@@ -256,13 +252,6 @@ export const Screentime = (): JSX.Element => {
 
   const getDailyLimitSetting = () => {
     if (showUserControlScreentimeLimit) {
-      // If rollback flag is on, only show the new user-controlled UI when the user already has a daily limit set
-      if (rollbackUserControlledScreentime) {
-        return userSettings?.dailyScreenTimeLimit?.currentValue != null
-          ? controlsWithUserLimitPresent
-          : null; // hide the setting entirely when no limit is set
-      }
-
       return controlsWithUserLimitPresent;
     }
 

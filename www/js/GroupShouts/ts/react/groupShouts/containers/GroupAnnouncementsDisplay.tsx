@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { withTranslations, WithTranslationsProps } from 'react-utilities';
 import { Button } from '@rbx/foundation-ui';
@@ -8,16 +8,11 @@ import { AnnouncementModel, CommunityInfo, GroupDetailsPolicies } from '../types
 import { Group, GroupMetadata, GroupMembership } from '../../shared/types';
 import communityLinksService from '../services/communityLinksService';
 import announcementsService from '../services/announcementsService';
-import {
-  getHasUserDismissedNotificationsUpsell,
-  setUserHasDismissedNotificationsUpsell
-} from '../utils/localStorage';
 import { groupAnnouncementsConfig } from '../translation.config';
 import AnnouncementDisplay from '../components/AnnouncementDisplay';
 import { logGroupPageClickEvent } from '../../shared/utils/logging';
 import { EventContext } from '../constants/eventConstants';
 import { EventContext as SharedEventContext } from '../../shared/constants/eventConstants';
-import NotificationsUpsellBanner from '../components/NotificationsUpsellBanner';
 import groupsService from '../services/groupsService';
 import groupAnnouncementsConstants, {
   isAnnouncementArchiveFeatureEnabled
@@ -77,20 +72,6 @@ const GroupAnnouncementsDisplay = ({
       context: SharedEventContext.GroupHomepage
     });
   }, [announcementsData?.id, group.id, trackAnnouncementSeeMoreButtonClick]);
-
-  const [isNotificationsUpsellDismissed, setIsNotificationsUpsellDismissed] = useState(
-    getHasUserDismissedNotificationsUpsell(group.id)
-  );
-
-  const userDismissedNotificationsUpsell = useCallback(() => {
-    setIsNotificationsUpsellDismissed(true);
-    setUserHasDismissedNotificationsUpsell(group.id);
-    logGroupPageClickEvent({
-      groupId: group.id,
-      clickTargetType: 'dismissNotificationUpsellBanner',
-      context: SharedEventContext.GroupHomepage
-    });
-  }, [group.id]);
 
   const { isLoading: isLoadingCommunity, data: communityInfo } = useQuery<CommunityInfo | null>({
     queryKey: queryKeys.getCommunityInfoKey(group.id),
@@ -162,8 +143,6 @@ const GroupAnnouncementsDisplay = ({
           context: eventContext
         });
 
-        setUserHasDismissedNotificationsUpsell(group.id);
-        setIsNotificationsUpsellDismissed(true);
         setIsNotificationsEnabled(newNotificationsValue);
 
         // When a non-member toggles on notifications for a group with public entry allowed have them auto-join the group.
@@ -205,10 +184,6 @@ const GroupAnnouncementsDisplay = ({
     await toggleNotifications(EventContext.NotificationBell);
   }, [toggleNotifications]);
 
-  const handleNotificationUpsellClicked = useCallback(async () => {
-    await toggleNotifications(EventContext.NotificationUpsell);
-  }, [toggleNotifications]);
-
   const handleCreateAnnouncement = useCallback(() => {
     if (!canCreateAnnouncements) {
       return;
@@ -216,28 +191,6 @@ const GroupAnnouncementsDisplay = ({
 
     history.push(groupAnnouncementsConstants.routes.createAnnouncement);
   }, [canCreateAnnouncements, history]);
-
-  const showNotificationsUpsell = useMemo(() => {
-    if (!groupMembership) {
-      return false;
-    }
-
-    return (
-      // Allow non-members of public entry groups to opt-in to notifications and auto-join the group
-      (isMemberOfGroup || (group.publicEntryAllowed && allowedToJoinGroup)) &&
-      !isNotificationsUpsellDismissed &&
-      !isNotificationsEnabled &&
-      metadata.canEnableGroupNotifications
-    );
-  }, [
-    groupMembership,
-    isMemberOfGroup,
-    group.publicEntryAllowed,
-    allowedToJoinGroup,
-    isNotificationsUpsellDismissed,
-    isNotificationsEnabled,
-    metadata.canEnableGroupNotifications
-  ]);
 
   if (isLoadingCommunity || isLoadingAnnouncement) {
     return <Loading />;
@@ -286,14 +239,6 @@ const GroupAnnouncementsDisplay = ({
       {!!announcement && (
         <React.Fragment>
           <div className='group-section-content'>
-            {showNotificationsUpsell && (
-              <NotificationsUpsellBanner
-                group={group}
-                onNotifyClicked={handleNotificationUpsellClicked}
-                onDismiss={userDismissedNotificationsUpsell}
-                eventContext={SharedEventContext.GroupHomepage}
-              />
-            )}
             <AnnouncementDisplay
               groupId={group.id}
               announcement={announcement}

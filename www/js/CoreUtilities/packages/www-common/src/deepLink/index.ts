@@ -18,6 +18,8 @@ export {
   createDeepLinkNavigator,
   parseDeepLink,
 } from "./navigator";
+export { getDeepLinkNavigator, setDeepLinkNavigator } from "./registry";
+export { resolveDeepLinkNavigator } from "./resolve";
 export { type DeepLink, type DeepLinkParams, ItemType, PathPart } from "./constants";
 export {
   type ResolveShareLinksResponse,

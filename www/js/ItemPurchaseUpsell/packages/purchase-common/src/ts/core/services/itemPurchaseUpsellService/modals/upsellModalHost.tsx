@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactElement } from 'react';
-import { createPortal } from 'react-dom';
-import { document } from '@rbx/core-lib/browser';
+import { useEffect, useState, type ReactElement } from "react";
+import { createPortal } from "react-dom";
+import { document } from "@rbx/core-lib/browser";
 
 type ModalEntry = { key: number; element: ReactElement };
 type Listener = (modals: readonly ModalEntry[]) => void;
@@ -49,7 +49,7 @@ export function createUpsellModalSlot(): UpsellModalSlot {
       }
       modals = modals.filter(modal => modal.key !== key);
       publish();
-    }
+    },
   };
 }
 
@@ -89,6 +89,6 @@ export function UpsellModalHost(): ReactElement | null {
   }
   return createPortal(
     current.map(({ key, element }) => <div key={key}>{element}</div>),
-    document.body
+    document.body,
   );
 }

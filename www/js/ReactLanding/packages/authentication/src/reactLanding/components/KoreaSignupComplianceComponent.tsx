@@ -6,6 +6,7 @@ import {
 import { oneTimePassTranslationConfig } from "../translation.config";
 
 import { koreaComplianceSignupStrings } from "../constants/signupConstants";
+import "../css/signupForm.css";
 import KoreaComplianceCheckbox from "./KoreaComplianceCheckbox";
 import { KoreaComplianceCheckboxType } from "../utils/KoreaComplianceCheckboxUtil";
 import { KoreaSignupCompliancePolicyCheckboxType } from "@rbx/authentication-common/types/signupTypes";

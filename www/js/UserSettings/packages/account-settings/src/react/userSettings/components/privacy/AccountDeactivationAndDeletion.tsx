@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useHistory } from "react-router-dom";
 import { useTranslation } from "react-utilities";
 import { Button } from "react-style-guide";
 import { authenticatedUser } from "header-scripts";
@@ -15,6 +16,8 @@ import {
   supportFormPath,
 } from "../../constants/urlConstants";
 import privacyTranslationConstants from "../../constants/contentConstants/privacyTranslationConstants";
+import { accountDataRequestPages } from "../../constants/privacy/privacyConstants";
+import PrivacySettingName from "../../../../enums/privacy/PrivacySettingName";
 import SettingsSection from "../../../common/components/SettingsSection";
 import { useGetSettingsUiPolicyQuery } from "../../../apis/universalAppConfigurationApi";
 import commonTranslationConstants from "../../constants/contentConstants/commonTranslationConstants";
@@ -70,7 +73,11 @@ function AccountDeactivationAndDeletion(): JSX.Element {
   const { translate } = useTranslation();
   const { snackbarService } = useSnackbar();
 
+  const history = useHistory();
   const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
+  const groupSelectionEnabled =
+    uiPolicy?.selfServeDataAccessEnabled === true &&
+    uiPolicy?.selfServeGroupSelectionEnabled === true;
   const [deactivateUser] = useDeactivateUserMutation();
   const [errorModal, errorModalService] = useSettingsInfoModal(
     commonTranslationConstants.modal.error.title,
@@ -306,7 +313,11 @@ function AccountDeactivationAndDeletion(): JSX.Element {
               description={translate(privacyTranslationConstants.requestAccountDataBody)}
               onButtonClick={() => {
                 privacyEventService.authButtonClickSettingsRequestAccountData();
-                requestAccountDataConfirmationModalService.open();
+                if (groupSelectionEnabled) {
+                  history.push(accountDataRequestPages[PrivacySettingName.CreateDataRequest].path);
+                } else {
+                  requestAccountDataConfirmationModalService.open();
+                }
               }}
               showDivider
               isDisabled={!verifiedEmail}

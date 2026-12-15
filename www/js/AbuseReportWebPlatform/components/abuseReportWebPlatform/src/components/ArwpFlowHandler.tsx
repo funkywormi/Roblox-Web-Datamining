@@ -46,6 +46,7 @@ const ArwpFlowHandler = () => {
       ForumPostId: String(formData.get("forum_post_id") ?? ""),
       AssetType: String(formData.get("asset_type") ?? ""),
       AssetTypeId: String(formData.get("asset_type_id") ?? ""),
+      AssetVersion: String(formData.get("asset_version") ?? ""),
     }),
     [formData],
   );
@@ -104,12 +105,14 @@ const ArwpFlowHandler = () => {
         newFormDataMap.set("forum_post_id", customParams.forumPostId ?? "");
         newFormDataMap.set("asset_type", customParams.assetType ?? "");
         newFormDataMap.set("asset_type_id", customParams.assetTypeId ?? "");
+        newFormDataMap.set("asset_version", String(customParams.version ?? ""));
       } catch {
         newFormDataMap.set("string_id", "");
         newFormDataMap.set("conversation_id", "");
         newFormDataMap.set("forum_post_id", "");
         newFormDataMap.set("asset_type", "");
         newFormDataMap.set("asset_type_id", "");
+        newFormDataMap.set("asset_version", "");
       }
     }
     setFormData(newFormDataMap);

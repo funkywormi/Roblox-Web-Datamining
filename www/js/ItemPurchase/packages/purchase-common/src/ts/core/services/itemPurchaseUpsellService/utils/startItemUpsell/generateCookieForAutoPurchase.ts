@@ -1,23 +1,22 @@
-import { generateRandomUuid } from '@rbx/core-lib/uuid';
-import { getCurrentUser } from '@rbx/www-common/user';
-import { EnvironmentUrls } from '@rbx/environment-urls';
-import * as upsellUtil from '@rbx/core-scripts/util/upsell';
+import { generateRandomUuid } from "@rbx/core-lib/uuid";
+import { getCurrentUser } from "@rbx/www-common/user/client";
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import * as upsellUtil from "@rbx/core-scripts/util/upsell";
 import {
   ItemDetailElementDataset,
-  ItemPurchaseAjaxDataObject
-} from '../../constants/serviceTypeDefinitions';
-import { writeUpsellOfferIds } from '../common/upsellOffersStore';
+  ItemPurchaseAjaxDataObject,
+} from "../../constants/serviceTypeDefinitions";
+import { writeUpsellOfferIds } from "../common/upsellOffersStore";
 
 export default function generateCookieForAutoPurchase(
   itemPurchaseAjaxData: ItemPurchaseAjaxDataObject,
   itemPurchaseObj?: ItemDetailElementDataset,
   // Selected marketplace offers; persisted alongside the cookie's discounted
   // expectedPrice so the auto-purchase charges the agreed price.
-  offerIds?: string[]
+  offerIds?: string[],
 ) {
-  const pathMatches: RegExpMatchArray | null = upsellUtil.constants.UPSELL_TARGET_ITEM_URL_REGEX.exec(
-    window.location.pathname
-  );
+  const pathMatches: RegExpMatchArray | null =
+    upsellUtil.constants.UPSELL_TARGET_ITEM_URL_REGEX.exec(window.location.pathname);
   upsellUtil.constants.UPSELL_TARGET_ITEM_URL_REGEX.lastIndex = 0; // regex pointer rewind
 
   let assetUrl: string | undefined;
@@ -25,10 +24,10 @@ export default function generateCookieForAutoPurchase(
     [assetUrl] = pathMatches;
   }
   if (!assetUrl) {
-    return '';
+    return "";
   }
   if (!itemPurchaseObj || Object.keys(itemPurchaseObj).length < 4) {
-    return '';
+    return "";
   }
   const upsellUuid = generateRandomUuid();
   // we should use this one over the same data from item container, because there are multiple buy buttons on collectible items page for different resellers
@@ -38,7 +37,7 @@ export default function generateCookieForAutoPurchase(
   // The order of this sequence matters
   const purchaseMetadata = `${itemPurchaseObj.expectedCurrency},${itemPurchaseObj.expectedPrice},${
     itemPurchaseObj.expectedSellerId
-  },${itemPurchaseObj.userassetId ?? ''}`;
+  },${itemPurchaseObj.userassetId ?? ""}`;
   // auto purchase will need the following data to show the purchase success modal
   //  DEFINE: autoPurchaseRequiredData = "ProductId"
   //  - ProductId: used for the purchased callback && the NEW purchase API
@@ -49,28 +48,28 @@ export default function generateCookieForAutoPurchase(
   //      - Item Name: used for showing the auto purchase success modal
   // Beware: catalog resellers have the same product id, thus, userAssetId, expected prices, id could not get from API.
   //         However, on the game page, different buy button have different product id for game passes on the game page
-  let autoPurchaseRequiredData = itemPurchaseObj.productId || '';
+  let autoPurchaseRequiredData = itemPurchaseObj.productId || "";
 
   // For collectible items, we need to pass the collectible item id, collectible item instance id and collectible product id for auto purchase
-  autoPurchaseRequiredData += `,${itemPurchaseObj.collectibleItemId || ''}`;
-  autoPurchaseRequiredData += `,${itemPurchaseObj.collectibleItemInstanceId || ''}`;
-  autoPurchaseRequiredData += `,${itemPurchaseObj.collectibleProductId || ''}`;
-  autoPurchaseRequiredData += `,${itemPurchaseObj.subscriptionTargetKey || ''}`;
-  autoPurchaseRequiredData += `,${encodeURIComponent(itemPurchaseObj.itemName || '')}`;
-  const cookieData = `${upsellUuid},${assetUrl},${getCurrentUser()?.id ?? ''},${purchaseMetadata},${autoPurchaseRequiredData}`;
+  autoPurchaseRequiredData += `,${itemPurchaseObj.collectibleItemId || ""}`;
+  autoPurchaseRequiredData += `,${itemPurchaseObj.collectibleItemInstanceId || ""}`;
+  autoPurchaseRequiredData += `,${itemPurchaseObj.collectibleProductId || ""}`;
+  autoPurchaseRequiredData += `,${itemPurchaseObj.subscriptionTargetKey || ""}`;
+  autoPurchaseRequiredData += `,${encodeURIComponent(itemPurchaseObj.itemName || "")}`;
+  const cookieData = `${upsellUuid},${assetUrl},${getCurrentUser()?.id ?? ""},${purchaseMetadata},${autoPurchaseRequiredData}`;
   const expires = new Date();
   expires.setHours(expires.getHours() + 1);
   const cookie = [
     upsellUtil.constants.UPSELL_COOKIE_KEY,
-    '=',
+    "=",
     encodeURIComponent(cookieData),
     `; expires=${expires.toUTCString()}`,
-    '; path=/',
-    '; domain=.',
+    "; path=/",
+    "; domain=.",
     EnvironmentUrls.domain,
-    ';'
+    ";",
   ];
-  document.cookie = cookie.join('');
+  document.cookie = cookie.join("");
 
   writeUpsellOfferIds(upsellUuid, offerIds);
 
