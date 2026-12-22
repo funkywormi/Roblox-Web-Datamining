@@ -7,6 +7,8 @@ import {
   getActiveSpan,
   flush,
   captureException,
+  dedupeIntegration,
+  getClient,
 } from "@sentry/browser";
 import { authenticatedUser } from "@rbx/core-scripts/legacy/header-scripts";
 import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
@@ -22,11 +24,13 @@ import environmentUrls from "@rbx/environment-urls";
 import { reportWebVitals } from "@rbx/www-common/webVitals";
 import { buildTransport } from "@rbx/www-common/sentry/buildSentryTransport";
 import {
+  isFirstPartyHost,
   isNoiseEvent,
   NOISE_DENY_URLS,
   NOISE_IGNORE_ERRORS,
 } from "@rbx/www-common/sentry/noiseFilters";
-import type { SentryGlobal } from "@rbx/core-scripts/sentry";
+import { createFireTelemetryCounter } from "@rbx/web-telemetry/v2/fire";
+import { flushQueuedSentryCalls, type SentryGlobal } from "@rbx/core-scripts/sentry";
 import { buildSampleRate } from "./src/utils/buildSampleRate";
 import {
   normalizeLocalePath,
@@ -35,6 +39,8 @@ import {
 } from "./src/utils/tracesSampler";
 import { filterSentryTransaction } from "./src/utils/filterSentryTransaction";
 import { getSelfHostedDsn } from "./src/utils/sentryEndpoint";
+import { createSentryErrorCounter } from "./src/utils/sentryErrorCounter";
+import { createErrorBeforeSend } from "./src/utils/errorBeforeSend";
 
 import "@rbx/web-telemetry/page-telemetry";
 
@@ -42,18 +48,6 @@ declare global {
   interface Window {
     Sentry?: SentryGlobal;
   }
-}
-
-// Expose Sentry as a global for non-module consumers.
-if (typeof window !== "undefined") {
-  const sentry: SentryGlobal = {
-    startSpan,
-    getActiveSpan,
-    flush,
-    captureException,
-  };
-
-  window.Sentry = sentry;
 }
 
 const metaTag = document.querySelector<HTMLMetaElement>('meta[name="sentry-meta"]');
@@ -84,6 +78,35 @@ const SENTRY_BASE = 0.0005;
 const user = authenticatedUser as typeof authenticatedUser | undefined;
 const getPageMetaTag = () => document.querySelector<HTMLMetaElement>('meta[name="page-meta"]');
 
+// Errors are counted with web-telemetry for 100% of events, so Sentry's own error sampling is
+// turned off (sampleRate: 1) and the same per-page rate is applied in beforeSend instead.
+// Sentry's Dedupe moves into beforeSend too, after sampling (see errorBeforeSend.ts).
+const errorCounter = createSentryErrorCounter({
+  publish: createFireTelemetryCounter("WWW_PageTelemetry"),
+  getInternalPageName: () => getPageMetaTag()?.dataset.internalPageName,
+  isFirstPartyHost,
+});
+const dedupe = dedupeIntegration();
+const errorBeforeSend = createErrorBeforeSend({
+  isNoiseEvent,
+  track: errorCounter.track,
+  sampleRate: buildSampleRate(parsedSampleRate),
+  dedupe: {
+    processEvent: event => {
+      const client = getClient();
+      // Dedupe is synchronous and returns the event it was given, or null for a duplicate.
+      const result = client ? dedupe.processEvent?.(event, {}, client) : event;
+      return result === null ? null : event;
+    },
+  },
+});
+// Navigating away aborts requests and throws errors that mean nothing; stop counting then.
+// pagehide also fires when the page enters the back/forward cache, so resume on restore.
+window.addEventListener("pagehide", errorCounter.stop);
+window.addEventListener("pageshow", event => {
+  if (event.persisted) errorCounter.resume();
+});
+
 const deviceMeta = getDeviceMeta();
 const deviceInfo: TracingResources["deviceInfo"] = {
   deviceType: DeviceMeta.shape.deviceType.parse(deviceMeta?.deviceType),
@@ -96,7 +119,9 @@ const tracingResources: TracingResources = {
 
 initSentry({
   dsn: primaryDsn,
-  integrations: [
+  // Dedupe runs in beforeSend after sampling instead (see errorBeforeSend.ts).
+  integrations: defaultIntegrations => [
+    ...defaultIntegrations.filter(integration => integration.name !== "Dedupe"),
     browserTracingIntegration({
       detectRedirects: true,
     }),
@@ -106,11 +131,11 @@ initSentry({
   tracesSampleRate: perfBase,
   // Spans are created at source; Sentry ingest is filtered in beforeSendTransaction.
   tracesSampler: isTransactionOff ? undefined : buildTracesSampler(perfBase, fullSample),
-  sampleRate: buildSampleRate(parsedSampleRate),
+  sampleRate: 1,
   replaysOnErrorSampleRate: parsedSampleRate,
   denyUrls: NOISE_DENY_URLS,
   ignoreErrors: NOISE_IGNORE_ERRORS,
-  beforeSend: event => (isNoiseEvent(event) ? null : event),
+  beforeSend: errorBeforeSend,
   beforeSendTransaction: event => {
     // Full transaction to OTEL; filtered copy to Sentry for quota reduction.
     sendToOtel(otelEndpoint, event, tracingResources);
@@ -130,6 +155,36 @@ initSentry({
   transport: buildTransport(primaryDsn, selfHostedDsn),
 });
 
+const setPageNameTagFromMeta = (pageMetaTag = getPageMetaTag()) => {
+  const internalPageName = pageMetaTag?.dataset.internalPageName;
+  if (internalPageName) {
+    setTag("internal-page-name", internalPageName);
+  }
+};
+
+// Set the user and page tag before anything is captured (including the queued captures replayed
+// below): scope data is applied when an event is captured, not when it's sent.
+setUser({
+  id: user?.id?.toString() ?? "-1",
+  username: user?.name ?? "unknown",
+});
+setPageNameTagFromMeta();
+
+// Expose Sentry as a global for non-module consumers. Only now that Sentry.init has run: until the
+// global exists, @rbx/core-scripts/sentry queues captures, and those are sent first so nothing
+// reaches an SDK that isn't set up yet.
+if (typeof window !== "undefined") {
+  const sentry: SentryGlobal = {
+    startSpan,
+    getActiveSpan,
+    flush,
+    captureException,
+  };
+
+  flushQueuedSentryCalls(captureException);
+  window.Sentry = sentry;
+}
+
 // Send Core Web Vitals to the event stream (Superset) at 100% on page hide.
 // Hosted here to reuse the sentry SCS that loads on every legacy (.NET) page; it
 // does NOT use the Sentry API (a send-hook would be trace-sampled, never 100%).
@@ -142,16 +197,10 @@ reportWebVitals(
 );
 
 const initPageMetaTracking = () => {
-  setUser({
-    id: user?.id?.toString() ?? "-1",
-    username: user?.name ?? "unknown",
-  });
-
-  // Set initial internal-page-name tag from meta tag
+  // Set the tag again: while the document was loading, the page-meta tag may not have been in the
+  // DOM yet when the tag was first set above.
   const pageMetaTag = getPageMetaTag();
-  if (pageMetaTag?.dataset.internalPageName) {
-    setTag("internal-page-name", pageMetaTag.dataset.internalPageName);
-  }
+  setPageNameTagFromMeta(pageMetaTag);
 
   // Watch for changes to the page-meta tag and update the Sentry tag
   const observer = new MutationObserver(mutations => {

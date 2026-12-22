@@ -26,6 +26,9 @@ export type TSettingsUIPolicyBody = {
   displayAppPermissionsTab: boolean;
   // Manage Recommendations (ANC-113). Absent until Guac serves it, which hides the tab.
   displayManageRecommendationsTab?: boolean;
+  // Hides the tab menu and the Back links that lead above the page that was opened (ANC-165).
+  // Absent until Guac serves it.
+  hideSettingsNavigation?: boolean;
   // Reads settings and options from the generic API. Absent until Guac serves it.
   readGenericSettings?: boolean;
   // Updates settings through the generic API. Absent until Guac serves it.
@@ -83,7 +86,6 @@ export type TSettingsUIPolicyBody = {
   canSeeChatTerminology: boolean;
   appThemesAccess: AppThemesAccess;
   onDeviceParentalControlsEnabled: boolean;
-  showRemoteOnlySettingsForAnyLinkedParent?: boolean;
 };
 
 export type TSettingsUIRequest = {

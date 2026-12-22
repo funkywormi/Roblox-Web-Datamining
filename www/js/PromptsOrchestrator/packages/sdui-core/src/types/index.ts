@@ -44,7 +44,9 @@ export {
   ScaleBasisSchema,
 } from "@rbx/service-contracts-proto/roblox/apppageplatform/shared/v1beta1/prop_types_pb.js";
 export {
+  AspectTypeSchema,
   AutomaticSizeSchema,
+  DominantAxisSchema,
   ScaleTypeSchema,
   TextTruncateSchema,
   TextXAlignmentSchema,
@@ -253,6 +255,8 @@ export const PROP_DESCRIPTOR_NAMES = [
   "ResamplerModeProp",
   "SizeConstraintProp",
   "ScaleBasisProp",
+  "DominantAxisProp",
+  "AspectTypeProp",
   // Schema-defined structured/repeated props whose nested fields are
   // recursively dispatched. `MenuItem` is the nested message
   // `MenuItemProp.MenuItem`; `resolveDescriptorName` extracts only the
@@ -268,6 +272,9 @@ export const PROP_DESCRIPTOR_NAMES = [
   "ArrayOfSystemBannerActionsProp",
   "GenericShareLinkData",
   "ArrayOfMenuItemProp",
+  // `AspectRatioConfig` is the literal message of `AspectRatioProp`.
+  "AspectRatioProp",
+  "AspectRatioConfig",
   // Analytics field type carried on ComponentShared/AnalyticsData.
   "AnalyticsDataField",
 ] as const;
@@ -573,6 +580,30 @@ export type SduiAutomaticSize = (typeof SDUI_AUTOMATIC_SIZE_VALUES)[number];
 /** Parsed value of a `ScaleTypeProp` — prefix-stripped proto enum name. */
 export const SDUI_SCALE_TYPE_VALUES = ["stretch", "slice", "tile", "fit", "crop"] as const;
 export type SduiScaleType = (typeof SDUI_SCALE_TYPE_VALUES)[number];
+
+/** Parsed value of a `DominantAxisProp` — prefix-stripped proto enum name. */
+export const SDUI_DOMINANT_AXIS_VALUES = ["width", "height"] as const;
+export type SduiDominantAxis = (typeof SDUI_DOMINANT_AXIS_VALUES)[number];
+/** Parsed value of an `AspectTypeProp` — prefix-stripped proto enum name. */
+export const SDUI_ASPECT_TYPE_VALUES = ["fitWithinMaxSize", "scaleWithParentSize"] as const;
+export type SduiAspectType = (typeof SDUI_ASPECT_TYPE_VALUES)[number];
+
+/** Parsed `AspectRatioProp` sizing modes. */
+export interface SduiAspectRatioConstraint {
+  dominantAxis: SduiDominantAxis;
+  aspectType: SduiAspectType;
+}
+
+/**
+ * `AspectRatioProp` config as a component receives it (camelCase, resolved values).
+ * `dominantAxis` / `aspectType` are `undefined` when unset or not a valid value
+ * (an invalid value, including `*_INVALID`, reports `FailedToParseProp`).
+ */
+export interface SduiAspectRatioConfig {
+  aspectRatio?: number;
+  dominantAxis?: SduiDominantAxis;
+  aspectType?: SduiAspectType;
+}
 
 /** Parsed value of a `ScaleBasisProp` — prefix-stripped proto enum name. */
 export const SDUI_SCALE_BASIS_VALUES = ["parent", "viewport"] as const;

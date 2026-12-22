@@ -6,6 +6,7 @@ import { CatalogQuery } from "../../hooks/catalogQuery/catalogQuery.types";
 import catalogConstants from "../../constants/catalogConstants";
 import SearchBar from "./SearchBar";
 import { EventServiceDefault } from "../../services/eventService";
+import { document } from "@rbx/core-lib/browser";
 
 const intl = new International();
 
@@ -94,11 +95,11 @@ export function WrappedSearchBar(props: WrappedSearchBarProps): JSX.Element {
     // Navigate down or handle tab key without shifting focus
     else if (event.key === "ArrowDown" || event.key === "Tab") {
       const newPosition = autocompleteSuggestions.keyboardPosition + 1;
-      const newSuggestion = document.querySelector(`#autocomplete-suggestion-li-${newPosition}`);
+      const newSuggestion = document?.querySelector(`#autocomplete-suggestion-li-${newPosition}`);
       if (newPosition < autocompleteSuggestions.suggestions.length) {
         event.stopPropagation();
         event.preventDefault();
-        const previousSuggestion = document.querySelector(
+        const previousSuggestion = document?.querySelector(
           `#autocomplete-suggestion-li-${autocompleteSuggestions.keyboardPosition}`,
         );
         previousSuggestion?.classList.remove("selected");
@@ -114,7 +115,7 @@ export function WrappedSearchBar(props: WrappedSearchBarProps): JSX.Element {
         setAutocompleteSuggestions(prevState => ({ ...prevState, previousCharInput: event.which }));
       } else {
         document
-          .querySelector(
+          ?.querySelector(
             `#autocomplete-suggestion-li-${autocompleteSuggestions.suggestions.length - 1}`,
           )
           ?.classList.remove("selected");
@@ -130,12 +131,12 @@ export function WrappedSearchBar(props: WrappedSearchBarProps): JSX.Element {
     else if (event.key === "ArrowUp") {
       event.stopPropagation();
       event.preventDefault();
-      const previousSuggestion = document.querySelector(
+      const previousSuggestion = document?.querySelector(
         `#autocomplete-suggestion-li-${autocompleteSuggestions.keyboardPosition}`,
       );
       previousSuggestion?.classList.remove("selected");
       const newPosition = autocompleteSuggestions.keyboardPosition - 1;
-      const newSuggestion = document.querySelector(`#autocomplete-suggestion-li-${newPosition}`);
+      const newSuggestion = document?.querySelector(`#autocomplete-suggestion-li-${newPosition}`);
       if (newPosition > -1) {
         setAutocompleteSuggestions(prevState => ({
           ...prevState,
@@ -158,7 +159,7 @@ export function WrappedSearchBar(props: WrappedSearchBarProps): JSX.Element {
         EventServiceDefault.sendCatalogSearchEvent(0);
       } else {
         setTimeout(() => {
-          const suggestionElement = document.querySelector(
+          const suggestionElement = document?.querySelector(
             `#autocomplete-suggestion-${autocompleteSuggestions.keyboardPosition}`,
           );
           if (suggestionElement && suggestionElement instanceof HTMLElement) {
@@ -294,7 +295,7 @@ export function WrappedSearchBar(props: WrappedSearchBarProps): JSX.Element {
   ) => {
     event.stopPropagation();
     EventServiceDefault.sendSearchClearEvent(keywordForDisplay);
-    document.getElementById("avatar-shop-keyword-input")?.focus();
+    document?.getElementById("avatar-shop-keyword-input")?.focus();
     search("");
     setAutocompleteSuggestions(prevState => ({
       ...prevState,

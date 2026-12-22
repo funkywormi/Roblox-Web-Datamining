@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import React, { useEffect, useCallback, useMemo, useRef } from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { createModal } from "react-style-guide";
 import { authenticatedUser } from "header-scripts";
 import translationConfig from "../translation.config";

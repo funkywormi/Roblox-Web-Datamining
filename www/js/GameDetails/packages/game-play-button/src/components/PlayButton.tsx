@@ -1,11 +1,12 @@
-import React, { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import React, { ReactNode, Ref, useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import classNames from "classnames";
-import type { GetPlayOnWeb } from "@rbx/www-common/game-launch";
+import type { GetPlayOnWeb, PlayOnWeb } from "@rbx/www-common/game-launch";
 import {
   getInstallPrediction,
   type InstallPrediction,
   installStatusTelemetry,
+  onAnyInstallPredictionWritten,
 } from "@rbx/www-common/install-status";
 import { getCurrentUser } from "@rbx/www-common/user/client";
 import { Button } from "@rbx/foundation-ui";
@@ -63,8 +64,8 @@ import useLaunchGameWithPlayableUxTreatment from "../hooks/useLaunchGameWithPlay
 import useMobileWebSignupForPlay from "../hooks/useMobileWebSignupForPlay";
 import usePurchaseProductData from "../hooks/usePurchaseProductData";
 import usePlayOnWeb from "../hooks/usePlayOnWeb";
+import usePlayOnWebImpression from "../hooks/usePlayOnWebImpression";
 import useWasmJoinId from "../hooks/useWasmJoinId";
-import { openPlayOnWeb } from "../utils/openPlayOnWeb";
 import { AgeCheckNeededButton } from "./AgeCheckNeededButton";
 import LoadingButton from "./LoadingButton";
 import "./playButton.css";
@@ -178,6 +179,7 @@ const playOnWebPrimaryStatuses: ReadonlySet<TPlayabilityStatus> = new Set<TPlaya
 export type OverflowMenuProps = {
   universeId: string;
   onPlayOnWeb: () => void;
+  onPlayOnWebImpression: () => void;
 };
 
 export type TPlayButtonProps = {
@@ -210,6 +212,7 @@ export type TPlayButtonProps = {
   // Set true when the caller has already shown the complete IARC rating before launch.
   hasShownCompleteIarcRating?: boolean;
   renderOverflowMenu?: (props: OverflowMenuProps) => ReactNode;
+  buttonRef?: Ref<HTMLButtonElement>;
 };
 
 // Uses the host's QueryClientProvider, like usePlayabilityStatus, which every host already calls.
@@ -235,6 +238,7 @@ export const PlayButton = ({
   offersDownload = false,
   playOnWebInstead,
   hasShownCompleteIarcRating = false,
+  buttonRef,
 }: TPlayButtonProps): React.JSX.Element => {
   const [isExperienceVoiceEnabled, setIsExperienceVoiceEnabled] = useState<boolean | undefined>(
     undefined,
@@ -353,6 +357,7 @@ export const PlayButton = ({
   return (
     <React.Fragment>
       <Button
+        ref={buttonRef}
         data-testid="play-button"
         variant="Emphasis"
         style={fuiButtonStyle}
@@ -441,7 +446,7 @@ export const PlayButton = ({
 
 type TMagicPlayButtonProps = Omit<
   TPlayButtonProps,
-  "status" | "getPlayOnWeb" | "offersDownload" | "playOnWebInstead"
+  "status" | "getPlayOnWeb" | "offersDownload" | "playOnWebInstead" | "buttonRef"
 > & {
   wasmJoinId: string | undefined;
 };
@@ -469,34 +474,29 @@ const MagicPlayButton = ({
   } = playButtonProps;
   // The Play click already went through the playable UX treatment, so the dialog's Play on Web
   // opens the tab directly. The dialog reads it after the click, so it's read through a ref.
-  const playOnWebRef = useRef<(() => void) | undefined>(undefined);
+  const { playOnWeb: playOnWebFallbackDialog, reportImpression: reportFallbackDialogImpression } =
+    usePlayOnWeb(
+      {
+        placeId,
+        rootPlaceId,
+        universeId,
+        privateServerLinkCode,
+        gameInstanceId,
+        eventProperties,
+        wasmJoinId,
+        eventContext: playOnWebFallbackDialogClickEventContext,
+        source: "playOnWebFallbackDialog",
+        showedMaturityRating: hasShownCompleteIarcRating,
+      },
+      playButtonProps.pageContext,
+      { skipPlayabilityFetch: true },
+    );
+  const playOnWebRef = useRef<PlayOnWeb | undefined>(undefined);
   useEffect(() => {
     playOnWebRef.current = wasmJoinId
-      ? () => {
-          openPlayOnWeb({
-            placeId,
-            rootPlaceId,
-            universeId,
-            privateServerLinkCode,
-            gameInstanceId,
-            eventProperties,
-            wasmJoinId,
-            eventContext: playOnWebFallbackDialogClickEventContext,
-            source: "playOnWebFallbackDialog",
-            showedMaturityRating: hasShownCompleteIarcRating,
-          });
-        }
+      ? { playOnWeb: playOnWebFallbackDialog, reportImpression: reportFallbackDialogImpression }
       : undefined;
-  }, [
-    wasmJoinId,
-    placeId,
-    rootPlaceId,
-    universeId,
-    privateServerLinkCode,
-    gameInstanceId,
-    eventProperties,
-    hasShownCompleteIarcRating,
-  ]);
+  }, [wasmJoinId, playOnWebFallbackDialog, reportFallbackDialogImpression]);
   const getPlayOnWeb = useCallback<GetPlayOnWeb>(() => playOnWebRef.current, []);
 
   // The click's prediction, logged with the join attempt once Play on Web opens. The launcher logs
@@ -518,7 +518,11 @@ const MagicPlayButton = ({
     });
   }, []);
   // With the playable UX treatment, like the Play on Web button.
-  const { playOnWeb, playableUxTreatmentModal } = usePlayOnWeb(
+  const {
+    playOnWeb,
+    playableUxTreatmentModal,
+    reportImpression: reportMagicPlayButtonImpression,
+  } = usePlayOnWeb(
     {
       placeId,
       rootPlaceId,
@@ -548,6 +552,7 @@ const MagicPlayButton = ({
   const {
     playOnWeb: playOnWebOverflowMenu,
     playableUxTreatmentModal: overflowMenuPlayableUxTreatmentModal,
+    reportImpression: reportOverflowMenuImpression,
   } = usePlayOnWeb(
     {
       placeId,
@@ -564,10 +569,32 @@ const MagicPlayButton = ({
     playButtonProps.pageContext,
   );
 
+  // We want to listen for the state changing to not-installed
+  // so that we can fire an impression when the play button's behavior
+  // changes.
+  const [isPredictedNotInstalled, setIsPredictedNotInstalled] = useState(
+    () => getInstallPrediction().state === "not-installed",
+  );
+  useEffect(
+    () =>
+      onAnyInstallPredictionWritten(() => {
+        setIsPredictedNotInstalled(getInstallPrediction().state === "not-installed");
+      }),
+    [],
+  );
+  // Without a WASM join ID, the Play button never opens Play on Web.
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
+  usePlayOnWebImpression(
+    wasmJoinId && isPredictedNotInstalled ? button : null,
+    universeId,
+    reportMagicPlayButtonImpression,
+  );
+
   return (
     <React.Fragment>
       <PlayButton
         {...playButtonProps}
+        buttonRef={setButton}
         status={PlayabilityStatus.Playable}
         getPlayOnWeb={getPlayOnWeb}
         offersDownload
@@ -575,7 +602,12 @@ const MagicPlayButton = ({
       />
       {playableUxTreatmentModal}
       {overflowMenuPlayableUxTreatmentModal}
-      {wasmJoinId && renderOverflowMenu?.({ universeId, onPlayOnWeb: playOnWebOverflowMenu })}
+      {wasmJoinId &&
+        renderOverflowMenu?.({
+          universeId,
+          onPlayOnWeb: playOnWebOverflowMenu,
+          onPlayOnWebImpression: reportOverflowMenuImpression,
+        })}
     </React.Fragment>
   );
 };

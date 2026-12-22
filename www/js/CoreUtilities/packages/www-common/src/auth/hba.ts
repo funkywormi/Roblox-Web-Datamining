@@ -2,6 +2,20 @@ import environmentUrls from "@rbx/environment-urls";
 import { parseInt } from "@rbx/core-lib/number";
 import type { HbaMeta } from "./internal/types";
 
+// What .NET's meta tag reads as when absent: .NET only renders it for browsers in the SAI
+// rollout, so no tag means HBA is off.
+const disabledHbaMeta: HbaMeta = {
+  isSecureAuthenticationIntentEnabled: false,
+  isBoundAuthTokenEnabled: false,
+  boundAuthTokenWhitelist: "",
+  boundAuthTokenExemptlist: "",
+  hbaIndexedDBName: "",
+  hbaIndexedDBObjStoreName: "",
+  hbaIndexedDBKeyName: "",
+  hbaIndexedDBVersion: 1,
+  batEventSampleRate: 0,
+};
+
 const baseHbaMeta = {
   isSecureAuthenticationIntentEnabled: true,
   isBoundAuthTokenEnabled: true,
@@ -50,6 +64,15 @@ const readHbaMetaTag = (): HbaMeta | null => {
   };
 };
 
-export const hbaMeta = (): HbaMeta =>
+/**
+ * HBA config from .NET's meta tag, or all disabled without it. The `cryptoUtil.getHbaMeta` global.
+ */
+export const hbaMeta = (): HbaMeta => readHbaMetaTag() ?? { ...disabledHbaMeta };
+
+/**
+ * The meta tag's config, or built-in per-environment defaults without it, as on Next.js, which
+ * doesn't render the tag. www-common's own BAT and SAI default to this.
+ */
+export const hbaMetaOrDefaults = (): HbaMeta =>
   readHbaMetaTag() ??
   (environmentUrls.domain === "roblox.com" ? productionHbaMeta : sitetestHbaMeta);

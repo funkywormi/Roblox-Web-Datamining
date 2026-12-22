@@ -39,6 +39,7 @@ const IARCInGameCard = ({
         className="shrink-0 radius-small clip"
         style={{ display: "inline-block", width: 40, height: 40 }}
       >
+        {/* eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/thumbnail-common */}
         <Thumbnail2d
           type={ThumbnailTypes.gameIcon}
           size={ThumbnailGameIconSize.size150}

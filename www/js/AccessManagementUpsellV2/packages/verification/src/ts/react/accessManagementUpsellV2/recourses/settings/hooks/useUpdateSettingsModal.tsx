@@ -1,13 +1,13 @@
-import React, { useMemo, useState, useEffect } from 'react';
-import { IModalService, Modal } from '../../../components/StyleGuide';
-import useLegallySensitiveContentAndActions from '../../../../legallySensitiveContent/useLegallySensitiveContentAndActions';
-import { Button } from '@rbx/foundation-ui';
-import settingTranslationConstants from '../constants/settingTranslationConstants';
-import { TCreateSettingsModal } from '../../../types/AmpTypes';
-import { ConsentFormInnerComponents } from '../components/ConsentFormInnerComponents';
-import ConsentFormType from '../enums/ConsentFormType';
-import { getConsentNameForSetting, getSettingNameForSetting } from '../constants/consentConstants';
-import { getCancelEvent, getCloseModalEvent, getConfirmEvent } from '../services/eventService';
+import React, { useMemo, useState, useEffect } from "react";
+import { IModalService, Modal } from "../../../components/StyleGuide";
+import useLegallySensitiveContentAndActions from "../../../../legallySensitiveContent/useLegallySensitiveContentAndActions";
+import { Button } from "@rbx/foundation-ui";
+import settingTranslationConstants from "../constants/settingTranslationConstants";
+import { TCreateSettingsModal } from "../../../types/AmpTypes";
+import { ConsentFormInnerComponents } from "../components/ConsentFormInnerComponents";
+import ConsentFormType from "../enums/ConsentFormType";
+import { getConsentNameForSetting, getSettingNameForSetting } from "../constants/consentConstants";
+import { getCancelEvent, getCloseModalEvent, getConfirmEvent } from "../services/eventService";
 
 const useUpdateSettingsModal: TCreateSettingsModal = (
   translate,
@@ -21,23 +21,23 @@ const useUpdateSettingsModal: TCreateSettingsModal = (
     onNeutral,
     consentFormType,
     surface,
-    context
+    context,
   },
-  settingsRecourseMetadata
+  settingsRecourseMetadata,
 ) => {
   const consentName = getConsentNameForSetting(settingsRecourseMetadata.settingName)!;
-  const [
-    legallySensitiveContent,
-    legallySensitiveActions
-  ] = useLegallySensitiveContentAndActions(consentName, surface!);
+  const [legallySensitiveContent, legallySensitiveActions] = useLegallySensitiveContentAndActions(
+    consentName,
+    surface!,
+  );
 
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const modalService: IModalService = useMemo(
     () => ({
       open: () => setModalOpen(true),
-      close: () => setModalOpen(false)
+      close: () => setModalOpen(false),
     }),
-    []
+    [],
   );
   const [isChecked, setIsChecked] = useState(false);
 
@@ -53,7 +53,7 @@ const useUpdateSettingsModal: TCreateSettingsModal = (
     if (!ConsentFormInnerComponent) return <React.Fragment />;
 
     return (
-      <div className='consent-form'>
+      <div className="consent-form">
         <ConsentFormInnerComponent
           isChecked={isChecked}
           setIsChecked={setIsChecked}
@@ -71,27 +71,29 @@ const useUpdateSettingsModal: TCreateSettingsModal = (
         onHide?.();
       }}
       backdrop
-      className='access-management-upsell-inner-modal user-settings-modal'
-      size='md'
-      aria-labelledby='user-settings-modal-title'
+      className="access-management-upsell-inner-modal user-settings-modal"
+      size="md"
+      aria-labelledby="user-settings-modal-title"
       scrollable
-      centered>
+      centered
+    >
       <Modal.Header useBaseBootstrapComponent>
-        <div className='user-settings-modal-title-container'>
-          <Modal.Title id='user-settings-modal-title'>
+        <div className="user-settings-modal-title-container">
+          <Modal.Title id="user-settings-modal-title">
             {legallySensitiveContent.wordsOfConsent.title || title}
           </Modal.Title>
         </div>
         <button
-          type='button'
-          className='close close-button'
+          type="button"
+          className="close close-button"
           title={translate(settingTranslationConstants.close)}
           onClick={() => {
             getCloseModalEvent(settingsRecourseMetadata.settingName, context!);
             modalService.close();
             onHide?.();
-          }}>
-          <span className='icon-close' />
+          }}
+        >
+          <span className="icon-close" />
         </button>
       </Modal.Header>
       <Modal.Body>
@@ -100,32 +102,34 @@ const useUpdateSettingsModal: TCreateSettingsModal = (
       </Modal.Body>
       <Modal.Footer>
         <Button
-          className='modal-half-width-button'
-          variant='Standard'
-          size='Medium'
+          className="modal-half-width-button"
+          variant="Standard"
+          size="Medium"
           onClick={() => {
             getCancelEvent(settingsRecourseMetadata.settingName, context!);
             modalService.close();
             onNeutral?.();
             onHide?.();
-          }}>
+          }}
+        >
           {legallySensitiveContent.wordsOfConsent.neutralButtonText || neutralButtonText}
         </Button>
         <Button
-          className='modal-half-width-button modal-primary-button'
-          variant='Emphasis'
-          size='Medium'
+          className="modal-half-width-button modal-primary-button"
+          variant="Emphasis"
+          size="Medium"
           isDisabled={!isChecked}
           onClick={() => {
             getConfirmEvent(settingsRecourseMetadata.settingName, context!);
             modalService.close();
             legallySensitiveActions.updateSettingWithAuditing(
               getSettingNameForSetting(settingsRecourseMetadata.settingName),
-              settingsRecourseMetadata.settingValue
+              settingsRecourseMetadata.settingValue,
             );
             onAction?.();
             onHide?.();
-          }}>
+          }}
+        >
           {legallySensitiveContent.wordsOfConsent.actionButtonText || actionButtonText}
         </Button>
       </Modal.Footer>

@@ -45,6 +45,7 @@ export enum ParentEmailTokenMetricsType {
   OdpUpgrade = "odpUpgrade",
   WeeklyDigestViewActivity = "weeklyDigestViewActivity",
   WeeklyDigestUnsubscribe = "weeklyDigestUnsubscribe",
+  TrustedConnectionCreatedViewProfile = "trustedConnectionCreatedViewProfile",
   Unknown = "unknown",
 }
 
@@ -93,6 +94,9 @@ export const getParentEmailTokenMetricsType = (url: string): ParentEmailTokenMet
     }
     if (target === "emailPreferences") {
       return ParentEmailTokenMetricsType.WeeklyDigestUnsubscribe;
+    }
+    if (target === "viewProfile") {
+      return ParentEmailTokenMetricsType.TrustedConnectionCreatedViewProfile;
     }
     return ParentEmailTokenMetricsType.Unknown;
   }

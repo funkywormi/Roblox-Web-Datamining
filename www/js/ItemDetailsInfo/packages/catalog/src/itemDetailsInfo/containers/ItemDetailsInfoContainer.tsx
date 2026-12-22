@@ -23,6 +23,7 @@ import ItemDetailsReportButton from "../components/ItemDetailsReportButton";
 import GetABTestEnrollment from "../services/experimentationService";
 import experimentationConstants from "../constants/experimentConstants";
 import { isFae } from "../utils/itemDetailUtils";
+import { document, window } from "@rbx/core-lib/browser";
 
 export type TItemDetailsInfoContainerProps = {
   permissions: TUserItemPermissions;
@@ -59,7 +60,7 @@ export const ItemDetailsInfoContainer = ({
   // FAE/normal layouts.
   const [faeAccessChecked, setFaeAccessChecked] = useState<boolean>(false);
 
-  const searchParams = new URLSearchParams(window.location.search);
+  const searchParams = new URLSearchParams(window?.location.search);
   const initSource = searchParams.get("init_source") || "unknown";
 
   // Track view
@@ -223,9 +224,9 @@ export const ItemDetailsInfoContainer = ({
     !loadingCollectibleDetails &&
     faeAccessChecked
   ) {
-    if (document.getElementById("routing")) {
+    if (document?.getElementById("routing")) {
       // we are client side rendered
-      const metaTitle = document.getElementsByTagName("title").item(0)!;
+      const metaTitle = document?.getElementsByTagName("title").item(0)!;
       metaTitle.innerText = `${itemDetails.name} - Roblox`;
     }
 
@@ -243,7 +244,7 @@ export const ItemDetailsInfoContainer = ({
           ownedItemInstances={ownedItemInstances || []}
           resellers={null}
           collectibleItemDetails={collectibleItemDetails}
-          purchaseButtonLoaded={!!document.getElementById("ItemPurchaseAjaxData")}
+          purchaseButtonLoaded={!!document?.getElementById("ItemPurchaseAjaxData")}
           faeFeatureGranted={faeFeatureGranted}
           faeUpsellGranted={faeUpsellGranted}
         />

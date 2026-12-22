@@ -1,6 +1,6 @@
 import React from "react";
 import { Badge } from "@rbx/foundation-ui";
-import { formatOfferExpirationLabel } from "@rbx/www-common/offer-expiration";
+import { formatOfferExpirationLabel } from "@rbx/marketplace-common/offer-expiration";
 import { catalogTranslations } from "../services/translationService";
 
 export type OfferExpirationBadgeProps = {

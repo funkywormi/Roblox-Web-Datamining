@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { getRobloxLocale } from '@rbx/amp-v2-wizard/utils/locale';
-import { assetUrl } from '@rbx/www-common/asset';
-import { EnvironmentUrls } from '@rbx/environment-urls';
-import { Dialog, DialogContent, DialogTitle, DialogBody } from '@rbx/foundation-ui';
-import { ModalEvent } from '../constants/viewConstants';
-import appleBadgeEn from '../../../../../images/store-badges/apple-badge-en_us.svg';
-import appleBadgeJa from '../../../../../images/store-badges/apple-badge-ja_jp.svg';
-import googleBadgeEn from '../../../../../images/store-badges/google-badge-en_us.svg';
-import googleBadgeJa from '../../../../../images/store-badges/google-badge-ja_jp.svg';
+import React, { useEffect, useState } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { getRobloxLocale } from "@rbx/amp-v2-wizard/utils/locale";
+import { assetUrl } from "@rbx/www-common/asset";
+import { EnvironmentUrls } from "@rbx/environment-urls";
+import { Dialog, DialogContent, DialogTitle, DialogBody } from "@rbx/foundation-ui";
+import { ModalEvent } from "../constants/viewConstants";
+import appleBadgeEn from "../../../../../images/store-badges/apple-badge-en_us.svg";
+import appleBadgeJa from "../../../../../images/store-badges/apple-badge-ja_jp.svg";
+import googleBadgeEn from "../../../../../images/store-badges/google-badge-en_us.svg";
+import googleBadgeJa from "../../../../../images/store-badges/google-badge-ja_jp.svg";
 
 type TStoreBadges = {
   apple: string;
@@ -17,7 +17,7 @@ type TStoreBadges = {
 
 const getStoreBadges = (): TStoreBadges => {
   const locale = getRobloxLocale();
-  if (locale === 'ja_jp') {
+  if (locale === "ja_jp") {
     return { apple: assetUrl(appleBadgeJa), google: assetUrl(googleBadgeJa) };
   }
   return { apple: assetUrl(appleBadgeEn), google: assetUrl(googleBadgeEn) };
@@ -46,49 +46,52 @@ function DownloadAppModal({ translate }: { translate: TranslateFunction }): Reac
     <Dialog
       open={show}
       onOpenChange={handleOpenChange}
-      size='Medium'
+      size="Medium"
       isModal
       hasCloseAffordance
-      closeLabel={translate('Action.Dialog.Close')}>
+      closeLabel={translate("Action.Dialog.Close")}
+    >
       <DialogContent>
-        <DialogBody className='text-body-medium'>
-          <DialogTitle className='text-heading-small'>
-            {translate('Heading.CheckAgeOnMobileApp')}
+        <DialogBody className="text-body-medium">
+          <DialogTitle className="text-heading-small">
+            {translate("Heading.CheckAgeOnMobileApp")}
           </DialogTitle>
-          <div className='flex flex-col gap-medium'>
-            <p className='text-body-medium content-default margin-none'>
-              {translate('Label.AgeCheckBenefit')}
+          <div className="flex flex-col gap-medium">
+            <p className="text-body-medium content-default margin-none">
+              {translate("Label.AgeCheckBenefit")}
             </p>
-            <div className='bg-shift-100 radius-large padding-large flex flex-col gap-medium'>
-              <div className='flex flex-col gap-xsmall'>
-                <h3 className='text-title-medium content-emphasis margin-none'>
-                  {translate('Heading.GetTheApp')}
+            <div className="bg-shift-100 radius-large padding-large flex flex-col gap-medium">
+              <div className="flex flex-col gap-xsmall">
+                <h3 className="text-title-medium content-emphasis margin-none">
+                  {translate("Heading.GetTheApp")}
                 </h3>
-                <p className='text-body-medium content-muted margin-none'>
-                  {translate('Label.GetAppOnStore')}
+                <p className="text-body-medium content-muted margin-none">
+                  {translate("Label.GetAppOnStore")}
                 </p>
               </div>
-              <div className='flex wrap gap-small'>
+              <div className="flex wrap gap-small">
                 <a
-                  className='shrink-0'
+                  className="shrink-0"
                   href={EnvironmentUrls.appStoreLink}
-                  target='_blank'
-                  rel='noreferrer noopener'>
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
                   <img
                     src={badges.apple}
-                    alt={translate('Label.DownloadOnTheAppStore')}
-                    className='height-1200 width-auto block'
+                    alt={translate("Label.DownloadOnTheAppStore")}
+                    className="height-1200 width-auto block"
                   />
                 </a>
                 <a
-                  className='shrink-0'
+                  className="shrink-0"
                   href={EnvironmentUrls.googlePlayStoreLink}
-                  target='_blank'
-                  rel='noreferrer noopener'>
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
                   <img
                     src={badges.google}
-                    alt={translate('Label.GetItOnGooglePlay')}
-                    className='height-1200 width-auto block'
+                    alt={translate("Label.GetItOnGooglePlay")}
+                    className="height-1200 width-auto block"
                   />
                 </a>
               </div>

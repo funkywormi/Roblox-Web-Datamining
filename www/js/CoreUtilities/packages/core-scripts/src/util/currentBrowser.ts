@@ -9,6 +9,7 @@ export enum Browser {
 }
 
 // Credit: https://github.com/DamonOehlman/detect-browser/blob/546e6f1348375d8a486f21da07b20717267f6c49/src/index.ts#L134
+/** @deprecated Use `currentBrowser` from `@rbx/www-common/current-browser`. */
 export const currentBrowser = (): Browser => {
   // TODO: old, migrated code
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition

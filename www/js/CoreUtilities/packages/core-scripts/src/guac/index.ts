@@ -13,6 +13,7 @@ const getGuacUrl = (behaviorName: string, params?: URLSearchParams): string => {
   return `${apiGatewayUrl}${resolvedPath}${search === "" ? "" : `?${search}`}`;
 };
 
+/** @deprecated Use `getGuacBundle` from `@rbx/www-common/guac`. */
 export const callBehaviour = async <T>(
   behaviorName: string,
   params?: URLSearchParams,

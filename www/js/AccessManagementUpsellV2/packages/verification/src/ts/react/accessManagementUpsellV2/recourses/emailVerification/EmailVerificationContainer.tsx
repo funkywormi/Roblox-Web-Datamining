@@ -1,24 +1,24 @@
-import React, { useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { useEmailUpsellTranslate } from '../../hooks/useAmpTranslate';
-import { useAppDispatch } from '../../store';
+import React, { useEffect } from "react";
+import { useSelector } from "react-redux";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { useEmailUpsellTranslate } from "../../hooks/useAmpTranslate";
+import { useAppDispatch } from "../../store";
 import {
   fetchFeatureAccess,
   selectAmpFeatureCheckData,
-  selectFeatureName
-} from '../../accessManagement/accessManagementSlice';
-import useEmailInputModal from './hooks/useEmailInputModal';
-import { selectEmailVerification } from './emailVerificationSlice';
+  selectFeatureName,
+} from "../../accessManagement/accessManagementSlice";
+import useEmailInputModal from "./hooks/useEmailInputModal";
+import { selectEmailVerification } from "./emailVerificationSlice";
 
 const EmailVerificationContainer = ({
   translate,
-  onHide
+  onHide,
 }: {
   translate: TranslateFunction;
   onHide: () => void;
 }): React.JSX.Element => {
-  const EmailRecourse = 'AddedEmail';
+  const EmailRecourse = "AddedEmail";
   const dispatch = useAppDispatch();
   const emailVerificationState = useSelector(selectEmailVerification);
   const featureName = useSelector(selectFeatureName)!;
@@ -41,7 +41,7 @@ const EmailVerificationContainer = ({
       emailModalService.close();
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       dispatch(
-        fetchFeatureAccess({ featureName, ampFeatureCheckData, successfulAction: EmailRecourse })
+        fetchFeatureAccess({ featureName, ampFeatureCheckData, successfulAction: EmailRecourse }),
       );
     }
   }, [emailVerificationState]);
@@ -49,7 +49,9 @@ const EmailVerificationContainer = ({
 };
 
 const EmailVerificationContainerWithTranslations = (
-  props: Omit<React.ComponentProps<typeof EmailVerificationContainer>, 'translate'> & { translate?: TranslateFunction }
+  props: Omit<React.ComponentProps<typeof EmailVerificationContainer>, "translate"> & {
+    translate?: TranslateFunction;
+  },
 ): React.JSX.Element => {
   const translate = useEmailUpsellTranslate();
   return <EmailVerificationContainer {...props} translate={translate} />;

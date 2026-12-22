@@ -1,5 +1,5 @@
-import httpService from '@rbx/amp-v2-wizard/services/requestTransport';
-import { getEmailUrlConfig, getEmailVerificationUrlConfig } from '../constants/urlConstants';
+import httpService from "@rbx/amp-v2-wizard/services/requestTransport";
+import { getEmailUrlConfig, getEmailVerificationUrlConfig } from "../constants/urlConstants";
 
 export type UserEmailData = {
   emailAddress: string;
@@ -13,7 +13,7 @@ export const sendEmailVerification = () => {
     },
     () => {
       return false;
-    }
+    },
   );
 };
 

@@ -61,14 +61,7 @@ const useOdpSettingsAndPages = (pageName?: string) => {
     pages:
       isError || shouldSkipSettingsQueries
         ? {}
-        : getOdpSettingsPages(
-            context.data,
-            settings,
-            settingsV2,
-            policy.data,
-            spendControls.data,
-            hasRemoteParent,
-          ),
+        : getOdpSettingsPages(context.data, settings, settingsV2, policy.data, spendControls.data),
     isLoading:
       (settingsStatus === QueryStatus.pending && !settings) ||
       isSettingsV2Loading ||

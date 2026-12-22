@@ -9,7 +9,6 @@ import {
   PopoverTrigger,
 } from "@rbx/foundation-ui";
 import { useTranslations } from "@rbx/www-common/i18n";
-import { firePlayOnWebImpressionCounter } from "@rbx/game-play-button";
 
 // Note: some of the adhoc styling below is to match the other buttons like "Favorite" and "Notify".
 // When the EDP page is redesigned, this styling can/should be removed.
@@ -17,9 +16,11 @@ import { firePlayOnWebImpressionCounter } from "@rbx/game-play-button";
 export default function OverflowMenu({
   universeId,
   onPlayOnWeb,
+  onPlayOnWebImpression,
 }: {
   universeId: string;
   onPlayOnWeb: () => void;
+  onPlayOnWebImpression: () => void;
 }) {
   const labelId = "game-overflow-menu-label";
   const t = useTranslations("Feature.ExperienceDetails");
@@ -37,8 +38,8 @@ export default function OverflowMenu({
       return;
     }
     hasFiredCounter.current = true;
-    firePlayOnWebImpressionCounter("playOnWebOverflowMenu");
-  }, [open]);
+    onPlayOnWebImpression();
+  }, [open, onPlayOnWebImpression]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

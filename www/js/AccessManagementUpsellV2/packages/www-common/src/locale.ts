@@ -467,6 +467,19 @@ export const urlLanguageOrLocalePrefixes = [...urlLanguagePrefixes, ...urlLocale
 export type UrlLanguageOrLocalePrefix = (typeof urlLanguageOrLocalePrefixes)[number];
 
 /**
+ * The language prefix a locale's URLs use, or `null` when its language is not a URL prefix.
+ *
+ * Regional locales share their language's prefix, as on .NET: `es-mx` and `es-es` both use `es`.
+ *
+ * @example localeToUrlLanguagePrefix("es-mx") returns "es".
+ * @example localeToUrlLanguagePrefix("en-gb") returns null.
+ */
+export const localeToUrlLanguagePrefix = (locale: Locale): UrlLanguagePrefix | null => {
+  const language = locale.substring(0, locale.indexOf("-"));
+  return arrayIncludes(urlLanguagePrefixes, language) ? language : null;
+};
+
+/**
  * Removes a supported language prefix from a pathname.
  *
  * @example stripLocalePrefix("/fr/home") returns "/home".
@@ -543,8 +556,6 @@ export const languages = [
 ] as const;
 
 export type Language = (typeof languages)[number];
-
-// TODO: how does this handle multiple locales in a language? E.g., fr-ca, en-uk, es-mx, or pt-pt?
 
 /** The mapping from {@link Language}s to {@link Locale}s. */
 export const languageToLocale = {

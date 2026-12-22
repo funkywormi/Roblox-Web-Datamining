@@ -22,12 +22,7 @@ import {
 import { assetUrl } from "@rbx/www-common/asset";
 import VerifiedBadgeIcon from "@rbx/www-common/components/verified-badge";
 import EntrypointExposure from "@rbx/community-telemetry/EntrypointExposure";
-import {
-  getNavCapability,
-  type InboxNameRead,
-  type PlusNavEntries,
-  useNavCapability,
-} from "../util/navCapabilities";
+import { getNavCapability, type InboxNameRead, useNavCapability } from "../util/navCapabilities";
 import { useMyLibraryNavEnabled } from "../util/myLibraryNav";
 import { useNavLocation } from "../util/navLocation";
 import { useNavHref } from "../util/navHref";
@@ -40,14 +35,9 @@ import {
   interactable,
   navItemClasses,
 } from "./navItemStyles";
-import plusDays from "../images/plus_days.webp";
+import giftsplosion from "../images/giftsplosion.webp";
 
-const noPlusNavEntries: PlusNavEntries = {
-  isPlusSubscriber: false,
-  topEntries: null,
-  upsellEntry: null,
-};
-const useNoPlusNavEntries = () => noPlusNavEntries;
+const useNotPlusSubscriber = () => false;
 const useDisplayName = (user: AuthenticatedUser) => user.displayName ?? "";
 const useVerifiedBadge = (user: AuthenticatedUser) => user.hasVerifiedBadge;
 const useNoCommunitiesTelemetry = (): { onExpose: () => void; onClick: () => void } | undefined =>
@@ -373,19 +363,14 @@ const BlackbirdNavItem = ({ currentPath }: { currentPath: string }) => {
 };
 
 export const EventNavItem = () => {
-  const event = eventData();
-  if (!event?.purple) {
+  const { purple: url } = eventData() ?? {};
+  if (!url) {
     return null;
   }
-  const url = event.purple;
   return (
     <li key={url}>
       <a href={url} className="flex">
-        <img
-          src={assetUrl(plusDays)}
-          alt="Check out Plus Days"
-          className="width-full radius-medium"
-        />
+        <img src={assetUrl(giftsplosion)} alt="Giftsplosion" className="width-full radius-medium" />
       </a>
     </li>
   );
@@ -437,9 +422,7 @@ export default function LeftNavigation({
   const t = useTranslations("CommonUI.Features");
   const tBadges = useTranslations("Feature.ProfileBadges");
 
-  const { isPlusSubscriber, topEntries, upsellEntry } = (
-    useNavCapability("usePlusNavEntries") ?? useNoPlusNavEntries
-  )(currentPath);
+  const isPlusSubscriber = (useNavCapability("useIsPlusSubscriber") ?? useNotPlusSubscriber)();
 
   const friendRequestCount = useCount(
     ["friend-request-count"],
@@ -469,7 +452,6 @@ export default function LeftNavigation({
           verifiedBadgeLabel={tBadges("Creator.VerifiedBadgeIconAccessibilityText")}
           isPlusSubscriber={isPlusSubscriber}
         />
-        {topEntries}
         <NavItem
           path="/home"
           isCurrentPath={/^\/([a-z]{2}\/)?home(\/|$)/.test(currentPath)}
@@ -530,7 +512,6 @@ export default function LeftNavigation({
           icon="icon-regular-gift-card"
           text={t("Label.GiftCards")}
         />
-        {upsellEntry}
         <EventNavItem />
       </ul>
     </nav>

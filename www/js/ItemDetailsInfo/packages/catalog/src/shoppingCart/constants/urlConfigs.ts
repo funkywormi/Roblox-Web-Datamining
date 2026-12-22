@@ -1,6 +1,7 @@
 import type { UrlConfig } from "core-utilities";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import { TItemType } from "./types";
+import { window } from "@rbx/core-lib/browser";
 
 export const urlConfigs = {
   getAvatar: {
@@ -119,7 +120,7 @@ export const urlConfigs = {
 
 export const hrefs = {
   loginWithRedirect: (returnUrl = ""): string => {
-    const redirectTo = returnUrl || window.location.pathname + (window.location.search || "");
+    const redirectTo = returnUrl || window?.location.pathname + (window?.location.search || "");
     return `/login?returnUrl=${encodeURIComponent(redirectTo)}`;
   },
   upgradeToPremium: (itemId: number, itemType: TItemType): string => {

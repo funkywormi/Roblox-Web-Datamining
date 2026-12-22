@@ -7,7 +7,7 @@ export enum VerificationStatusCode {
   Started,
   Submitted,
   Stored,
-  Expired
+  Expired,
 }
 
 export enum VerificationErrorCode {
@@ -17,7 +17,7 @@ export enum VerificationErrorCode {
   InvalidSelfie,
   BelowMinimumAge,
   LowQualityMedia,
-  DocumentUnsupported
+  DocumentUnsupported,
 }
 
 export enum VerificationViewState {
@@ -32,5 +32,5 @@ export enum VerificationViewState {
   EXTERNAL_EMAIL,
   ERROR,
   TEMP_BAN,
-  VENDOR_LINK
+  VENDOR_LINK,
 }

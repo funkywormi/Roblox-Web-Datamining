@@ -7,4 +7,4 @@
  * @rbx/abuse-report-config-types for changes Web must handle;
  * fetchConfig.test.ts fails until this matches CONFIG_VERSION.
  */
-export const SUPPORTED_CONFIG_VERSION = 5;
+export const SUPPORTED_CONFIG_VERSION = 6;

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { createContext } from 'react';
+import { createContext } from "react";
 
 export interface SingleButtonModalContext {
   openModal: () => void;
@@ -10,7 +10,7 @@ export interface SingleButtonModalContext {
     buttonText: string,
     showErrorIcon: boolean,
     buttonOnPress: () => void,
-    secondarylButtonText?: string
+    secondarylButtonText?: string,
   ) => void;
 }
 
@@ -23,9 +23,9 @@ const singleButtonModalContext = createContext<SingleButtonModalContext>({
     _buttonText: string,
     _showErrorIcon: boolean,
     _buttonOnPress: () => void,
-    _secondaryButtonText?: string
-  ) => ({})
+    _secondaryButtonText?: string,
+  ) => ({}),
 });
-singleButtonModalContext.displayName = 'singleButtonModal';
+singleButtonModalContext.displayName = "singleButtonModal";
 
 export default singleButtonModalContext;

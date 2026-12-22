@@ -203,6 +203,10 @@ const privacyEventService = {
     const params = getEventParams.authPageloadSettingsSelfServeRequestAccountData();
     eventStreamService.sendEventWithTarget(params.type, params.context, params.params);
   }),
+  authPageloadSettingsRequestAccountDataHistory: wrapEventServiceWithTryCatch((): void => {
+    const params = getEventParams.authPageloadSettingsRequestAccountDataHistory();
+    eventStreamService.sendEventWithTarget(params.type, params.context, params.params);
+  }),
   authPageloadSettingsSelfServeDeleteAccount: wrapEventServiceWithTryCatch((): void => {
     const params = getEventParams.authPageloadSettingsSelfServeDeleteAccount();
     eventStreamService.sendEventWithTarget(params.type, params.context, params.params);

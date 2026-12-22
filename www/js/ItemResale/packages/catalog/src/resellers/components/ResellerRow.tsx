@@ -2,7 +2,7 @@ import React from "react";
 import classNames from "classnames";
 import { Thumbnail2d, ThumbnailTypes } from "roblox-thumbnails";
 import { BadgeSizes, VerifiedBadgeIconContainer } from "roblox-badges";
-import { TranslateFunction } from "react-utilities";
+import type { TranslateFunction } from "react-utilities";
 import { TAssetData, TResaleData, TResaleRecord, TTradePermissions } from "../constants/types";
 
 export type TResellerRowProps = {

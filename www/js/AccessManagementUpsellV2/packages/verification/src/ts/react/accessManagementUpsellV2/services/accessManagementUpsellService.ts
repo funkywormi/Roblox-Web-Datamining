@@ -1,6 +1,6 @@
-import { ModalEvent } from '../accessManagement/constants/viewConstants';
-import { Access, WizardIntent } from '../enums';
-import { TAccessManagementUpsellParams } from '../types/AmpTypes';
+import { ModalEvent } from "../accessManagement/constants/viewConstants";
+import { Access, WizardIntent } from "../enums";
+import { TAccessManagementUpsellParams } from "../types/AmpTypes";
 
 const isFeatureAccessGranted = (access: Access) => {
   return access === Access.Granted;
@@ -13,9 +13,9 @@ export const startAccessManagementUpsell = async ({
   isAsyncCall = true,
   usePrologue = false,
   ampRecourseData = null,
-  featureSpecificData = null as unknown as TAccessManagementUpsellParams['featureSpecificData'],
+  featureSpecificData = null as unknown as TAccessManagementUpsellParams["featureSpecificData"],
   namespace = null as unknown as string,
-  wizardIntent = null as unknown as WizardIntent
+  wizardIntent = null as unknown as WizardIntent,
 }: TAccessManagementUpsellParams): Promise<boolean> => {
   return new Promise(resolve => {
     const event = new CustomEvent(ModalEvent.StartAccessManagementUpsell, {
@@ -32,13 +32,13 @@ export const startAccessManagementUpsell = async ({
         wizardIntent,
         closeCallback: (access: Access) => {
           resolve(isFeatureAccessGranted(access));
-        }
-      }
+        },
+      },
     });
     window.dispatchEvent(event);
   });
 };
 
 export default {
-  startAccessManagementUpsell
+  startAccessManagementUpsell,
 };

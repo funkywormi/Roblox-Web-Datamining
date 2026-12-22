@@ -22,7 +22,11 @@ import { setupResizeObserverPolyfill } from "../common/utils/resizeObserverPolyf
 import { renderWithErrorBoundary } from "react-utilities";
 import MagicLinkEntryAction from "../../enums/MagicLinkEntryAction";
 import MagicLinkSwitchAccountModal from "./components/magicLink/MagicLinkSwitchAccountModal";
-import { getMagicLinkToken, resolveMagicLinkEntryAction } from "./utils/magicLinkUtils";
+import {
+  getMagicLinkToken,
+  getViewProfileRedirectUrl,
+  resolveMagicLinkEntryAction,
+} from "./utils/magicLinkUtils";
 
 // Setup ResizeObserver polyfill for UWP compatibility before any components are rendered
 setupResizeObserverPolyfill();
@@ -31,11 +35,24 @@ const renderSettings = (content: JSX.Element): void => {
   renderWithErrorBoundary(<Providers>{content}</Providers>, userSettingsPageContainer());
 };
 
+// `viewProfile` links land on the child's profile. Checked without the token too, since login and
+// the switch-account modal return here with the token already removed.
+const renderSettingsOrViewProfile = (): void => {
+  const viewProfileUrl = getViewProfileRedirectUrl();
+  if (viewProfileUrl) {
+    window.location.replace(viewProfileUrl);
+    return;
+  }
+  renderSettings(<App />);
+};
+
 export const renderApp = (): void => {
   // Parent emails link here with a `magicLinkToken` query param, e.g.
   // /my/account?magicLinkToken=...#!/parental-controls/LinkedChildDetails-123.
+  // `viewProfile` links pass the child as a query param instead, e.g.
+  // /my/account?magicLinkToken=...&target=viewProfile&childUserId=123.
   if (!getMagicLinkToken()) {
-    renderSettings(<App />);
+    renderSettingsOrViewProfile();
     return;
   }
 
@@ -53,10 +70,10 @@ export const renderApp = (): void => {
         renderSettings(<MagicLinkSwitchAccountModal variant="expired" />);
         return;
       }
-      renderSettings(<App />);
+      renderSettingsOrViewProfile();
     })
     .catch(() => {
-      renderSettings(<App />);
+      renderSettingsOrViewProfile();
     });
 };
 

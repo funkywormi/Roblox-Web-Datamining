@@ -7,7 +7,13 @@ import {
   getClientStatus,
 } from "../gameLaunch/api";
 import type { InstallState, Outcome } from "./codec";
-import { getInstallPrediction, recordOutcome } from "./prediction";
+import {
+  isFocusSignalSupported,
+  type LaunchFocus,
+  type LaunchFocusWatch,
+  watchLaunchFocus,
+} from "./focusSignal";
+import { getInstallPrediction, recordHandlerPresent, recordOutcome } from "./prediction";
 import { type FallbackDialogAction, installStatusTelemetry, type NoLabelReason } from "./telemetry";
 
 /** What reset client-status or launched the client. Each starts a new generation. */
@@ -171,6 +177,10 @@ export type ObserveLaunchOutcomeOptions = {
  * launch at the last read: *confirmed* when any read isn't `Unknown` (`BootstrapperInstalling`
  * counts), a *miss* when every read is `Unknown`, and *no label* otherwise (see
  * {@link NoLabelReason}).
+ * Where the page's focus shows the app's handler ({@link isFocusSignalSupported}), it records
+ * the page's focus from the launch to the label. There a launch every read missed is no label, as
+ * `handlerPresent`, if the page lost focus, which writes `unknown` whatever the prediction was: a
+ * handler was seen, but no launch was confirmed.
  * Records *confirmed* and *miss* with `recordOutcome`, which writes nothing while `WriteEnabled`
  * is off. Never throws or rejects.
  */
@@ -183,6 +193,7 @@ export const observeLaunchOutcome = ({
   predictionAtClick,
 }: ObserveLaunchOutcomeOptions): Promise<Outcome> => {
   const observedAt = Date.now();
+  const focusSupported = isFocusSignalSupported();
 
   return new Promise<Outcome>(resolve => {
     const finished = new AbortController();
@@ -197,6 +208,17 @@ export const observeLaunchOutcome = ({
     };
     // Async steps re-check this, since a stop can land while they wait.
     const isStopped = () => finished.signal.aborted;
+
+    // Set once the launch has opened its link.
+    let focusWatch: LaunchFocusWatch | null = null;
+    // Stops recording; what the page's focus did is fixed from the first call. A launch that
+    // ended before its link opened was never watched, so it isn't `none` (watched, kept focus).
+    const stopFocus = (): LaunchFocus => {
+      if (!focusSupported) {
+        return { focusSignal: "unsupported" };
+      }
+      return focusWatch?.stop() ?? { focusSignal: "notWatched" };
+    };
 
     // Also for a page kept for back/forward: its timers don't run while it's away.
     const onPageHide = () => {
@@ -215,20 +237,22 @@ export const observeLaunchOutcome = ({
         return;
       }
       finished.abort();
+      const focus = stopFocus();
       window?.removeEventListener("pagehide", onPageHide);
       signal?.removeEventListener("abort", onAbort);
       if (observation.dialogStatus === "loading") {
         setDialogStatus(observation, "notStarted");
       }
+      const ctx = { generation, ...(joinAttemptId == null ? {} : { joinAttemptId }) };
       if (label.outcome !== "no-label") {
-        recordOutcome(label.outcome, {
-          generation,
-          ...(joinAttemptId == null ? {} : { joinAttemptId }),
-        });
+        recordOutcome(label.outcome, ctx);
+      } else if (label.noLabelReason === "handlerPresent") {
+        recordHandlerPresent(ctx);
       }
       installStatusTelemetry.onOutcome({
         ...label,
         ...status,
+        ...focus,
         ...(predictionAtClick == null ? {} : { predictionAtClick }),
         generation,
         ...(joinAttemptId == null ? {} : { joinAttemptId }),
@@ -265,6 +289,10 @@ export const observeLaunchOutcome = ({
         finish({ outcome: "no-label", noLabelReason: "error" });
         return;
       }
+      // The link has just opened: the page can't have lost focus to its prompt yet.
+      if (focusSupported) {
+        focusWatch = watchLaunchFocus();
+      }
       // Like the dialog's own polling (react-query's retry), the first read goes out once the
       // launch is sent, and each one after waits clientStatusRetryDelayMs after the read before.
       for (let attempt = 0; attempt < clientStatusAttempts; attempt += 1) {
@@ -298,8 +326,16 @@ export const observeLaunchOutcome = ({
           return;
         }
       }
-      // The dialog's last read was still Unknown.
-      finish(labeled("miss"));
+      // The dialog's last read was still Unknown. A page that lost focus by now lost it to the
+      // "Open Roblox?" prompt, so the app's handler is there: the prompt was dismissed or ignored,
+      // or the app didn't report, or is gone. It isn't a miss, and it isn't proof of the app.
+      // A page that had no focus when the link opened has no loss to show: a miss, as today.
+      const label = labeled("miss");
+      finish(
+        label.outcome === "miss" && stopFocus().firstBlurMs != null
+          ? { outcome: "no-label", noLabelReason: "handlerPresent" }
+          : label,
+      );
     };
 
     if (generation !== currentGeneration) {

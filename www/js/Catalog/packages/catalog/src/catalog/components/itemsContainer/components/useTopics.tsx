@@ -4,6 +4,7 @@ import { CatalogQuery } from "../../../hooks/catalogQuery/catalogQuery.types";
 import UtilityService from "../../../services/utilityService";
 import catalogConstants from "../../../constants/catalogConstants";
 import { EventServiceDefault } from "../../../services/eventService";
+import { window } from "@rbx/core-lib/browser";
 
 export type TopicsCarousel = {
   showLeftTopicNavigationButton: boolean | undefined;
@@ -39,8 +40,8 @@ const useTopics = (
   useEffect(() => {
     updateWidths();
 
-    window.addEventListener("resize", updateWidths);
-    return () => window.removeEventListener("resize", updateWidths);
+    window?.addEventListener("resize", updateWidths);
+    return () => window?.removeEventListener("resize", updateWidths);
   }, [updateWidths]);
 
   // Update sizes when topics change

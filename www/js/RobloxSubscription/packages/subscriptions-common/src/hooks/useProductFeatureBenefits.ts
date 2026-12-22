@@ -15,6 +15,7 @@ import type { TTailwindIconClass } from "@rbx/foundation-tailwind/classes";
 
 export type ProductFeatureBenefitId =
   | "discount"
+  | "spawnEffects"
   | "avatarBackground"
   | "appThemes"
   | "profileFrames"
@@ -117,6 +118,16 @@ export function useProductFeatureBenefits({
         expandedSecondary: translate("Description.Benefit.DiscountBaseExpandedBody"),
       });
     }
+
+    // Static Plus benefit: no per-product featureConfig flag exists yet for spawn effects.
+    benefits.push({
+      id: "spawnEffects",
+      iconName: "icon-regular-person-standing-in-ellipse",
+      primary: translate("Description.Benefit.SpawnEffects"),
+      secondary: translate("Description.Benefit.SpawnEffectsSubtitle"),
+      expandedPrimary: translate("Description.Benefit.SpawnEffects"),
+      expandedSecondary: translate("Description.Benefit.SpawnEffectsSubtitle"),
+    });
 
     if (featureConfig.isAiBackgroundEnabled) {
       benefits.push({

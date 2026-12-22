@@ -1,16 +1,16 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { useParentalRequestTranslate } from '../../hooks/useAmpTranslate';
-import { Recourse } from '../../enums';
-import ParentalRequestBroadcast from './components/ParentalRequestBroadcast';
-import useModal from '../../hooks/useModal';
-import parentalRequestConstants from './constants/parentalRequestConstants';
-import ParentEmailModal from './components/ParentEmailModal';
-import { RecourseResponse } from '../../types/AmpTypes';
-import { sendClickRequestBroadcastConfirmEvent } from './services/eventService';
-import userSettingsService from './services/userSettingsService';
-import RequestType from './enums/RequestType';
-import changeBirthdayUtils from './utils/changeBirthdayUtils';
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { useParentalRequestTranslate } from "../../hooks/useAmpTranslate";
+import { Recourse } from "../../enums";
+import ParentalRequestBroadcast from "./components/ParentalRequestBroadcast";
+import useModal from "../../hooks/useModal";
+import parentalRequestConstants from "./constants/parentalRequestConstants";
+import ParentEmailModal from "./components/ParentEmailModal";
+import { RecourseResponse } from "../../types/AmpTypes";
+import { sendClickRequestBroadcastConfirmEvent } from "./services/eventService";
+import userSettingsService from "./services/userSettingsService";
+import RequestType from "./enums/RequestType";
+import changeBirthdayUtils from "./utils/changeBirthdayUtils";
 
 const ParentalRequestContainer = ({
   translate,
@@ -19,7 +19,7 @@ const ParentalRequestContainer = ({
   onOutcome,
   isPrologueUsed,
   value = null,
-  source
+  source,
 }: {
   translate: TranslateFunction;
   recourse: RecourseResponse;
@@ -53,8 +53,8 @@ const ParentalRequestContainer = ({
     <p
       dangerouslySetInnerHTML={{
         __html: translate(emailSentConfirmation.oneParentBody, {
-          parentEmail: parentEmail[0]
-        })
+          parentEmail: parentEmail[0],
+        }),
       }}
     />
   );
@@ -76,7 +76,7 @@ const ParentalRequestContainer = ({
       confirmationModalService.close();
       onHidecallback();
     },
-    onHide: onHidecallback
+    onHide: onHidecallback,
   });
   const getLinkedParentEmails = async () => {
     await userSettingsService.getLinkedParentEmails().then(response => {
@@ -106,7 +106,7 @@ const ParentalRequestContainer = ({
         sendClickRequestBroadcastConfirmEvent({
           requestType: RequestType.UpdateBirthdate,
           extraState: state,
-          sessionId
+          sessionId,
         });
         break;
       }
@@ -114,7 +114,7 @@ const ParentalRequestContainer = ({
         sendClickRequestBroadcastConfirmEvent({
           requestType: consentType!,
           sessionId,
-          details: value ?? undefined
+          details: value ?? undefined,
         });
       }
     }
@@ -147,7 +147,9 @@ const ParentalRequestContainer = ({
 };
 
 const ParentalRequestContainerWithTranslations = (
-  props: Omit<React.ComponentProps<typeof ParentalRequestContainer>, 'translate'> & { translate?: TranslateFunction }
+  props: Omit<React.ComponentProps<typeof ParentalRequestContainer>, "translate"> & {
+    translate?: TranslateFunction;
+  },
 ): React.JSX.Element => {
   const translate = useParentalRequestTranslate();
   return <ParentalRequestContainer {...props} translate={translate} />;

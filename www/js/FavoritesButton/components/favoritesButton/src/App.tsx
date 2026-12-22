@@ -1,7 +1,19 @@
 import React from "react";
-import { WithTranslationsProps, withTranslations } from "@rbx/core-scripts/legacy/react-utilities";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  type WithTranslationsProps,
+  withTranslations,
+} from "@rbx/core-scripts/legacy/react-utilities";
 import { translationConfig } from "./translation.config";
 import FavoritesButtonContainer from "./containers/FavoritesButtonContainer";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 export function App({
   assetId,
@@ -11,7 +23,11 @@ export function App({
   assetId: number | string;
   itemType: string;
 } & WithTranslationsProps): JSX.Element {
-  return <FavoritesButtonContainer translate={translate} assetId={assetId} itemType={itemType} />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <FavoritesButtonContainer translate={translate} assetId={assetId} itemType={itemType} />
+    </QueryClientProvider>
+  );
 }
 
 export default withTranslations(App, translationConfig);

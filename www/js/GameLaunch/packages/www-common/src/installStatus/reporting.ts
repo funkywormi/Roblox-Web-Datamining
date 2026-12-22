@@ -131,9 +131,12 @@ const createInstallStatusTelemetry = (
       ...(launch.secondBlurMs == null ? {} : { secondBlurMs: launch.secondBlurMs }),
       ...joinProperties(launch),
     });
+    // The launcher passes every observed launch the state its click read. A launch observed
+    // without one counts as `unknown`, as a click with no prediction reads.
     trackCounter("InstallObservation", {
       outcome: launch.outcome,
       reason: launch.noLabelReason ?? "none",
+      state: launch.predictionAtClick ?? "unknown",
     });
   },
   onAppRunningCheck: (check: AppRunningCheckEvent) => {

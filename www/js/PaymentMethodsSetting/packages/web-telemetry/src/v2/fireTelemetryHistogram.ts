@@ -102,9 +102,14 @@ export function createFireTelemetryHistogram(
 ): FireTelemetryHistogramFn {
   const flushIntervalMs = options.flushIntervalMs ?? DEFAULT_FLUSH_INTERVAL_MS;
 
+  // A throwing onError must not escape into telemetry callers; fall back to console.error.
   function reportError(msg: string, context: { name: string }): void {
     if (options.onError) {
-      options.onError(msg, context);
+      try {
+        options.onError(msg, context);
+      } catch (onErrorFailure) {
+        console.error(msg, context, onErrorFailure);
+      }
     } else {
       console.error(msg, context);
     }
@@ -131,34 +136,30 @@ export function createFireTelemetryHistogram(
 
   function buildSparseBuckets(bucketCounts: Map<number, number>): {
     bucketIndices: number[];
-    countsInBuckets: bigint[];
+    countsInBuckets: number[];
   } {
     const bucketIndices: number[] = [];
-    const countsInBuckets: bigint[] = [];
+    const countsInBuckets: number[] = [];
     for (const [index, count] of bucketCounts) {
       if (count > 0) {
         bucketIndices.push(index);
-        countsInBuckets.push(BigInt(count));
+        countsInBuckets.push(count);
       }
     }
     return { bucketIndices, countsInBuckets };
   }
 
-  function flush(forceSync = false): void {
-    if (accumulators.size === 0) {
-      return;
-    }
-
+  function send(forceSync: boolean): void {
     const snapshot = accumulators;
     accumulators = new Map();
-    const nowMs = BigInt(Date.now());
+    const nowMs = Date.now();
 
     const histograms: HistogramEventData[] = Array.from(snapshot.values(), acc => {
       const { bucketIndices, countsInBuckets } = buildSparseBuckets(acc.bucketCounts);
       return {
         name: acc.name,
         sum: acc.sum,
-        count: BigInt(acc.count),
+        count: acc.count,
         bucketIndices,
         countsInBuckets,
         timestampMs: nowMs,
@@ -166,7 +167,7 @@ export function createFireTelemetryHistogram(
       };
     });
 
-    const version = BigInt(1);
+    const version = 1;
     const uuid = newBatchUuid();
     const useSync =
       forceSync ||
@@ -176,6 +177,19 @@ export function createFireTelemetryHistogram(
       sendHistogramBatchSync(histograms, nowMs, version, uuid);
     } else {
       sendHistogramBatch(histograms, nowMs, version, uuid);
+    }
+  }
+
+  function flush(forceSync = false): void {
+    if (accumulators.size === 0) {
+      return;
+    }
+    try {
+      send(forceSync);
+    } catch (error) {
+      reportError(`@rbx/web-telemetry: failed to send histograms: ${String(error)}`, {
+        name: featureName,
+      });
     }
   }
 

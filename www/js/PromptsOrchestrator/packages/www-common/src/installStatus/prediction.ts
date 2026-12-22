@@ -27,8 +27,11 @@ export type InstallPrediction = {
 export type InstallPredictionWrite = {
   from: InstallState;
   to: InstallState;
-  /** The launch outcome that made the write. */
-  cause: Exclude<Outcome, "no-label">;
+  /**
+   * The launch outcome, the app-running check, or a launch that showed the app's handler, that
+   * made the write.
+   */
+  cause: Exclude<Outcome, "no-label"> | "app-running" | "handler-present";
   joinAttemptId?: string;
   /** The launch observer's generation, when an observation made the write. */
   generation?: number;
@@ -72,8 +75,9 @@ export const getInstallPrediction = (): InstallPrediction => {
   }
 };
 
-// `installed` doesn't expire: a wrong one is corrected by the next launch's miss. Browsers cap
-// Max-Age at 400 days, so that's the longest it can be kept.
+// `installed` doesn't expire: a wrong one is corrected by the next launch's miss, or by its
+// `handlerPresent`, which writes `unknown`. Browsers cap Max-Age at 400 days, so that's the
+// longest it can be kept.
 const INSTALLED_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 
 const ttlSeconds = (state: InstallState, config: Readonly<InstallStatusConfig>): number =>
@@ -116,6 +120,28 @@ const emit = (write: InstallPredictionWrite): void => {
   }
 };
 
+const write = (
+  state: InstallState,
+  cause: InstallPredictionWrite["cause"],
+  ctx?: { joinAttemptId?: string; generation?: number },
+): void => {
+  const config = getInstallStatusConfig();
+  if (!config.writeEnabled) {
+    return;
+  }
+  const previous = getInstallPrediction();
+  const next: StoredPrediction = { state, updatedAt: nowSeconds() };
+  const persisted = writeCookie(next, config);
+  emit({
+    from: previous.state,
+    to: next.state,
+    cause,
+    ...(ctx?.joinAttemptId == null ? {} : { joinAttemptId: ctx.joinAttemptId }),
+    ...(ctx?.generation == null ? {} : { generation: ctx.generation }),
+    persisted,
+  });
+};
+
 /**
  * Applies the write rules to an observed outcome, from any state: the last outcome wins.
  * *Confirmed* writes `installed` and a *miss* writes `not-installed`. Every write refreshes the
@@ -125,22 +151,27 @@ export const recordOutcome = (
   outcome: Exclude<Outcome, "no-label">,
   ctx?: { joinAttemptId?: string; generation?: number },
 ): void => {
-  const config = getInstallStatusConfig();
-  if (!config.writeEnabled) {
-    return;
-  }
-  const previous = getInstallPrediction();
-  const next: StoredPrediction = {
-    state: outcome === "confirmed" ? "installed" : "not-installed",
-    updatedAt: nowSeconds(),
-  };
-  const persisted = writeCookie(next, config);
-  emit({
-    from: previous.state,
-    to: next.state,
-    cause: outcome,
-    ...(ctx?.joinAttemptId == null ? {} : { joinAttemptId: ctx.joinAttemptId }),
-    ...(ctx?.generation == null ? {} : { generation: ctx.generation }),
-    persisted,
-  });
+  write(outcome === "confirmed" ? "installed" : "not-installed", outcome, ctx);
+};
+
+/**
+ * Writes `installed` because the server saw the user's Roblox app running on this operating
+ * system. Same rules as {@link recordOutcome}. Never throws.
+ */
+export const recordAppRunning = (): void => {
+  write("installed", "app-running");
+};
+
+/**
+ * For a launch nothing confirmed whose page showed the app's `roblox-player:` handler: writes
+ * `unknown`, whatever the prediction was. A handler was seen, so `not-installed` is wrong, but no
+ * launch was confirmed and a handler can outlive the app, so `installed` can be wrong too: this is
+ * how a stale `installed` is cleared where the handler's prompt takes the page's focus. Same rules
+ * as {@link recordOutcome}. Never throws.
+ */
+export const recordHandlerPresent = (ctx?: {
+  joinAttemptId?: string;
+  generation?: number;
+}): void => {
+  write("unknown", "handler-present", ctx);
 };

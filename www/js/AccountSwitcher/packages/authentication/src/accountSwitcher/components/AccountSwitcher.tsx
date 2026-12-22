@@ -1,63 +1,54 @@
-import { useState } from "react";
-import { TUserData } from "@rbx/authentication-common/types/userTypes";
-import AccountSelection from "./AccountSelection";
-import AddAccountRow from "./AddAccountRow";
+import type { TUserData } from "@rbx/authentication-common/types/userTypes";
+import type { AccountSwitcherPendingAction } from "../types";
+import AccountSwitcherList from "./AccountSwitcherList";
+import AddAccountButton from "./AddAccountButton";
 
 export type AccountSwitcherProps = {
   users: TUserData[];
+  pending: AccountSwitcherPendingAction | null;
   titleText?: string;
   helpText?: string;
-  onAccountSelection: (userId: number) => void;
-  handleAddAccount: () => void;
   suppressAddAccountRow?: boolean;
+  onSwitchAccount: (userId: number) => void;
+  onAddAccount: () => void;
 };
 
 export default function AccountSwitcher({
   users,
+  pending,
   titleText,
   helpText,
-  onAccountSelection,
-  handleAddAccount,
   suppressAddAccountRow = false,
+  onSwitchAccount,
+  onAddAccount,
 }: AccountSwitcherProps) {
-  const [hasAnyRowBeenClicked, setHasAnyRowBeenClicked] = useState<boolean>(false);
-
-  const handleAccountSwitch = (userId: number) => {
-    if (!hasAnyRowBeenClicked) {
-      setHasAnyRowBeenClicked(true);
-      try {
-        onAccountSelection(userId);
-      } catch {
-        setHasAnyRowBeenClicked(false);
-      }
-    }
-  };
-
   return (
-    <div className="section-content account-switcher-section">
-      {titleText && <h1 className="account-switcher-header">{titleText}</h1>}
-      {helpText && <h2 className="account-switcher-help-text">{helpText}</h2>}
-      <ul className="account-switcher-list ">
-        {users.map(user => (
-          // iterator elements should have a unique key
-          <li key={user.id}>
-            <div className="account-selection-list-item" role="button" tabIndex={0}>
-              <AccountSelection
-                userId={user.id}
-                username={user.name}
-                displayName={user.displayName}
-                onAccountSelection={handleAccountSwitch}
-                showIcon={false}
-              />
-            </div>
-          </li>
-        ))}
-        {!suppressAddAccountRow && (
-          <li className="account-selection-list-item">
-            <AddAccountRow handleAddAccount={handleAddAccount} />
-          </li>
-        )}
-      </ul>
+    <div className="account-switcher-section bg-surface-100 radius-large stroke-standard stroke-muted flex flex-col">
+      {titleText && (
+        <h1 className="text-heading-small content-emphasis margin-none text-align-x-start padding-x-xlarge padding-top-xlarge padding-bottom-none">
+          {titleText}
+        </h1>
+      )}
+      {helpText && (
+        <h2 className="text-body-medium content-default margin-none text-align-x-start padding-x-xlarge padding-bottom-small">
+          {helpText}
+        </h2>
+      )}
+      <AccountSwitcherList
+        loggedInUsers={{
+          isAccountLimitReached: false,
+          usersAvailableForSwitching: users,
+        }}
+        currentUserHasUncheckedBadge={false}
+        pending={pending}
+        onSwitchAccount={onSwitchAccount}
+        onSignIn={onAddAccount}
+      />
+      {!suppressAddAccountRow && (
+        <div className="flex flex-col padding-xlarge">
+          <AddAccountButton pending={pending} onClick={onAddAccount} />
+        </div>
+      )}
     </div>
   );
 }

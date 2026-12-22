@@ -1,9 +1,9 @@
 import { dataStores } from "core-roblox-utilities";
 import React, { useContext } from "react";
 import PropTypes from "prop-types";
-import { Button, Tooltip, createModal } from "react-style-guide";
+import { Tooltip, createModal } from "react-style-guide";
 import { withTranslations } from "react-utilities";
-import { Chip } from "@rbx/foundation-ui";
+import { Button, Chip } from "@rbx/foundation-ui";
 import translationConfig from "../translation.config";
 import appContainer from "../containers/appContainer";
 import friendsConstants from "../constants/friendsConstants";
@@ -106,9 +106,9 @@ function FriendsListHeader({
         )}
         {showIgnoreBtn && (
           <Button
-            variant="control"
-            size="xs"
-            className="ignore-button see-all-link"
+            variant="Standard"
+            size="XSmall"
+            className="ignore-button"
             onClick={() =>
               declineAllFriendRequests().then(backgrounded => {
                 if (backgrounded) {

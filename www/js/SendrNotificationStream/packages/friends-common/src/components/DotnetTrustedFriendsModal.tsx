@@ -24,6 +24,7 @@ const DotnetAvatarHeadshot = ({
   className: string;
 }): React.JSX.Element => (
   // Ungated: only the friends carousel is behind the profile-frame IXP gate.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/thumbnail-common
   <Thumbnail2d
     containerClass={className}
     type={ThumbnailTypes.avatarHeadshot}

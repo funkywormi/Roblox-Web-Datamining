@@ -1,4 +1,4 @@
-import { escapeHtml as escapeHtmlGenerator } from "core-utilities";
+import { escapeHtml as escapeHtmlString } from "@rbx/core-scripts/format/string";
 
 export const parseEventParams = (params: Record<string, any>): Record<string, string | number> => {
   return Object.keys(params).reduce<Record<string, string | number>>((acc, key) => {
@@ -22,6 +22,6 @@ export const parseEventParams = (params: Record<string, any>): Record<string, st
   }, {});
 };
 
-export const escapeHtml = escapeHtmlGenerator();
+export const escapeHtml = escapeHtmlString;
 
 export default parseEventParams;

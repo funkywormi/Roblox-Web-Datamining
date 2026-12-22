@@ -1,4 +1,4 @@
-import { numberFormat } from "core-utilities";
+import { formatNumber } from "@rbx/www-common/intl/number";
 import {
   RobloxTranslationResource,
   TranslationResourceProvider,
@@ -129,7 +129,7 @@ export const catalogTranslations = {
   },
   labelTimedOptionDays: (days: number): string => {
     return translationResources.featureCatalog().get("Label.TimedOptionDays", {
-      days: numberFormat.getNumberFormat(days),
+      days: formatNumber(days),
     });
   },
   labelPremiumDiscount: (discountPercentage: number): string => {
@@ -188,16 +188,16 @@ export const itemTranslations = {
     return translationResources.featureItem().get("Action.Buy", {});
   },
   labelPremiumDiscountSavings: (discountPercentage: number, originalPrice: number): string => {
-    const robuxPrice = `<span class="discount-savings-original-price"><span class="icon-robux-16x16"></span>${numberFormat.getNumberFormat(
+    const robuxPrice = `<span class="discount-savings-original-price"><span class="icon-robux-16x16"></span>${formatNumber(
       originalPrice,
     )}</span>`;
     return translationResources.featureItem().get("Label.PremiumDiscountSavings", {
-      discountPercentage: numberFormat.getNumberFormat(discountPercentage),
+      discountPercentage: formatNumber(discountPercentage),
       originalPrice: robuxPrice,
     });
   },
   labelPremiumDiscountOpportunityPrompt: (premiumPrice: number): string => {
-    const robuxPrice = `<span class="discount-savings-original-price"><span class="icon-robux-16x16"></span>${numberFormat.getNumberFormat(
+    const robuxPrice = `<span class="discount-savings-original-price"><span class="icon-robux-16x16"></span>${formatNumber(
       premiumPrice,
     )}</span>`;
     return translationResources.featureItem().get("Label.PremiumDiscountOpportunityPrompt", {
@@ -229,9 +229,8 @@ export const itemModelTranslations = {
     unitsAvailableForConsumption: number,
     totalQuantity?: number | null,
   ): string => {
-    const unitsForConsumption = numberFormat.getNumberFormat(unitsAvailableForConsumption);
-    const total =
-      typeof totalQuantity === "number" ? numberFormat.getNumberFormat(totalQuantity) : null;
+    const unitsForConsumption = formatNumber(unitsAvailableForConsumption);
+    const total = typeof totalQuantity === "number" ? formatNumber(totalQuantity) : null;
     return translationResources.featureItemModel().get("Label.LimitedQuantity", {
       amount: total ? `${unitsForConsumption}/${total}` : unitsForConsumption,
     });

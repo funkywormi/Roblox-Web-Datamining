@@ -1,5 +1,5 @@
 import { generateRandomUuid } from "@rbx/core-lib/uuid";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import * as upsellUtil from "@rbx/core-scripts/util/upsell";
 import {

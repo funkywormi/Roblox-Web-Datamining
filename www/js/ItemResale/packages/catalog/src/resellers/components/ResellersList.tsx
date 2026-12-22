@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { numberFormat, uuidService } from "core-utilities";
+import { formatNumber as formatNumberIntl } from "@rbx/www-common/intl/number";
+import { generateRandomUuid } from "@rbx/core-lib/uuid";
 import { eventTypes, sendEventWithTarget } from "@rbx/core-scripts/event-stream";
 import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { authenticatedUser } from "header-scripts";
 import { isPremiumUser, userId } from "@rbx/core-scripts/meta/user";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import resellersConstants from "../constants/resellersConstants";
 import { TAssetData, TResaleData, TResaleRecord, TTradePermissions } from "../constants/types";
 import translationConfig from "../translation.config";
 import orderResaleRecords from "../utils/orderBy";
 import resaleService from "../services/resaleService";
 import ResellerRow, { getSellerId } from "./ResellerRow";
+import { document, window } from "@rbx/core-lib/browser";
 
 export type TResellersListProps = {
   resaleData: TResaleData;
@@ -47,9 +49,7 @@ export const ResellersList = ({
 
   const formatNumber = useCallback(
     (value: number | null | undefined): string | number =>
-      value !== null && value !== undefined && value > 0
-        ? numberFormat.getNumberFormat(value)
-        : notAvailable,
+      value !== null && value !== undefined && value > 0 ? formatNumberIntl(value) : notAvailable,
     [notAvailable],
   );
 
@@ -76,7 +76,7 @@ export const ResellersList = ({
 
   const purchaseLimited1Item = useCallback(
     (resaleRecord: TResaleRecord) => {
-      window.dispatchEvent(
+      window?.dispatchEvent(
         new CustomEvent(resellersConstants.purchaseEvent.name, {
           detail: {
             identifier: resellersConstants.purchaseEvent.identifier,
@@ -105,8 +105,8 @@ export const ResellersList = ({
   // Limited 2 sends no buttonClick, by contract with the dashboards that read it.
   const purchaseLimited2Item = useCallback(
     (resaleRecord: TResaleRecord) => {
-      const uuid = uuidService.generateRandomUuid();
-      window.dispatchEvent(
+      const uuid = generateRandomUuid();
+      window?.dispatchEvent(
         new CustomEvent(resellersConstants.purchaseEvent.name, {
           detail: {
             identifier: resellersConstants.purchaseEvent.identifier,
@@ -195,7 +195,7 @@ export const ResellersList = ({
         return;
       }
       let inTradeContainer = false;
-      document.querySelectorAll(".trade-button-container").forEach(btnCont => {
+      document?.querySelectorAll(".trade-button-container").forEach(btnCont => {
         if (btnCont.contains(evt.target as Node)) {
           inTradeContainer = true;
         }
@@ -204,9 +204,9 @@ export const ResellersList = ({
         setActiveUpgradeTradeBtnId(null);
       }
     };
-    window.addEventListener("click", handler, true);
+    window?.addEventListener("click", handler, true);
     return () => {
-      window.removeEventListener("click", handler, true);
+      window?.removeEventListener("click", handler, true);
     };
   }, []);
 

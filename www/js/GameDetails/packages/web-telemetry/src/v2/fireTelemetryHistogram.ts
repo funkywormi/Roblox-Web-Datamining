@@ -1,7 +1,6 @@
 import { sendHistogramBatch, sendHistogramBatchSync, type HistogramEventData } from "./proto";
 import type { Attributes, FireTelemetryHistogramFn } from "../types";
 import { isValidIdentifier } from "../validate";
-import { hasBigInt } from "./hasBigInt";
 
 const DEFAULT_FLUSH_INTERVAL_MS = 5000;
 
@@ -123,10 +122,6 @@ export function createFireTelemetryHistogram(
     return () => {}; // eslint-disable-line @typescript-eslint/no-empty-function
   }
 
-  if (!hasBigInt()) {
-    return () => {}; // eslint-disable-line @typescript-eslint/no-empty-function
-  }
-
   let accumulators = new Map<string, Accumulator>();
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -141,14 +136,14 @@ export function createFireTelemetryHistogram(
 
   function buildSparseBuckets(bucketCounts: Map<number, number>): {
     bucketIndices: number[];
-    countsInBuckets: bigint[];
+    countsInBuckets: number[];
   } {
     const bucketIndices: number[] = [];
-    const countsInBuckets: bigint[] = [];
+    const countsInBuckets: number[] = [];
     for (const [index, count] of bucketCounts) {
       if (count > 0) {
         bucketIndices.push(index);
-        countsInBuckets.push(BigInt(count));
+        countsInBuckets.push(count);
       }
     }
     return { bucketIndices, countsInBuckets };
@@ -157,14 +152,14 @@ export function createFireTelemetryHistogram(
   function send(forceSync: boolean): void {
     const snapshot = accumulators;
     accumulators = new Map();
-    const nowMs = BigInt(Date.now());
+    const nowMs = Date.now();
 
     const histograms: HistogramEventData[] = Array.from(snapshot.values(), acc => {
       const { bucketIndices, countsInBuckets } = buildSparseBuckets(acc.bucketCounts);
       return {
         name: acc.name,
         sum: acc.sum,
-        count: BigInt(acc.count),
+        count: acc.count,
         bucketIndices,
         countsInBuckets,
         timestampMs: nowMs,
@@ -172,7 +167,7 @@ export function createFireTelemetryHistogram(
       };
     });
 
-    const version = BigInt(1);
+    const version = 1;
     const uuid = newBatchUuid();
     const useSync =
       forceSync ||

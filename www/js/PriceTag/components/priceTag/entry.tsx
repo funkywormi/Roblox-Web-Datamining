@@ -1,3 +1,5 @@
+// Deprecated: retain the event-driven component for existing consumers only.
+// New React consumers should import PriceTag from @rbx/payments/priceTag directly.
 import "./src/main.css";
 import ready from "@rbx/core-scripts/util/ready";
 import { renderWithErrorBoundary } from "@rbx/core-scripts/react";

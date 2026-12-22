@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import React from "react";
-import { numberFormat } from "core-utilities";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { formatNumber } from "@rbx/www-common/intl/number";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import translationConfig from "../translation.config";
 import ResaleButton from "./ResaleButton";
 import { TResellableCopy, ItemStatus } from "../containers/ItemDetailsLimitedInventoryContainer";
@@ -43,9 +43,7 @@ export const ItemDetailsLimitedInventoryRow = ({
             <span>
               {translate("Label.BuyPrice")}
               <span className="icon-robux-16x16" />
-              <span className="text-robux">
-                {numberFormat.getNumberFormat(collectibleItemData.buyPrice)}
-              </span>
+              <span className="text-robux">{formatNumber(collectibleItemData.buyPrice)}</span>
             </span>
           )}
           {collectibleItemData.buyPrice !== undefined &&
@@ -63,9 +61,7 @@ export const ItemDetailsLimitedInventoryRow = ({
               <span>
                 {translate("Label.SalePrice")}
                 <span className="icon-robux-16x16" />
-                <span className="text-robux">
-                  {numberFormat.getNumberFormat(collectibleItemData.price)}
-                </span>
+                <span className="text-robux">{formatNumber(collectibleItemData.price)}</span>
               </span>
             </React.Fragment>
           )}

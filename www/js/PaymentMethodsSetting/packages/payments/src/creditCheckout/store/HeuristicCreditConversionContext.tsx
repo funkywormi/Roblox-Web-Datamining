@@ -11,7 +11,7 @@ import React, {
 } from "react";
 import type { TranslateFunction } from "react-utilities";
 import { TSystemFeedbackService } from "react-style-guide";
-import { urlService } from "core-utilities";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import type { Address } from "@rbx/payments/billingAddress";
 import { usePaymentSession } from "@rbx/payments/services/paymentSession";
 import {
@@ -224,7 +224,7 @@ export const HeuristicCreditConversionContext: FC<
       setIsPurchaseModalOpen(false);
       setIsConvertModalOpen(false);
       if (redirect && window) {
-        window.location.href = urlService.getAbsoluteUrl("/upgrades/robux");
+        window.location.href = getAbsoluteUrl("/upgrades/robux");
       }
     },
     [systemFeedbackService],

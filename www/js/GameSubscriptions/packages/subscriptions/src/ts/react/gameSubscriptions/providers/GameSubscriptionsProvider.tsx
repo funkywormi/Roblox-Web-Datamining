@@ -1,8 +1,8 @@
-import React, { useReducer } from 'react';
+import React, { useReducer } from "react";
 import GameSubscriptionsContext, {
   initialState,
-  gameSubscriptionsReducer
-} from '../utils/GameSubscriptionsContext';
+  gameSubscriptionsReducer,
+} from "../utils/GameSubscriptionsContext";
 
 const GameSubscriptionsProvider: React.FC = ({ children }) => {
   const [state, dispatch] = useReducer(gameSubscriptionsReducer, initialState);
@@ -11,8 +11,9 @@ const GameSubscriptionsProvider: React.FC = ({ children }) => {
     <GameSubscriptionsContext.Provider
       value={{
         state,
-        dispatch
-      }}>
+        dispatch,
+      }}
+    >
       {children}
     </GameSubscriptionsContext.Provider>
   );

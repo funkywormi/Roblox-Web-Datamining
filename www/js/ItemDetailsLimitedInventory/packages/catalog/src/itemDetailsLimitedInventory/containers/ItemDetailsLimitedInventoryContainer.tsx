@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { createSystemFeedback } from "react-style-guide";
 import { authenticatedUser } from "header-scripts";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import {
   ItemDetailsHydrationService,
   AvatarAccoutrementService,
@@ -17,6 +17,7 @@ import PlaceOnSaleModal from "../components/PlaceOnSaleModal";
 import TakeOffSaleModal from "../components/TakeOffSaleModal";
 import ResaleRestriction from "../constants/resaleRestrictionConstants";
 import { trackError } from "../../observability";
+import { window } from "@rbx/core-lib/browser";
 
 type TItemDetailsLimitedInventoryContainerProps = {
   itemId: number;
@@ -239,7 +240,7 @@ export const ItemDetailsLimitedInventoryContainer = ({
       systemFeedbackService.success(translate("Response.PlacedOnSaleSuccess"));
       getCopiesOwnedForItem().catch((error: unknown) => {
         trackError("LimitedInventoryLoadFailed", null, error);
-        window.location.reload();
+        window?.location.reload();
       });
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare -- kept explicit: a plain `else` would also fire for a caller passing undefined, which today shows nothing
     } else if (success === false) {
@@ -253,7 +254,7 @@ export const ItemDetailsLimitedInventoryContainer = ({
       systemFeedbackService.success(translate("Response.TakenOffSaleSuccess"));
       getCopiesOwnedForItem().catch((error: unknown) => {
         trackError("LimitedInventoryLoadFailed", null, error);
-        window.location.reload();
+        window?.location.reload();
       });
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare -- kept explicit: a plain `else` would also fire for a caller passing undefined, which today shows nothing
     } else if (success === false) {

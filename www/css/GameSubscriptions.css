@@ -70,16 +70,16 @@
 
 .dark-theme .rbx-subscription-modal .modal-dialog .modal-content .modal-body {
     scrollbar-width: thin;
-    scrollbar-color: #bcbec8
+    scrollbar-color: var(--color-extended-gray-500)
 }
 
 .dark-theme .rbx-subscription-modal .modal-dialog .modal-content .modal-body::-webkit-scrollbar-thumb {
-    background-color: #bcbec8;
+    background-color: var(--color-extended-gray-500);
     border-radius: 10px
 }
 
 .dark-theme .rbx-subscription-modal .modal-dialog .modal-content .modal-body::-webkit-scrollbar-thumb:hover {
-    background-color: #e6e7ea
+    background-color: var(--color-extended-gray-300)
 }
 
 .light-theme .rbx-subscription-modal .modal-dialog .modal-content .modal-body::-webkit-scrollbar {
@@ -91,16 +91,16 @@
 
 .light-theme .rbx-subscription-modal .modal-dialog .modal-content .modal-body {
     scrollbar-width: thin;
-    scrollbar-color: #494d5a
+    scrollbar-color: var(--color-extended-gray-700)
 }
 
 .light-theme .rbx-subscription-modal .modal-dialog .modal-content .modal-body::-webkit-scrollbar-thumb {
-    background-color: #494d5a;
+    background-color: var(--color-extended-gray-700);
     border-radius: 10px
 }
 
 .light-theme .rbx-subscription-modal .modal-dialog .modal-content .modal-body::-webkit-scrollbar-thumb:hover {
-    background-color: #bcbec8
+    background-color: var(--color-extended-gray-500)
 }
 
 .rbx-subscription-modal .modal-dialog .modal-content .modal-body .modal-body-sub-info {
@@ -310,7 +310,7 @@
 
 .dark-theme .subscription-drawer-body {
     scrollbar-width: thin;
-    scrollbar-color: #bcbec8
+    scrollbar-color: var(--color-extended-gray-500)
 }
 
 .dark-theme .subscription-drawer-body::-webkit-scrollbar {
@@ -318,17 +318,17 @@
 }
 
 .dark-theme .subscription-drawer-body::-webkit-scrollbar-thumb {
-    background-color: #bcbec8;
+    background-color: var(--color-extended-gray-500);
     border-radius: 10px
 }
 
 .dark-theme .subscription-drawer-body::-webkit-scrollbar-thumb:hover {
-    background-color: #e6e7ea
+    background-color: var(--color-extended-gray-300)
 }
 
 .light-theme .subscription-drawer-body {
     scrollbar-width: thin;
-    scrollbar-color: #494d5a
+    scrollbar-color: var(--color-extended-gray-700)
 }
 
 .light-theme .subscription-drawer-body::-webkit-scrollbar {
@@ -336,12 +336,12 @@
 }
 
 .light-theme .subscription-drawer-body::-webkit-scrollbar-thumb {
-    background-color: #494d5a;
+    background-color: var(--color-extended-gray-700);
     border-radius: 10px
 }
 
 .light-theme .subscription-drawer-body::-webkit-scrollbar-thumb:hover {
-    background-color: #bcbec8
+    background-color: var(--color-extended-gray-500)
 }
 
 .drawer-thumbnail-container-wrapper {
@@ -622,22 +622,6 @@
     right: 0
 }
 
-.opacity-\[0\.5\] {
-    opacity: .5
-}
-
-.max-width-\[480px\] {
-    max-width: 480px
-}
-
-.min-height-\[48px\] {
-    min-height: 48px
-}
-
-.min-width-\[min\(100\%-max\(2_\*_var\(--margin-small\)\,env\(safe-area-inset-left\)\+env\(safe-area-inset-right\)\)\,393px\)\] {
-    min-width: min(100% - max(2*var(--margin-small), env(safe-area-inset-left) + env(safe-area-inset-right)), 393px)
-}
-
 .size-\[var\(--icon-size-large\)\] {
     width: var(--icon-size-large);
     height: var(--icon-size-large)
@@ -663,6 +647,23 @@
     height: var(--icon-size-xsmall)
 }
 
+.size-\[var\(--icon-size-xxlarge\)\] {
+    width: var(--icon-size-xxlarge);
+    height: var(--icon-size-xxlarge)
+}
+
+.max-width-\[480px\] {
+    max-width: 480px
+}
+
+.min-height-\[48px\] {
+    min-height: 48px
+}
+
+.min-width-\[min\(100\%-max\(2_\*_var\(--margin-small\)\,env\(safe-area-inset-left\)\+env\(safe-area-inset-right\)\)\,393px\)\] {
+    min-width: min(100% - max(2*var(--margin-small), env(safe-area-inset-left) + env(safe-area-inset-right)), 393px)
+}
+
 .padding-left-\[var\(--size-150\)\] {
     padding-left: var(--size-150)
 }
@@ -673,6 +674,10 @@
 
 .padding-right-\[var\(--size-250\)\] {
     padding-right: var(--size-250)
+}
+
+.opacity-\[0\.5\] {
+    opacity: .5
 }
 
 .icon-regular-arrow-thick-to-right {

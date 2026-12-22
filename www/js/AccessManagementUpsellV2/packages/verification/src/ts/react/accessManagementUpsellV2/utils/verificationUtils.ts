@@ -1,8 +1,8 @@
-import { getLocale } from '@rbx/amp-v2-wizard/utils/locale';
+import { getLocale } from "@rbx/amp-v2-wizard/utils/locale";
 
 export default function openVerificationLink(
   verificationLink?: string | null,
-  theme?: string | null
+  theme?: string | null,
 ): void {
   if (!verificationLink) return;
   // Get user locale and append language parameter if available

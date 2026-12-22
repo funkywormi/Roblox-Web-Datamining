@@ -123,20 +123,7 @@ export function SduiOverflowMenu({
                 <span aria-hidden className={`${iconClass} size-[var(--icon-size-medium)]`} />
               ) : undefined;
 
-              // Foundation wires the anchor's native `onClick` to `onSelect`, so
-              // this receives the click event at runtime despite the `() => void`
-              // type. Mirror ActionWrapper's client-navigation handling: for a
-              // `clientNavigation` action, suppress the browser's full-page load
-              // on a plain left click so `onActivated` can perform the in-app
-              // route transition. Modified clicks (cmd/ctrl/shift/alt) fall
-              // through to the browser (open in a new tab) and skip the handler.
-              const onSelect = (event?: React.MouseEvent) => {
-                if (href && clientNavigation && event) {
-                  if (!isPlainLeftClick(event)) {
-                    return;
-                  }
-                  event.preventDefault();
-                }
+              const onSelect = () => {
                 item.onActivated?.onActivated(
                   includeMenuItemTelemetry
                     ? { menuItemId: item.id, availableMenuItemIds: menuItemIds }
@@ -146,13 +133,21 @@ export function SduiOverflowMenu({
               };
               return href ? (
                 <MenuItem
-                  key={item.id}
                   as="a"
                   href={href}
+                  key={item.id}
                   value={item.id}
                   title={item.text}
                   leading={leading}
-                  onSelect={onSelect}
+                  onSelect={e => {
+                    if (clientNavigation) {
+                      if (!isPlainLeftClick(e)) {
+                        return;
+                      }
+                      e.preventDefault();
+                    }
+                    onSelect();
+                  }}
                 />
               ) : (
                 <MenuItem

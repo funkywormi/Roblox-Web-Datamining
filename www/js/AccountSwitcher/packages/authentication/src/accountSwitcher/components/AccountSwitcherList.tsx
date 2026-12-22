@@ -3,6 +3,8 @@ import { noop } from "@rbx/core-lib";
 import { Badge, Icon, List, ListItem, ProgressCircle } from "@rbx/foundation-ui";
 import { useTranslations } from "@rbx/www-common/i18n";
 import type { TUserData } from "@rbx/authentication-common/types/userTypes";
+import type { TLoggedInUsers } from "@rbx/authentication-common/types/accountSwitcherTypes";
+import { UncheckedBadge } from "@rbx/identity-badges";
 import {
   accountPickerStrings,
   accountSwitcherStrings,
@@ -34,32 +36,26 @@ const AccountListItem = ({
   );
 };
 
-export type AccountSwitcherListProps =
-  | {
-      readonly users: TUserData[];
-      readonly pending: AccountSwitcherPendingAction | null;
-      readonly currentUser?: TUserData;
-      readonly loggedOutUser?: never;
-      readonly onSwitchAccount: (userId: number) => void;
-      readonly onSignIn?: () => void;
-    }
-  | {
-      readonly users: TUserData[];
-      readonly pending: AccountSwitcherPendingAction | null;
-      readonly currentUser?: TUserData;
-      readonly loggedOutUser: TUserData;
-      readonly onSwitchAccount: (userId: number) => void;
-      readonly onSignIn: () => void;
-    };
+export type AccountSwitcherListProps = {
+  readonly loggedInUsers: TLoggedInUsers;
+  readonly currentUserHasUncheckedBadge: boolean;
+  readonly pending: AccountSwitcherPendingAction | null;
+  readonly onSwitchAccount: (userId: number) => void;
+  readonly onSignIn: () => void;
+};
 
 export default function AccountSwitcherList({
-  users,
+  loggedInUsers,
+  currentUserHasUncheckedBadge,
   pending,
-  currentUser,
-  loggedOutUser,
   onSwitchAccount,
   onSignIn,
 }: AccountSwitcherListProps) {
+  const {
+    usersAvailableForSwitching: users,
+    activeUser: currentUser,
+    loggedOutUser,
+  } = loggedInUsers;
   const translate = useTranslations("Authentication.AccountSwitch");
   const translatePicker = useTranslations("Authentication.AccountPicker");
 
@@ -71,8 +67,10 @@ export default function AccountSwitcherList({
           key={currentUser.id}
           user={currentUser}
           trailing={
-            // TODO: should we also show unchecked badge here?
-            <Icon className="content-emphasis" name="icon-filled-circle-check" size="Large" />
+            <div className="flex items-center gap-xsmall">
+              {currentUserHasUncheckedBadge ? <UncheckedBadge /> : null}
+              <Icon className="content-emphasis" name="icon-filled-circle-check" size="Large" />
+            </div>
           }
           onSelect={noop}
           aria-current="true"

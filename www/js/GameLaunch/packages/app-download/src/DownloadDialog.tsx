@@ -26,6 +26,7 @@ import {
 } from "@rbx/www-common/install-status";
 import { mergeTranslators, useTranslations } from "@rbx/www-common/i18n";
 import { downloadDialogNamespaces } from "./constants";
+import { getWindowsInstallerFileName } from "./installerDeeplink";
 import MobileAppQrPanel from "./MobileAppQrPanel";
 import { resolveAppDownload } from "./resolveAppDownload";
 import { sendPrimaryAppDownloadClickEvent } from "./appDownloadService";
@@ -178,7 +179,8 @@ const DownloadDialog = ({
   offersDownload = false,
   unmount,
 }: {
-  download: () => Promise<void>;
+  /** Starts the download; resolves with the Windows installer's filename when it's known. */
+  download: () => Promise<string | undefined>;
   launchGame?: () => Promise<void>;
   getPlayOnWeb?: GetPlayOnWeb;
   /** With `getPlayOnWeb`, offer Play on Web and Download rather than Play on Web alone. */
@@ -186,8 +188,24 @@ const DownloadDialog = ({
   unmount: () => void;
 }) => {
   const [downloaded, setDownloaded] = useState(false);
+  const [installerFileName, setInstallerFileName] = useState(() => getWindowsInstallerFileName(""));
   const translate = useDownloadDialogTranslate();
+  const tVisitGame = useTranslations("Common.VisitGame");
   const isLoading = useCloseWhenClientStarts(unmount);
+  // Read once loading ends, at the dialog's last read.
+  const playOnWebAction = !downloaded && !isLoading ? getPlayOnWeb?.() : undefined;
+  const playOnWeb =
+    typeof playOnWebAction === "function" ? playOnWebAction : playOnWebAction?.playOnWeb;
+  const hasReportedPlayOnWebImpression = useRef(false);
+  useEffect(() => {
+    if (!playOnWebAction || hasReportedPlayOnWebImpression.current) {
+      return;
+    }
+    hasReportedPlayOnWebImpression.current = true;
+    if (typeof playOnWebAction !== "function") {
+      playOnWebAction.reportImpression();
+    }
+  }, [playOnWebAction]);
 
   const startDownload = async () => {
     try {
@@ -199,12 +217,14 @@ const DownloadDialog = ({
       // ignore
     }
     setDownloaded(true);
-    await download();
+    const fileName = await download();
+    if (fileName) {
+      setInstallerFileName(fileName);
+    }
   };
 
   if (!downloaded) {
-    // Read once loading ends, at the dialog's last read.
-    const fallbackPlayOnWeb = !isLoading && offersDownload ? getPlayOnWeb?.() : undefined;
+    const fallbackPlayOnWeb = offersDownload ? playOnWeb : undefined;
     if (fallbackPlayOnWeb) {
       return (
         <WasmLinkDialog
@@ -271,7 +291,6 @@ const DownloadDialog = ({
         );
       }
 
-      const playOnWeb = getPlayOnWeb();
       if (playOnWeb) {
         return (
           <WasmLinkDialog
@@ -369,7 +388,7 @@ const DownloadDialog = ({
   const macOs = isMac();
   const firstInstruction = macOs
     ? "Response.Dialog.MacFirstInstruction"
-    : "Response.Dialog.WindowsFirstInstruction";
+    : "Response.Dialog.WindowsFirstInstructionV2";
   const retryDownload = macOs
     ? getAbsoluteUrl("/download/client?os=mac")
     : getAbsoluteUrl("/download/client?os=win");
@@ -413,17 +432,13 @@ const DownloadDialog = ({
                   {translate("Heading.InstallInstructions")}
                 </h3>
                 <ol className="download-instructions-list flex flex-col gap-xlarge margin-none padding-left-large text-body-medium">
-                  <li
-                    className="padding-left-medium"
-                    // TODO: we need a better translation system
-                    // eslint-disable-next-line react/no-danger
-                    dangerouslySetInnerHTML={{
-                      __html: translate(firstInstruction, {
-                        startBold: "<b>",
-                        endBold: "</b>",
-                      }),
-                    }}
-                  />
+                  <li className="padding-left-medium">
+                    {tVisitGame.html(
+                      firstInstruction,
+                      [{ opening: "startBold", closing: "endBold", render: text => <b>{text}</b> }],
+                      { installerFileName },
+                    )}
+                  </li>
                   <li
                     className="padding-left-medium"
                     // TODO: we need a better translation system

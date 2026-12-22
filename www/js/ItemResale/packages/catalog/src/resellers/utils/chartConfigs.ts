@@ -1,4 +1,4 @@
-import { abbreviateNumber } from "core-utilities";
+import { abbreviateNumber } from "@rbx/www-common/intl/number";
 import resellersConstants from "../constants/resellersConstants";
 import { TDataPoint } from "../constants/types";
 import { getDateMinusDays, toHighChartsData } from "../services/highchartsService";
@@ -45,7 +45,7 @@ export const lineChartConfig = (
     title: { text: "" },
     labels: {
       formatter(this: { value: number }) {
-        return abbreviateNumber.getAbbreviatedValue(this.value, undefined, 1000);
+        return abbreviateNumber(this.value, undefined, 1000);
       },
     },
   };

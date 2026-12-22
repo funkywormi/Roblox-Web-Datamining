@@ -1,36 +1,36 @@
 /* eslint-disable no-void */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useStripe, useElements } from '@stripe/react-stripe-js';
-import { Modal } from 'react-style-guide';
-import { useTranslation } from 'react-utilities';
-import { EnvironmentUrls } from 'Roblox';
-import { PaymentProvider, SubscriptionErrorCodes } from '../../../core/types/subscriptionEnums';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useStripe, useElements } from "@stripe/react-stripe-js";
+import { Modal } from "react-style-guide";
+import { useTranslation } from "react-utilities";
+import { EnvironmentUrls } from "Roblox";
+import { PaymentProvider, SubscriptionErrorCodes } from "../../../core/types/subscriptionEnums";
 import {
   FeatureSubscriptions,
-  SubscriptionErrorCodesToModalContent
-} from '../../../core/constants/translationConstants';
-import StripeForm from './StripeForm';
-import '../../../../css/shared/stripe.scss';
-import { verifyPaymentProfileCreation } from '../../../core/services/paymentServices';
+  SubscriptionErrorCodesToModalContent,
+} from "../../../core/constants/translationConstants";
+import StripeForm from "./StripeForm";
+import "../../../../css/shared/stripe.scss";
+import { verifyPaymentProfileCreation } from "../../../core/services/paymentServices";
 import {
   STRIPE_ERROR_CODES,
-  TIME_BETWEEN_POLLS_IN_MS
-} from '../../../core/constants/paymentConstants';
-import useSystemFeedbackContext from '../../shared/hooks/useSystemFeedback';
+  TIME_BETWEEN_POLLS_IN_MS,
+} from "../../../core/constants/paymentConstants";
+import useSystemFeedbackContext from "../../shared/hooks/useSystemFeedback";
 import trackerClient, {
   SubscriptionInputType,
   SubscriptionPurchaseEventType,
-  SubscriptionViewName
-} from '../utils/logging';
-import useGameSubscriptions from '../hooks/useGameSubscriptions';
-import { purchaseWebSubscription } from '../utils/gameSubscriptionUtils';
+  SubscriptionViewName,
+} from "../utils/logging";
+import useGameSubscriptions from "../hooks/useGameSubscriptions";
+import { purchaseWebSubscription } from "../utils/gameSubscriptionUtils";
 import {
   DevSubscriptionEconomicRestrictionResponse,
-  HttpServiceError
-} from '../../../core/types/serviceTypes';
-import useSingleButtonModalContext from '../../shared/hooks/useSingleButtonModal';
-import { StripeAllowRedisplayOptions } from '../../../core/types/stripeTypes';
-import getEconomicRestrictionErrorMsg from '../utils/ErrorMessaging';
+  HttpServiceError,
+} from "../../../core/types/serviceTypes";
+import useSingleButtonModalContext from "../../shared/hooks/useSingleButtonModal";
+import { StripeAllowRedisplayOptions } from "../../../core/types/stripeTypes";
+import getEconomicRestrictionErrorMsg from "../utils/ErrorMessaging";
 
 type StripeModalProps = {
   showStripeModal: boolean;
@@ -40,11 +40,11 @@ type StripeModalProps = {
 const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): JSX.Element => {
   const [isFormSubmitAllowed, setIsFormSubmitAllowed] = useState(false);
   const [stripeErrorCode, setStripeErrorCode] = useState<string | null>(null);
-  const [inputEmail, setInputEmail] = useState('');
+  const [inputEmail, setInputEmail] = useState("");
   const { translate } = useTranslation();
   const stripe = useStripe();
   const elements = useElements();
-  const providerPaymentProfileId = useRef<string>('');
+  const providerPaymentProfileId = useRef<string>("");
   const { systemFeedbackService } = useSystemFeedbackContext();
   const [isLoading, setIsLoading] = useState(false);
   const { state } = useGameSubscriptions();
@@ -52,9 +52,9 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
   const {
     updateModalContent,
     openModal,
-    closeModal: closeErrorModal
+    closeModal: closeErrorModal,
   } = useSingleButtonModalContext();
-  const [returnUrl, setReturnUrl] = useState('');
+  const [returnUrl, setReturnUrl] = useState("");
 
   const onFormStatusChange = useCallback((isSubmitAllowed: boolean) => {
     setIsFormSubmitAllowed(isSubmitAllowed);
@@ -93,11 +93,11 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
                 case SubscriptionErrorCodes.UNSUPPORTED_LOCALE:
                   updateModalContent(
                     translate(FeatureSubscriptions.HeadingCannotSubscribe),
-                    translate(SubscriptionErrorCodesToModalContent[errorCode] ?? '') ??
+                    translate(SubscriptionErrorCodesToModalContent[errorCode] ?? "") ??
                       translate(FeatureSubscriptions.ErrorGenericError),
-                    translate('Action.OK'),
+                    translate("Action.OK"),
                     true,
-                    () => closeErrorModal
+                    () => closeErrorModal,
                   );
                   openModal();
                   break;
@@ -113,11 +113,11 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
                 getEconomicRestrictionErrorMsg(
                   translate,
                   response.failureReason,
-                  response.expirationTimeInMinutes
+                  response.expirationTimeInMinutes,
                 ),
-                translate('Action.OK'),
+                translate("Action.OK"),
                 true,
-                () => closeErrorModal
+                () => closeErrorModal,
               );
               closeStripeModal();
               openModal();
@@ -129,7 +129,7 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
             selectedSubscription,
             purchaseFlowUuid,
             pathName,
-            PaymentProvider.STRIPE
+            PaymentProvider.STRIPE,
           );
           setIsLoading(false);
           closeStripeModal();
@@ -137,7 +137,7 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
         }
         if (times === 0) {
           systemFeedbackService.warning(
-            translate(FeatureSubscriptions.ErrorStripeSavedCardSomethingWentWrong)
+            translate(FeatureSubscriptions.ErrorStripeSavedCardSomethingWentWrong),
           );
           setIsLoading(false);
           closeStripeModal();
@@ -160,8 +160,8 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
       selectedSubscription,
       systemFeedbackService,
       translate,
-      updateModalContent
-    ]
+      updateModalContent,
+    ],
   );
 
   const onFormSubmit = useCallback(async () => {
@@ -179,31 +179,31 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
         SubscriptionPurchaseEventType.USER_INPUT,
         SubscriptionViewName.VPC_NEW_PAYMENT_MODAL,
         selectedSubscription,
-        SubscriptionInputType.SAVE_NEW_PAYMENT_METHOD
+        SubscriptionInputType.SAVE_NEW_PAYMENT_METHOD,
       );
     }
 
-    const allowRedisplayValue: StripeAllowRedisplayOptions = 'always';
+    const allowRedisplayValue: StripeAllowRedisplayOptions = "always";
 
     const confirmParams = {
       return_url: returnUrl,
       payment_method_data: {
         billing_details: {
-          email: inputEmail
+          email: inputEmail,
         },
-        allow_redisplay: allowRedisplayValue
-      }
+        allow_redisplay: allowRedisplayValue,
+      },
     };
 
     try {
       const response = await stripe.confirmSetup({
         elements,
         confirmParams,
-        redirect: 'if_required'
+        redirect: "if_required",
       });
 
-      if (response?.setupIntent?.status === 'succeeded') {
-        providerPaymentProfileId.current = response?.setupIntent?.payment_method?.toString() ?? '';
+      if (response?.setupIntent?.status === "succeeded") {
+        providerPaymentProfileId.current = response?.setupIntent?.payment_method?.toString() ?? "";
         if (providerPaymentProfileId.current) {
           void poll(verifyPaymentProfileCreationPoll, TIME_BETWEEN_POLLS_IN_MS, 3);
         }
@@ -219,7 +219,7 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
             break;
           default:
             systemFeedbackService.warning(
-              translate(FeatureSubscriptions.ErrorStripeSaveCardGeneralError)
+              translate(FeatureSubscriptions.ErrorStripeSaveCardGeneralError),
             );
             closeStripeModal();
         }
@@ -239,7 +239,7 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
     purchaseFlowUuid,
     poll,
     systemFeedbackService,
-    translate
+    translate,
   ]);
 
   useEffect(() => {
@@ -247,7 +247,7 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
   }, [pathName]);
 
   return (
-    <Modal show={showStripeModal} onHide={closeStripeModal} size='md' className='rbx-stripe-modal'>
+    <Modal show={showStripeModal} onHide={closeStripeModal} size="md" className="rbx-stripe-modal">
       <Modal.Header
         title={translate(FeatureSubscriptions.HeadingAddPaymentMethod)}
         onClose={closeStripeModal}
@@ -263,21 +263,23 @@ const StripeModal = ({ showStripeModal, closeStripeModal }: StripeModalProps): J
       </Modal.Body>
       <Modal.Footer>
         {isLoading ? (
-          <span className='spinner spinner-default' />
+          <span className="spinner spinner-default" />
         ) : (
-          <div className='modal-buttons'>
+          <div className="modal-buttons">
             <button
-              type='button'
-              className='modal-button btn-primary-md btn-min-width'
+              type="button"
+              className="modal-button btn-primary-md btn-min-width"
               disabled={!isFormSubmitAllowed}
-              onClick={onFormSubmit}>
-              {translate('Action.Save')}
+              onClick={onFormSubmit}
+            >
+              {translate("Action.Save")}
             </button>
             <button
-              type='button'
-              className='modal-button btn-control-md btn-min-width'
-              onClick={closeStripeModal}>
-              {translate('Action.Cancel')}
+              type="button"
+              className="modal-button btn-control-md btn-min-width"
+              onClick={closeStripeModal}
+            >
+              {translate("Action.Cancel")}
             </button>
           </div>
         )}

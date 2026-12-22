@@ -27,6 +27,7 @@ export async function getTrustedFriendStatus(userId: number): Promise<TrustedFri
     url: `${friendsTrustedBase()}/my/trusted-friends/${userId}/status`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.get<TrustedFriendStatusResponse>(urlConfig);
   return data;
 }
@@ -36,6 +37,7 @@ export async function acceptTrustedFriendRequest(userId: number): Promise<unknow
     url: `${friendsTrustedBase()}/users/${userId}/accept-trusted-friend-request`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<unknown>(urlConfig, {});
   return data;
 }
@@ -46,6 +48,7 @@ export async function sendTrustedFriendRequest(userId: number, source?: string):
     url: `${friendsTrustedBase()}/users/${userId}/send-trusted-friend-request${query}`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<unknown>(urlConfig, {});
   return data;
 }
@@ -58,6 +61,7 @@ export async function validateTrustedFriendLink(
     url: `${friendsTrustedBase()}/users/${senderUserId}/validate-trusted-friend-link`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<unknown>(urlConfig, { Tokens: tokens });
   return data;
 }
@@ -70,6 +74,7 @@ export async function addTrustedFriendFromLink(
     url: `${friendsTrustedBase()}/users/${senderUserId}/add-trusted-friend-from-link`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<unknown>(urlConfig, { Tokens: tokens });
   return data;
 }
@@ -85,6 +90,7 @@ export async function createTrustedFriendLink(
     url: `${friendsTrustedBase()}/users/${userId}/create-trusted-friend-link`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<CreateTrustedFriendLinkResponse>(urlConfig, {});
   return data;
 }
@@ -115,6 +121,7 @@ export async function getTrustedFriendAction(
     ...trustedUrlConfig(),
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<GetTrustedFriendActionResponse>(urlConfig, {
     profileType: "User",
     profileId: userId,
@@ -159,6 +166,7 @@ export async function getTrustedFriendRequests({
     url: `${friendsTrustedBase()}/my/trusted-friends/requests?${params.toString()}`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.get<TrustedFriendRequestsResponse>(urlConfig);
 
   return {
@@ -173,6 +181,7 @@ export async function getTrustedFriendRequestsCount(): Promise<number> {
     url: `${friendsTrustedBase()}/user/trusted-friend-requests/count`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.get<{ count?: number }>(urlConfig);
   return data.count ?? 0;
 }
@@ -182,6 +191,7 @@ export async function ignoreTrustedFriendRequest(senderId: number): Promise<unkn
     url: `${friendsTrustedBase()}/users/${senderId}/ignore-trusted-friend-request`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<unknown>(urlConfig, {});
   return data;
 }
@@ -191,6 +201,7 @@ export async function ignoreAllTrustedFriendRequests(): Promise<unknown> {
     url: `${friendsTrustedBase()}/user/trusted-friend-requests/ignore-all`,
     ...trustedUrlConfig(),
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<unknown>(urlConfig, {});
   return data;
 }

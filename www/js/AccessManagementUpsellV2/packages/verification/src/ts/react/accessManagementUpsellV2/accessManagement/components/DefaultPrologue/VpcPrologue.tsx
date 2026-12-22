@@ -1,27 +1,27 @@
-import React, { useEffect } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import type { IModalService } from '../../../components/StyleGuide';
-import { useSelector } from 'react-redux';
-import useModal from '../../../hooks/useModal';
-import { Recourse, UpsellStage } from '../../../enums';
-import ExpNewChildModal from '../../../enums/ExpNewChildModal';
+import React, { useEffect } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import type { IModalService } from "../../../components/StyleGuide";
+import { useSelector } from "react-redux";
+import useModal from "../../../hooks/useModal";
+import { Recourse, UpsellStage } from "../../../enums";
+import ExpNewChildModal from "../../../enums/ExpNewChildModal";
 import {
   setVerificationStageRecourse,
   selectFeatureName,
   setStage,
-  selectFeatureAccess
-} from '../../accessManagementSlice';
-import { useAppDispatch } from '../../../store';
-import { PrologueConstants } from '../../constants/viewConstants';
+  selectFeatureAccess,
+} from "../../accessManagementSlice";
+import { useAppDispatch } from "../../../store";
+import { PrologueConstants } from "../../constants/viewConstants";
 import {
   getPrologueTranslatedBodyText,
-  getPrologueTranslatedTitle
-} from '../../constants/prologueSettings';
+  getPrologueTranslatedTitle,
+} from "../../constants/prologueSettings";
 import {
   sendInitialUpsellPageLoadEvent,
   sendEmailParentClickEvent,
-  sendVerifyCancelClickEvent
-} from '../../constants/eventConstants';
+  sendVerifyCancelClickEvent,
+} from "../../constants/eventConstants";
 
 const VpcPrologue = ({
   translate,
@@ -29,7 +29,7 @@ const VpcPrologue = ({
   recourseParameters,
   expChildModalType,
   source,
-  onProceed
+  onProceed,
 }: {
   translate: TranslateFunction;
   onHide: () => void;
@@ -53,15 +53,15 @@ const VpcPrologue = ({
     translate,
     [Recourse.ParentConsentRequest],
     recourseParameters,
-    expChildModalType
+    expChildModalType,
   );
 
   const vpcPrologueBody = (
     <div>
       {expChildModalType === ExpNewChildModal.newPrologueVisual && (
-        <div className='ask-your-parent-lock' />
+        <div className="ask-your-parent-lock" />
       )}
-      <div className='text-description' dangerouslySetInnerHTML={{ __html: translatedBodyText }} />
+      <div className="text-description" dangerouslySetInnerHTML={{ __html: translatedBodyText }} />
     </div>
   );
 
@@ -88,20 +88,38 @@ const VpcPrologue = ({
         requireVpcModalService.close();
       }
     },
-    size: 'sm',
+    size: "sm",
     onHide: () => {
-      sendVerifyCancelClickEvent(featureName, 'Vpc', settingName, recourseParameters ?? undefined, source);
+      sendVerifyCancelClickEvent(
+        featureName,
+        "Vpc",
+        settingName,
+        recourseParameters ?? undefined,
+        source,
+      );
       onHide();
     },
     onNeutral: () => {
-      sendVerifyCancelClickEvent(featureName, 'Vpc', settingName, recourseParameters ?? undefined, source);
+      sendVerifyCancelClickEvent(
+        featureName,
+        "Vpc",
+        settingName,
+        recourseParameters ?? undefined,
+        source,
+      );
       onHide();
-    }
+    },
   });
 
   useEffect(() => {
     requireVpcModalService.open();
-    sendInitialUpsellPageLoadEvent(featureName, 'Vpc', settingName, recourseParameters ?? undefined, source);
+    sendInitialUpsellPageLoadEvent(
+      featureName,
+      "Vpc",
+      settingName,
+      recourseParameters ?? undefined,
+      source,
+    );
   }, []);
 
   return [requireVpcModal, requireVpcModalService];

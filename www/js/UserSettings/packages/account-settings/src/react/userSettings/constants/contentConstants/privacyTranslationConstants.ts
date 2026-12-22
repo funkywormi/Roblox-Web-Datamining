@@ -83,6 +83,8 @@ export default {
     [PrivacySettingName.AccountDataDeactivationAndDeletion]:
       "Heading.AccountDataDeactivationAndDeletion",
     [PrivacySettingName.CreateDataRequest]: "Heading.CreateDataRequest",
+    // Same text as the request confirmation pop-up's title.
+    [PrivacySettingName.DataRequests]: "Label.RequestAccountDataConfirmation",
 
     [SettingCategoryPageName.Notifications]: "Heading.Notifications",
 
@@ -137,6 +139,17 @@ export default {
     label: "Label.DataGroup.StandardPacket",
     description: "Description.DataGroup.StandardPacket",
   },
+
+  // Account data request history
+  createDataRequestBtnText: "Action.CreateDataRequest",
+  noDataRequestsDescription: "Description.NoDataRequests",
+  dataRequestsInProgressLabel: "Label.DataRequestsInProgress",
+  dataRequestsCompletedLabel: "Label.DataRequestsCompleted",
+  dataRequestSubmittedLabel: "Label.DataRequestSubmitted",
+  dataRequestGeneratingLabel: "Label.DataRequestGenerating",
+  dataRequestExpiresLabel: "Label.DataRequestExpires",
+  dataRequestExpiredLabel: "Label.DataRequestExpired",
+  dataRequestHistoryPeriodDescription: "Description.DataRequestHistoryPeriod",
 
   // Other privacy settings
   otherSettingsHeading: "Heading.OtherSettings",
@@ -273,7 +286,6 @@ export default {
   // Indonesia restricted comms copy (trusted friends only)
   tfRestrictedExperienceChatChildSide: "Description.ChildSide.ExperienceChat.TrustedFriendsOnly",
   tfRestrictedDirectChatChildSide: "Description.ChildSide.DirectChatSetting.TrustedFriendsOnly",
-  tfRestrictedExperienceChatPageParentSide: "Description.ParentSide.ExperienceChat.TrustedFriends",
   tfRestrictedExperienceChatPageParentSideWithNotifications:
     "Description.ParentSide.ExperienceChat.TFNotifications",
   tfRestrictedExperienceChatSettingParentSide:

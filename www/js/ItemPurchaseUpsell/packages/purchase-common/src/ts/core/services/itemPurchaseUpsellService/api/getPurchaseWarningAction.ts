@@ -1,5 +1,5 @@
 import * as httpService from "@rbx/core-scripts/http";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import { PurchaseWarning } from "../constants/serviceTypeDefinitions";
 import {

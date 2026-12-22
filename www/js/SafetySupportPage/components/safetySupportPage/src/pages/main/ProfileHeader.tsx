@@ -33,7 +33,6 @@ const ProfileHeader: React.FC = () => {
           targetId={userId}
           altName={displayName ?? ""}
           containerClass="radius-circle clip"
-          includeBackground
         />
       </div>
 

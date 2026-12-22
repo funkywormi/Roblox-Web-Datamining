@@ -3,11 +3,14 @@
 import "./css/sduiImage.css";
 import type { CSSProperties, ReactNode } from "react";
 import {
+  buildAspectRatioSizeCss,
   buildFoundationTokenCss,
   buildObjectFitCss,
   buildSizeCss,
   getSduiToken,
+  parseAspectRatioConstraint,
   parseImageString,
+  type SduiAspectRatioConfig,
   type SduiDim2,
   type SduiRendererInjectedProps,
   type SduiScaleType,
@@ -16,6 +19,11 @@ import {
 import { useResolvedImageUrl } from "../assets/useResolvedImageUrl";
 import { ImageWithShimmer } from "./primitives/ImageWithShimmer";
 import { WwwThumbnail2d } from "./primitives/WwwThumbnail2d";
+
+/** True for a definite length such as `24px` or `50dvh`; false for `auto` and `%`-based values. */
+function isDefiniteCssLength(value: CSSProperties["width"]): boolean {
+  return typeof value === "string" && value !== "auto" && !value.includes("%");
+}
 
 /**
  * Maps scaleType directly to a CSS `mask-size` value.
@@ -39,6 +47,12 @@ export interface SduiImageProps extends SduiRendererInjectedProps {
   size?: SduiDim2;
   aspectRatio?: number;
   /**
+   * ImageSchema `aspect_ratio_config`. When set, sizing follows the engine
+   * `UIAspectRatioConstraint` (see `buildAspectRatioSizeCss` in `@rbx/sdui-core`) and the top-level
+   * `aspectRatio` is ignored.
+   */
+  aspectRatioConfig?: SduiAspectRatioConfig;
+  /**
    * ImageSchema `scale_type`, already parsed by `ScaleTypeProp`
    * (`stretch` | `slice` | `tile` | `fit` | `crop`).
    */
@@ -57,6 +71,7 @@ export function SduiImage({
   image,
   size,
   aspectRatio,
+  aspectRatioConfig,
   scaleType,
   imageStyle: imageStyleProp,
   alt = "",
@@ -68,11 +83,18 @@ export function SduiImage({
   const { src, status } = useResolvedImageUrl(assetId, true);
   const fillsBox = scaleType != null && aspectRatio == null;
   const tintClass = buildFoundationTokenCss(getSduiToken(imageStyleProp ?? undefined), "content");
+  // With `aspectRatioConfig`, its ratio replaces the top-level `aspectRatio`.
+  const effectiveAspectRatio =
+    aspectRatioConfig != null ? aspectRatioConfig.aspectRatio : aspectRatio;
   const objectFit =
-    scaleType != null ? buildObjectFitCss(scaleType) : aspectRatio != null ? "contain" : undefined;
+    scaleType != null
+      ? buildObjectFitCss(scaleType)
+      : effectiveAspectRatio != null
+        ? "contain"
+        : undefined;
 
   // TODO: Convert image container inline styles to Tailwind classes.
-  const imageStyle: CSSProperties = {
+  const defaultImageStyle: CSSProperties = {
     ...(size != null ? buildSizeCss(size) : {}),
     ...(aspectRatio != null
       ? {
@@ -93,7 +115,7 @@ export function SduiImage({
       : {}),
   };
 
-  const innerContainerStyle: CSSProperties | undefined =
+  const defaultInnerContainerStyle: CSSProperties | undefined =
     aspectRatio != null
       ? {
           aspectRatio: `${aspectRatio} / 1`,
@@ -111,8 +133,54 @@ export function SduiImage({
           ? { position: "relative" as const }
           : undefined;
 
+  // Aspect-ratio constraint: only when the template sets `aspectRatioConfig`. Otherwise the
+  // default styles above apply.
+  const constrainedSizeStyle =
+    aspectRatioConfig != null
+      ? buildAspectRatioSizeCss({
+          size,
+          aspectRatio: aspectRatioConfig.aspectRatio,
+          ...parseAspectRatioConstraint(aspectRatioConfig),
+        })
+      : undefined;
+
+  const imageStyle: CSSProperties =
+    constrainedSizeStyle != null
+      ? { ...constrainedSizeStyle, position: "relative", overflow: "hidden" }
+      : defaultImageStyle;
+  // When a definite (non-%) axis drives the box, take the content out of flow so the image's
+  // natural size cannot leak into the box's intrinsic size. For `%`-driven or unsized boxes,
+  // keep the content in normal flow so shrink-to-fit parents don't collapse to 0 × 0 after load.
+  const constrainedHasDefiniteAxis =
+    constrainedSizeStyle != null &&
+    (isDefiniteCssLength(constrainedSizeStyle.width) ||
+      isDefiniteCssLength(constrainedSizeStyle.height));
+  const innerContainerStyle: CSSProperties | undefined =
+    constrainedSizeStyle != null
+      ? constrainedHasDefiniteAxis
+        ? { position: "absolute", inset: 0 }
+        : {
+            width: "100%",
+            height: "100%",
+            ...(tintClass != null ? { position: "relative" as const } : {}),
+          }
+      : defaultInnerContainerStyle;
+  // Constrained boxes set `shrink-0` so flex shrinking cannot distort the ratio. Boxes sized with
+  // CSS `aspect-ratio` leave one axis `auto`, which a flex parent's default `align-items: stretch`
+  // will stretch if it falls on the cross axis, so they also set `self-start`. Because CSS cannot
+  // inspect the parent's `flex-direction` or `align-items`, `self-start` overrides `items-center`
+  // and `items-end` on non-`px × px` boxes. Center those with a wrapper or a `px × px` size.
+  // `px × px` boxes have two definite axes, so flex stretch cannot affect them and they skip
+  // `self-start`.
+  const imageClassName =
+    constrainedSizeStyle != null
+      ? constrainedSizeStyle.aspectRatio == null
+        ? "shrink-0"
+        : "shrink-0 self-start"
+      : undefined;
+
   const renderImageContainer = (content?: ReactNode) => (
-    <div data-testid="sdui-image" style={imageStyle}>
+    <div data-testid="sdui-image" className={imageClassName} style={imageStyle}>
       <div data-testid="sdui-image-container" style={innerContainerStyle}>
         {content}
       </div>
@@ -143,7 +211,7 @@ export function SduiImage({
       src={src}
       alt={alt}
       tintClass={tintClass}
-      maskSize={tintClass != null ? buildMaskSizeCss(scaleType, aspectRatio) : undefined}
+      maskSize={tintClass != null ? buildMaskSizeCss(scaleType, effectiveAspectRatio) : undefined}
       imgStyle={
         objectFit != null
           ? {

@@ -97,12 +97,6 @@ const MainPage = () => {
               description={translate("Description.ReportHistory")}
             />
           )}
-          <SupportLinkListItem
-            href={helpUrl}
-            iconName="icon-regular-circle-question"
-            title={translate("Label.HelpCenter2")}
-            description={translate("Label.HelpCenterSub")}
-          />
           {isSupportCenterVisible && (
             <SupportLinkListItem
               href={supportCenterUrl}
@@ -123,6 +117,12 @@ const MainPage = () => {
               description={translate("Label.ContactUsSub")}
             />
           )}
+          <SupportLinkListItem
+            href={helpUrl}
+            iconName="icon-regular-circle-question"
+            title={translate("Label.HelpCenter2")}
+            description={translate("Label.HelpCenterSub")}
+          />
         </List>
       )}
     </div>

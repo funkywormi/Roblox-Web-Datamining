@@ -19,6 +19,7 @@ import { AXSendTrackingActionType } from "../../analytics/types";
 import { userId } from "@rbx/core-scripts/meta/user";
 import translationConfig from "../translation.config";
 import { trackPurchaseButtonClick, TPurchaseSource } from "../../analytics/axTrackingEvents";
+import { window } from "@rbx/core-lib/browser";
 
 type TAngularToReactPurchaseHandoffContainerProps = {
   identifier: string | null;
@@ -90,9 +91,9 @@ export const AngularToReactPurchaseHandoffContainer = ({
 
   const onPurchaseSuccess = (reloadPage: boolean) => {
     if (reloadPage) {
-      window.location.reload();
+      window?.location.reload();
     } else {
-      window.dispatchEvent(new CustomEvent(`navigation-update-user-currency`));
+      window?.dispatchEvent(new CustomEvent(`navigation-update-user-currency`));
     }
   };
 
@@ -176,7 +177,7 @@ export const AngularToReactPurchaseHandoffContainer = ({
   }
 
   useEffect(() => {
-    window.addEventListener(`angular-to-react-purchase-event`, event => {
+    window?.addEventListener(`angular-to-react-purchase-event`, event => {
       // The resale buy button lives in Angular; receiving this handoff event is
       // the click. Success is tracked via the existing purchase-success event.
       const itemData = event.detail;

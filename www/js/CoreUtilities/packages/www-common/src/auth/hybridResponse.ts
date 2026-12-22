@@ -1,6 +1,10 @@
 // TODO: Hybrid currently will not work on NextJS because the global window.Roblox is not defined
 // and a NextJS equivalent will need to be added for any challenges that have this as a dependency.
 
+// One instance on .NET: the externals registry loads this subpath as core-scripts'
+// auth/hybridResponse global, which Lua's injectNativeResponse resolves. Keep it import-free, so
+// the change-type check reads only this file of www-common as external.
+
 const LOG_PREFIX = "Hybrid Response Service: ";
 
 type HybridNavigation = {

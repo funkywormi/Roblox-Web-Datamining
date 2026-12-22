@@ -25,6 +25,9 @@ type BenefitLink = {
 
 /** Rows with no link for the current platform open the benefit detail dialog instead. */
 const BENEFIT_LINKS: Partial<Record<ProductFeatureBenefitId, BenefitLink>> = {
+  spawnEffects: {
+    appDeepLink: "roblox://navigation/avatar?customizetab=animations",
+  },
   avatarBackground: {
     appDeepLink: "roblox://navigation/avatar?customizetab=backgrounds",
   },

@@ -5,16 +5,13 @@ import { Button } from "react-style-guide";
 import { authenticatedUser } from "header-scripts";
 import { DeviceMeta, Hybrid } from "Roblox";
 import { ChallengeAbandonedError, useSnackbar } from "@rbx/user-settings";
+import { SettingsList } from "@rbx/account-settings-entry-points/settingsComponents";
 import InlineUserInput from "../../../common/components/InlineUserInput";
 import { useDeactivateUserMutation } from "../../../apis/accountDeletionApi";
 import useSettingsModal, {
   useSettingsInfoModal,
 } from "../../../common/hooks/modals/useSettingsModal";
-import {
-  exerciseDataRightPagePath,
-  rightToAccessHelpPageUrl,
-  supportFormPath,
-} from "../../constants/urlConstants";
+import { exerciseDataRightPagePath, supportFormPath } from "../../constants/urlConstants";
 import privacyTranslationConstants from "../../constants/contentConstants/privacyTranslationConstants";
 import { accountDataRequestPages } from "../../constants/privacy/privacyConstants";
 import PrivacySettingName from "../../../../enums/privacy/PrivacySettingName";
@@ -22,12 +19,13 @@ import SettingsSection from "../../../common/components/SettingsSection";
 import { useGetSettingsUiPolicyQuery } from "../../../apis/universalAppConfigurationApi";
 import commonTranslationConstants from "../../constants/contentConstants/commonTranslationConstants";
 import reloadUtils from "../../utils/reloadUtils";
-import { useForgetUserMutation, useRequestUserDataMutation } from "../../../apis/privacyApi";
+import { useForgetUserMutation } from "../../../apis/privacyApi";
 import { useGetEmailsQuery } from "../../../apis/accountSettingsApi";
 import privacyEventService from "../../services/eventServices/privacyEventService";
 import logoutService from "../../services/logoutService";
 import EmailSetting from "../accountInfo/EmailSetting";
 import { useGetAccountInfoQuery } from "../../../apis/legacyAccountSettingsApi";
+import useStandardDataRequest from "../../hooks/useStandardDataRequest";
 
 type AccountActionSectionProps = {
   label: string;
@@ -39,7 +37,7 @@ type AccountActionSectionProps = {
   isDisabled?: boolean;
 };
 
-function AccountActionSection({
+export function AccountActionSection({
   label,
   inputId,
   buttonText,
@@ -181,50 +179,10 @@ function AccountDeactivationAndDeletion(): JSX.Element {
     },
   });
 
-  const [requestUserDataMutation] = useRequestUserDataMutation();
-  const [requestAccountDataReceivedModal, requestAccountDataReceivedModalService] =
-    useSettingsModal({
-      titleResourceId: privacyTranslationConstants.requestAccountDataReceivedHeading,
-      translatedBody: translate(privacyTranslationConstants.requestAccountDataReceivedBody),
-      size: "sm",
-      actionButtonTextResourceId: commonTranslationConstants.ok,
-      neutralButtonTextResourceId: undefined,
-      onAction: () => {
-        requestAccountDataReceivedModalService.close();
-      },
-    });
-
   const { data: emails, isLoading: emailsIsLoading } = useGetEmailsQuery();
   const verifiedEmail = emails?.verifiedEmail ?? "";
-  const [requestAccountDataConfirmationModal, requestAccountDataConfirmationModalService] =
-    useSettingsModal({
-      titleResourceId: privacyTranslationConstants.requestAccountDataConfirmationHeading,
-      translatedBody: (
-        <span
-          dangerouslySetInnerHTML={{
-            __html: translate(privacyTranslationConstants.requestAccountDataConfirmationBody, {
-              recipientEmail: verifiedEmail,
-              openDetailsTag: `<a class="text-link" target="_blank" rel="noreferrer" href=${rightToAccessHelpPageUrl}>`,
-              closeDetailsTag: "</a>",
-            }),
-          }}
-        />
-      ),
-      size: "sm",
-      actionButtonTextResourceId: privacyTranslationConstants.requestAccountDataBtnText,
-      neutralButtonTextResourceId: commonTranslationConstants.cancel,
-      onAction: async () => {
-        privacyEventService.authButtonClickSettingsRequestAccountDataConfirm();
-        try {
-          await requestUserDataMutation({ userId: authenticatedUser.id! }).unwrap();
-          privacyEventService.authButtonClickSettingsRequestAccountDataConfirmSuccess();
-          requestAccountDataConfirmationModalService.close();
-          requestAccountDataReceivedModalService.open();
-        } catch (error) {
-          handlePrivacyRequestError(error);
-        }
-      },
-    });
+  const [standardDataRequestModals, openStandardDataRequest] =
+    useStandardDataRequest(verifiedEmail);
 
   const [forgetUserMutation] = useForgetUserMutation();
   const [deleteMyAccountConfirmationModal, deleteMyAccountConfirmationModalService] =
@@ -299,7 +257,9 @@ function AccountDeactivationAndDeletion(): JSX.Element {
         <div>
           {showSelfServeEmailSection && (
             <React.Fragment>
-              <EmailSetting />
+              <SettingsList>
+                <EmailSetting />
+              </SettingsList>
               <div className="small text privacy-requests-disclaimer">
                 {translate(privacyRequestsDescription)}
               </div>
@@ -314,9 +274,9 @@ function AccountDeactivationAndDeletion(): JSX.Element {
               onButtonClick={() => {
                 privacyEventService.authButtonClickSettingsRequestAccountData();
                 if (groupSelectionEnabled) {
-                  history.push(accountDataRequestPages[PrivacySettingName.CreateDataRequest].path);
+                  history.push(accountDataRequestPages[PrivacySettingName.DataRequests].path);
                 } else {
-                  requestAccountDataConfirmationModalService.open();
+                  openStandardDataRequest();
                 }
               }}
               showDivider
@@ -363,8 +323,7 @@ function AccountDeactivationAndDeletion(): JSX.Element {
           )}
         </div>
       </SettingsSection>
-      {requestAccountDataConfirmationModal}
-      {requestAccountDataReceivedModal}
+      {standardDataRequestModals}
       {confirmDeactivationModal}
       {confirmDeletionModal}
       {deleteMyAccountConfirmationModal}

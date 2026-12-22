@@ -15,6 +15,7 @@ import UtilityService from "../../services/utilityService";
 import { SearchOptionsData } from "../searchOptions/searchOptions.types";
 import { CatalogQuery } from "./catalogQuery.types";
 import { taxonomyContains } from "../../utils/taxonomyUtils";
+import { window } from "@rbx/core-lib/browser";
 
 export type CategoryInput = {
   categoryId: number | undefined;
@@ -328,7 +329,7 @@ export const createCatalogQuery = (
   ignoreSearchParams?: boolean,
 ): CatalogQuery => {
   // Format URL params into query
-  const searchParams = new URLSearchParams(ignoreSearchParams ? "" : window.location.search);
+  const searchParams = new URLSearchParams(ignoreSearchParams ? "" : window?.location.search);
   const rawQueryParams = UtilityService.getQueriesValueIntoInt(searchParams);
 
   // Filter out unknown parameters to keep URL clean

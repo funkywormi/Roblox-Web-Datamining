@@ -1,4 +1,4 @@
-import { httpService } from "core-utilities";
+import { get, post, patch } from "@rbx/core-scripts/http";
 import urlConfigs from "../constants/urlConfigs";
 import {
   TCanTradeWithResponse,
@@ -9,41 +9,37 @@ import {
 
 export const resaleService = {
   getAssetResaleData: (assetId: number | string): Promise<TResaleData> =>
-    httpService.get<TResaleData>(urlConfigs.getResaleData(assetId), {}).then(({ data }) => data),
+    get<TResaleData>(urlConfigs.getResaleData(assetId), {}).then(({ data }) => data),
 
   getCanTradeWith: (userId: number): Promise<TCanTradeWithResponse> =>
-    httpService
-      .get<TCanTradeWithResponse>(urlConfigs.getCanTradeWith(userId), {})
-      .then(({ data }) => data),
+    get<TCanTradeWithResponse>(urlConfigs.getCanTradeWith(userId), {}).then(({ data }) => data),
 
   postItemDetails: (itemId: number | string): Promise<unknown> =>
-    httpService
-      .post(urlConfigs.postItemDetails, { items: [{ itemType: "Asset", id: itemId }] })
-      .then(({ data }) => data),
+    post(urlConfigs.postItemDetails, { items: [{ itemType: "Asset", id: itemId }] }).then(
+      ({ data }) => data,
+    ),
 
   postMarketplaceItemDetails: (collectibleItemId: string): Promise<unknown> =>
-    httpService
-      .post(urlConfigs.postMarketplaceItemDetails, { itemIds: [collectibleItemId] })
-      .then(({ data }) => data),
+    post(urlConfigs.postMarketplaceItemDetails, { itemIds: [collectibleItemId] }).then(
+      ({ data }) => data,
+    ),
 
   getResellersForLimited2Item: (
     collectibleItemId: string,
     cursor: string,
     count: number,
   ): Promise<TResellersResponse> =>
-    httpService
-      .get<TResellersResponse>(urlConfigs.getResellersForLimited2Item(collectibleItemId), {
-        cursor,
-        limit: count,
-      })
-      .then(({ data }) => data),
+    get<TResellersResponse>(urlConfigs.getResellersForLimited2Item(collectibleItemId), {
+      cursor,
+      limit: count,
+    }).then(({ data }) => data),
 
   patchRemoveLimited2ItemFromSale: (
     collectibleItemId: string,
     resaleRecord: TResaleRecord,
     userId: number,
   ): Promise<unknown> =>
-    httpService.patch(
+    patch(
       urlConfigs.placeLimited2ItemOnSale(
         collectibleItemId,
         resaleRecord.collectibleItemInstanceId ?? "",
@@ -58,9 +54,9 @@ export const resaleService = {
     ),
 
   getLimited2AssetResaleData: (collectibleItemId: string): Promise<TResaleData> =>
-    httpService
-      .get<TResaleData>(urlConfigs.getResaleDataForLimited2Item(collectibleItemId), {})
-      .then(({ data }) => data),
+    get<TResaleData>(urlConfigs.getResaleDataForLimited2Item(collectibleItemId), {}).then(
+      ({ data }) => data,
+    ),
 };
 
 export default resaleService;

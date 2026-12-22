@@ -1,8 +1,8 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import React, { useState, useEffect } from "react";
 import { Tooltip } from "react-style-guide";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
-import { numberFormat } from "core-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
+import { formatNumber } from "@rbx/www-common/intl/number";
 import translationConfig from "../translation.config";
 import { TResellableCopy } from "../containers/ItemDetailsLimitedInventoryContainer";
 import itemDetailsLimitedInventoryConstants from "../constants/itemDetailsLimitedInventoryConstants";
@@ -94,9 +94,7 @@ export const PlaceOnSaleModalBody = ({
     listPrice <
       (recentAveragePrice as number) *
         itemDetailsLimitedInventoryConstants.belowAveragePriceWarningRatio;
-  const formattedAveragePrice = hasAveragePrice
-    ? numberFormat.getNumberFormat(recentAveragePrice as number)
-    : "";
+  const formattedAveragePrice = hasAveragePrice ? formatNumber(recentAveragePrice as number) : "";
 
   return (
     <div className="place-on-sale-modal-body">
@@ -206,12 +204,12 @@ export const PlaceOnSaleModalBody = ({
               </span>
               <span className="text-robux ">{subtractChar}</span>
               <span className="icon-robux-16x16" />
-              <span className="text-robux ">{numberFormat.getNumberFormat(marketplaceFee)}</span>
+              <span className="text-robux ">{formatNumber(marketplaceFee)}</span>
             </div>
             <div className="text-overflow">
               <span className="share-label">{translate("Label.SellCut")}</span>
               <span className="icon-robux-16x16" />
-              <span className="text-robux">{numberFormat.getNumberFormat(sellerNet)}</span>
+              <span className="text-robux">{formatNumber(sellerNet)}</span>
             </div>
           </div>
         </div>

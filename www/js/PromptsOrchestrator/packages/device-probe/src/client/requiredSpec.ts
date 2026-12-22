@@ -11,7 +11,11 @@ export type RequiredSpec = {
    * the probe iframe, which isn't isolated outside Chrome with Document-Isolation-Policy.
    */
   requiredFeatures: readonly string[];
-  /** `navigator.deviceMemory` is bucketed (a 6 GB Android phone most likely reports 4). */
+  /**
+   * `navigator.deviceMemory` is bucketed (a 6 GB Android phone most likely reports 4). Only
+   * checked where the browser reports it: Firefox and Safari don't, and no allocation can tell
+   * their RAM, since untouched pages aren't backed by it. There `can2GBAlloc` is the memory check.
+   */
   minDeviceMemoryGiB: number;
   minEffectiveCores: number;
   /** The probe's `cpu.singleThreadScore`, in iterations per ms. */
@@ -90,9 +94,9 @@ export const failedFeatureRules = (
     )
     .map(name => `feature:${name}` as const);
 
-// Firefox and Safari don't report device memory, which only passes a minimum of 0.
+// Firefox and Safari don't report device memory, which passes: see `minDeviceMemoryGiB`.
 const tooLittleMemory = (deviceMemoryGiB: number | null, spec: Readonly<RequiredSpec>): boolean =>
-  spec.minDeviceMemoryGiB > 0 && (deviceMemoryGiB ?? 0) < spec.minDeviceMemoryGiB;
+  deviceMemoryGiB != null && deviceMemoryGiB < spec.minDeviceMemoryGiB;
 
 /**
  * The rules that fail on what the browser reports alone, so no measurement could pass them: the

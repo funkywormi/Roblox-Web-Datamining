@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { eventStreamService } from "@rbx/core-scripts/legacy/core-roblox-utilities";
 import { httpResponseCodes } from "@rbx/core-scripts/legacy/core-utilities";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import { createSystemFeedback } from "@rbx/core-ui/legacy/react-style-guide";
 import { authenticatedUser } from "@rbx/core-scripts/legacy/header-scripts";
 import FavoritesButton from "../components/FavoritesButton";
 import FavoritesButtonService from "../services/FavoritesButtonService";
 import FavoritesLoggedInModal from "../components/FavoritesLoggedInModal";
 import eventStreamConstants, { eventType } from "../constants/eventStreamConstants";
+import useIsSaveRenameEnabled from "@rbx/discovery-common/save-rename";
 
 const [SystemFeedback, systemFeedbackService] = createSystemFeedback();
 
@@ -26,6 +27,10 @@ export const FavoritesButtonContainer = ({
   const [showLogInModal, setShowLogInModal] = useState<boolean>(false);
   const [isCountLoaded, setIsCountLoaded] = useState<boolean>(false);
   const [favoriteCount, setFavoriteCount] = useState<number | undefined>(undefined);
+  const isSaveRenameEnabled = useIsSaveRenameEnabled();
+  const loginRequiredMessage = isSaveRenameEnabled
+    ? translate("Description.LoginRequiredToSave")
+    : translate("DescriptionLoginRequired");
 
   const getCurrentFavoriteCount = async () => {
     try {
@@ -98,11 +103,11 @@ export const FavoritesButtonContainer = ({
           break;
         }
         case httpResponseCodes.unauthorized: {
-          systemFeedbackService.warning(translate("DescriptionLoginRequired"));
+          systemFeedbackService.warning(loginRequiredMessage);
           break;
         }
         case httpResponseCodes.forbidden: {
-          systemFeedbackService.warning(translate("DescriptionLoginRequired"));
+          systemFeedbackService.warning(loginRequiredMessage);
           break;
         }
         case httpResponseCodes.conflict: {
@@ -110,7 +115,11 @@ export const FavoritesButtonContainer = ({
           break;
         }
         default: {
-          systemFeedbackService.warning(translate("MessageAssetNotFoundError"));
+          systemFeedbackService.warning(
+            isSaveRenameEnabled
+              ? translate("Message.SaveItemNotFound")
+              : translate("MessageAssetNotFoundError"),
+          );
           break;
         }
       }
@@ -167,6 +176,7 @@ export const FavoritesButtonContainer = ({
         translate={translate}
         showModal={showLogInModal}
         onModalClose={onModalClose}
+        isSaveRenameEnabled={isSaveRenameEnabled}
       />
       <FavoritesButton
         translate={translate}
@@ -174,6 +184,7 @@ export const FavoritesButtonContainer = ({
         isFavorited={isFavorited}
         favoriteCount={favoriteCount}
         onFavoriteChange={onFavoriteChange}
+        isSaveRenameEnabled={isSaveRenameEnabled}
       />
     </div>
   );

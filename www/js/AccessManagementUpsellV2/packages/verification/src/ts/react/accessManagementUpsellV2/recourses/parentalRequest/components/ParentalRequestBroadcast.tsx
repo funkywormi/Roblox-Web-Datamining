@@ -1,23 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import parentalRequestService from '../services/parentalRequestService';
-import useModal from '../../../hooks/useModal';
-import parentalRequestConstants from '../constants/parentalRequestConstants';
+import React, { useEffect, useState } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import parentalRequestService from "../services/parentalRequestService";
+import useModal from "../../../hooks/useModal";
+import parentalRequestConstants from "../constants/parentalRequestConstants";
 import parentalRequestInlineErrorHandler, {
   ParentalRequestError,
-  defaultParentalRequestError
-} from '../utils/parentalRequestErrorHandler';
-import ParentalRequestErrorReason from '../enums/ParentalRequestErrorReason';
-import { sendLoadRequestBroadcastEvent } from '../services/eventService';
-import RequestType from '../enums/RequestType';
-import changeBirthdayUtils from '../utils/changeBirthdayUtils';
+  defaultParentalRequestError,
+} from "../utils/parentalRequestErrorHandler";
+import ParentalRequestErrorReason from "../enums/ParentalRequestErrorReason";
+import { sendLoadRequestBroadcastEvent } from "../services/eventService";
+import RequestType from "../enums/RequestType";
+import changeBirthdayUtils from "../utils/changeBirthdayUtils";
 
 const ParentalRequestBroadcast = ({
   translate,
   consentType,
   successCallBack,
   onHideCallback,
-  value = null
+  value = null,
 }: {
   translate: TranslateFunction;
   consentType: RequestType;
@@ -26,7 +26,7 @@ const ParentalRequestBroadcast = ({
   value: Record<string, unknown> | null;
 }): React.JSX.Element => {
   const [errorMessage, setErrorMessage] = useState<string>(
-    parentalRequestConstants.translationKeys.gatherParentEmail.unknownError
+    parentalRequestConstants.translationKeys.gatherParentEmail.unknownError,
   );
   const { emailSentConfirmation } = parentalRequestConstants.translationKeys;
 
@@ -36,18 +36,18 @@ const ParentalRequestBroadcast = ({
     body: <p>{translate(errorMessage)}</p>,
     actionButtonTranslateKey: emailSentConfirmation.btnText,
     onAction: () => {
-      setErrorMessage('');
+      setErrorMessage("");
       errorModalService.close();
       onHideCallback();
     },
-    onHide: onHideCallback
+    onHide: onHideCallback,
   });
 
   const broadcastHandler = async () => {
     try {
       const response = await parentalRequestService.sendRequestToAllParents({
         requestType: consentType,
-        requestDetails: value ?? undefined
+        requestDetails: value ?? undefined,
       });
       const newBirthdateString = value?.newBirthdate as string;
       const newBirthdate = new Date(newBirthdateString);
@@ -59,14 +59,14 @@ const ParentalRequestBroadcast = ({
         requestType: consentType,
         extraState: state,
         sessionId: response.sessionId,
-        details: value ?? undefined
+        details: value ?? undefined,
       });
       successCallBack(response.sessionId);
     } catch (e) {
       const error = (e as ParentalRequestError) ?? defaultParentalRequestError;
 
       const errorReason = parentalRequestInlineErrorHandler(
-        error.data.code as ParentalRequestErrorReason
+        error.data.code as ParentalRequestErrorReason,
       );
       if (errorReason === ParentalRequestErrorReason.SenderFloodedRequestCreated) {
         successCallBack(error.data.sessionId!, undefined, true);

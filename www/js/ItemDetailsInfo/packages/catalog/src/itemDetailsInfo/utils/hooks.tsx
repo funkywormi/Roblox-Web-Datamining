@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { BadgeSizes, VerifiedBadgeIconContainer } from "roblox-badges";
-import { AvatarAccoutrementService } from "@rbx/legacy-webapp-types/Roblox";
+import { getAssetTypeById } from "@rbx/avatar-common/accoutrement-rules";
 import { isAuthenticated, isPremiumUser } from "@rbx/core-scripts/meta/user";
 import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import ItemDetailsInfoService from "../services/itemDetailsInfoService";
@@ -23,6 +23,7 @@ import { isLimited, isCollectible, checkReachedQuantityLimit } from "./itemDetai
 import { nonPurchasableDisplayModes } from "../constants/pricingConstants";
 import { escapeHtml } from "./parsingUtils";
 import { ResaleRestriction } from "../constants/resaleRestrictionConstants";
+import { document } from "@rbx/core-lib/browser";
 
 type TCreatorReference = {
   creatorUrl: string;
@@ -220,10 +221,10 @@ export function useCategoryTranslation(
   );
 
   let existingAssetTypeDisplayName = useMemo(() => {
-    return document.getElementById("item-container")?.dataset.assetTypeDisplayName || null;
+    return document?.getElementById("item-container")?.dataset.assetTypeDisplayName || null;
   }, []);
   if (existingAssetTypeDisplayName === null) {
-    const catalogNameKey = AvatarAccoutrementService.getAssetTypeById(assetType)?.catalogNameKey;
+    const catalogNameKey = getAssetTypeById(assetType)?.catalogNameKey;
     if (itemType !== "Bundle" && catalogNameKey) {
       existingAssetTypeDisplayName = translationResources.featureCatalog.get(catalogNameKey, {});
     }

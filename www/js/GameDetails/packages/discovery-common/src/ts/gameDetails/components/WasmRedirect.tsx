@@ -63,7 +63,11 @@ const WasmRedirectFlow = (): React.JSX.Element | null => {
   // The variant's isLoading only covers the IXP layer, so playability is checked here too.
   const { playabilityStatus } = usePlayabilityStatus(universeId);
   // Opens the WASM link, after the playable UX treatment's modal if there is one.
-  const { playOnWeb: openPlayOnWebWithTreatment, playableUxTreatmentModal } = usePlayOnWeb(
+  const {
+    playOnWeb: openPlayOnWebWithTreatment,
+    playableUxTreatmentModal,
+    reportImpression,
+  } = usePlayOnWeb(
     {
       placeId,
       rootPlaceId,
@@ -98,6 +102,7 @@ const WasmRedirectFlow = (): React.JSX.Element | null => {
           gameInstanceId={gameInstanceId}
           joinData={joinData}
           playOnWeb={playOnWeb}
+          onPlayOnWebImpression={reportImpression}
         />
         {playableUxTreatmentModal}
       </React.Fragment>
@@ -106,7 +111,11 @@ const WasmRedirectFlow = (): React.JSX.Element | null => {
 
   return (
     <React.Fragment>
-      <MobileWasmRedirect playOnWeb={playOnWeb} isCheckingPlayOnWeb={isCheckingPlayOnWeb} />
+      <MobileWasmRedirect
+        playOnWeb={playOnWeb}
+        isCheckingPlayOnWeb={isCheckingPlayOnWeb}
+        onPlayOnWebImpression={reportImpression}
+      />
       {playableUxTreatmentModal}
     </React.Fragment>
   );

@@ -182,6 +182,7 @@ export default (): void => {
           <PlayButton
             attributionId={attributionId}
             overflowMenuContainerPortal={overflowMenuContainerPortal}
+            hasShownCompleteIarcRating
           />
         </TranslationProviderSCC>
       </QueryClientProvider>,

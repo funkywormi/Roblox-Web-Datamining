@@ -29,6 +29,7 @@ export async function fetchMultiProfileInsights(
     retryable: true,
     withCredentials: true,
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<MultiProfileInsightsResponse>(urlConfig, {
     userIds: ids,
     rankingStrategy,

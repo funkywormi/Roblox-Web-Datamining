@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useState } from "react";
 import classNames from "classnames";
 import { Button } from "@rbx/foundation-ui";
 import { useTranslations } from "@rbx/www-common/i18n";
@@ -40,11 +40,12 @@ const PlayOnWebButton = ({
   hasShownCompleteIarcRating = false,
 }: TPlayOnWebButtonProps): React.JSX.Element | null => {
   const tExperienceDetails = useTranslations("Feature.ExperienceDetails");
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const isButtonRendered = Boolean(wasmJoinId);
-  usePlayOnWebImpression(buttonRef, universeId, isButtonRendered);
+  const source =
+    playOnWebVariant === PlayOnWebVariant.OneButton ? "playOnWebOneButton" : "playOnWebTwoButton";
 
-  const { playOnWeb, playableUxTreatmentModal } = usePlayOnWeb(
+  const { playOnWeb, playableUxTreatmentModal, reportImpression } = usePlayOnWeb(
     {
       placeId,
       rootPlaceId,
@@ -53,11 +54,12 @@ const PlayOnWebButton = ({
       gameInstanceId,
       eventProperties,
       wasmJoinId,
-      source: "playOnWebButton",
+      source,
       showedMaturityRating: hasShownCompleteIarcRating,
     },
     pageContext,
   );
+  usePlayOnWebImpression(button, universeId, reportImpression);
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -83,7 +85,7 @@ const PlayOnWebButton = ({
   return (
     <div className="play-on-web-button-container">
       <Button
-        ref={buttonRef}
+        ref={setButton}
         data-testid="play-on-web-button"
         variant={isOneButton ? "Emphasis" : "Standard"}
         size="Large"

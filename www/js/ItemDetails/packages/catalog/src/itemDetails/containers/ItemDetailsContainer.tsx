@@ -9,6 +9,7 @@ import itemDetailsService, {
 } from "../services/itemDetailsService";
 import { isMissingItemDetailsError } from "../utils/itemDetailsLoadError";
 import { getIsBundle, getItemType, getTargetId } from "../utils/pageIdentity";
+import { isUpsellAutoPurchaseReturn, startUpsellAutoPurchase } from "../utils/upsellAutoPurchase";
 import { trackCounter, trackCriticalError } from "../../observability";
 
 type TDerivedState = {
@@ -212,6 +213,40 @@ const ItemDetailsContainer = (): JSX.Element => {
     canSponsorItem,
   } = state;
 
+  // After a Robux upsell the buyer lands back here with ?UpsellUuid=. Purchase once the
+  // balance element and the product id the upsell service reads off #item-container exist.
+  // The upsell bundle is a dependency and usually has registered already; retry briefly if not.
+  useEffect(() => {
+    if (!purchaseParamsLoaded || !itemDetail?.productId) {
+      return undefined;
+    }
+    const { pathname, search } = window.location;
+    if (!isUpsellAutoPurchaseReturn(pathname, search)) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    let attempts = 0;
+    let timer = 0;
+    const attempt = (): void => {
+      if (cancelled) {
+        return;
+      }
+      if (startUpsellAutoPurchase(pathname)) {
+        return;
+      }
+      attempts += 1;
+      if (attempts < 20) {
+        timer = window.setTimeout(attempt, 100);
+      }
+    };
+    attempt();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [purchaseParamsLoaded, itemDetail?.productId]);
+
   return (
     <div className="content">
       {purchaseParamsLoaded && (
@@ -221,6 +256,17 @@ const ItemDetailsContainer = (): JSX.Element => {
           data-imageurl={thumbnailUrl}
         />
       )}
+      {itemDetail?.productId != null &&
+        isUpsellAutoPurchaseReturn(window.location.pathname, window.location.search) && (
+          <div
+            id="item-container"
+            hidden
+            data-product-id={itemDetail.productId}
+            data-item-id={targetId}
+            data-item-name={itemDetail.name}
+            data-item-type={itemType}
+          />
+        )}
       <div className="page-content menu-shown">
         <div>
           <div className="clearfix">

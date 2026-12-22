@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import classNames from "classnames";
 import type { GetPlayOnWeb } from "@rbx/www-common/game-launch";
@@ -175,6 +175,11 @@ const playOnWebPrimaryStatuses: ReadonlySet<TPlayabilityStatus> = new Set<TPlaya
   PlayabilityStatus.Playable,
 ]);
 
+export type OverflowMenuProps = {
+  universeId: string;
+  onPlayOnWeb: () => void;
+};
+
 export type TPlayButtonProps = {
   universeId: string;
   placeId: string;
@@ -204,6 +209,7 @@ export type TPlayButtonProps = {
   playOnWebInstead?: () => boolean;
   // Set true when the caller has already shown the complete IARC rating before launch.
   hasShownCompleteIarcRating?: boolean;
+  renderOverflowMenu?: (props: OverflowMenuProps) => ReactNode;
 };
 
 // Uses the host's QueryClientProvider, like usePlayabilityStatus, which every host already calls.
@@ -449,11 +455,18 @@ type TMagicPlayButtonProps = Omit<
  */
 const MagicPlayButton = ({
   wasmJoinId,
+  renderOverflowMenu,
   ...playButtonProps
 }: TMagicPlayButtonProps): React.JSX.Element => {
-  const { placeId, rootPlaceId, universeId, privateServerLinkCode, gameInstanceId } =
-    playButtonProps;
-  const { eventProperties, hasShownCompleteIarcRating } = playButtonProps;
+  const {
+    placeId,
+    rootPlaceId,
+    universeId,
+    privateServerLinkCode,
+    gameInstanceId,
+    eventProperties,
+    hasShownCompleteIarcRating,
+  } = playButtonProps;
   // The Play click already went through the playable UX treatment, so the dialog's Play on Web
   // opens the tab directly. The dialog reads it after the click, so it's read through a ref.
   const playOnWebRef = useRef<(() => void) | undefined>(undefined);
@@ -469,6 +482,7 @@ const MagicPlayButton = ({
             eventProperties,
             wasmJoinId,
             eventContext: playOnWebFallbackDialogClickEventContext,
+            source: "playOnWebFallbackDialog",
             showedMaturityRating: hasShownCompleteIarcRating,
           });
         }
@@ -514,6 +528,7 @@ const MagicPlayButton = ({
       eventProperties,
       wasmJoinId,
       onOpened: reportPlayOnWebClick,
+      source: "magicPlayButton",
       showedMaturityRating: hasShownCompleteIarcRating,
     },
     playButtonProps.pageContext,
@@ -530,6 +545,24 @@ const MagicPlayButton = ({
     playOnWeb();
     return true;
   }, [wasmJoinId, playOnWeb]);
+  const {
+    playOnWeb: playOnWebOverflowMenu,
+    playableUxTreatmentModal: overflowMenuPlayableUxTreatmentModal,
+  } = usePlayOnWeb(
+    {
+      placeId,
+      rootPlaceId,
+      universeId,
+      privateServerLinkCode,
+      gameInstanceId,
+      eventProperties,
+      wasmJoinId,
+      eventContext: "playOnWebOverflowMenuClick",
+      source: "playOnWebOverflowMenu",
+      showedMaturityRating: hasShownCompleteIarcRating,
+    },
+    playButtonProps.pageContext,
+  );
 
   return (
     <React.Fragment>
@@ -541,6 +574,8 @@ const MagicPlayButton = ({
         playOnWebInstead={playOnWebInstead}
       />
       {playableUxTreatmentModal}
+      {overflowMenuPlayableUxTreatmentModal}
+      {wasmJoinId && renderOverflowMenu?.({ universeId, onPlayOnWeb: playOnWebOverflowMenu })}
     </React.Fragment>
   );
 };
@@ -578,6 +613,7 @@ export type TDefaultPlayButtonProps = {
   playOnWebVariant?: TPlayOnWebVariant;
   // Set true when the caller has already shown the complete IARC rating before launch.
   hasShownCompleteIarcRating?: boolean;
+  renderOverflowMenu?: (props: OverflowMenuProps) => ReactNode;
 };
 
 export const DefaultPlayButton = ({
@@ -607,6 +643,7 @@ export const DefaultPlayButton = ({
   pageContext,
   playOnWebVariant = PlayOnWebVariant.None,
   hasShownCompleteIarcRating = false,
+  renderOverflowMenu,
 }: TDefaultPlayButtonProps): React.JSX.Element => {
   // Share the purchase button's product-data loading (react-query dedupes the
   // fetch) so the secondary button is withheld until the purchase button is ready,
@@ -744,6 +781,7 @@ export const DefaultPlayButton = ({
             pageContext={pageContext}
             hasShownCompleteIarcRating={hasShownCompleteIarcRating}
             wasmJoinId={wasmJoinId}
+            renderOverflowMenu={renderOverflowMenu}
           />
         );
         break;

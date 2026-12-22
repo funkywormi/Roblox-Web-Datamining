@@ -1,42 +1,46 @@
-.igrs-rating-container {
-    border: var(--stroke-standard)solid;
-    padding: var(--padding-medium);
-    border-radius: 8px;
-    max-width: 402px
+.content-rating-label {
+    width: calc(100% + 12px);
+    max-width: 300px;
+    margin-right: -12px
 }
 
-.light-theme .igrs-rating-container,
-.dark-theme .igrs-rating-container {
-    background-color: var(--color-surface-0);
-    border-color: var(--color-stroke-default)
-}
-
-.igrs-rating-container .igrs-rating-content {
+.content-rating-label .content-rating-label-content {
     -ms-flex-align: center;
     align-items: center;
-    gap: var(--padding-medium);
-    min-height: var(--size-1700);
+    gap: var(--gap-medium);
     display: -ms-flexbox;
     display: flex
 }
 
-.igrs-rating-container .igrs-rating-content .igrs-rating-image {
-    height: var(--size-1700)
+.content-rating-label .content-rating-label-icon {
+    height: var(--size-1000);
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+    max-width: 100%
 }
 
-.igrs-rating-container .igrs-rating-content .igrs-rating-text {
-    overflow-wrap: break-word;
-    font-size: var(--font-size-350)
+.content-rating-label .content-rating-label-text {
+    overflow-wrap: anywhere;
+    -ms-flex: 1;
+    flex: 1;
+    min-width: 0
 }
 
-.light-theme .igrs-rating-container .igrs-rating-content .igrs-rating-text,
-.dark-theme .igrs-rating-container .igrs-rating-content .igrs-rating-text {
-    color: var(--color-content-default)
+.content-rating-label .content-rating-label-title,
+.content-rating-label .content-rating-label-description {
+    color: inherit;
+    margin: 0
 }
 
-.light-theme .igrs-rating-container .igrs-rating-content .igrs-rating-text.igrs-rating-text-unrated,
-.dark-theme .igrs-rating-container .igrs-rating-content .igrs-rating-text.igrs-rating-text-unrated {
-    color: var(--color-content-emphasis)
+@media (max-width:991px) {
+    .content-rating-label {
+        width: 100%;
+        margin-right: 0
+    }
+
+    .content-rating-label .content-rating-label-icon {
+        height: var(--size-850)
+    }
 }
 
 #game-age-recommendation-container {

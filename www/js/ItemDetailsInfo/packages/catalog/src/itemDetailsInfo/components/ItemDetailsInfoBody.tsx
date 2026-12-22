@@ -2,7 +2,7 @@
 /* eslint-disable react/jsx-no-literals */
 import React, { useMemo, ReactChildren } from "react";
 import { Tooltip } from "react-style-guide";
-import { AvatarAccoutrementService } from "@rbx/legacy-webapp-types/Roblox";
+import { getAssetTypeById } from "@rbx/avatar-common/accoutrement-rules";
 import International from "@rbx/core-scripts/intl";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import {
@@ -153,7 +153,7 @@ export const ItemDetailsInfoBody = (
 
   const placement = useMemo(() => {
     if (itemDetails.itemType === "Asset") {
-      const assetTypeSlot = AvatarAccoutrementService.getAssetTypeById(itemDetails.assetType)?.slot;
+      const assetTypeSlot = getAssetTypeById(itemDetails.assetType)?.slot;
       const slot = assetTypeSlot?.catalogNameKey;
       const group = assetTypeSlot?.groupCatalogNameKey;
       if (!slot) {

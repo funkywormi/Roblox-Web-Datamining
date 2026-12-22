@@ -371,7 +371,14 @@ export function SduiGameTile({
 
   const mainContent = (
     <ActionWrapper
-      className={clsx("sdui-game-tile-primary", "static", "flex", "flex-col", "gap-small")}
+      className={clsx(
+        "sdui-game-tile-primary",
+        "static",
+        "flex",
+        "flex-col",
+        "gap-small",
+        "text-align-x-start",
+      )}
       onClick={resolvedOnActivated?.onActivated}
       href={resolvedOnActivated?.href}
       target={resolvedOnActivated?.target}

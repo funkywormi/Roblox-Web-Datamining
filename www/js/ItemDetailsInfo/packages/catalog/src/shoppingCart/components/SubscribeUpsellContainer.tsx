@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { TDetailEntry } from "@rbx/legacy-webapp-types/Roblox";
 import { Icon } from "@rbx/foundation-ui";
-import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/marketplace-common/timed-option-purchases";
 import {
   TDiscount,
   TDiscountInformation,

@@ -1,16 +1,16 @@
 export enum EventType {
-  ModalShown = 'ModalShown',
-  Confirm = 'Confirm',
-  Cancel = 'Cancel',
-  CloseModal = 'CloseModal'
+  ModalShown = "ModalShown",
+  Confirm = "Confirm",
+  Cancel = "Cancel",
+  CloseModal = "CloseModal",
 }
 
 const authEventNames = {
-  authPageload: 'authPageload',
-  authButtonClick: 'authButtonClick',
-  authFormInteraction: 'authFormInteraction',
-  authMsgShown: 'authMsgShown',
-  authModalShown: 'authModalShown'
+  authPageload: "authPageload",
+  authButtonClick: "authButtonClick",
+  authFormInteraction: "authFormInteraction",
+  authMsgShown: "authMsgShown",
+  authModalShown: "authModalShown",
 };
 
 export const getPhoneDiscoverabilityConsentEventParams = {
@@ -18,32 +18,32 @@ export const getPhoneDiscoverabilityConsentEventParams = {
     name: authEventNames.authModalShown,
     context,
     params: {
-      field: 'phoneDiscoverability',
-      associatedText: 'Turn on friend discovery'
-    }
+      field: "phoneDiscoverability",
+      associatedText: "Turn on friend discovery",
+    },
   }),
   confirmDiscoverability: (context: string) => ({
     name: authEventNames.authButtonClick,
     context,
     params: {
-      btn: 'phoneDiscoverabilityConfirm',
-      associatedText: 'Turn on'
-    }
+      btn: "phoneDiscoverabilityConfirm",
+      associatedText: "Turn on",
+    },
   }),
   cancelDiscoverability: (context: string) => ({
     name: authEventNames.authButtonClick,
     context,
     params: {
-      btn: 'phoneDiscoverabilityNotNow',
-      associatedText: 'Not now'
-    }
+      btn: "phoneDiscoverabilityNotNow",
+      associatedText: "Not now",
+    },
   }),
   closeModal: (context: string) => ({
     name: authEventNames.authButtonClick,
     context,
     params: {
-      btn: 'phoneDiscoverabilityClose',
-      associatedText: 'X'
-    }
-  })
+      btn: "phoneDiscoverabilityClose",
+      associatedText: "X",
+    },
+  }),
 };

@@ -1,4 +1,5 @@
 import { useEffect, useState, Fragment } from "react";
+import classNames from "classnames";
 import { ValueOf } from "@rbx/core-lib";
 import { formatNumber } from "@rbx/core-scripts/format/number";
 import { useTranslations } from "@rbx/www-common/i18n";
@@ -10,7 +11,7 @@ import {
   VIEW_NAME,
   type ViewMessage,
 } from "@rbx/payments/payments-flow-analytics";
-import { PriceTag } from "@rbx/payments/priceTag";
+import { getFormattedAmount } from "@rbx/payments/priceTag";
 import { sendUserPurchaseFlowEvent } from "../../util/purchaseFlowUtil";
 import useNumberLocale from "../../hooks/useNumberLocale";
 // Keep legacy payment pages styled while they still rely on Navigation's CSS.
@@ -23,6 +24,11 @@ import { mapRobuxBadgeTypeToStr, setRobuxBadgeLocalStorage } from "../../util/ro
 import { useNavHref } from "../../util/navHref";
 
 const { buyRobuxUrl, redeemUrl } = links;
+
+function formatCreditBalance(amount: number, currencyCode: string): string {
+  const { formattedAmount, isNegative } = getFormattedAmount({ amount, currencyCode });
+  return isNegative ? `-${formattedAmount}` : formattedAmount;
+}
 
 export default function RobuxMenu({
   creditAmount,
@@ -101,20 +107,13 @@ export default function RobuxMenu({
         />
         {creditDisplayConfig !== layoutConstants.creditDisplayConfigVariants.control && (
           <MenuLabel
-            className={walletClassName}
-            title=""
-            leading={
-              <Fragment>
-                <Icon name="icon-regular-wallet" />
-                {creditError ? (
-                  layoutConstants.robuxOnEconomySystemOutage
-                ) : (
-                  <span className="dropdown-credit-balance">
-                    <PriceTag amount={creditAmount} currencyCode={currencyCode} />
-                  </span>
-                )}
-              </Fragment>
+            className={classNames(walletClassName, "dropdown-credit-balance")}
+            title={
+              creditError
+                ? layoutConstants.robuxOnEconomySystemOutage
+                : formatCreditBalance(creditAmount, currencyCode)
             }
+            leading={<Icon name="icon-regular-wallet" />}
           />
         )}
         <MenuSeparator className={walletClassName} />

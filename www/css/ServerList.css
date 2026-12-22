@@ -545,7 +545,7 @@ div.GenericModalBody .TopBody.private-server-purchase-modal .note {
 
 @media (max-width:991px) {
     .favorite-follow-vote-share {
-        margin: auto;
+        margin: 0;
         width: 60% !important;
         padding-left: 0 !important;
         padding-right: 0 !important
@@ -2504,7 +2504,14 @@ a.btn-games-share-game-to-chat-md .btn-text {
         width: 100%;
         max-width: 768px;
         height: auto;
-        margin: 0 auto
+        margin: 0
+    }
+}
+
+@media (max-width:991px) and (min-width:767px) {
+    .builder-font .game-details-carousel-container {
+        width: calc(100% - 24px);
+        margin: 0 12px
     }
 }
 

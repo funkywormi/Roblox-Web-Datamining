@@ -1,5 +1,5 @@
 import React from "react";
-import { Redirect, useHistory } from "react-router-dom";
+import { Redirect, useHistory, useLocation } from "react-router-dom";
 import { useTranslation } from "react-utilities";
 import { authenticatedUser } from "header-scripts";
 import { ProgressCircle } from "@rbx/foundation-ui";
@@ -13,7 +13,10 @@ import privacyTranslationConstants, {
   getOptionalDataGroup,
 } from "../../constants/contentConstants/privacyTranslationConstants";
 import commonTranslationConstants from "../../constants/contentConstants/commonTranslationConstants";
-import { privacySettingCategoryPages } from "../../constants/privacy/privacyConstants";
+import {
+  accountDataRequestPages,
+  privacySettingCategoryPages,
+} from "../../constants/privacy/privacyConstants";
 import PrivacySettingName from "../../../../enums/privacy/PrivacySettingName";
 import privacyEventService from "../../services/eventServices/privacyEventService";
 import { SettingsSurfaceError } from "@rbx/account-settings-entry-points/settingsSurface";
@@ -21,6 +24,7 @@ import DataGroupSelection from "./DataGroupSelection";
 
 const requestPagePath =
   privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion].path;
+const historyPagePath = accountDataRequestPages[PrivacySettingName.DataRequests].path;
 
 function CreateDataRequest(): JSX.Element {
   const { translate } = useTranslation();
@@ -36,19 +40,26 @@ function CreateDataRequest(): JSX.Element {
   const { data: emails, isLoading: emailsLoading } = useGetEmailsQuery();
   const verifiedEmail = emails?.verifiedEmail ?? "";
 
-  const leave = () => history.push(requestPagePath);
-  // After a submit, replace: going Back to the picker would only lead to the one-open-request pop-up.
-  const leaveAfterSubmit = () => history.replace(requestPagePath);
+  const { search } = useLocation();
+  // Opened from the history in this visit: go back to it, so Back doesn't return to the picker.
+  // The marker is in the URL because the settings app's hash router drops push state. A reload or
+  // a new tab (not a push) replaces this page with the history instead.
+  const openedFromHistory =
+    history.action === "PUSH" && new URLSearchParams(search).get("from") === "history";
+  const leave = () => (openedFromHistory ? history.goBack() : history.replace(historyPagePath));
 
   const [errorModal, errorModalService] = useSettingsInfoModal(
     commonTranslationConstants.modal.error.title,
     commonTranslationConstants.modal.error.body,
   );
+  // A request is already open: the history shows it.
   const [ongoingModal, ongoingModalService] = useSettingsModal({
     titleResourceId: privacyTranslationConstants.privacyRequestOngoingHeading,
     bodyResourceId: privacyTranslationConstants.privacyRequestOngoingBody,
     size: "sm",
     actionButtonTextResourceId: commonTranslationConstants.ok,
+    onAction: leave,
+    onHide: leave,
   });
   const [receivedModal, receivedModalService] = useSettingsModal({
     titleResourceId: privacyTranslationConstants.requestAccountDataReceivedHeading,
@@ -56,8 +67,8 @@ function CreateDataRequest(): JSX.Element {
     size: "sm",
     actionButtonTextResourceId: commonTranslationConstants.ok,
     neutralButtonTextResourceId: undefined,
-    onAction: leaveAfterSubmit,
-    onHide: leaveAfterSubmit,
+    onAction: leave,
+    onHide: leave,
   });
 
   const offered =

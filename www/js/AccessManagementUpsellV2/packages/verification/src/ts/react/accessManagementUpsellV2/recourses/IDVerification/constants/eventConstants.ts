@@ -1,29 +1,29 @@
 const FAEEventConstants = {
   eventName: {
-    authPageLoad: 'authPageload',
-    authButtonClick: 'authButtonClick',
-    authFormInteraction: 'authFormInteraction',
-    authMsgShown: 'authMsgShown',
-    authModalShown: 'authModalShown'
+    authPageLoad: "authPageload",
+    authButtonClick: "authButtonClick",
+    authFormInteraction: "authFormInteraction",
+    authMsgShown: "authMsgShown",
+    authModalShown: "authModalShown",
   },
   state: {
-    sessionId: 'sessionId'
+    sessionId: "sessionId",
   },
   field: {
-    webEmbededFaeStart: 'webEmbededFaeStart',
-    webEmbededFaeError: 'webEmbededFaeError',
-    webEmbededFaeCancel: 'webEmbededFaeCancel',
-    webFaeStatus: 'webFaeStatus',
-    webHostedFaeStart: 'webHostedFaeStart',
-    webQrCodeFaeStart: 'webQrCodeFaeStart',
-    webQrCodeFaeComplete: 'webQrCodeFaeComplete',
-    webQrCodeFaeTimeout: 'webQrCodeFaeTimeout',
-    webQrCodeFaeClose: 'webQrCodeFaeClose'
+    webEmbededFaeStart: "webEmbededFaeStart",
+    webEmbededFaeError: "webEmbededFaeError",
+    webEmbededFaeCancel: "webEmbededFaeCancel",
+    webFaeStatus: "webFaeStatus",
+    webHostedFaeStart: "webHostedFaeStart",
+    webQrCodeFaeStart: "webQrCodeFaeStart",
+    webQrCodeFaeComplete: "webQrCodeFaeComplete",
+    webQrCodeFaeTimeout: "webQrCodeFaeTimeout",
+    webQrCodeFaeClose: "webQrCodeFaeClose",
   },
   btn: {
-    cancelFae: 'cancelFae'
+    cancelFae: "cancelFae",
   },
-  text: {}
+  text: {},
 };
 
 export default FAEEventConstants;

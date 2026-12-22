@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-utilities";
-import SettingsTextField from "../../../common/components/SettingsTextField";
+import { SettingsInfoRow } from "@rbx/account-settings-entry-points/settingsComponents";
 import useSetPasswordModal from "../../../common/hooks/modals/useSetPasswordModal";
 import accountInfoTranslationConstants from "../../constants/contentConstants/accountInfoTranslationConstants";
 import { passwordPlaceholder } from "../../constants/passwordConstants";
@@ -24,15 +24,17 @@ export const PasswordSetting = (): JSX.Element => {
   return (
     <React.Fragment>
       {setPasswordModals}
-      <SettingsTextField
-        primaryEditLabel={translate(
-          accountInfoTranslationConstants.changePassword.changePasswordHeading,
-        )}
+      <SettingsInfoRow
+        idPrefix="account-info-password"
         label={translate(accountInfoTranslationConstants.changePassword.passwordLabel)}
-        valueSet
-        lines={[{ value: passwordPlaceholder }]}
-        primaryOnEdit={setPasswordModalService.open}
-        primaryActionId="account-change-password"
+        value={passwordPlaceholder}
+        actions={[
+          {
+            label: translate(accountInfoTranslationConstants.changePassword.changePasswordHeading),
+            icon: "icon-regular-pencil-square",
+            onClick: setPasswordModalService.open,
+          },
+        ]}
       />
     </React.Fragment>
   );

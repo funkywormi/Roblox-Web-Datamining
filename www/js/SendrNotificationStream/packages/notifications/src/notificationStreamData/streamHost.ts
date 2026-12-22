@@ -3,6 +3,7 @@ import type {
   NotificationTemplateProps,
   ReportAbuseConfigResponse,
 } from "../sendrNotificationStream/types/NotificationTemplateTypes";
+import type { StreamCtaAssignment } from "./streamCtaExperiment";
 
 export type StreamThumbnailType =
   | "avatarHeadshot"
@@ -21,7 +22,12 @@ export type StreamThumbnailProps = {
 
 export type ParsedDeepLink = { path: string[] };
 
-export type StreamDeviceMeta = { isPhone: boolean; isInApp: boolean };
+export type StreamDeviceMeta = {
+  isPhone: boolean;
+  isInApp: boolean;
+  isDesktop?: boolean;
+  isStudio?: boolean;
+};
 
 export type StreamTrustedFriendsModalProps = {
   userId: number;
@@ -40,6 +46,7 @@ export type NotificationStreamHost = {
   callGuacBehaviour: <T>(name: string) => Promise<T>;
   getDeviceMeta: () => StreamDeviceMeta | null;
   getCurrentUserId: () => string;
+  getStreamCtaAssignment?: (userId: string) => Promise<StreamCtaAssignment | undefined>;
   hashStringWithSha256: (value: string) => Promise<string>;
   TrustedFriendsModal: ComponentType<StreamTrustedFriendsModalProps> | null;
   TranslationBoundary: ComponentType<{ children?: ReactNode }>;

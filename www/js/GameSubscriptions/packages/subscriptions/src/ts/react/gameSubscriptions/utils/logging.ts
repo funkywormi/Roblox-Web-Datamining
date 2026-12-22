@@ -1,35 +1,35 @@
-import { EnvironmentUrls } from 'Roblox';
-import { fireEvent } from 'roblox-event-tracker';
-import { Tracker, Configuration, TrackerRequest } from '@rbx/event-stream';
-import { Subscription } from '../../../core/types/serviceTypes';
+import { EnvironmentUrls } from "Roblox";
+import { fireEvent } from "roblox-event-tracker";
+import { Tracker, Configuration, TrackerRequest } from "@rbx/event-stream";
+import { Subscription } from "../../../core/types/serviceTypes";
 
 const robloxSiteDomain = EnvironmentUrls.domain;
 
 export enum SubscriptionPurchaseEventType {
-  IMPRESSION = 'Impression',
-  USER_INPUT = 'UserInput',
-  VIEW_SHOWN = 'ViewShown'
+  IMPRESSION = "Impression",
+  USER_INPUT = "UserInput",
+  VIEW_SHOWN = "ViewShown",
 }
 
 export enum SubscriptionInputType {
-  SUBSCRIBE = 'Subscribe',
-  OPEN_PURCHASE_MODAL = 'OpenPurchaseModal',
-  CANCEL = 'Cancel',
-  I_AM_A_PARENT_OR_GUARDIAN_BUTTON = 'IAmAParentOrGuardianButton',
-  SAVE_NEW_PAYMENT_METHOD = 'SaveNewPaymentMethod',
-  ASK_PARENT_BUTTON = 'AskParentButton'
+  SUBSCRIBE = "Subscribe",
+  OPEN_PURCHASE_MODAL = "OpenPurchaseModal",
+  CANCEL = "Cancel",
+  I_AM_A_PARENT_OR_GUARDIAN_BUTTON = "IAmAParentOrGuardianButton",
+  SAVE_NEW_PAYMENT_METHOD = "SaveNewPaymentMethod",
+  ASK_PARENT_BUTTON = "AskParentButton",
 }
 
 export enum SubscriptionViewName {
-  GAME_DETAILS = 'GameDetails',
-  PURCHASE_MODAL = 'PurchaseModal',
-  PARENT_PERMISSION_NEEDED_MODAL = 'ParentPermissionNeededModal',
-  VPC_NEW_PAYMENT_MODAL = 'VPCNewPaymentModal',
-  PURCHASE_DISABLED_PAYMENT_MODAL = 'PurchaseDisabledPaymentModal',
-  DEVSUB_CARD = 'DevSubCard',
-  STRIPE_CHECKOUT = 'StripeCheckout',
-  CREDIT_BALANCE_CHECKOUT = 'CreditBalanceCheckout',
-  ERROR = 'Error'
+  GAME_DETAILS = "GameDetails",
+  PURCHASE_MODAL = "PurchaseModal",
+  PARENT_PERMISSION_NEEDED_MODAL = "ParentPermissionNeededModal",
+  VPC_NEW_PAYMENT_MODAL = "VPCNewPaymentModal",
+  PURCHASE_DISABLED_PAYMENT_MODAL = "PurchaseDisabledPaymentModal",
+  DEVSUB_CARD = "DevSubCard",
+  STRIPE_CHECKOUT = "StripeCheckout",
+  CREDIT_BALANCE_CHECKOUT = "CreditBalanceCheckout",
+  ERROR = "Error",
 }
 
 export interface SubscriptionPurchaseEvent {
@@ -47,7 +47,7 @@ export interface SubscriptionPurchaseEvent {
 }
 
 const defaultConfiguration = new Configuration({
-  baseUrl: `https://ecsv2.${robloxSiteDomain}/www`
+  baseUrl: `https://ecsv2.${robloxSiteDomain}/www`,
 });
 const tracker = new Tracker(defaultConfiguration);
 
@@ -57,7 +57,7 @@ export interface TrackerClient {
     eventType: SubscriptionPurchaseEventType,
     viewName: SubscriptionViewName,
     subscription: Subscription,
-    inputType?: SubscriptionInputType
+    inputType?: SubscriptionInputType,
   ): HTMLImageElement | null;
 }
 
@@ -69,14 +69,14 @@ const COUNTER_EVENTS: Partial<
 > = {
   [SubscriptionPurchaseEventType.USER_INPUT]: {
     [SubscriptionViewName.PURCHASE_MODAL]: {
-      [SubscriptionInputType.SUBSCRIBE]: 'GameSubscriptionsPurchaseModalSubscribeClicked',
-      [SubscriptionInputType.CANCEL]: 'GameSubscriptionsPurchaseModalCancelClicked'
+      [SubscriptionInputType.SUBSCRIBE]: "GameSubscriptionsPurchaseModalSubscribeClicked",
+      [SubscriptionInputType.CANCEL]: "GameSubscriptionsPurchaseModalCancelClicked",
     },
     [SubscriptionViewName.DEVSUB_CARD]: {
       [SubscriptionInputType.OPEN_PURCHASE_MODAL]:
-        'GameSubscriptionsDevSubCardOpenPurchaseModalClicked'
-    }
-  }
+        "GameSubscriptionsDevSubCardOpenPurchaseModalClicked",
+    },
+  },
 };
 
 const sendCounterEvent = (event: SubscriptionPurchaseEvent) => {
@@ -100,13 +100,13 @@ const trackerClient: TrackerClient = {
     purchaseFlowEventType: SubscriptionPurchaseEventType,
     viewName: SubscriptionViewName,
     subscription: Subscription,
-    inputType?: SubscriptionInputType
+    inputType?: SubscriptionInputType,
   ) {
     if (purchaseFlowUuid) {
       const event: SubscriptionPurchaseEvent = {
         purchaseFlowUuid,
         purchaseFlowEventType,
-        viewName
+        viewName,
       };
 
       if (inputType) {
@@ -115,7 +115,7 @@ const trackerClient: TrackerClient = {
 
       event.subscriptionProviderId = subscription.subscriptionProviderId;
 
-      const [prefix, subId] = subscription.subscriptionTargetKey.split('-');
+      const [prefix, subId] = subscription.subscriptionTargetKey.split("-");
       event.subscriptionProductTypePrefix = prefix;
       event.subscriptionId = subId;
 
@@ -126,11 +126,11 @@ const trackerClient: TrackerClient = {
       event.displayPrice = subscription.displayPrice;
 
       const request: TrackerRequest = {
-        target: 'www',
+        target: "www",
         localTime: new Date(),
-        eventType: 'SubscriptionPurchase',
-        context: '',
-        additionalProperties: { ...event }
+        eventType: "SubscriptionPurchase",
+        context: "",
+        additionalProperties: { ...event },
       };
 
       sendCounterEvent(event);
@@ -138,7 +138,7 @@ const trackerClient: TrackerClient = {
     }
 
     return null;
-  }
+  },
 };
 
 export default trackerClient;

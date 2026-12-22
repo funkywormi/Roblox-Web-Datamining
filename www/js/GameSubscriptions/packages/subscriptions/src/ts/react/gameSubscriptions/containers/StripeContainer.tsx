@@ -1,24 +1,24 @@
 /* eslint-disable no-void */
-import React, { Fragment, useEffect, useState } from 'react';
-import { useTranslation } from 'react-utilities';
-import { Stripe } from '@stripe/stripe-js';
-import { loadStripe } from '@stripe/stripe-js/pure';
-import { Elements } from '@stripe/react-stripe-js';
+import React, { Fragment, useEffect, useState } from "react";
+import { useTranslation } from "react-utilities";
+import { Stripe } from "@stripe/stripe-js";
+import { loadStripe } from "@stripe/stripe-js/pure";
+import { Elements } from "@stripe/react-stripe-js";
 import {
   getStripeFormOptions,
-  getStripePublicAPIKeyForEnv
-} from '../../../core/constants/paymentConstants';
-import '../../../../css/shared/stripe.scss';
-import StripeModal from '../components/StripeModal';
-import { FeatureSubscriptions } from '../../../core/constants/translationConstants';
-import useSystemFeedbackContext from '../../shared/hooks/useSystemFeedback';
-import useGameSubscriptions from '../hooks/useGameSubscriptions';
-import { GameSubscriptionActionTypes } from '../utils/GameSubscriptionActions';
+  getStripePublicAPIKeyForEnv,
+} from "../../../core/constants/paymentConstants";
+import "../../../../css/shared/stripe.scss";
+import StripeModal from "../components/StripeModal";
+import { FeatureSubscriptions } from "../../../core/constants/translationConstants";
+import useSystemFeedbackContext from "../../shared/hooks/useSystemFeedback";
+import useGameSubscriptions from "../hooks/useGameSubscriptions";
+import { GameSubscriptionActionTypes } from "../utils/GameSubscriptionActions";
 import trackerClient, {
   SubscriptionInputType,
   SubscriptionPurchaseEventType,
-  SubscriptionViewName
-} from '../utils/logging';
+  SubscriptionViewName,
+} from "../utils/logging";
 
 const StripeContainer = (): JSX.Element => {
   const [stripePromise, setStripePromise] = useState<Stripe | null>(null);
@@ -49,7 +49,7 @@ const StripeContainer = (): JSX.Element => {
         SubscriptionPurchaseEventType.VIEW_SHOWN,
         SubscriptionViewName.VPC_NEW_PAYMENT_MODAL,
         selectedSubscription,
-        SubscriptionInputType.SUBSCRIBE
+        SubscriptionInputType.SUBSCRIBE,
       );
     }
   }, [stripePromise, stripeClientSecret, selectedSubscription, purchaseFlowUuid]);
@@ -64,7 +64,8 @@ const StripeContainer = (): JSX.Element => {
       stripe={stripePromise && stripeClientSecret ? stripePromise : null}
       options={
         stripePromise && stripeClientSecret ? getStripeFormOptions(stripeClientSecret) : undefined
-      }>
+      }
+    >
       <StripeModal
         showStripeModal={showStripeModal}
         closeStripeModal={() => dispatch({ type: GameSubscriptionActionTypes.CLOSE_STRIPE_MODAL })}

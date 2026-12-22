@@ -92,6 +92,10 @@ async function purchaseWithUrl(
       // Marketplace offers the user accepted; required for the discounted
       // expectedPrice to be honored by the collectible purchase API.
       ...(itemPurchaseObj.offerIds?.length ? { offerIds: itemPurchaseObj.offerIds } : {}),
+      // Game passes only; the collectible and economy purchase APIs share this body.
+      ...(itemPurchaseObj.assetType === ASSET_TYPE_ENUM.GAME_PASS && itemPurchaseObj.surface
+        ? { purchasePayload: { surface: itemPurchaseObj.surface } }
+        : {}),
     };
 
     const response = await httpService.post<PurchaseResponse>(urlConfig, requestBody);

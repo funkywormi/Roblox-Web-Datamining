@@ -6,7 +6,7 @@
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import { sendEventWithTarget, targetTypes } from "@rbx/core-scripts/event-stream";
 import { UrlSearchParams } from "@rbx/core-lib/url";
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { generateRandomUuid } from "@rbx/core-lib/uuid";
 import * as httpService from "@rbx/core-scripts/http";
 import type { UpsellTranslationResource } from "../../constants/serviceTypeDefinitions";
@@ -92,6 +92,10 @@ async function purchaseWithUrl(
       // Marketplace offers the user accepted; required for the discounted
       // expectedPrice to be honored by the collectible purchase API.
       ...(itemPurchaseObj.offerIds?.length ? { offerIds: itemPurchaseObj.offerIds } : {}),
+      // Game passes only; the collectible and economy purchase APIs share this body.
+      ...(itemPurchaseObj.assetType === ASSET_TYPE_ENUM.GAME_PASS && itemPurchaseObj.surface
+        ? { purchasePayload: { surface: itemPurchaseObj.surface } }
+        : {}),
     };
 
     const response = await httpService.post<PurchaseResponse>(urlConfig, requestBody);

@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PlayOnWebDialog from "@rbx/app-download/PlayOnWebDialog";
 import { useTranslations } from "@rbx/www-common/i18n";
 
 type TMobileWasmRedirectProps = {
   playOnWeb: (() => void) | undefined;
   isCheckingPlayOnWeb: boolean;
+  onPlayOnWebImpression: () => void;
 };
 
 /**
@@ -14,6 +15,7 @@ type TMobileWasmRedirectProps = {
 const MobileWasmRedirect = ({
   playOnWeb,
   isCheckingPlayOnWeb,
+  onPlayOnWebImpression,
 }: TMobileWasmRedirectProps): React.JSX.Element | null => {
   const tExperienceDetails = useTranslations("Feature.ExperienceDetails");
   const [isDialogClosed, setIsDialogClosed] = useState(false);
@@ -24,6 +26,15 @@ const MobileWasmRedirect = ({
       setIsDialogClosed(true);
     }
   }, [hasPlayOnWeb, isCheckingPlayOnWeb]);
+  const isOfferingPlayOnWeb = hasPlayOnWeb && !isDialogClosed;
+  const hasFiredImpression = useRef(false);
+  useEffect(() => {
+    if (!isOfferingPlayOnWeb || hasFiredImpression.current) {
+      return;
+    }
+    hasFiredImpression.current = true;
+    onPlayOnWebImpression();
+  }, [isOfferingPlayOnWeb, onPlayOnWebImpression]);
 
   // The user closed the dialog, or the check found no Play on Web.
   if (isDialogClosed) {

@@ -145,6 +145,12 @@ export function reportWebVitals(
   if (typeof window === "undefined") {
     return;
   }
+  if (
+    typeof PerformanceObserver === "undefined" ||
+    !Array.isArray(PerformanceObserver.supportedEntryTypes)
+  ) {
+    return;
+  }
 
   const measurements: Record<string, { value: number }> = {};
   // Read on the first vital report, before any in-app route change rewrites page-meta.

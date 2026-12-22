@@ -22,6 +22,7 @@ import {
   TUserItemPermissions,
 } from "../constants/types";
 import { featureItemTranslationConfig } from "../translation.config";
+import { document, window } from "@rbx/core-lib/browser";
 
 type TItemDetailsContextMenuProps = {
   itemDetails: TAssetItemDetails | TBundleItemDetails;
@@ -110,7 +111,7 @@ function handleDeleteFromInventory(
           if (res?.status === 200) {
             systemFeedbackService.success(translate("Response.RemovedFromInventory"));
             setTimeout(() => {
-              window.location.reload();
+              window?.location.reload();
             }, 1000);
           } else {
             systemFeedbackService.warning(
@@ -177,7 +178,7 @@ function handleRemoveFromProfile(
 function handleSponsorItem(itemId: number, itemType: TItemType) {
   if (itemType === "Asset") {
     const url = `/sponsored/catalog-assets/${itemId}/create`;
-    window.location.replace(url);
+    window?.location.replace(url);
   }
 }
 
@@ -283,7 +284,7 @@ export const ItemDetailsContextMenu = ({
   const menuOptions = useMemo(
     () => {
       // If ctx menu was rendered by backend, return an empty array (don't render anything)
-      if (document.getElementById("item-context-menu")) return [];
+      if (document?.getElementById("item-context-menu")) return [];
       return genMenuOptions(itemDetails, permissions, isInShowcase);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

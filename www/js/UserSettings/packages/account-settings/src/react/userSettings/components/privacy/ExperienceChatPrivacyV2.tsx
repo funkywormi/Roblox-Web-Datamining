@@ -261,9 +261,7 @@ export const ExperienceChatPrivacyV2 = ({
       dangerouslySetInnerHTML={{
         __html: translate(
           shouldShowTFRestrictiveCommsCopy
-            ? uiPolicy?.showRemoteOnlySettingsForAnyLinkedParent === true
-              ? privacyTranslationConstants.tfRestrictedExperienceChatPageParentSideWithNotifications
-              : privacyTranslationConstants.tfRestrictedExperienceChatPageParentSide
+            ? privacyTranslationConstants.tfRestrictedExperienceChatPageParentSideWithNotifications
             : privacyTranslationConstants.parentSideExperienceChatDescriptionV3,
           {
             linkStart: `<a class="text-link" href=${experienceChatHelpPageUrl} target="_blank" rel="noreferrer">`,

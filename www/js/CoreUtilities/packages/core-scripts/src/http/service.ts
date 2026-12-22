@@ -42,6 +42,7 @@ const buildRequest = <T>(urlConfig: UrlConfig): AxiosPromise<T> => {
   );
 };
 
+/** @deprecated Use `@rbx/core-lib/http`. It works on .NET and Next.js and checks responses with a zod schema. */
 const buildGetRequest = <T>(
   urlConfig: UrlConfig,
   params?: URLSearchParams | object,
@@ -52,6 +53,7 @@ const buildGetRequest = <T>(
     params,
   });
 
+/** @deprecated Use `@rbx/core-lib/http`. It works on .NET and Next.js and checks responses with a zod schema. */
 const buildPostRequest = <T>(
   urlConfig: UrlConfig,
   data?: Document | BodyInit | object | null,
@@ -62,6 +64,7 @@ const buildPostRequest = <T>(
     data,
   });
 
+/** @deprecated Use `@rbx/core-lib/http`. It works on .NET and Next.js and checks responses with a zod schema. */
 const buildPatchRequest = <T>(
   urlConfig: UrlConfig,
   data?: Document | BodyInit | object | null,
@@ -72,6 +75,7 @@ const buildPatchRequest = <T>(
     data,
   });
 
+/** @deprecated Use `@rbx/core-lib/http`. It works on .NET and Next.js and checks responses with a zod schema. */
 const buildPutRequest = <T>(
   urlConfig: UrlConfig,
   data?: Document | BodyInit | null,
@@ -82,6 +86,7 @@ const buildPutRequest = <T>(
     data,
   });
 
+/** @deprecated Use `@rbx/core-lib/http`. It works on .NET and Next.js and checks responses with a zod schema. */
 const buildDeleteRequest = <T>(
   urlConfig: UrlConfig,
   params?: URLSearchParams | object,

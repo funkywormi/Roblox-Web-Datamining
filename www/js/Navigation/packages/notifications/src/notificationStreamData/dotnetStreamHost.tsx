@@ -1,7 +1,9 @@
-import { CurrentUser, DeepLinkService, DeviceMeta, GameLauncher, Guac, Intl } from "Roblox";
+import { DeepLinkService, DeviceMeta, GameLauncher, Guac, Intl } from "Roblox";
 import { cryptoUtil } from "core-roblox-utilities";
+import { userId as getUserId } from "@rbx/core-scripts/meta/user";
 import { TranslationProvider, queryClient } from "@rbx/core-scripts/react";
 import { QueryClientProvider } from "@tanstack/react-query";
+import ExperimentationService from "@rbx/experimentation/service";
 import { TrustedFriendsModal } from "@rbx/friends-common";
 import {
   DefaultThumbnailSize,
@@ -13,6 +15,7 @@ import type { ReportAbuseConfigResponse } from "../sendrNotificationStream/types
 import { translations } from "../sendrNotificationStream/components/component.json";
 import { NotificationLocalizationProvider } from "../sendrNotificationStream/context/NotificationLocalizationProvider";
 import LegacyNotificationTemplate from "../sendrNotificationStream/components/templates/LegacyNotificationTemplate";
+import { readStreamCtaTreatment, streamCtaLayer, streamCtaProject } from "./streamCtaExperiment";
 import type {
   NotificationStreamHost,
   StreamThumbnailProps,
@@ -65,7 +68,22 @@ export const dotnetNotificationStreamHost: NotificationStreamHost = {
   getReportAbuseConfig: () => Guac.callBehaviour<ReportAbuseConfigResponse>("report-abuse-ui"),
   callGuacBehaviour: name => Guac.callBehaviour(name),
   getDeviceMeta: () => (DeviceMeta ? DeviceMeta() : null),
-  getCurrentUserId: () => CurrentUser.userId,
+  getCurrentUserId: () => getUserId()?.toString() ?? "",
+  getStreamCtaAssignment: async userId => {
+    const ixp = new ExperimentationService();
+    await ixp.getAllValuesForLayer(streamCtaLayer, streamCtaProject);
+    const treatment = readStreamCtaTreatment(
+      ixp.getLayerEnrollment(streamCtaLayer, streamCtaProject),
+      userId,
+    );
+    if (treatment !== undefined) {
+      return {
+        treatment,
+        logExposure: () => ixp.logLayerExposure(streamCtaLayer, streamCtaProject),
+      };
+    }
+    return undefined;
+  },
   hashStringWithSha256: value => cryptoUtil.hashStringWithSha256(value),
   TrustedFriendsModal: DotnetTrustedFriendsModal,
   TranslationBoundary: NotificationLocalizationProvider,

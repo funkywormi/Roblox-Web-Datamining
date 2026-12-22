@@ -1,38 +1,37 @@
 /* eslint-disable no-void */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-utilities';
-import { Thumbnail2d, ThumbnailTypes } from 'roblox-thumbnails';
-import { Button, Modal } from 'react-style-guide';
-import '../../../../css/gameSubscriptions/subscriptionModal.scss';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-utilities";
+import { Thumbnail2d, ThumbnailTypes } from "roblox-thumbnails";
+import { Button, Modal } from "react-style-guide";
+import "../../../../css/gameSubscriptions/subscriptionModal.scss";
 import {
   CommonVerifiedParentalConsent,
   FeatureSubscriptions,
-  SubscriptionErrorCodesToModalContent
-} from '../../../core/constants/translationConstants';
-import { PaymentProvider, SubscriptionErrorCodes } from '../../../core/types/subscriptionEnums';
-import { BILLING_SETTING_URL } from '../../../core/constants/websiteConstants';
+  SubscriptionErrorCodesToModalContent,
+} from "../../../core/constants/translationConstants";
+import { PaymentProvider, SubscriptionErrorCodes } from "../../../core/types/subscriptionEnums";
+import { BILLING_SETTING_URL } from "../../../core/constants/websiteConstants";
 import {
   DevSubscriptionEconomicRestrictionResponse,
   HttpServiceError,
   Subscription,
-  SubscriptionPurchaseErrorResponse
-} from '../../../core/types/serviceTypes';
-import useSystemFeedbackContext from '../../shared/hooks/useSystemFeedback';
-import useSingleButtonModalContext from '../../shared/hooks/useSingleButtonModal';
-import useGameSubscriptions from '../hooks/useGameSubscriptions';
+  SubscriptionPurchaseErrorResponse,
+} from "../../../core/types/serviceTypes";
+import useSystemFeedbackContext from "../../shared/hooks/useSystemFeedback";
+import useSingleButtonModalContext from "../../shared/hooks/useSingleButtonModal";
+import useGameSubscriptions from "../hooks/useGameSubscriptions";
 import trackerClient, {
   SubscriptionInputType,
   SubscriptionPurchaseEventType,
-  SubscriptionViewName
-} from '../utils/logging';
-import { GameSubscriptionActionTypes } from '../utils/GameSubscriptionActions';
+  SubscriptionViewName,
+} from "../utils/logging";
+import { GameSubscriptionActionTypes } from "../utils/GameSubscriptionActions";
 import {
   purchaseWebSubscription,
   purchaseRobuxWebSubscription,
-  isRobuxSubscription
-} from '../utils/gameSubscriptionUtils';
-import getEconomicRestrictionErrorMsg from '../utils/ErrorMessaging';
-
+  isRobuxSubscription,
+} from "../utils/gameSubscriptionUtils";
+import getEconomicRestrictionErrorMsg from "../utils/ErrorMessaging";
 
 type TSubscriptionModalProps = {
   title: string;
@@ -65,13 +64,13 @@ const SubscriptionModal = ({
   closeModal,
   primaryPaymentProviderType,
   allPaymentProviderTypes,
-  subscription
+  subscription,
 }: TSubscriptionModalProps): JSX.Element => {
   const { systemFeedbackService } = useSystemFeedbackContext();
   const {
     updateModalContent,
     openModal,
-    closeModal: closeErrorModal
+    closeModal: closeErrorModal,
   } = useSingleButtonModalContext();
   const [isLoading, setIsLoading] = useState(true);
   const { translate } = useTranslation();
@@ -85,7 +84,7 @@ const SubscriptionModal = ({
       SubscriptionPurchaseEventType.USER_INPUT,
       SubscriptionViewName.PURCHASE_DISABLED_PAYMENT_MODAL,
       subscription,
-      SubscriptionInputType.ASK_PARENT_BUTTON
+      SubscriptionInputType.ASK_PARENT_BUTTON,
     );
     window.location.href = BILLING_SETTING_URL;
   }, [purchaseFlowUuid, subscription]);
@@ -99,7 +98,7 @@ const SubscriptionModal = ({
         SubscriptionPurchaseEventType.USER_INPUT,
         SubscriptionViewName.PURCHASE_MODAL,
         subscription,
-        SubscriptionInputType.SUBSCRIBE
+        SubscriptionInputType.SUBSCRIBE,
       );
       // TODO jkohn: how to model paymentProvider in event
 
@@ -121,7 +120,7 @@ const SubscriptionModal = ({
           () => {
             dispatch({
               type: GameSubscriptionActionTypes.MARK_SUBSCRIBED,
-              subscriptionTargetKey: subscription.subscriptionTargetKey
+              subscriptionTargetKey: subscription.subscriptionTargetKey,
             });
             handleDone();
           },
@@ -131,7 +130,7 @@ const SubscriptionModal = ({
             showError(errorMessage);
           },
           subscription,
-          purchaseFlowUuid
+          purchaseFlowUuid,
         );
         return;
       }
@@ -152,7 +151,7 @@ const SubscriptionModal = ({
                 dispatch({
                   type: GameSubscriptionActionTypes.OPEN_STRIPE_MODAL,
                   clientSecret: clientHint,
-                  subscription
+                  subscription,
                 });
               } else {
                 systemFeedbackService.warning(translate(FeatureSubscriptions.ErrorGenericError));
@@ -164,7 +163,7 @@ const SubscriptionModal = ({
                 SubscriptionPurchaseEventType.VIEW_SHOWN,
                 SubscriptionViewName.PURCHASE_DISABLED_PAYMENT_MODAL,
                 subscription,
-                SubscriptionInputType.SUBSCRIBE
+                SubscriptionInputType.SUBSCRIBE,
               );
               updateModalContent(
                 translate(CommonVerifiedParentalConsent.LabelAskParent),
@@ -172,7 +171,7 @@ const SubscriptionModal = ({
                 translate(CommonVerifiedParentalConsent.ActionGoToSettings),
                 false,
                 () => goToPaymentSettingsUrl,
-                translate(CommonVerifiedParentalConsent.ActionCancel)
+                translate(CommonVerifiedParentalConsent.ActionCancel),
               );
               closeModal();
               openModal();
@@ -183,11 +182,11 @@ const SubscriptionModal = ({
             case SubscriptionErrorCodes.UNSUPPORTED_LOCALE:
               updateModalContent(
                 translate(FeatureSubscriptions.HeadingCannotSubscribe),
-                translate(SubscriptionErrorCodesToModalContent[errorCode] ?? '') ??
+                translate(SubscriptionErrorCodesToModalContent[errorCode] ?? "") ??
                   translate(FeatureSubscriptions.ErrorGenericError),
-                translate('Action.OK'),
+                translate("Action.OK"),
                 true,
-                () => closeErrorModal
+                () => closeErrorModal,
               );
               closeModal();
               openModal();
@@ -204,11 +203,11 @@ const SubscriptionModal = ({
             getEconomicRestrictionErrorMsg(
               translate,
               response.failureReason,
-              response.expirationTimeInMinutes
+              response.expirationTimeInMinutes,
             ),
-            translate('Action.OK'),
+            translate("Action.OK"),
             true,
-            () => closeErrorModal
+            () => closeErrorModal,
           );
           closeModal();
           openModal();
@@ -217,7 +216,7 @@ const SubscriptionModal = ({
         subscription,
         purchaseFlowUuid,
         pathName,
-        paymentProvider
+        paymentProvider,
       );
     },
     [
@@ -231,8 +230,8 @@ const SubscriptionModal = ({
       subscription,
       systemFeedbackService,
       translate,
-      updateModalContent
-    ]
+      updateModalContent,
+    ],
   );
 
   useEffect(() => {
@@ -248,7 +247,8 @@ const SubscriptionModal = ({
           width={Button.widths.full}
           size={Button.sizes.large}
           onClick={e => buySubscription(e, primaryPaymentProviderType)}
-          isDisabled>
+          isDisabled
+        >
           {translate(FeatureSubscriptions.LabelSubscribed)}
         </Button>
       );
@@ -261,7 +261,8 @@ const SubscriptionModal = ({
         <Button
           width={Button.widths.full}
           size={Button.sizes.large}
-          onClick={e => buySubscription(e, PaymentProvider.STRIPE)}>
+          onClick={e => buySubscription(e, PaymentProvider.STRIPE)}
+        >
           {translate(FeatureSubscriptions.ActionSubscribe)}
         </Button>
       );
@@ -279,14 +280,16 @@ const SubscriptionModal = ({
         <Button
           width={Button.widths.full}
           size={Button.sizes.large}
-          onClick={e => buySubscription(e, primaryPaymentProviderType)}>
+          onClick={e => buySubscription(e, primaryPaymentProviderType)}
+        >
           {translate(primaryButtonTranslationKey) || primaryPaymentProviderType}
         </Button>
         <Button
           width={Button.widths.full}
           size={Button.sizes.large}
-          className='btn-secondary-lg btn-secondary-margin'
-          onClick={e => buySubscription(e, secondaryPaymentProviderType || '')}>
+          className="btn-secondary-lg btn-secondary-margin"
+          onClick={e => buySubscription(e, secondaryPaymentProviderType || "")}
+        >
           {translate(secondaryButtonTranslationKey) || secondaryPaymentProviderType}
         </Button>
       </div>
@@ -297,45 +300,46 @@ const SubscriptionModal = ({
     allPaymentProviderTypes,
     primaryPaymentProviderType,
     translate,
-    buySubscription
+    buySubscription,
   ]);
 
   return (
     <Modal
       show={show}
       onHide={closeModal}
-      size='md'
-      className='rbx-subscription-modal'
+      size="md"
+      className="rbx-subscription-modal"
       centered
-      scrollable={false}>
+      scrollable={false}
+    >
       <Modal.Header title={title} showCloseButton onClose={closeModal} />
       <Modal.Body>
-        <div className='modal-body-sub-info'>
-          <div className='thumbnail-container'>
+        <div className="modal-body-sub-info">
+          <div className="thumbnail-container">
             <Thumbnail2d
               type={ThumbnailTypes.assetThumbnail}
               targetId={assetId}
               altName={name}
-              imgClassName='subscription-thumbnail'
-              containerClass='subscription-thumbnail'
+              imgClassName="subscription-thumbnail"
+              containerClass="subscription-thumbnail"
             />
           </div>
-          <span className='font-header-2 text-emphasis sub-info sub-text-normal'>{provider}</span>
-          <span className='font-header-1 text-emphasis sub-info sub-text-title'>{name}</span>
-          <span className='sub-info'>
-            <span className='font-header-2 text-emphasis sub-text-normal'>{displayPrice}</span>
-            <span className='font-header-2 text-default sub-text-normal'>{cadence}</span>
+          <span className="font-header-2 text-emphasis sub-info sub-text-normal">{provider}</span>
+          <span className="font-header-1 text-emphasis sub-info sub-text-title">{name}</span>
+          <span className="sub-info">
+            <span className="font-header-2 text-emphasis sub-text-normal">{displayPrice}</span>
+            <span className="font-header-2 text-default sub-text-normal">{cadence}</span>
           </span>
-          <span className='font-header-2 text-default sub-info sub-text-normal'>
+          <span className="font-header-2 text-default sub-info sub-text-normal">
             {cadenceDisclaimer}
           </span>
         </div>
-        <div className='font-header-2 text-default description sub-info sub-text-normal'>
+        <div className="font-header-2 text-default description sub-info sub-text-normal">
           {description}
         </div>
       </Modal.Body>
-      <Modal.Footer className={use2button ? 'modal-footer-2-button' : ''}>
-        {isLoading ? <span className='spinner spinner-default' /> : footerElement}
+      <Modal.Footer className={use2button ? "modal-footer-2-button" : ""}>
+        {isLoading ? <span className="spinner spinner-default" /> : footerElement}
       </Modal.Footer>
     </Modal>
   );

@@ -975,6 +975,15 @@ export const getEventParams = {
       },
     };
   },
+  authPageloadSettingsRequestAccountDataHistory: (): TEventParams => ({
+    name: authEventNames.authPageload,
+    type: authEventNames.authPageload,
+    context: "settingsAccountDeactivation",
+    params: {
+      state: "requestAccountDataHistory",
+      associatedText: "Request Account Data",
+    },
+  }),
   authPageloadSettingsSelfServeDeleteAccount: (): TEventParams => ({
     name: authEventNames.authPageload,
     type: authEventNames.authPageload,

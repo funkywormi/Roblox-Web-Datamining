@@ -6,6 +6,7 @@ import { Endpoints } from "@rbx/core-scripts/legacy/Roblox";
 import { queryClient, renderWithErrorBoundary } from "@rbx/core-scripts/react";
 import { createGameLauncher } from "@rbx/www-common/game-launch";
 import DownloadDialog from "@rbx/app-download/DownloadDialog";
+import { getWindowsInstallerFileName } from "@rbx/app-download/installerDeeplink";
 import LaunchFailureDialog from "@rbx/app-download/LaunchFailureDialog";
 import { TranslationProviderSCC } from "@rbx/www-common/i18n/scc";
 import { translations } from "../../../component.json";
@@ -92,6 +93,7 @@ async function startDownload(launchContext) {
   );
 
   iframe.src = `${downloadUrl}${queryParams}`;
+  return getWindowsInstallerFileName(queryParams);
 }
 
 function startStudioDownload() {
@@ -132,6 +134,7 @@ function showDialog(gameLaunchParams, launchGame) {
             if (studio) {
               startStudioDownload();
               unmount();
+              return undefined;
             } else {
               // Play -> Download: carry the game-join intent so the client can rebuild the join
               // after install. Falls back to a plain LinkId deep link when there is no join URL.
@@ -140,7 +143,7 @@ function showDialog(gameLaunchParams, launchGame) {
                 gameLaunchParams?.otherParams?.LaunchExp,
                 gameLaunchParams?.referredByPlayerId,
               );
-              await startDownload(launchContext);
+              return startDownload(launchContext);
             }
           }}
           launchGame={async () => await launchGame()}

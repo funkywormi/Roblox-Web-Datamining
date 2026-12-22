@@ -1,5 +1,5 @@
-import * as eventStreamService from '@rbx/core-scripts/event-stream';
-import emailRequestConstants from '../constants/emailRequestConstants';
+import * as eventStreamService from "@rbx/core-scripts/event-stream";
+import emailRequestConstants from "../constants/emailRequestConstants";
 
 const { events } = emailRequestConstants;
 
@@ -8,16 +8,16 @@ const emailVerificationEventService = {
     const event = events.useAddEmailField;
     eventStreamService.sendEventWithTarget(event.type, event.context, {
       ...event.params,
-      origin
+      origin,
     });
   },
   addEmailToAccountEvent: (origin: string): void => {
     const event = events.addEmailConfirm;
     eventStreamService.sendEventWithTarget(event.type, event.context, {
       ...event.params,
-      origin
+      origin,
     });
-  }
+  },
 };
 
 export default emailVerificationEventService;

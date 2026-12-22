@@ -8,10 +8,12 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@rbx/foundation-ui";
+import { formatOfferExpirationDate } from "@rbx/marketplace-common/offer-expiration";
 import translationConfig from "../../translation.config";
 import EmbeddableText from "../EmbeddableText";
 import type { MarketplaceOffer } from "../../services/marketplaceSalesOffersService";
 import prepareMarketplaceOfferBodyHtml from "../../utils/marketplaceOfferBodyHtml";
+import OfferExpirationBadge from "../../../shoppingCart/components/OfferExpirationBadge";
 import OfferHeroIcon from "./OfferHeroIcon";
 
 type MarketplaceOfferModalProps = {
@@ -32,6 +34,7 @@ const MarketplaceOfferModal = ({
   const hasOpenedMainDialogRef = useRef(false);
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
 
+  const expirationTimeUtc = offer?.expirationTimeInUTC?.trim() || undefined;
   const bodyHtml = offer?.modal?.offerBodyLinkText?.trim();
   const preparedBodyHtml = useMemo(
     () => (bodyHtml ? prepareMarketplaceOfferBodyHtml(bodyHtml) : undefined),
@@ -58,6 +61,7 @@ const MarketplaceOfferModal = ({
   const hasTerms = !!modal.termsBody?.trim() && !!modal.termsModalTitle?.trim();
   const termsModalTitle = modal.termsModalTitle?.trim() ?? "";
   const isMainDialogOpen = showModal && !showTermsModal;
+  const hasExpirationBadge = !!formatOfferExpirationDate(expirationTimeUtc);
 
   if (!bodyHtml && !fallbackBodyText) {
     return null;
@@ -118,6 +122,11 @@ const MarketplaceOfferModal = ({
                 </React.Fragment>
               )}
             </p>
+            {hasExpirationBadge && (
+              <div className="marketplace-offer-modal-expiration flex self-start">
+                <OfferExpirationBadge expirationTimeUtc={expirationTimeUtc} />
+              </div>
+            )}
           </DialogBody>
           <DialogFooter className="flex flex-col">
             <Button

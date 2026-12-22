@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from "react";
 import { Redirect, Route, useLocation } from "react-router-dom";
 import { authenticatedUser } from "header-scripts";
 import { LegallySensitiveContentService } from "Roblox";
+import { UserSetting } from "@rbx/user-settings";
 import { Access } from "../../../types/accessManagementTypes";
 import PrivacySettingName from "../../../enums/privacy/PrivacySettingName";
 import SettingCategoryPageName from "../../../enums/SettingCategoryPageName";
@@ -28,12 +29,14 @@ import { sendPrivacyPageloadEvent } from "../services/eventServices/privacyEvent
 import { selectSettingConsentRequirements } from "../../apis/slices/parentalConsentSlice";
 import { useAppSelector } from "../../redux/hooks";
 import useGetSettingsAndOptions from "../../apis/hooks/useGetSettingsAndOptions";
+import useGetSettingsAndOptionsV2 from "../../apis/hooks/useGetSettingsAndOptionsV2";
 import ContentMaturity from "../components/privacy/ContentMaturity";
 import InventoryTradePrivacy from "../components/privacy/InventoryTradePrivacy";
 import AdPreferences from "../components/privacy/AdPreferences";
 import FriendsAndContacts from "../components/privacy/FriendsAndContacts";
 import AccountDeactivationAndDeletion from "../components/privacy/AccountDeactivationAndDeletion";
 import CreateDataRequest from "../components/privacy/CreateDataRequest";
+import DataRequestHistory from "../components/privacy/DataRequestHistory";
 import TopGames from "../components/parentalControls/parentDashboard/TopGames";
 import { useGetFeatureAccessQuery } from "../../apis/accessManagementApi";
 import AMPFeaturesConstants from "../constants/AMPFeaturesConstants";
@@ -50,6 +53,7 @@ export const PrivacySettingsContainer = (): JSX.Element => {
   const { data: accountInfo } = useGetAccountInfoQuery();
   const { data: userSettingsMetadata } = useGetSettingsMetadataQuery();
   const [settingsAndOptions] = useGetSettingsAndOptions();
+  const [settingsAndOptionsV2] = useGetSettingsAndOptionsV2();
   const settingConsentRequirements = useAppSelector(
     selectSettingConsentRequirements(authenticatedUser.id!),
   );
@@ -95,9 +99,17 @@ export const PrivacySettingsContainer = (): JSX.Element => {
     return uiPolicy?.displayAccountDeletion || uiPolicy?.displayAccountDeactivation;
   }, [uiPolicy]);
 
+  // The selection and history pages only exist with self-serve selection on; deep links redirect.
+  const groupSelectionEnabled =
+    uiPolicy?.selfServeDataAccessEnabled === true &&
+    uiPolicy?.selfServeGroupSelectionEnabled === true;
+
   const accountDeactivationAndDeletionPath = displaySelfServeAccountDeletionPage
     ? privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion].path
     : privacySettingCategoryPages[PrivacySettingName.AccountDeactivationAndDeletion].path;
+  const unusedAccountDeactivationAndDeletionPath = displaySelfServeAccountDeletionPage
+    ? privacySettingCategoryPages[PrivacySettingName.AccountDeactivationAndDeletion].path
+    : privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion].path;
 
   const displayFriendsAndContacts = useMemo(() => {
     return uiPolicy?.displayPhoneNumber && userSettingsMetadata?.isDiscoverabilitySettingsEnabled;
@@ -114,9 +126,10 @@ export const PrivacySettingsContainer = (): JSX.Element => {
   const showContentRestrictions = useMemo(() => {
     return (
       displayBlockedExperiencesResult?.access === Access.Granted ||
-      settingsAndOptions?.allowSensitiveIssues
+      Boolean(settingsAndOptions?.allowSensitiveIssues) ||
+      Boolean(settingsAndOptionsV2?.[UserSetting.privatePlaytest])
     );
-  }, [displayBlockedExperiencesResult, settingsAndOptions]);
+  }, [displayBlockedExperiencesResult, settingsAndOptions, settingsAndOptionsV2]);
 
   const privacySettingSubpages: Record<string, TSettingsPage> = useMemo(() => {
     const subpages: Record<string, TSettingsPage> = { ...privacySettingCategoryPages };
@@ -231,10 +244,29 @@ export const PrivacySettingsContainer = (): JSX.Element => {
         </Route>
       )}
 
+      {displayAccountDeactivationAndDeletion && uiPolicy?.hideSettingsNavigation === true && (
+        // The link that opens settings with the navigation hidden cannot know which of the two
+        // paths the policy selects
+        <Route exact path={unusedAccountDeactivationAndDeletionPath}>
+          <Redirect to={accountDeactivationAndDeletionPath} />
+        </Route>
+      )}
+
       {displayAccountDeactivationAndDeletion && (
         <Route path={accountDataRequestPages[PrivacySettingName.CreateDataRequest].path}>
-          {uiPolicy?.selfServeDataAccessEnabled && uiPolicy?.selfServeGroupSelectionEnabled ? (
+          {groupSelectionEnabled ? (
             <CreateDataRequest />
+          ) : (
+            <Redirect to={accountDeactivationAndDeletionPath} />
+          )}
+        </Route>
+      )}
+
+      {displayAccountDeactivationAndDeletion && (
+        // Exact: the selection page's path is under the history's.
+        <Route exact path={accountDataRequestPages[PrivacySettingName.DataRequests].path}>
+          {groupSelectionEnabled ? (
+            <DataRequestHistory />
           ) : (
             <Redirect to={accountDeactivationAndDeletionPath} />
           )}

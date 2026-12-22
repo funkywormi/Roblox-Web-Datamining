@@ -8,7 +8,7 @@ import {
   ThumbnailFormat,
 } from "roblox-thumbnails";
 import { Badge } from "@rbx/foundation-ui";
-import { purchasableTimedOption } from "@rbx/www-common/timed-option-purchases";
+import { purchasableTimedOption } from "@rbx/marketplace-common/timed-option-purchases";
 import { TDiscountInformation } from "../../itemDetailsHydrationService/constants/itemDetailsHydrationConstants";
 import {
   TAssetItemDetails,

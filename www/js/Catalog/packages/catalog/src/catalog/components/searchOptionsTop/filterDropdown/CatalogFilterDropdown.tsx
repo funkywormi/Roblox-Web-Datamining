@@ -6,6 +6,7 @@ import classNames from "classnames";
 import { TFilterOption, TFiltersData } from "./CatalogFilter";
 import FilterDropdownOption from "./FilterDropdownOption";
 import { FilterOptionTextInputsMap } from "./CatalogFilterDropdown.types";
+import { document } from "@rbx/core-lib/browser";
 
 type CatalogFilterDropdownProps<TOptionId extends number | string> = {
   filter: TFiltersData<TOptionId>;
@@ -155,12 +156,12 @@ const CatalogFilterDropdown = <TOptionId extends number | string>({
   );
 
   useEffect(() => {
-    document.addEventListener("mousedown", handleMouseClick);
-    document.addEventListener("keydown", handleKeyDown);
+    document?.addEventListener("mousedown", handleMouseClick);
+    document?.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener("mousedown", handleMouseClick);
-      document.removeEventListener("keydown", handleKeyDown);
+      document?.removeEventListener("mousedown", handleMouseClick);
+      document?.removeEventListener("keydown", handleKeyDown);
     };
   }, [handleMouseClick, handleKeyDown]);
 

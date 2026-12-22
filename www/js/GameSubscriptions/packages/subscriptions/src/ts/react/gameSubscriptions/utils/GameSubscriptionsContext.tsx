@@ -1,9 +1,9 @@
-import { createContext } from 'react';
-import { uuidService } from 'core-utilities';
-import { Endpoints } from 'Roblox';
-import { Subscription } from '../../../core/types/serviceTypes';
-import Action, { GameSubscriptionActionTypes } from './GameSubscriptionActions';
-import trackerClient, { SubscriptionPurchaseEventType, SubscriptionViewName } from './logging';
+import { createContext } from "react";
+import { uuidService } from "core-utilities";
+import { Endpoints } from "Roblox";
+import { Subscription } from "../../../core/types/serviceTypes";
+import Action, { GameSubscriptionActionTypes } from "./GameSubscriptionActions";
+import trackerClient, { SubscriptionPurchaseEventType, SubscriptionViewName } from "./logging";
 
 const getPathName = (): string => {
   let originalPath = window.location.pathname;
@@ -12,7 +12,7 @@ const getPathName = (): string => {
   }
 
   const pathName = originalPath.substring(1);
-  if (pathName.startsWith('games/store-section')) {
+  if (pathName.startsWith("games/store-section")) {
     return pathName;
   }
 
@@ -32,11 +32,11 @@ export interface GameSubscriptionsState {
 export const initialState: GameSubscriptionsState = {
   subscriptions: [],
   impressionsSent: false,
-  stripeClientSecret: '',
+  stripeClientSecret: "",
   showStripeModal: false,
   purchaseFlowUuid: uuidService.generateRandomUuid(),
   selectedSubscription: null,
-  pathName: getPathName()
+  pathName: getPathName(),
 };
 
 function sendImpressionEvents(state: GameSubscriptionsState) {
@@ -45,20 +45,20 @@ function sendImpressionEvents(state: GameSubscriptionsState) {
       state.purchaseFlowUuid,
       SubscriptionPurchaseEventType.IMPRESSION,
       SubscriptionViewName.GAME_DETAILS,
-      currentSub
+      currentSub,
     );
   });
 }
 
 export function gameSubscriptionsReducer(
   state: GameSubscriptionsState,
-  action: Action
+  action: Action,
 ): GameSubscriptionsState {
   switch (action.type) {
     case GameSubscriptionActionTypes.LOAD_SUBSCRIPTIONS: {
       return {
         ...state,
-        subscriptions: action.subscriptions
+        subscriptions: action.subscriptions,
       };
     }
     case GameSubscriptionActionTypes.OPEN_STRIPE_MODAL:
@@ -66,18 +66,18 @@ export function gameSubscriptionsReducer(
         ...state,
         showStripeModal: true,
         stripeClientSecret: action.clientSecret,
-        selectedSubscription: action.subscription
+        selectedSubscription: action.subscription,
       };
     case GameSubscriptionActionTypes.CLOSE_STRIPE_MODAL:
       return {
         ...state,
-        showStripeModal: false
+        showStripeModal: false,
       };
     case GameSubscriptionActionTypes.MARK_SUBSCRIBED: {
       const updatedSubscriptions = state.subscriptions.map(sub =>
         sub.subscriptionTargetKey === action.subscriptionTargetKey
           ? { ...sub, isForSale: false }
-          : sub
+          : sub,
       );
       return { ...state, subscriptions: updatedSubscriptions };
     }

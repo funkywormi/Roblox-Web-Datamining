@@ -1,5 +1,5 @@
-import parentalRequestConstants from '../constants/parentalRequestConstants';
-import { TUserBirthdate } from '../../../types/UserTypes';
+import parentalRequestConstants from "../constants/parentalRequestConstants";
+import { TUserBirthdate } from "../../../types/UserTypes";
 
 const changeBirthdayUtils = {
   dateInUTCToBirthdate: (date: Date): TUserBirthdate => {
@@ -9,7 +9,7 @@ const changeBirthdayUtils = {
     return {
       birthDay: day,
       birthMonth: month,
-      birthYear: year
+      birthYear: year,
     };
   },
   calculateAge: (birthdate?: TUserBirthdate): number => {
@@ -37,6 +37,6 @@ const changeBirthdayUtils = {
       return changeBirthday.U13ToU13;
     }
     return changeBirthday.U13To1318;
-  }
+  },
 };
 export default changeBirthdayUtils;

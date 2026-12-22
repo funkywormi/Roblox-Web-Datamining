@@ -12,6 +12,7 @@ import { useGetRegisteredKeysQuery } from "../../../apis/authApi";
 import useSettingsModal from "../../../common/hooks/modals/useSettingsModal";
 import accountInfoEventService from "../../services/eventServices/accountInfoEventService";
 import { passkeyCreatedStates } from "../../constants/accountInfo/accountInfoConstants";
+import SettingsUpsellCard from "../../../common/components/SettingsUpsellCard";
 
 export const PasskeySetting = (): JSX.Element => {
   const { data: registeredKeys, isLoading, refetch } = useGetRegisteredKeysQuery({ all: false });
@@ -123,26 +124,20 @@ export const PasskeySetting = (): JSX.Element => {
   );
 
   const upsellView = () => {
+    // Spaced from what follows, as in the design.
     return (
-      <div className="passkey-upsell-banner">
-        <span className="passkey-upsell-icon" />
-        <div className="passkey-upsell-content">
-          <div className="passkey-upsell-content-text">
-            <h4 className="font-header-2 passkey-upsell-header ">
-              {translate(accountInfoTranslationConstants.passkey.upsellHeading)}
-            </h4>
-            <p className="passkey-upsell-description">
-              {translate(accountInfoTranslationConstants.passkey.upsellDescription)}
-            </p>
-          </div>
-          <button
-            className="btn-primary-md passkey-upsell-button"
-            type="button"
-            onClick={onAddOrManagePasskey}
-          >
-            <span>{translate(accountInfoTranslationConstants.passkey.addPasskey)}</span>
-          </button>
-        </div>
+      <div className="margin-bottom-medium">
+        <SettingsUpsellCard
+          title={translate(accountInfoTranslationConstants.passkey.upsellHeading)}
+          description={translate(accountInfoTranslationConstants.passkey.upsellDescription)}
+          actions={[
+            {
+              label: translate(accountInfoTranslationConstants.passkey.addPasskey),
+              variant: "Emphasis",
+              onClick: onAddOrManagePasskey,
+            },
+          ]}
+        />
       </div>
     );
   };

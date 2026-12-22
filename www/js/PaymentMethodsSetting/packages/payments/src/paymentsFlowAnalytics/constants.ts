@@ -141,6 +141,7 @@ export const VIEW_NAME = {
   NATIVE_PURCHASE_UI_SHOWN_TIME: "NativePurchaseUiShownTime",
   EARLY_CLICK: "EarlyClick",
   BUY_ROBUX_HYDRATION: "BuyRobuxHydration",
+  PURCHASE_SPINNER: "PurchaseSpinner",
 } as const;
 export type ViewName = ValueOf<typeof VIEW_NAME>;
 

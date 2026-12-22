@@ -19,6 +19,7 @@ const usePlayOnWeb = (
     wasmJoinId,
     joinData,
     eventContext,
+    source,
     onOpened,
     showedMaturityRating,
   }: TOpenPlayOnWebParams,
@@ -35,6 +36,7 @@ const usePlayOnWeb = (
       wasmJoinId,
       joinData,
       eventContext,
+      source,
       onOpened,
       showedMaturityRating,
     });
@@ -48,6 +50,7 @@ const usePlayOnWeb = (
     wasmJoinId,
     joinData,
     eventContext,
+    source,
     onOpened,
     showedMaturityRating,
   ]);

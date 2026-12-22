@@ -1,13 +1,12 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef } from "react";
 import { observeVisibility } from "@rbx/core-lib/element-visibility";
-import { firePlayOnWebImpressionCounter } from "../utils/playOnWebTelemetryCounters";
 
 const IMPRESSION_VISIBILITY_THRESHOLD = 0.5;
 
 const usePlayOnWebImpression = (
-  buttonRef: RefObject<HTMLButtonElement | null>,
+  button: HTMLButtonElement | null,
   universeId: string,
-  isRendered: boolean,
+  reportImpression: () => void,
 ): void => {
   const hasFiredRef = useRef(false);
 
@@ -16,23 +15,23 @@ const usePlayOnWebImpression = (
   }, [universeId]);
 
   useEffect(() => {
-    if (!isRendered || !buttonRef.current || hasFiredRef.current) {
+    if (!button || hasFiredRef.current) {
       return undefined;
     }
 
     const disconnect = observeVisibility(
-      { element: buttonRef.current, threshold: IMPRESSION_VISIBILITY_THRESHOLD },
+      { element: button, threshold: IMPRESSION_VISIBILITY_THRESHOLD },
       (isVisible, observer) => {
         if (isVisible && !hasFiredRef.current) {
           hasFiredRef.current = true;
-          firePlayOnWebImpressionCounter("playOnWebButton");
+          reportImpression();
           observer.disconnect();
         }
       },
     );
 
     return disconnect;
-  }, [buttonRef, universeId, isRendered]);
+  }, [button, universeId, reportImpression]);
 };
 
 export default usePlayOnWebImpression;

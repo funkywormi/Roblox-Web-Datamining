@@ -8,6 +8,7 @@ import { TItemPricing, TItemPurchaseParams } from "../constants/types";
 import { TItemDetailsInfoBodyProps } from "./ItemDetailsInfoBody";
 import { catalogTranslations, itemTranslations } from "../services/translationService";
 import { hrefs } from "../constants/urlConfigs";
+import { document } from "@rbx/core-lib/browser";
 
 type TUnathentictedPurchaseButtonProps = TItemDetailsInfoBodyProps & {
   itemPricingInfo: TItemPricing;
@@ -114,7 +115,7 @@ export default function PurchaseButton({
   onBuyButtonClick,
   buttonClassName,
 }: TPurchaseButtonProps): JSX.Element {
-  if (!document.getElementById("ItemPurchaseAjaxData")) {
+  if (!document?.getElementById("ItemPurchaseAjaxData")) {
     return <div />;
   }
   const [ItemPurchase, itemPurchaseService] = createItemPurchase();

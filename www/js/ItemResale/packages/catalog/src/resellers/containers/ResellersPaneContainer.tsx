@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { CursorPager, cursorPaginationConstants } from "core-utilities";
+import { cursorPaginationConstants } from "core-utilities";
+import { CursorPager } from "@rbx/core-scripts/util/cursor-pagination";
 import { createSystemFeedback } from "react-style-guide";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import resellersConstants from "../constants/resellersConstants";
 import {
   TAssetData,

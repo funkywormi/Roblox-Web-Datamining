@@ -1,6 +1,7 @@
 import { useTranslation } from "react-utilities";
 import React, { useEffect } from "react";
 import { Loading } from "react-style-guide";
+import { SettingsList } from "@rbx/account-settings-entry-points/settingsComponents";
 import AgeVerification from "./AgeVerification";
 import AgeVerificationV2 from "./AgeVerificationV2";
 import SettingsSection from "../../../common/components/SettingsSection";
@@ -49,8 +50,20 @@ export const PersonalSettings = (): JSX.Element => {
         <Loading />
       ) : (
         <React.Fragment>
-          {uiPolicy?.displayAgeGroup && <AgeGroup />}
-          {uiPolicy?.displayBirthdayPicker && <InlineBirthday />}
+          {[
+            uiPolicy?.displayAgeGroup,
+            uiPolicy?.displayBirthdayPicker,
+            uiPolicy?.accountCountryPickerEnabled,
+          ].some(Boolean) && (
+            // Spaced from the age check card and settings that follow.
+            <div className="margin-bottom-medium">
+              <SettingsList>
+                {uiPolicy?.displayAgeGroup && <AgeGroup />}
+                {uiPolicy?.displayBirthdayPicker && <InlineBirthday />}
+                {uiPolicy?.accountCountryPickerEnabled && <AccountCountrySubdivision />}
+              </SettingsList>
+            </div>
+          )}
           {uiPolicy?.displayAgeVerification &&
             accountInfo?.IsAgeDownEnabled &&
             (uiPolicy?.displayFAEAccountInfoEntrypoint ? (
@@ -65,7 +78,6 @@ export const PersonalSettings = (): JSX.Element => {
               <ShowRobloxTranslationsSetting />
             </div>
           )}
-          {uiPolicy?.accountCountryPickerEnabled && <AccountCountrySubdivision />}
         </React.Fragment>
       )}
     </SettingsSection>

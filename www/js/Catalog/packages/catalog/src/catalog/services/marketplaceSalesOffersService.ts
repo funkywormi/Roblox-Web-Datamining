@@ -18,6 +18,8 @@ export type MarketplaceOffer = {
   offerId?: string;
   offerStatus?: MarketplaceOfferStatus;
   modal?: MarketplaceOfferModal;
+  /** ISO-8601 UTC timestamp; when present, the offer banner and modal show an "Ends …" badge. */
+  expirationTimeInUTC?: string;
 };
 
 export type MarketplaceOffersResponse = {

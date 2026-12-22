@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import useParentEmailModal from '../hooks/useParentEmailModal';
-import RequestType from '../enums/RequestType';
-import { sendInitialUpsellPageLoadEvent } from '../../../accessManagement/constants/eventConstants';
-import { selectFeatureName } from '../../../accessManagement/accessManagementSlice';
-import parentalRequestConstants from '../constants/parentalRequestConstants';
+import React, { useEffect } from "react";
+import { useSelector } from "react-redux";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import useParentEmailModal from "../hooks/useParentEmailModal";
+import RequestType from "../enums/RequestType";
+import { sendInitialUpsellPageLoadEvent } from "../../../accessManagement/constants/eventConstants";
+import { selectFeatureName } from "../../../accessManagement/accessManagementSlice";
+import parentalRequestConstants from "../constants/parentalRequestConstants";
 
 const ParentEmailModal = ({
   translate,
@@ -14,7 +14,7 @@ const ParentEmailModal = ({
   onHidecallback,
   isPrologueUsed,
   value,
-  source
+  source,
 }: {
   translate: TranslateFunction;
   consentType: RequestType;
@@ -31,7 +31,7 @@ const ParentEmailModal = ({
     successCallback,
     onHidecallback,
     value,
-    source
+    source,
   );
   useEffect(() => {
     if (!isPrologueUsed) {
@@ -42,7 +42,7 @@ const ParentEmailModal = ({
         featureName,
         parentalRequestConstants.events.vpc,
         settingName,
-        value as Record<string, string>
+        value as Record<string, string>,
       );
     }
     parentEmailModalService.open();

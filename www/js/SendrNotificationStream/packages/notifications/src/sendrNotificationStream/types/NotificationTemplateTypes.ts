@@ -86,6 +86,7 @@ export type VisualItemButton = {
   label: StyledText;
   actions: Array<Action>;
   buttonStyle: ButtonStyle;
+  buttonVariant?: string;
   visualItemType: VisualItemType;
   visualItemName: string;
   eventName?: string;

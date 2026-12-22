@@ -1,14 +1,14 @@
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { UserSetting } from '../enums/UserSetting';
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { UserSetting } from "../enums/UserSetting";
 import {
   TLegallySensitiveData,
-  TLegallySensitiveActions
-} from '../types/legallySensitiveContentTypes';
-import { SettingValue } from '../types/settingTypes';
-import legallySensitiveContentConstants from '../constants/legallySensitiveContentConstants';
-import { updateUserSetting } from './userSettingsService';
-import { getAuditDataForConsent, getEncodedAuditHeader } from '../utils/auditUtils';
-import ConsentName from '../enums/ConsentName';
+  TLegallySensitiveActions,
+} from "../types/legallySensitiveContentTypes";
+import { SettingValue } from "../types/settingTypes";
+import legallySensitiveContentConstants from "../constants/legallySensitiveContentConstants";
+import { updateUserSetting } from "./userSettingsService";
+import { getAuditDataForConsent, getEncodedAuditHeader } from "../utils/auditUtils";
+import ConsentName from "../enums/ConsentName";
 
 /**
  * Hook for managing legally sensitive content and actions.
@@ -27,7 +27,7 @@ export const useTranslatedLegallySensitiveContentAndActions = (
   translate: TranslateFunction,
   consentName: ConsentName,
   surface: string,
-  translationArgs?: Record<string, unknown>
+  translationArgs?: Record<string, unknown>,
 ): [TLegallySensitiveData, TLegallySensitiveActions] => {
   const getLegallySensitiveData = (): TLegallySensitiveData => {
     let languageConstants;
@@ -37,8 +37,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
         return {
           wordsOfConsent: {
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       }
       case ConsentName.phoneNumberDiscoverabilitySettingParentSide: {
@@ -47,8 +47,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
         return {
           wordsOfConsent: {
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       }
       case ConsentName.phoneNumberDiscoverabilityUpsell:
@@ -58,8 +58,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             title: translate(languageConstants.titleTranslationKey),
             consent: translate(languageConstants.consentTranslationKey),
             actionButtonText: translate(languageConstants.actionButtonTextTranslationKey),
-            neutralButtonText: translate(languageConstants.neutralButtonTextTranslationKey)
-          }
+            neutralButtonText: translate(languageConstants.neutralButtonTextTranslationKey),
+          },
         };
       case ConsentName.personalizedAdsSetting:
         languageConstants = legallySensitiveContentConstants.personalizedAdsSetting;
@@ -68,9 +68,9 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             title: translate(languageConstants.titleTranslationKey),
             consent: translate(languageConstants.consentTranslationKey, {
               linkStart: languageConstants.linkStart,
-              linkEnd: languageConstants.linkEnd
-            })
-          }
+              linkEnd: languageConstants.linkEnd,
+            }),
+          },
         };
       case ConsentName.sellShareDataSetting:
         languageConstants = legallySensitiveContentConstants.sellShareDataSetting;
@@ -79,17 +79,17 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             title: translate(languageConstants.titleTranslationKey),
             consent: translate(languageConstants.consentTranslationKey, {
               linkStart: languageConstants.linkStart,
-              linkEnd: languageConstants.linkEnd
-            })
-          }
+              linkEnd: languageConstants.linkEnd,
+            }),
+          },
         };
       case ConsentName.allowMarketingEmailCheckboxEmailVerification:
         languageConstants =
           legallySensitiveContentConstants.allowMarketingEmailCheckboxEmailVerification;
         return {
           wordsOfConsent: {
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.voiceDataConsentSetting:
         languageConstants = legallySensitiveContentConstants.voiceDataConsentSetting;
@@ -98,9 +98,9 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             title: translate(languageConstants.titleTranslationKey),
             consent: translate(languageConstants.consentTranslationKey, {
               linkStart: languageConstants.linkStart,
-              linkEnd: languageConstants.linkEnd
-            })
-          }
+              linkEnd: languageConstants.linkEnd,
+            }),
+          },
         };
       case ConsentName.voiceDataConsentSettingParentSide:
         languageConstants = legallySensitiveContentConstants.voiceDataConsentSettingParentSide;
@@ -109,9 +109,9 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             title: translate(languageConstants.titleTranslationKey),
             consent: translate(languageConstants.consentTranslationKey, {
               linkStart: languageConstants.linkStart,
-              linkEnd: languageConstants.linkEnd
-            })
-          }
+              linkEnd: languageConstants.linkEnd,
+            }),
+          },
         };
       case ConsentName.whoCanPartyWithMe:
         languageConstants = legallySensitiveContentConstants.whoCanPartyWithMe;
@@ -120,8 +120,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanPartyWithMeV2:
         languageConstants = legallySensitiveContentConstants.whoCanPartyWithMeV2;
@@ -130,8 +130,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanPartyWithMeParentSide:
         languageConstants = legallySensitiveContentConstants.whoCanPartyWithMeParentSide;
@@ -140,8 +140,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanPartyWithMeParentSideV2:
         languageConstants = legallySensitiveContentConstants.whoCanPartyWithMeParentSideV2;
@@ -150,8 +150,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMe:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyChatWithMe;
@@ -160,8 +160,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMeV2:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyChatWithMeV2;
@@ -170,8 +170,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMeParentSide:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyChatWithMeParentSide;
@@ -180,8 +180,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMeParentSideV2:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyChatWithMeParentSideV2;
@@ -190,8 +190,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMe:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyVoiceWithMe;
@@ -200,8 +200,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMeV2:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyVoiceWithMeV2;
@@ -210,8 +210,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMeParentSide:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyVoiceWithMeParentSide;
@@ -220,8 +220,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMeParentSideV2:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyVoiceWithMeParentSideV2;
@@ -230,8 +230,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanPartyWithMeTrustedFriends:
         languageConstants = legallySensitiveContentConstants.whoCanPartyWithMeTrustedFriends;
@@ -240,8 +240,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanPartyWithMeTrustedFriendsV2:
         languageConstants = legallySensitiveContentConstants.whoCanPartyWithMeTrustedFriendsV2;
@@ -250,8 +250,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanPartyWithMeParentSideRemovedComms:
         languageConstants =
@@ -261,8 +261,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanPartyWithMeParentSideRemovedCommsV2:
         languageConstants =
@@ -272,8 +272,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMeTrustedFriends:
         languageConstants = legallySensitiveContentConstants.whoCanUsePartyChatWithMeTrustedFriends;
@@ -282,8 +282,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMeTrustedFriendsV2:
         languageConstants =
@@ -293,8 +293,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMeParentSideTrustedFriends:
         languageConstants =
@@ -304,8 +304,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyChatWithMeParentSideTrustedFriendsV2:
         languageConstants =
@@ -315,8 +315,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMeTrustedFriends:
         languageConstants =
@@ -326,8 +326,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMeTrustedFriendsV2:
         languageConstants =
@@ -337,8 +337,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMeParentSideTrustedFriends:
         languageConstants =
@@ -348,8 +348,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.whoCanUsePartyVoiceWithMeParentSideTrustedFriendsV2:
         languageConstants =
@@ -359,8 +359,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageTitleTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.titleTranslationKey),
-            consent: translate(languageConstants.consentTranslationKey)
-          }
+            consent: translate(languageConstants.consentTranslationKey),
+          },
         };
       case ConsentName.receiveRobuxTransferConsentCard:
         languageConstants = legallySensitiveContentConstants.receiveRobuxTransferConsentCard;
@@ -368,12 +368,12 @@ export const useTranslatedLegallySensitiveContentAndActions = (
           wordsOfConsent: {
             title: translate(languageConstants.titleTranslationKey, {
               username: translationArgs?.username,
-              amount: translationArgs?.amount
+              amount: translationArgs?.amount,
             }),
             description: translate(languageConstants.descriptionTranslationKey, {
-              robuxAmount: translationArgs?.amount
-            })
-          }
+              robuxAmount: translationArgs?.amount,
+            }),
+          },
         };
       case ConsentName.sendRobuxTransferConsentCard:
         languageConstants = legallySensitiveContentConstants.sendRobuxTransferConsentCard;
@@ -381,12 +381,12 @@ export const useTranslatedLegallySensitiveContentAndActions = (
           wordsOfConsent: {
             title: translate(languageConstants.titleTranslationKey, {
               username: translationArgs?.username,
-              amount: translationArgs?.amount
+              amount: translationArgs?.amount,
             }),
             description: translate(languageConstants.descriptionTranslationKey, {
-              robuxAmount: translationArgs?.amount
-            })
-          }
+              robuxAmount: translationArgs?.amount,
+            }),
+          },
         };
       case ConsentName.vpcRequestLinkSubjectToPC:
       case ConsentName.vpcRequestLinkNotSubjectToPC:
@@ -401,34 +401,34 @@ export const useTranslatedLegallySensitiveContentAndActions = (
           wordsOfConsent: {
             title: translate(languageConstants.titleTranslationKey),
             description: translate(languageConstants.descriptionTranslationKey, {
-              lineBreak: languageConstants.lineBreak
+              lineBreak: languageConstants.lineBreak,
             }),
             textboxLabel: translate(languageConstants.parentEmailLabelTranslationKey),
             placeholderText: translate(languageConstants.parentEmailPlaceholderTranslationKey),
             footer: translate(languageConstants.parentEmailFooterTranslationKey, {
               linkStart: languageConstants.linkStart,
-              linkEnd: languageConstants.linkEnd
+              linkEnd: languageConstants.linkEnd,
             }),
-            button: translate(languageConstants.buttonTranslationKey)
-          }
+            button: translate(languageConstants.buttonTranslationKey),
+          },
         };
       case ConsentName.consentCenterAllowAction:
         languageConstants = legallySensitiveContentConstants.consentCenterAllowAction;
         return {
           wordsOfConsent: {
             text: translate(languageConstants.textTranslationKey, {
-              actionName: translationArgs?.actionName
-            })
-          }
+              actionName: translationArgs?.actionName,
+            }),
+          },
         };
       case ConsentName.consentCenterUpdateSettingNoValue:
         languageConstants = legallySensitiveContentConstants.consentCenterUpdateSettingNoValue;
         return {
           wordsOfConsent: {
             text: translate(languageConstants.textTranslationKey, {
-              settingName: translationArgs?.settingName
-            })
-          }
+              settingName: translationArgs?.settingName,
+            }),
+          },
         };
       case ConsentName.consentCenterUpdateSettingWithValue:
         languageConstants = legallySensitiveContentConstants.consentCenterUpdateSettingWithValue;
@@ -437,9 +437,9 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             text: translate(languageConstants.textTranslationKey, {
               settingName: translationArgs?.settingName,
               currentValue: translationArgs?.currentValue,
-              proposedValue: translationArgs?.proposedValue
-            })
-          }
+              proposedValue: translationArgs?.proposedValue,
+            }),
+          },
         };
       case ConsentName.consentCenterUpdateSettingParentFacingWithValue:
         languageConstants =
@@ -449,9 +449,9 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             text: translate(languageConstants.textTranslationKey, {
               settingName: translationArgs?.settingName,
               currentValue: translationArgs?.currentValue,
-              proposedValue: translationArgs?.proposedValue
-            })
-          }
+              proposedValue: translationArgs?.proposedValue,
+            }),
+          },
         };
       case ConsentName.consentCenterUpdateSettingParentFacingNoValue:
         languageConstants =
@@ -459,9 +459,9 @@ export const useTranslatedLegallySensitiveContentAndActions = (
         return {
           wordsOfConsent: {
             text: translate(languageConstants.textTranslationKey, {
-              settingName: translationArgs?.settingName
-            })
-          }
+              settingName: translationArgs?.settingName,
+            }),
+          },
         };
       case ConsentName.allowMarketingEmailNotifications:
         languageConstants = legallySensitiveContentConstants.allowMarketingEmailNotifications;
@@ -470,8 +470,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             pageTitle: translate(languageConstants.pageHeadingTranslationKey),
             pageDescription: translate(languageConstants.pageDescriptionTranslationKey),
             title: translate(languageConstants.labelTranslationKey),
-            consent: translate(languageConstants.labelDescriptionTranslationKey)
-          }
+            consent: translate(languageConstants.labelDescriptionTranslationKey),
+          },
         };
       case ConsentName.parentUpdatesOptInGeneralMarketing: {
         const constants = legallySensitiveContentConstants.parentUpdatesOptInGeneralMarketing;
@@ -480,8 +480,8 @@ export const useTranslatedLegallySensitiveContentAndActions = (
             title: translate(constants.titleTranslationKey),
             description: translate(constants.descriptionTranslationKey),
             yesOption: translate(constants.yesOptionTranslationKey),
-            skipOption: translate(constants.skipOptionTranslationKey)
-          }
+            skipOption: translate(constants.skipOptionTranslationKey),
+          },
         };
       }
       default:
@@ -492,7 +492,7 @@ export const useTranslatedLegallySensitiveContentAndActions = (
   const updateSettingWithAuditing = async (
     settingName: UserSetting,
     settingValue: SettingValue,
-    additionalContextualData?: Record<string, unknown>
+    additionalContextualData?: Record<string, unknown>,
   ) => {
     const auditData = getAuditDataForConsent(consentName, translate, translationArgs);
     const auditHeaderValue = getEncodedAuditHeader(auditData, surface, additionalContextualData);
@@ -504,7 +504,7 @@ export const useTranslatedLegallySensitiveContentAndActions = (
   };
 
   const getBase64EncodedAuditHeader = (
-    additionalContextualData?: Record<string, unknown>
+    additionalContextualData?: Record<string, unknown>,
   ): string => {
     const auditData = getAuditDataForConsent(consentName, translate, translationArgs);
     const encodedHeaderValue = getEncodedAuditHeader(auditData, surface, additionalContextualData);
@@ -514,7 +514,7 @@ export const useTranslatedLegallySensitiveContentAndActions = (
   const legallySensitiveData = getLegallySensitiveData();
   const legallySensitiveActions: TLegallySensitiveActions = {
     updateSettingWithAuditing,
-    getBase64EncodedAuditHeader
+    getBase64EncodedAuditHeader,
   };
 
   return [legallySensitiveData, legallySensitiveActions];

@@ -6,7 +6,7 @@ import {
   withTranslations,
   type WithTranslationsProps,
 } from "react-utilities";
-import { AvatarAccoutrementService } from "@rbx/legacy-webapp-types/Roblox";
+import { getAssetTypeById } from "@rbx/avatar-common/accoutrement-rules";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";
 import { Icon } from "@rbx/foundation-ui";
 import ItemDetailsInfoService from "../services/itemDetailsInfoService";
@@ -88,7 +88,7 @@ export const ItemDetailsReportButton = ({
 
   let assetType: string | undefined;
   if (itemDetails.itemType === "Asset") {
-    assetType = AvatarAccoutrementService.getAssetTypeById(itemDetails.assetType)?.type;
+    assetType = getAssetTypeById(itemDetails.assetType)?.type;
   }
 
   return createPortal(

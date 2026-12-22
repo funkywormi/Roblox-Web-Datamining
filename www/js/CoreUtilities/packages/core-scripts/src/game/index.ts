@@ -1,4 +1,5 @@
 import "../global";
+import type { GetPlayOnWeb } from "@rbx/www-common/game-launch";
 import { uuidService } from "@rbx/core-legacy";
 import { sendEventWithTarget, sendGamePlayEvent } from "../event-stream";
 import { getDeviceMeta } from "../meta/device";
@@ -8,7 +9,7 @@ import { getDeviceMeta } from "../meta/device";
 export type JoinDataProperties = {
   launchData?: string;
   eventId?: string;
-  getPlayOnWeb?: () => (() => void) | undefined;
+  getPlayOnWeb?: GetPlayOnWeb;
   /** With `getPlayOnWeb`, the install dialog offers Play on Web and Download. */
   offersDownload?: boolean;
 };

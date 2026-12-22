@@ -4,7 +4,7 @@
 // feature-specific flow; omit it for the default IDV/FAE paths.
 enum PersonaTemplate {
   // Appeals-specific IDV template (backend support: identity-verification #1037).
-  IdvAppeal = 'IdvAppeal'
+  IdvAppeal = "IdvAppeal",
 }
 
 export default PersonaTemplate;

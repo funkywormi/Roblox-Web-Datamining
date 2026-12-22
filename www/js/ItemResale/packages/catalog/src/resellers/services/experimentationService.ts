@@ -1,4 +1,4 @@
-import { httpService } from "core-utilities";
+import { get } from "@rbx/core-scripts/http";
 import { localStorageService } from "core-roblox-utilities";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";
 import experimentConstants from "../constants/experimentConstants";
@@ -32,7 +32,7 @@ const setLocalShouldShowResellerTradeBtn = (showResellerTradeButton: boolean | s
 };
 
 const getABTestEnrollment = () =>
-  httpService.get<TExperimentValues>(
+  get<TExperimentValues>(
     experimentConstants.url.getExperimentationValues(
       experimentConstants.defaultProjectId,
       experimentConstants.layerNames.itemDetailsPage,

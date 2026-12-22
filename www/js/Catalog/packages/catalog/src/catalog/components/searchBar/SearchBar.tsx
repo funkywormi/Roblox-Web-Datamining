@@ -5,6 +5,7 @@ import ShoppingCartButton from "../../../shoppingCart/components/ShoppingCartBut
 import { AutocompleteSuggestions, Category, Library, Subcategory } from "../../constants/types";
 import translationConfig from "../../translation.config";
 import MarketplaceOfferBanner from "../marketplaceOfferModal/MarketplaceOfferBanner";
+import { document } from "@rbx/core-lib/browser";
 
 export type SearchBarProps = {
   searchInputValue: string;
@@ -103,8 +104,8 @@ function SearchBar(props: SearchBarProps & WithTranslationsProps): JSX.Element {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document?.addEventListener("mousedown", handleClickOutside);
+    return () => document?.removeEventListener("mousedown", handleClickOutside);
   }, [setIsDropdownOpen, onClickOutsideAutocomplete]);
 
   return (

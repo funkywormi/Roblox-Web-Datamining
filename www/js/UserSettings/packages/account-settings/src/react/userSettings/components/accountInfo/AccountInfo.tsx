@@ -1,15 +1,16 @@
 import React from "react";
 import { Loading } from "react-style-guide";
+import { SettingsList } from "@rbx/account-settings-entry-points/settingsComponents";
 import SettingsSection from "../../../common/components/SettingsSection";
 import Username from "./Username";
 import PasswordSetting from "./PasswordSetting";
 import EmailSetting from "./EmailSetting";
 import PhoneNumberSetting from "./PhoneSetting";
-import PreviousUsernames from "./PreviousUsernames";
 import DisplayName from "./DisplayName";
 import { useGetAccountInfoQuery } from "../../../apis/legacyAccountSettingsApi";
 import { useGetAuthMetadataQuery } from "../../../apis/authApi";
 import { useGetSettingsUiPolicyQuery } from "../../../apis/universalAppConfigurationApi";
+import { phoneRootElementId } from "../../constants/phoneConstants";
 
 export const AccountInfo = (): JSX.Element => {
   const { data: accountInfo, isLoading } = useGetAccountInfoQuery();
@@ -29,12 +30,18 @@ export const AccountInfo = (): JSX.Element => {
         <Loading />
       ) : (
         <React.Fragment>
-          {accountInfo?.IsDisplayNamesEnabled && <DisplayName />}
-          <Username />
-          {displayPasswordRowInAccountInfo && <PasswordSetting />}
-          <PreviousUsernames />
-          {uiPolicy?.displayPhoneNumber && <PhoneNumberSetting />}
-          {uiPolicy?.displayEmailAddress && <EmailSetting />}
+          {/* Spaced from the next section, as in the design. */}
+          <div className="margin-bottom-small">
+            <SettingsList>
+              {accountInfo?.IsDisplayNamesEnabled && <DisplayName />}
+              <Username />
+              {displayPasswordRowInAccountInfo && <PasswordSetting />}
+              {uiPolicy?.displayPhoneNumber && <PhoneNumberSetting />}
+              {uiPolicy?.displayEmailAddress && <EmailSetting />}
+            </SettingsList>
+          </div>
+          {/* Outside the list, which holds only rows. The phone upsell mounts here. */}
+          {uiPolicy?.displayPhoneNumber && <div id={phoneRootElementId} />}
         </React.Fragment>
       )}
     </SettingsSection>

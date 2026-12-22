@@ -4,7 +4,7 @@
 // backend — it only rides on the client-side start event.
 enum WizardIntent {
   // Alt-account moderation appeal flow.
-  Appeals = 'appeals'
+  Appeals = "appeals",
 }
 
 export default WizardIntent;

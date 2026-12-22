@@ -1,4 +1,5 @@
 import RouterPath from "../../../enums/RouterPath";
+import { TSettingsUIPolicyBody } from "../../../types/policyTypes";
 
 export const redirectQueryParam = {
   creatorCollaboration: "creatorCollaboration",
@@ -76,6 +77,31 @@ export const getHashPathFromUrl = (url: string): string => {
   const qIndex = withoutBang.indexOf("?");
   return qIndex === -1 ? withoutBang : withoutBang.slice(0, qIndex);
 };
+
+// Routes match without regard to case or a trailing slash, so paths are compared the same way
+const normalizePath = (path: string): string => path.replace(/\/+$/, "").toLowerCase();
+
+/** True when `path` is `rootPath` or a page below it. An empty root is above every page. */
+export const isAtOrBelowPath = (path: string, rootPath: string): boolean => {
+  const normalizedPath = normalizePath(path);
+  const normalizedRootPath = normalizePath(rootPath);
+  return (
+    normalizedRootPath === "" ||
+    normalizedPath === normalizedRootPath ||
+    normalizedPath.startsWith(`${normalizedRootPath}/`)
+  );
+};
+
+/**
+ * Whether the tab menu and the Back links above the opened page are hidden (ANC-165). The
+ * policy decides. Until it has loaded, or if it cannot be loaded, the user agent decides, so
+ * that the navigation does not show for Pioneer in the meantime. Pioneer's user agent has the
+ * name at the end of a longer word, which keeps a device or brand called Pioneer from matching.
+ */
+export const isSettingsNavigationHidden = (policy: TSettingsUIPolicyBody | undefined): boolean =>
+  policy
+    ? policy.hideSettingsNavigation === true
+    : /[A-Za-z]Pioneer\b/.test(window.navigator.userAgent);
 
 export const isAtRouterPath = (routerPath: string): boolean => {
   const currentPath = getHashPathFromUrl(window.location.href);

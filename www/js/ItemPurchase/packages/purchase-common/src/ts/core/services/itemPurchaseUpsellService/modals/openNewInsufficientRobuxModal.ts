@@ -10,7 +10,6 @@ import type {
 } from "../constants/serviceTypeDefinitions";
 import {
   InsufficientFundsErrorObject,
-  ItemDetailElementDataset,
   ItemDetailObject,
   ItemPurchaseAjaxDataObject,
   UpsellProduct,
@@ -26,6 +25,7 @@ import generateCookieForAutoPurchase from "../utils/startItemUpsell/generateCook
 import checkOrStartPurchaseWarning from "../utils/startItemUpsell/checkOrStartPurchaseWarning";
 import fetchAvailableUpsellProduct from "../utils/startItemUpsell/fetchAvailableUpsellProduct";
 import reportCounter from "../utils/common/reportCounter";
+import { writeUpsellSurface } from "../utils/common/upsellSurfaceStore";
 import openUnifiedRobuxUpsellModal, {
   UnifiedRobuxUpsellModalHandle,
   UnifiedRobuxUpsellOfferActionParams,
@@ -37,13 +37,14 @@ import ItemPreviewThumbnail from "../../../../react/components/ItemPreviewThumbn
 function prepareAndStartAutoPurchaseFlow(
   upsellProduct: UpsellProduct,
   itemPurchaseAjaxData: ItemPurchaseAjaxDataObject,
-  itemPurchaseObj?: ItemDetailElementDataset,
+  itemDetail: ItemDetailObject,
   // Discounted price + selected offers from the upsell modal. The discounted
   // price rides the existing cookie's expectedPrice field; offerIds persist in a
   // self-contained store keyed by the returned upsellUuid.
   discountedPrice?: number,
   offerIds?: string[],
 ) {
+  const itemPurchaseObj = itemDetail.buyButtonElementDataset;
   const datasetForCookie =
     itemPurchaseObj && discountedPrice != null
       ? { ...itemPurchaseObj, expectedPrice: String(discountedPrice) }
@@ -53,6 +54,7 @@ function prepareAndStartAutoPurchaseFlow(
     datasetForCookie,
     offerIds,
   );
+  writeUpsellSurface(upsellUuid, itemDetail.surface);
 
   reportCounter(UPSELL_COUNTER_NAMES.UpsellContinued, itemPurchaseObj?.assetType);
   paymentFlowAnalyticsService.sendUserPurchaseFlowEvent({
@@ -143,12 +145,7 @@ function autoPurchaseFlow(
       // it will only show for under 13 modals, no 13-17 modal, because we have a line of text on the payment method page for them
       // but for mobile, we will should pass in true all the time. but this openNewInsufficientRobuxModal file will only be called on web
       getCurrentUser()?.isUnder13 ?? false,
-      () =>
-        prepareAndStartAutoPurchaseFlow(
-          upsellProduct,
-          itemPurchaseAjaxData,
-          itemDetail.buyButtonElementDataset,
-        ),
+      () => prepareAndStartAutoPurchaseFlow(upsellProduct, itemPurchaseAjaxData, itemDetail),
       intlProvider,
       itemDetail.buyButtonElementDataset,
     ).catch(() => {
@@ -156,11 +153,7 @@ function autoPurchaseFlow(
         UPSELL_COUNTER_NAMES.U13PaymentModalFailedToShow,
         itemDetail.buyButtonElementDataset?.assetType,
       );
-      prepareAndStartAutoPurchaseFlow(
-        upsellProduct,
-        itemPurchaseAjaxData,
-        itemDetail.buyButtonElementDataset,
-      ); // failed purchase warning request, but we want to continue
+      prepareAndStartAutoPurchaseFlow(upsellProduct, itemPurchaseAjaxData, itemDetail); // failed purchase warning request, but we want to continue
     });
     return false;
   }
@@ -240,7 +233,7 @@ function autoPurchaseFlow(
           prepareAndStartAutoPurchaseFlow(
             activeUpsellProduct,
             itemPurchaseAjaxData,
-            itemDetail.buyButtonElementDataset,
+            itemDetail,
             purchasePrice,
             offerIdsToPersist,
           ),
@@ -254,7 +247,7 @@ function autoPurchaseFlow(
         prepareAndStartAutoPurchaseFlow(
           activeUpsellProduct,
           itemPurchaseAjaxData,
-          itemDetail.buyButtonElementDataset,
+          itemDetail,
           purchasePrice,
           offerIdsToPersist,
         );

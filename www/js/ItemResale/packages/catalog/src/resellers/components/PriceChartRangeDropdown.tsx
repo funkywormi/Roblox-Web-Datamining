@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import classNames from "classnames";
+import { document } from "@rbx/core-lib/browser";
 
 type TPriceChartRangeDropdownProps = {
   dayOptions: readonly number[];
@@ -25,9 +26,9 @@ const PriceChartRangeDropdown = ({
         setIsOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
+    document?.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document?.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 

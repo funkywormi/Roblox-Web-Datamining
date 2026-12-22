@@ -1,9 +1,8 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-utilities";
 import { QueryStatus } from "@reduxjs/toolkit/dist/query";
-import { Badge } from "@rbx/foundation-ui";
 import { useSnackbar } from "@rbx/user-settings";
-import SettingsTextField from "../../../../common/components/SettingsTextField";
+import { SettingsInfoRow } from "@rbx/account-settings-entry-points/settingsComponents";
 import accountInfoTranslationConstants from "../../../constants/contentConstants/accountInfoTranslationConstants";
 import { useGetAgeGroupQuery } from "../../../../apis/accountInsightsApi";
 import commonTranslationConstants from "../../../constants/contentConstants/commonTranslationConstants";
@@ -14,7 +13,7 @@ import {
 
 const ageGroupTranslationConstants = accountInfoTranslationConstants.ageGroup;
 
-const AgeGroup = (): JSX.Element => {
+const AgeGroup = (): JSX.Element | null => {
   const { translate } = useTranslation();
   const { snackbarService } = useSnackbar();
   const { data: ageGroup, status } = useGetAgeGroupQuery({});
@@ -56,35 +55,19 @@ const AgeGroup = (): JSX.Element => {
     }
   }, [ageGroup, acceptDownageAvailable, isAgeVerificationPolicyFetching]);
 
-  let metadataBody: JSX.Element | null = null;
-  if (ageGroup?.isChecked) {
-    metadataBody = uiPolicy?.displayAgeCheckedBadge ? (
-      <Badge
-        icon="icon-filled-circle-check"
-        label={translate(ageGroupTranslationConstants.checkedLabel)}
-        variant="Neutral"
-        className="age-checked-badge"
-      />
-    ) : (
-      <span className="account-field-verified-icon icon-checkmark-16x16 settings-metadata-icon" />
-    );
-  }
-
+  // Read-only: the age group follows from the birthday and age checks.
   return ageGroup ? (
-    <SettingsTextField
-      id="age-group-id"
+    <SettingsInfoRow
+      idPrefix="account-info-age-group"
       label={translate(ageGroupTranslationConstants.label)}
-      lines={[{ value: translate(ageGroup.ageGroupTranslationKey), metadataBody }]}
-      valueSet={Boolean(ageGroup)}
-      primaryEditLabel="" // there is no edit button for this setting
-      primaryOnEdit={() => {
-        // There is no edit functionality for this setting
-      }}
-      displayEditButton={false}
+      value={translate(ageGroup.ageGroupTranslationKey)}
+      badges={
+        ageGroup.isChecked && uiPolicy?.displayAgeCheckedBadge
+          ? [{ label: translate(ageGroupTranslationConstants.checkedLabel) }]
+          : []
+      }
     />
-  ) : (
-    <React.Fragment />
-  );
+  ) : null;
 };
 
 export default AgeGroup;

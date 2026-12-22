@@ -21,11 +21,16 @@ const lineBreakPlaceholder = "lineBreak";
  * placeholders become an https link in the current browsing context. A `{lineBreak}` placeholder
  * becomes a line break. Other placeholders are removed, and a link whose closing placeholder never
  * comes leaves its words as plain text.
+ *
+ * With `linksAsText`, a link's words render as plain text, for copy inside an interactive element
+ * such as an option card's button: a link can't be nested in a button.
  */
 export const FormattedText = ({
   text: { text, links },
+  linksAsText = false,
 }: {
   text: FormattedTextValue;
+  linksAsText?: boolean;
 }): JSX.Element => {
   const nodes: ReactNode[] = [];
   let openLink: FormattedTextValue["links"][number] | undefined;
@@ -41,6 +46,9 @@ export const FormattedText = ({
     } else if (!openLink) {
       openLink = links.find(link => link.opening === part && link.url.startsWith("https://"));
       linkWords = "";
+    } else if (part === openLink.closing && linksAsText) {
+      nodes.push(linkWords);
+      openLink = undefined;
     } else if (part === openLink.closing) {
       nodes.push(
         <Link

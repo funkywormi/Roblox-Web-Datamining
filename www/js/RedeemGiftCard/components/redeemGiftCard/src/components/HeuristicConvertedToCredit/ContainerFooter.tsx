@@ -1,5 +1,6 @@
-import { Button, TSystemFeedbackService } from "react-style-guide";
+import { Button as LegacyButton, TSystemFeedbackService } from "react-style-guide";
 import React, { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@rbx/foundation-ui";
 import { TranslateFunction } from "@rbx/core-scripts/react";
 import { SubscriptionProductInfo } from "@rbx/client-subscriptions-api/v2";
 import {
@@ -28,10 +29,10 @@ type TContainerFooterProps = {
   preferredGetPlusSubscriptionTargetKey?: string;
 };
 
-const buttonInitProps = {
-  width: Button.widths.full,
-  variant: Button.variants.secondary,
-  size: Button.sizes.medium,
+const legacyButtonInitProps = {
+  width: LegacyButton.widths.full,
+  variant: LegacyButton.variants.secondary,
+  size: LegacyButton.sizes.medium,
 };
 
 function ContainerFooter({
@@ -204,24 +205,31 @@ function ContainerFooter({
   return (
     <div className="hcc-container-footer convert-text flex justify-between">
       {showConvertCreditToRobuxButtonOnly ? (
-        <Button
-          {...buttonInitProps}
+        <LegacyButton
+          {...legacyButtonInitProps}
           className="convert-credit-to-robux-button"
           onClick={handleStartCreditConversion}
         >
           {translate(TRANSLATION_KEYS.ConvertCreditToRobuxAction) || "Available Credit:"}
-        </Button>
+        </LegacyButton>
       ) : (
         <Fragment>
           {showGetPlus && (
-            <Button {...buttonInitProps} className="get-plus-button" onClick={handleGetPlusClick}>
+            <Button
+              type="button"
+              variant="SoftEmphasis"
+              size="Medium"
+              className="width-full get-plus-button"
+              onClick={handleGetPlusClick}
+            >
               {translate(TRANSLATION_KEYS.GetPlusAction)}
             </Button>
           )}
           <Button
-            {...buttonInitProps}
-            className="get-robux-button"
-            variant={Button.variants.growth}
+            type="button"
+            variant="SoftEmphasis"
+            size="Medium"
+            className="width-full get-robux-button"
             onClick={handleStartCreditConversion}
           >
             {translate(TRANSLATION_KEYS.GetRobuxAction)}

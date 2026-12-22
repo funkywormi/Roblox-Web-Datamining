@@ -5,6 +5,8 @@ var externals = {
   "@rbx/core-scripts/auth/fido2": ["Roblox", "core-scripts", "auth", "fido2"],
   "@rbx/core-scripts/auth/hba": ["Roblox", "core-scripts", "auth", "hba"],
   "@rbx/core-scripts/auth/hybrid-response": ["Roblox", "core-scripts", "auth", "hybridResponse"],
+  // Same module: core-scripts' hybrid-response re-exports it, and Lua resolves this copy's calls.
+  "@rbx/www-common/auth/hybrid-response": ["Roblox", "core-scripts", "auth", "hybridResponse"],
   "@rbx/core-scripts/auth/xsrfToken": ["Roblox", "core-scripts", "auth", "xsrfToken"],
   "@rbx/core-scripts/data-store": ["Roblox", "core-scripts", "dataStore"],
   "@rbx/core-scripts/deep-link": ["Roblox", "core-scripts", "deepLink"],

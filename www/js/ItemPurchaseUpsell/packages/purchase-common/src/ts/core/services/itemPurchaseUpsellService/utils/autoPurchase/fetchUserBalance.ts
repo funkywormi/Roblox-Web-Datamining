@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import * as httpService from "@rbx/core-scripts/http";
 import { GET_USER_BALANCE_API } from "../../constants/upsellConstants";

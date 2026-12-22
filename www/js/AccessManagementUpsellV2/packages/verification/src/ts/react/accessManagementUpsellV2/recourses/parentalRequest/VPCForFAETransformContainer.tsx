@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { Recourse } from '../../enums';
-import { RecourseResponse } from '../../types/AmpTypes';
-import RequestType from './enums/RequestType';
-import userSettingsService from './services/userSettingsService';
-import LoadingPage from '../../accessManagement/components/LoadingPage';
-import ParentalRequestContainer from './ParentalRequestContainer';
-import VpcPrologue from '../../accessManagement/components/DefaultPrologue/VpcPrologue';
+import React, { useState, useEffect } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { Recourse } from "../../enums";
+import { RecourseResponse } from "../../types/AmpTypes";
+import RequestType from "./enums/RequestType";
+import userSettingsService from "./services/userSettingsService";
+import LoadingPage from "../../accessManagement/components/LoadingPage";
+import ParentalRequestContainer from "./ParentalRequestContainer";
+import VpcPrologue from "../../accessManagement/components/DefaultPrologue/VpcPrologue";
 
 // Wrapper so VpcPrologue's hooks are always called consistently within this component's lifecycle.
 function FAEVpcPrologue({
@@ -14,7 +14,7 @@ function FAEVpcPrologue({
   onHide,
   recourseParameters,
   onProceed,
-  source
+  source,
 }: {
   translate: TranslateFunction;
   onHide: () => void;
@@ -32,7 +32,7 @@ function VPCForFAETransformContainer({
   onHidecallback,
   value,
   isPrologueUsed,
-  source
+  source,
 }: {
   translate: TranslateFunction;
   onHidecallback: () => void;
@@ -53,14 +53,14 @@ function VPCForFAETransformContainer({
             : Recourse.ParentLinkRequest;
         setSyntheticRecourse({
           action,
-          parentConsentTypes: [RequestType.UpdateUserSetting]
+          parentConsentTypes: [RequestType.UpdateUserSetting],
         } as RecourseResponse);
       })
       .catch(() => {
         // Fallback on error: no linked parents, collect new parent email
         setSyntheticRecourse({
           action: Recourse.ParentLinkRequest,
-          parentConsentTypes: [RequestType.UpdateUserSetting]
+          parentConsentTypes: [RequestType.UpdateUserSetting],
         } as RecourseResponse);
       });
   }, []);
@@ -69,7 +69,7 @@ function VPCForFAETransformContainer({
     return <LoadingPage />;
   }
 
-  const faeValue = { ...(value || {}), allowFacialAgeEstimation: 'Enabled' };
+  const faeValue = { ...(value || {}), allowFacialAgeEstimation: "Enabled" };
 
   if (!prologueCompleted) {
     return (

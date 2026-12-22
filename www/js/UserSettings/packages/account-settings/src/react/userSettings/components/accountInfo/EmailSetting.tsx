@@ -1,9 +1,11 @@
 import React from "react";
 import { useTranslation } from "react-utilities";
 import { Badge } from "@rbx/foundation-ui";
-import SettingsTextField, {
-  type SettingsTextFieldLine,
-} from "../../../common/components/SettingsTextField";
+import {
+  SettingsInfoRow,
+  type SettingsInfoRowAction,
+  type SettingsInfoRowBadge,
+} from "@rbx/account-settings-entry-points/settingsComponents";
 import accountInfoTranslationConstants from "../../constants/contentConstants/accountInfoTranslationConstants";
 import useVerifyEmailModal from "../../../common/hooks/modals/useVerifyEmailModal";
 import eventService from "../../services/eventServices/eventService";
@@ -70,80 +72,48 @@ export const EmailSetting = (): JSX.Element => {
     verifyEmailModalService.open();
   };
 
-  const unverifiedEmailMetadata = (
-    <div className="inline-badge">
-      <Badge
-        variant="Neutral"
-        icon="icon-regular-clock"
-        label={translate(email.verificationPendingLabel)}
-      />
-    </div>
-  );
+  // As in the design, a pending email puts its badge beside the label and Verify before the edit
+  // button. A verified email with a change pending shows the verified address as the value, so its
+  // badge goes beside the label, and the pending address with its own badge under it.
+  const value = verifiedEmail || pendingEmail || translate(email.noneLabel);
+  const badges: SettingsInfoRowBadge[] = [];
+  if (verifiedEmail) badges.push({ label: translate(email.verifiedLabel) });
+  else if (pendingEmail) badges.push({ label: translate(email.verificationPendingLabel) });
+  const description =
+    verifiedEmail && pendingEmail ? (
+      <span className="flex items-center gap-small">
+        <span className="text-truncate-end">{pendingEmail}</span>
+        <Badge label={translate(email.verificationPendingLabel)} variant="Neutral" shape="Box" />
+      </span>
+    ) : null;
 
-  const verifiedEmailMetadata = (
-    <div className="inline-badge">
-      <Badge
-        variant="Neutral"
-        icon="icon-filled-circle-check"
-        label={translate(email.verifiedLabel)}
-      />
-    </div>
-  );
-
-  const noneMetadata = (
-    <span className="text-body-medium">
-      {translate(accountInfoTranslationConstants.email.noneLabel)}
-    </span>
-  );
-
-  const getPrimaryEditLabel = (): string => {
-    if (!isEmailOnFile) {
-      return translate(email.addLabel);
-    }
-    if (!pendingEmail) {
-      return translate(email.updateLabel);
-    }
-    return translate(email.verifyLabel);
+  const editAction: SettingsInfoRowAction = {
+    label: translate(isEmailOnFile ? email.updateLabel : email.addLabel),
+    icon: "icon-regular-pencil-square",
+    onClick: editEmailHandler,
   };
-
-  const lines: SettingsTextFieldLine[] = [];
-
-  // Add verified email if it exists
-  if (verifiedEmail) {
-    lines.push({
-      value: verifiedEmail,
-      metadataBody: verifiedEmailMetadata,
-    });
-  }
-
-  // Add pending email if it exists
-  if (pendingEmail) {
-    lines.push({
-      value: pendingEmail,
-      metadataBody: unverifiedEmailMetadata,
-    });
-  }
-
-  // If no emails, show "None"
-  if (lines.length === 0) {
-    lines.push({
-      value: "",
-      metadataBody: noneMetadata,
-    });
-  }
+  const getActions = (): SettingsInfoRowAction[] => {
+    if (hideEmailAddressChangeField) return [];
+    if (pendingEmail) {
+      return [
+        { label: translate(email.verifyLabel), variant: "Emphasis", onClick: verifyEmailHandler },
+        editAction,
+      ];
+    }
+    return [editAction];
+  };
 
   return (
     <React.Fragment>
       {!isLoading && (
-        <SettingsTextField
+        <SettingsInfoRow
+          idPrefix="account-info-email"
           label={translate(userOver13 ? email.label : email.parent.parentalRecoveryEmailLabel)}
-          valueSet={Boolean(verifiedEmail && !pendingEmail)}
-          lines={lines}
-          primaryEditLabel={getPrimaryEditLabel()}
-          primaryOnEdit={pendingEmail ? verifyEmailHandler : editEmailHandler}
-          secondaryEditLabel={pendingEmail ? translate(email.updateLabel) : ""}
-          secondaryOnEdit={editEmailHandler}
-          displayEditButton={!hideEmailAddressChangeField}
+          value={value}
+          description={description}
+          badges={badges}
+          badgePosition={pendingEmail ? "Label" : "Trailing"}
+          actions={getActions()}
         />
       )}
       {verifyEmailModal}

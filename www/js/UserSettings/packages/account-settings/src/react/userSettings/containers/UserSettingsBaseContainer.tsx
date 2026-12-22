@@ -1,4 +1,5 @@
 import React, { ReactChild, useEffect, useState } from "react";
+import classNames from "classnames";
 import { useTranslation } from "react-utilities";
 import { Loading, SimpleTab, SimpleTabs } from "react-style-guide";
 import { deviceMeta } from "header-scripts";
@@ -9,7 +10,12 @@ import RouterPath from "../../../enums/RouterPath";
 import { TDropdownOption } from "../../../types/commonTypes";
 import { TTabData } from "../../../types/navigationTypes";
 import navigationTranslationConstants from "../constants/contentConstants/navigationTranslationConstants";
-import { getRouterRelativePath, shouldWaitForRedirectionChecks } from "../utils/navigationUtils";
+import {
+  getHashPathFromUrl,
+  getRouterRelativePath,
+  isSettingsNavigationHidden,
+  shouldWaitForRedirectionChecks,
+} from "../utils/navigationUtils";
 import AccountInfoContainer from "./AccountInfoContainer";
 import AppPermissionsContainer from "./AppPermissionsContainer";
 import NotificationSettingsContainer from "./NotificationSettingsContainer";
@@ -37,6 +43,7 @@ import { redirectionCheckCompleteEventName } from "../utils/hybridViewUtils";
 import eventTracker from "../../../common/eventTracker";
 import { getTabsToRemoveForPolicy, policyDrivenTabs } from "../utils/policyTabUtils";
 import ManageRecommendationsContainer from "./ManageRecommendationsContainer";
+import SettingsNavigationRootContext from "../../common/components/routing/SettingsNavigationRootContext";
 
 export const UserSettingsBaseContainer = (): JSX.Element => {
   const { translate } = useTranslation();
@@ -383,26 +390,32 @@ export const UserSettingsBaseContainer = (): JSX.Element => {
     };
   }, []);
 
+  // The page the settings were opened on. While the navigation is hidden, it is the top page.
+  const [openedPagePath] = useState(() => getHashPathFromUrl(window.location.href));
+  const isNavigationHidden = isSettingsNavigationHidden(settingsUiPolicy);
+
   return (
-    <React.Fragment>
+    <SettingsNavigationRootContext.Provider value={isNavigationHidden ? openedPagePath : undefined}>
       <AccountHeaderContainer />
       {awaitingRedirectDecision && <Loading />}
       {!isError && !awaitingRedirectDecision && (
         <div id="settings-container">
-          {mobileDropdown}
+          {!isNavigationHidden && mobileDropdown}
           <SimpleTabs
             hashType="hashbang"
             type="Hash"
             isVertical
             isScrollable={false}
-            className="settings-left-navigation"
+            className={classNames("settings-left-navigation", {
+              "settings-navigation-hidden": isNavigationHidden,
+            })}
           >
             {tabsView}
           </SimpleTabs>
         </div>
       )}
       <RedirectHandlers />
-    </React.Fragment>
+    </SettingsNavigationRootContext.Provider>
   );
 };
 

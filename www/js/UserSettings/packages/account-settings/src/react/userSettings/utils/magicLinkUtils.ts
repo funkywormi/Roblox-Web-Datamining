@@ -15,6 +15,7 @@ import MagicLinkTarget from "../../../enums/MagicLinkTarget";
 import type { TGetChildrenInfoResponse } from "../../../types/childrenInfoTypes";
 import magicLinkTranslationConstants from "../constants/contentConstants/magicLinkTranslationConstants";
 import {
+  getProfileUrl,
   loginPath,
   logoutAllLoggedInUsersUrl,
   logoutEndpoint,
@@ -23,6 +24,7 @@ import {
 
 export const magicLinkTokenQueryParam = "magicLinkToken";
 export const magicLinkTargetQueryParam = "target";
+export const magicLinkChildUserIdQueryParam = "childUserId";
 const linkedChildIdPattern = /\/LinkedChildDetails-(\d+)(?:\/|$)/;
 
 const magicLinkTargets = new Set<string>(Object.values(MagicLinkTarget));
@@ -59,6 +61,8 @@ export const getBodyTranslationKey = (
       return switchAccountModal.emailPreferencesBody;
     case MagicLinkTarget.ViewActivity:
       return switchAccountModal.viewActivityBody;
+    case MagicLinkTarget.ViewProfile:
+      return switchAccountModal.continueBody;
     default:
       return switchAccountModal.continueBody;
   }
@@ -72,6 +76,34 @@ export const getLinkedChildId = (location: Location = window.location): number |
 
   const childUserId = Number(match[1]);
   return Number.isSafeInteger(childUserId) ? childUserId : undefined;
+};
+
+/** Child ID from the `childUserId` query param, for links that don't open a child route. */
+export const getChildUserIdQueryParam = (
+  location: Location = window.location,
+): number | undefined => {
+  const value = new URLSearchParams(location.search).get(magicLinkChildUserIdQueryParam);
+  if (!value || !/^\d+$/.test(value)) {
+    return undefined;
+  }
+
+  const childUserId = Number(value);
+  return Number.isSafeInteger(childUserId) ? childUserId : undefined;
+};
+
+/**
+ * Child profile a `viewProfile` link lands on, once settings has handled the token. Built from the
+ * numeric child ID only, so the link can't redirect anywhere else. `getProfileUrl` keeps the page's
+ * URL locale.
+ */
+export const getViewProfileRedirectUrl = (
+  location: Location = window.location,
+): string | undefined => {
+  if (getMagicLinkTarget(location) !== MagicLinkTarget.ViewProfile) {
+    return undefined;
+  }
+  const childUserId = getChildUserIdQueryParam(location);
+  return childUserId === undefined ? undefined : getProfileUrl(childUserId);
 };
 
 /**
@@ -247,7 +279,7 @@ export const resolveMagicLinkEntryAction = async (
       // No result yet: switching accounts sends the parent to login, which reports it.
       return MagicLinkEntryAction.ShowSwitchAccountModal;
     case MagicLinkLoginState.TokenInvalid: {
-      const childUserId = getLinkedChildId(location);
+      const childUserId = getLinkedChildId(location) ?? getChildUserIdQueryParam(location);
       if (childUserId !== undefined) {
         try {
           if (await isCurrentUserLinkedToChild(childUserId)) {

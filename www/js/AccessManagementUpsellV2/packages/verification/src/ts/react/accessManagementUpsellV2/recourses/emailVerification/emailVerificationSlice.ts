@@ -1,8 +1,8 @@
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from '../../store';
-import { Recourse, ReportEvent } from '../../enums';
-import reportEvent from '../../services/reportEventService';
-import { getUserEmailStatus, updateEmailAddress } from './services/emailVerificationAPI';
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { RootState } from "../../store";
+import { Recourse, ReportEvent } from "../../enums";
+import reportEvent from "../../services/reportEventService";
+import { getUserEmailStatus, updateEmailAddress } from "./services/emailVerificationAPI";
 
 export interface EmailVerificationState {
   emailAddress: string | null;
@@ -17,48 +17,48 @@ const initialState: EmailVerificationState = {
   isEmailVerified: false,
   isEmailAdded: false,
   loading: false,
-  error: false
+  error: false,
 };
 
 export const updateUserEmail = createAsyncThunk(
-  'emailVerification/updateUserEmail',
+  "emailVerification/updateUserEmail",
   async (emailAddress: string, thunkAPI) => {
     try {
       const response = await updateEmailAddress({ emailAddress });
       return response;
     } catch (error) {
       reportEvent(ReportEvent.EmailUpdateFailed, Recourse.AddedEmail, {
-        error: JSON.stringify(error)
+        error: JSON.stringify(error),
       });
-      return thunkAPI.rejectWithValue('Failed to update email address');
+      return thunkAPI.rejectWithValue("Failed to update email address");
     }
-  }
+  },
 );
 
 export const fetchUserEmailStatus = createAsyncThunk(
-  'emailVerification/getUserEmailStatus',
+  "emailVerification/getUserEmailStatus",
   async (_, thunkAPI) => {
     try {
       const response = await getUserEmailStatus();
       return response;
     } catch (error) {
       reportEvent(ReportEvent.EmailUpdateFailed, Recourse.AddedEmail, {
-        error: JSON.stringify(error)
+        error: JSON.stringify(error),
       });
-      return thunkAPI.rejectWithValue('Failed to fetch email address');
+      return thunkAPI.rejectWithValue("Failed to fetch email address");
     }
-  }
+  },
 );
 
 export const emailVerificationSlice = createSlice({
-  name: 'emailVerification',
+  name: "emailVerification",
   initialState,
   // The `reducers` field lets us define reducers and generate associated actions
   reducers: {
     resetEmailVerificationStore: () => initialState,
     setUserEmailData: (state, action: PayloadAction<string>) => {
       state.emailAddress = action.payload;
-    }
+    },
   },
   extraReducers: builder => {
     builder
@@ -85,7 +85,7 @@ export const emailVerificationSlice = createSlice({
       .addCase(fetchUserEmailStatus.rejected, state => {
         state.loading = false;
       });
-  }
+  },
 });
 
 export const { resetEmailVerificationStore, setUserEmailData } = emailVerificationSlice.actions;

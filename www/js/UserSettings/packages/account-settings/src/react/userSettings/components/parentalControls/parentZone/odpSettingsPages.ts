@@ -120,7 +120,6 @@ export const getOdpSettingsPages = (
   settingsV2: TUserSettingsAndOptionsV2Body | undefined,
   policy: TSettingsUIPolicyBody | undefined,
   spendControls: TParentalSpendControlsSettings | undefined,
-  hasRemoteParent = false,
 ): Record<string, TOdpSettingsPage> => {
   if (context?.canManageSettings !== true) {
     return {};
@@ -214,12 +213,10 @@ export const getOdpSettingsPages = (
     [UserSetting.enablePurchases, context.canParentViewChildSpendRestrictions],
   ]);
 
-  // Spend notifications use the remote parent rule (spend restrictions or spending insights),
-  // and also need a remote parent unless sensitive consent upsells are enabled.
+  // Spend notifications use the remote parent rule (spend restrictions or spending insights).
   const canParentViewSpendNotifications =
-    (context.canParentViewChildSpendRestrictions === true ||
-      context.shouldParentSeeSpendingInsights === true) &&
-    (hasRemoteParent || policy?.showRemoteOnlySettingsForAnyLinkedParent === true);
+    context.canParentViewChildSpendRestrictions === true ||
+    context.shouldParentSeeSpendingInsights === true;
   const spendingSettings: [UserSetting, boolean | undefined][] = [
     [
       UserSetting.monthlySpendLimit,
@@ -289,8 +286,7 @@ export const getOdpSettingsPages = (
   addPage(
     ParentalControlsPageName.ActivityUpdates,
     [],
-    policy?.showRemoteOnlySettingsForAnyLinkedParent === true &&
-      context.eligibleForAccountUpgradeUpsell === true,
+    context.eligibleForAccountUpgradeUpsell === true,
   );
 
   return pages;

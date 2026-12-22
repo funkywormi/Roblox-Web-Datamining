@@ -23,8 +23,10 @@ const AvatarHeadshot = ({
   // Carousel is the only frame surface behind the IXP gate; others render ungated.
   const isProfileFrameEnabled = useProfileFrameExperiment();
   const thumbnail = (
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/thumbnail-common
     <Thumbnail2d
       type={ThumbnailTypes.avatarHeadshot}
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/thumbnail-common
       size={DefaultThumbnailSize}
       targetId={id}
       containerClass="avatar-card-image"

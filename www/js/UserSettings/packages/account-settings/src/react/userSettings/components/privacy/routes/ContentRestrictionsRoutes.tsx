@@ -2,11 +2,14 @@ import React, { useMemo } from "react";
 import { Route } from "react-router-dom";
 import { useTranslation } from "react-utilities";
 import { UserSetting } from "@rbx/user-settings";
+import { Access } from "../../../../../types/accessManagementTypes";
 import SettingCategoryPageName from "../../../../../enums/SettingCategoryPageName";
 import PrivacySettingName from "../../../../../enums/privacy/PrivacySettingName";
+import { useGetFeatureAccessQuery } from "../../../../apis/accessManagementApi";
 import useGetSettingsAndOptions from "../../../../apis/hooks/useGetSettingsAndOptions";
 import useGetSettingsAndOptionsV2 from "../../../../apis/hooks/useGetSettingsAndOptionsV2";
 import { useGetSettingsUiPolicyQuery } from "../../../../apis/universalAppConfigurationApi";
+import AMPFeaturesConstants from "../../../constants/AMPFeaturesConstants";
 import { getAgeRatingEntry } from "../../../constants/privacy/iarcAgeRatingRegistry";
 import { TSettingsPage } from "../../../../../types/commonTypes";
 import SettingsList from "../../../../common/components/routing/SettingsList";
@@ -26,8 +29,13 @@ export const ContentRestrictionsRoutes = (): JSX.Element => {
   const [settingsAndOptions] = useGetSettingsAndOptions();
   const [settingsAndOptionsV2] = useGetSettingsAndOptionsV2();
   const { data: uiPolicy } = useGetSettingsUiPolicyQuery();
+  const { data: displayBlockedExperiencesResult } = useGetFeatureAccessQuery({
+    featureName: AMPFeaturesConstants.CanParentManageChildsExperiences,
+  });
 
-  const displayAllowedExperiences = uiPolicy?.isAllowedExperiencesEnabled;
+  const displayBlockedExperiences = displayBlockedExperiencesResult?.access === Access.Granted;
+  const displayAllowedExperiences =
+    displayBlockedExperiences && Boolean(uiPolicy?.isAllowedExperiencesEnabled);
   const displaySensitiveIssues = settingsAndOptions?.[UserSetting.allowSensitiveIssues];
   const displayPrivatePlaytest = settingsAndOptionsV2?.[UserSetting.privatePlaytest];
   const displayIarcAgeRating = uiPolicy?.isIarcAgeRatingEnabled;
@@ -70,6 +78,10 @@ export const ContentRestrictionsRoutes = (): JSX.Element => {
       },
     );
 
+    if (!displayBlockedExperiences) {
+      delete result[PrivacySettingName.BlockedExperiences];
+    }
+
     if (!displayAllowedExperiences) {
       delete result[PrivacySettingName.ApprovedExperiences];
     }
@@ -86,6 +98,7 @@ export const ContentRestrictionsRoutes = (): JSX.Element => {
   }, [
     settingsAndOptions,
     settingsAndOptionsV2,
+    displayBlockedExperiences,
     displayAllowedExperiences,
     displaySensitiveIssues,
     displayPrivatePlaytest,
@@ -103,9 +116,11 @@ export const ContentRestrictionsRoutes = (): JSX.Element => {
       <Route path={contentRestrictionsPages[PrivacySettingName.ContentMaturity].path}>
         <ContentMaturity />
       </Route>
-      <Route path={contentRestrictionsPages[PrivacySettingName.BlockedExperiences].path}>
-        <BlockedExperiences />
-      </Route>
+      {displayBlockedExperiences && (
+        <Route path={contentRestrictionsPages[PrivacySettingName.BlockedExperiences].path}>
+          <BlockedExperiences />
+        </Route>
+      )}
       {displayAllowedExperiences && (
         <Route path={contentRestrictionsPages[PrivacySettingName.ApprovedExperiences].path}>
           <ApprovedExperiences />

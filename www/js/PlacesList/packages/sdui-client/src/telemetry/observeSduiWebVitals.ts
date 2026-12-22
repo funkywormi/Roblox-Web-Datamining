@@ -24,6 +24,12 @@ function record(key: keyof SduiWebVitalsSnapshot) {
 function ensureStarted(): void {
   if (started) return;
   started = true;
+  if (
+    typeof PerformanceObserver === "undefined" ||
+    !Array.isArray(PerformanceObserver.supportedEntryTypes)
+  ) {
+    return;
+  }
   onLCP(record("lcp"), REPORT_ALL_CHANGES);
   onFCP(record("fcp"), REPORT_ALL_CHANGES);
   onTTFB(record("ttfb"), REPORT_ALL_CHANGES);

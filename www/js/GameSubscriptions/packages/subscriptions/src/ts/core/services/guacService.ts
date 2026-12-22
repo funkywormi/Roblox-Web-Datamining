@@ -3,7 +3,7 @@
  * Multiple copies of this file exists in the codebase, give that there currently is not a way to share code across WebApps.
  * If updating this file, please report all the copies in the codebase.
  */
-import { Guac } from 'Roblox';
+import { Guac } from "Roblox";
 
 type GuacResponse = {
   EnableSubscriptions?: boolean;
@@ -28,25 +28,25 @@ async function loadGuacConfigNonThrowing(): Promise<GuacConfig> {
   }
 
   try {
-    const data = await Guac.callBehaviour<GuacResponse>('abuse-reporting-revamp');
+    const data = await Guac.callBehaviour<GuacResponse>("abuse-reporting-revamp");
 
     if (!data) {
       return {
-        EnableSubscriptions: false
+        EnableSubscriptions: false,
       };
     }
 
     responsePromise = Promise.resolve({
-      EnableSubscriptions: Boolean(data.EnableSubscriptions)
+      EnableSubscriptions: Boolean(data.EnableSubscriptions),
     });
     return responsePromise;
   } catch (e) {
     return {
-      EnableSubscriptions: false
+      EnableSubscriptions: false,
     };
   }
 }
 
 export default {
-  loadGuacConfigNonThrowing
+  loadGuacConfigNonThrowing,
 };

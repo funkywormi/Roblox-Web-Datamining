@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Button, Modal } from '../components/StyleGuide';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import ClassNames from 'classnames';
+import React, { useMemo, useState } from "react";
+import { Button, Modal } from "../components/StyleGuide";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import ClassNames from "classnames";
 
 interface IModalService {
   open: () => void;
@@ -28,10 +28,10 @@ const useModal: TCreateSettingsModal = ({
   translate,
   title,
   body,
-  actionButtonTranslateKey = '',
+  actionButtonTranslateKey = "",
   neutralButtonTranslateKey,
   footer,
-  size = 'sm',
+  size = "sm",
   onAction,
   disableActionButton,
   disabledNeutralButton,
@@ -39,21 +39,21 @@ const useModal: TCreateSettingsModal = ({
   onHide = () => {
     // do nothing by default
   },
-  onNeutral // use this to create a different effect than onHide callback.
+  onNeutral, // use this to create a different effect than onHide callback.
 }) => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
 
   const modalService: IModalService = useMemo(
     () => ({
       open: () => setModalOpen(true),
-      close: () => setModalOpen(false)
+      close: () => setModalOpen(false),
     }),
-    []
+    [],
   );
 
   const buttonClassNames = ClassNames({
-    'modal-half-width-button': neutralButtonTranslateKey,
-    'modal-full-width-button': !neutralButtonTranslateKey
+    "modal-half-width-button": neutralButtonTranslateKey,
+    "modal-full-width-button": !neutralButtonTranslateKey,
   });
 
   const modal = (
@@ -64,23 +64,25 @@ const useModal: TCreateSettingsModal = ({
         onHide();
       }}
       backdrop
-      className='access-management-upsell-inner-modal'
-      size={size as 'lg' | 'md' | 'sm'}
-      aria-labelledby='access-management-upsell-inner-modal-title'
+      className="access-management-upsell-inner-modal"
+      size={size as "lg" | "md" | "sm"}
+      aria-labelledby="access-management-upsell-inner-modal-title"
       scrollable
-      centered>
+      centered
+    >
       <Modal.Header useBaseBootstrapComponent>
-        <div className='access-management-upsell-inner-modal-title-container'>
-          <Modal.Title id='access-management-upsell-inner-modal-title'>{title}</Modal.Title>
+        <div className="access-management-upsell-inner-modal-title-container">
+          <Modal.Title id="access-management-upsell-inner-modal-title">{title}</Modal.Title>
         </div>
         <button
-          type='button'
-          className='close close-button'
+          type="button"
+          className="close close-button"
           onClick={() => {
             modalService.close();
             onHide();
-          }}>
-          <span className='icon-close' />
+          }}
+        >
+          <span className="icon-close" />
         </button>
       </Modal.Header>
       <Modal.Body>{body}</Modal.Body>
@@ -94,7 +96,8 @@ const useModal: TCreateSettingsModal = ({
             onClick={() => {
               onAction?.();
               modalService.close();
-            }}>
+            }}
+          >
             {translate(actionButtonTranslateKey)}
           </Button>
         )}
@@ -107,13 +110,14 @@ const useModal: TCreateSettingsModal = ({
             onClick={() => {
               onNeutral?.();
               modalService.close();
-            }}>
+            }}
+          >
             {translate(neutralButtonTranslateKey)}
           </Button>
         )}
       </Modal.Footer>
       {footer && (
-        <div className='text-footer access-management-upsell-inner-modal-text-footer border-top'>
+        <div className="text-footer access-management-upsell-inner-modal-text-footer border-top">
           {footer}
         </div>
       )}

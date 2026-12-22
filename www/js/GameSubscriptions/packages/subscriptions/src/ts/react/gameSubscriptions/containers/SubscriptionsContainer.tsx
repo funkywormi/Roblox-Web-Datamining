@@ -1,24 +1,24 @@
-import React, { useEffect, Fragment, useState } from 'react';
-import { deviceMeta } from 'header-scripts';
-import { useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-utilities';
-import { Endpoints } from 'Roblox';
-import { FeatureSubscriptions } from '../../../core/constants/translationConstants';
-import { SubscriptionProductType } from '../../../core/types/subscriptionEnums';
-import metadataConstants from '../../../core/constants/metadataConstants';
+import React, { useEffect, Fragment, useState } from "react";
+import { deviceMeta } from "header-scripts";
+import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-utilities";
+import { Endpoints } from "Roblox";
+import { FeatureSubscriptions } from "../../../core/constants/translationConstants";
+import { SubscriptionProductType } from "../../../core/types/subscriptionEnums";
+import metadataConstants from "../../../core/constants/metadataConstants";
 import {
   getSubscriptionMetadata,
   getSubscriptions,
-  getSubscriptionsStatuses
-} from '../../../core/services/subscriptionServices';
-import SubscriptionsList from '../components/SubscriptionsList';
-import StripeContainer from './StripeContainer';
-import useSystemFeedbackContext from '../../shared/hooks/useSystemFeedback';
-import useGameSubscriptions from '../hooks/useGameSubscriptions';
-import { GameSubscriptionActionTypes } from '../utils/GameSubscriptionActions';
+  getSubscriptionsStatuses,
+} from "../../../core/services/subscriptionServices";
+import SubscriptionsList from "../components/SubscriptionsList";
+import StripeContainer from "./StripeContainer";
+import useSystemFeedbackContext from "../../shared/hooks/useSystemFeedback";
+import useGameSubscriptions from "../hooks/useGameSubscriptions";
+import { GameSubscriptionActionTypes } from "../utils/GameSubscriptionActions";
 
 export const SubscriptionsContainer = (): JSX.Element => {
-  const { universeId = '' } = metadataConstants.gameMetadataData() || {};
+  const { universeId = "" } = metadataConstants.gameMetadataData() || {};
   const { SystemFeedback } = useSystemFeedbackContext();
   const { translate } = useTranslation();
   const { state, dispatch } = useGameSubscriptions();
@@ -36,7 +36,7 @@ export const SubscriptionsContainer = (): JSX.Element => {
 
   useEffect(() => {
     if (
-      location?.hash?.startsWith('#!/store') ||
+      location?.hash?.startsWith("#!/store") ||
       // Display for all UA builds that are on desktop
       (deviceMeta.getDeviceMeta()?.isUniversalApp && deviceMeta.getDeviceMeta()?.isDesktop) ||
       deviceMeta.getDeviceMeta()?.isPhone ||
@@ -51,7 +51,7 @@ export const SubscriptionsContainer = (): JSX.Element => {
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      let computedUniverseId = '0';
+      let computedUniverseId = "0";
 
       if (universeId) {
         computedUniverseId = universeId;
@@ -60,7 +60,7 @@ export const SubscriptionsContainer = (): JSX.Element => {
         if (Endpoints?.supportLocalizedUrls) {
           path = Endpoints.removeUrlLocale(path);
         }
-        const [, , , urlUniverseId] = path.split('/');
+        const [, , , urlUniverseId] = path.split("/");
         if (urlUniverseId) {
           computedUniverseId = urlUniverseId;
         }
@@ -68,14 +68,14 @@ export const SubscriptionsContainer = (): JSX.Element => {
 
       const { subscriptionProductsInfo } = await getSubscriptions({
         subscriptionProductType: SubscriptionProductType.DEVELOPER_SUBSCRIPTION_PRODUCT,
-        subscriptionProviderId: parseInt(computedUniverseId, 10) ?? 0
+        subscriptionProviderId: parseInt(computedUniverseId, 10) ?? 0,
       });
 
       if (subscriptionProductsInfo.length > 0) {
         const targetKeys = subscriptionProductsInfo.map(info => info.subscriptionTargetKey);
 
         const { subscriptionStatuses } = await getSubscriptionsStatuses({
-          subscriptionProductTargetKeys: targetKeys
+          subscriptionProductTargetKeys: targetKeys,
         });
 
         subscriptionProductsInfo.forEach((info, index) => {
@@ -91,7 +91,7 @@ export const SubscriptionsContainer = (): JSX.Element => {
 
       dispatch({
         type: GameSubscriptionActionTypes.LOAD_SUBSCRIPTIONS,
-        subscriptions: subscriptionProductsInfo
+        subscriptions: subscriptionProductsInfo,
       });
       setIsLoading(false);
     };
@@ -123,13 +123,13 @@ export const SubscriptionsContainer = (): JSX.Element => {
   }
 
   return (
-    <div id='rbx-subscriptions-container-content'>
-      <div className='container-header'>
+    <div id="rbx-subscriptions-container-content">
+      <div className="container-header">
         <h3>{translate(FeatureSubscriptions.HeadingSubscriptions)}</h3>
       </div>
       <SubscriptionsList subscriptions={subscriptions} />
-        <StripeContainer />
-        <SystemFeedback />
+      <StripeContainer />
+      <SystemFeedback />
     </div>
   );
 };

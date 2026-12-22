@@ -1,22 +1,30 @@
 import React, { Fragment } from "react";
-import { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
+import type { TranslateFunction } from "@rbx/core-scripts/legacy/react-utilities";
 import { SimpleModal } from "@rbx/core-ui/legacy/react-style-guide";
 import LoginUrlService from "../services/LoginUrlService";
 
 export function FavoritesLoggedInModal({
   showModal,
   onModalClose,
+  isSaveRenameEnabled,
   translate,
 }: {
   showModal: boolean;
   onModalClose: () => void;
+  isSaveRenameEnabled: boolean;
   translate: TranslateFunction;
 }): JSX.Element {
   const onLoginPressed = () => {
     window.location.href = LoginUrlService.getLoginUrl();
   };
 
-  const modalBody = <p className="NotLoggedInModalBody">{translate("DescriptionLoginRequired")}</p>;
+  const modalBody = (
+    <p className="NotLoggedInModalBody">
+      {isSaveRenameEnabled
+        ? translate("Description.LoginRequiredToSave")
+        : translate("DescriptionLoginRequired")}
+    </p>
+  );
 
   return (
     <SimpleModal

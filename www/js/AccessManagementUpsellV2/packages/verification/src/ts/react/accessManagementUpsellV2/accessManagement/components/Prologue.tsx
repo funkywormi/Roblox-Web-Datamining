@@ -1,17 +1,17 @@
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { useEffect } from 'react';
-import type { IModalService } from '../../components/StyleGuide';
-import { useSelector } from 'react-redux';
-import type { TFeatureSpecificData } from '@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService';
-import { Recourse, UpsellStage } from '../../enums';
-import UserSetting from '../../../legallySensitiveContent/enums/UserSetting';
-import ExpNewChildModal from '../../enums/ExpNewChildModal';
-import { setStage, selectFeatureAccess } from '../accessManagementSlice';
-import { useAppDispatch } from '../../store';
-import VpcPrologue from './DefaultPrologue/VpcPrologue';
-import IdvAndVpcPrologue from './DefaultPrologue/IdvAndVpcPrologue';
-import IdvPrologue from './DefaultPrologue/IdvPrologue';
-import FaePrologue from './DefaultPrologue/FaePrologue';
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { useEffect } from "react";
+import type { IModalService } from "../../components/StyleGuide";
+import { useSelector } from "react-redux";
+import type { TFeatureSpecificData } from "@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService";
+import { Recourse, UpsellStage } from "../../enums";
+import UserSetting from "../../../legallySensitiveContent/enums/UserSetting";
+import ExpNewChildModal from "../../enums/ExpNewChildModal";
+import { setStage, selectFeatureAccess } from "../accessManagementSlice";
+import { useAppDispatch } from "../../store";
+import VpcPrologue from "./DefaultPrologue/VpcPrologue";
+import IdvAndVpcPrologue from "./DefaultPrologue/IdvAndVpcPrologue";
+import IdvPrologue from "./DefaultPrologue/IdvPrologue";
+import FaePrologue from "./DefaultPrologue/FaePrologue";
 
 const Prologue = ({
   translate,
@@ -19,7 +19,7 @@ const Prologue = ({
   recourseParameters,
   expChildModalType,
   featureSpecificParams,
-  onVpcSelected
+  onVpcSelected,
 }: {
   translate: TranslateFunction;
   onHide: () => void;
@@ -29,7 +29,10 @@ const Prologue = ({
   onVpcSelected?: () => void;
 }): React.JSX.Element => {
   const dispatch = useAppDispatch();
-  let [prologueModal, prologueModelService]: [React.JSX.Element, IModalService] = [null, null] as unknown as [React.JSX.Element, IModalService];
+  let [prologueModal, prologueModelService]: [React.JSX.Element, IModalService] = [
+    null,
+    null,
+  ] as unknown as [React.JSX.Element, IModalService];
 
   const featureAccess = useSelector(selectFeatureAccess);
   const recourseResponses = featureAccess.data!.recourses;
@@ -45,13 +48,13 @@ const Prologue = ({
           onHide,
           recourseParameters: recourseParameters ?? null,
           expChildModalType,
-          source: featureSpecificParams?.source
+          source: featureSpecificParams?.source,
         });
         break;
       case Recourse.GovernmentId:
         [prologueModal, prologueModelService] = IdvPrologue({
           translate,
-          onHide
+          onHide,
         });
         break;
       case Recourse.AgeEstimation:
@@ -59,7 +62,7 @@ const Prologue = ({
           translate,
           onHide,
           recourseParameters: recourseParameters ?? null,
-          source: featureSpecificParams?.source
+          source: featureSpecificParams?.source,
         });
         break;
       default:
@@ -76,7 +79,7 @@ const Prologue = ({
         [prologueModal, prologueModelService] = IdvAndVpcPrologue({
           translate,
           onHide,
-          onVpcSelected
+          onVpcSelected,
         });
       }
     }

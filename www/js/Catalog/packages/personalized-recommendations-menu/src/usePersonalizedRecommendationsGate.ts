@@ -17,7 +17,7 @@ const RELEASE_FIELDS = {
   catalogSearch: "showInContextPersonalizedRecommendationsSearchMarketplace",
   itemDetails: "showInContextPersonalizedRecommendationsMarketplaceItemDetails",
   inventory: "showInContextPersonalizedRecommendationsInventoryRecommendations",
-  avatar: "showInContextPersonalizedRecommendationsAvatarEditor",
+  avatar: "showInContextPersonalizedRecommendationsAvatarCustomize",
 } as const satisfies Record<PersonalizedRecommendationsSurface, string>;
 
 /** The `app-policy` response. Fields are unchecked, so readers compare them with `=== true`. */

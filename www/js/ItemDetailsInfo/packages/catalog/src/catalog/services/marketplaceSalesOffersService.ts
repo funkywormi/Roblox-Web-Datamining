@@ -1,4 +1,4 @@
-import { httpService } from "core-utilities";
+import { get, post } from "@rbx/core-scripts/http";
 import { userId as currentUserId } from "@rbx/core-scripts/meta/user";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 
@@ -100,7 +100,7 @@ export async function getMarketplaceOffers(
   };
 
   try {
-    const response = await httpService.get<MarketplaceOffersResponse>(urlConfig, {
+    const response = await get<MarketplaceOffersResponse>(urlConfig, {
       userId,
       featureKey,
     });
@@ -124,7 +124,7 @@ export async function postCartPricing(
   };
 
   try {
-    const response = await httpService.post<CartPricingResponse>(urlConfig, request);
+    const response = await post<CartPricingResponse>(urlConfig, request);
     return response.status === 200 ? (response.data ?? null) : null;
   } catch {
     return null;

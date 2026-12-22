@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { type AxiosPromise, type AxiosResponse, httpService } from "core-utilities";
+import { type AxiosPromise, type AxiosResponse } from "core-utilities";
+import { get, post, delete as httpDelete } from "@rbx/core-scripts/http";
 import { DefaultThumbnailSize, ThumbnailFormat } from "roblox-thumbnails";
 import { userId } from "@rbx/core-scripts/meta/user";
 import urlConfigs from "../constants/urlConfigs";
@@ -66,27 +67,21 @@ export type TFaeFeatureAccessResponse = {
 export const FAE_ACCESS_GRANTED = "Granted";
 
 async function getItemToCategoryMappings(): Promise<Record<string, number>> {
-  const result: AxiosResponse<Record<string, number>> = await httpService.get(
-    urlConfigs.assetTypeToCategory,
-  );
+  const result: AxiosResponse<Record<string, number>> = await get(urlConfigs.assetTypeToCategory);
   return result.data;
 }
 async function getItemToSubategoryMappings(): Promise<Record<string, number>> {
-  const result: AxiosResponse<Record<string, number>> = await httpService.get(
+  const result: AxiosResponse<Record<string, number>> = await get(
     urlConfigs.assetTypeToSubcategory,
   );
   return result.data;
 }
 async function getItemCategories(): Promise<Record<string, number>> {
-  const result: AxiosResponse<Record<string, number>> = await httpService.get(
-    urlConfigs.categories,
-  );
+  const result: AxiosResponse<Record<string, number>> = await get(urlConfigs.categories);
   return result.data;
 }
 async function getItemSubcategories(): Promise<Record<string, number>> {
-  const result: AxiosResponse<Record<string, number>> = await httpService.get(
-    urlConfigs.subcategories,
-  );
+  const result: AxiosResponse<Record<string, number>> = await get(urlConfigs.subcategories);
   return result.data;
 }
 
@@ -96,18 +91,18 @@ export const ItemDetailsInfoService = {
     itemType: string,
   ): AxiosPromise<TAssetItemDetails | TBundleItemDetails> {
     const requestBody = { itemType };
-    return httpService.get(urlConfigs.itemDetails(targetId), requestBody);
+    return get(urlConfigs.itemDetails(targetId), requestBody);
   },
   getLimitedAssetResaleData(
     targetId: number,
   ): AxiosPromise<TAssetItemDetails | TBundleItemDetails> {
-    return httpService.get(urlConfigs.assetResaleData(targetId));
+    return get(urlConfigs.assetResaleData(targetId));
   },
   getOwnedItem(targetId: number, itemType: TItemType): AxiosPromise<TOwnedItemInstanceResult> {
-    return httpService.get(urlConfigs.ownedItem(userId(), itemType, targetId));
+    return get(urlConfigs.ownedItem(userId(), itemType, targetId));
   },
   async getIsItemOwned(targetId: number, itemType: TItemType): Promise<boolean> {
-    const result: AxiosResponse<boolean> = await httpService.get(
+    const result: AxiosResponse<boolean> = await get(
       urlConfigs.ownedItem(userId(), itemType, targetId),
     );
     return result?.data === true;
@@ -117,7 +112,7 @@ export const ItemDetailsInfoService = {
       itemIds: [itemId],
     };
 
-    const result: AxiosResponse<TGetCollectibleItemDetailsResult> = await httpService.post(
+    const result: AxiosResponse<TGetCollectibleItemDetailsResult> = await post(
       urlConfigs.collectibleItemDetails,
       requestBody,
     );
@@ -140,10 +135,10 @@ export const ItemDetailsInfoService = {
         },
       ],
     };
-    return httpService.post(urlConfigs.assetItemDetails, requestBody);
+    return post(urlConfigs.assetItemDetails, requestBody);
   },
   postDeleteItemFromInventory(targetId: number): AxiosPromise<TDeleteInventoryItemResult> {
-    return httpService.delete(urlConfigs.deleteFromInventory(targetId));
+    return httpDelete(urlConfigs.deleteFromInventory(targetId));
   },
   postAssetDetailsArray(targetIds: number[]): AxiosPromise<TMultiItemDetailsResult> {
     const items = new Array<unknown>();
@@ -156,7 +151,7 @@ export const ItemDetailsInfoService = {
     const requestBody = {
       items,
     };
-    return httpService.post(urlConfigs.assetItemDetails, requestBody);
+    return post(urlConfigs.assetItemDetails, requestBody);
   },
   getItemToCategoryMappings,
   getItemToSubategoryMappings,
@@ -178,11 +173,11 @@ export const ItemDetailsInfoService = {
   },
   addToProfile(targetId: number, itemType: TItemType): AxiosPromise<TAddToProfileResult> {
     const requestBody = {};
-    return httpService.post(urlConfigs.modifyProfile(targetId, itemType), requestBody);
+    return post(urlConfigs.modifyProfile(targetId, itemType), requestBody);
   },
   removeFromProfile(targetId: number, itemType: TItemType): AxiosPromise<TRemoveFromProfileResult> {
     const requestBody = {};
-    return httpService.delete(urlConfigs.modifyProfile(targetId, itemType), requestBody);
+    return httpDelete(urlConfigs.modifyProfile(targetId, itemType), requestBody);
   },
   postSubmitSafetyEvent(bundleId: number, reporterId: string): AxiosPromise<TSubmitSafetyEvent> {
     const requestBody = {
@@ -235,7 +230,7 @@ export const ItemDetailsInfoService = {
         },
       },
     };
-    return httpService.post(urlConfigs.submitSafetyEvent, requestBody);
+    return post(urlConfigs.submitSafetyEvent, requestBody);
   },
   getLimited2CopiesOwned(
     userId: number | null,
@@ -248,17 +243,17 @@ export const ItemDetailsInfoService = {
       retryable: true,
       withCredentials: true,
     };
-    return httpService.get(urlConfig);
+    return get(urlConfig);
   },
   getFaeFeatureAccess(): AxiosPromise<TFaeFeatureAccessResponse> {
-    return httpService.get(urlConfigs.faeFeatureAccess);
+    return get(urlConfigs.faeFeatureAccess);
   },
   // The endpoint returns a single feature in `features[0]`. We treat
   // `access === 'Granted'` as the only truthy state; everything else
   // (including network errors) resolves to `false`.
   async getIsFaeFeatureGranted(): Promise<boolean> {
     try {
-      const result: AxiosResponse<TFaeFeatureAccessResponse> = await httpService.get(
+      const result: AxiosResponse<TFaeFeatureAccessResponse> = await get(
         urlConfigs.faeFeatureAccess,
       );
       return result.data?.features?.[0]?.access === FAE_ACCESS_GRANTED;
@@ -271,7 +266,7 @@ export const ItemDetailsInfoService = {
   // 'Granted' access value — caller treats that as "item unavailable".
   async getIsFaeUpsellGranted(): Promise<boolean> {
     try {
-      const result: AxiosResponse<TFaeFeatureAccessResponse> = await httpService.get(
+      const result: AxiosResponse<TFaeFeatureAccessResponse> = await get(
         urlConfigs.faeUpsellAccess,
       );
       return result.data?.features?.[0]?.access === FAE_ACCESS_GRANTED;

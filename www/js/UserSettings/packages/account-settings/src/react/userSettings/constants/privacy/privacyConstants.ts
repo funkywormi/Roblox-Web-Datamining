@@ -761,13 +761,21 @@ export const screentimePages = {
   },
 } satisfies Record<string, TSettingsPage>;
 
+const dataRequestsPath = `${
+  privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion].path
+}/${PrivacySettingName.DataRequests}`;
+
+// The selection page sits under the history so its BackLink goes back to the history.
 export const accountDataRequestPages = {
   [PrivacySettingName.CreateDataRequest]: {
     name: PrivacySettingName.CreateDataRequest,
-    path: `${
-      privacySettingCategoryPages[PrivacySettingName.AccountDataDeactivationAndDeletion].path
-    }/${PrivacySettingName.CreateDataRequest}`,
+    path: `${dataRequestsPath}/${PrivacySettingName.CreateDataRequest}`,
     titleTranslationKey: pageTitles[PrivacySettingName.CreateDataRequest],
+  },
+  [PrivacySettingName.DataRequests]: {
+    name: PrivacySettingName.DataRequests,
+    path: dataRequestsPath,
+    titleTranslationKey: pageTitles[PrivacySettingName.DataRequests],
   },
 } satisfies Record<string, TSettingsPage>;
 

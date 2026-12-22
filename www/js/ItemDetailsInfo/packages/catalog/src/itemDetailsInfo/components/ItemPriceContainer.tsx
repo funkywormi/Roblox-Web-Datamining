@@ -1,12 +1,12 @@
 /* eslint-disable react/jsx-no-literals */
 import React, { Fragment, useState } from "react";
 import * as itemPurchase from "roblox-item-purchase";
-import { numberFormat } from "core-utilities";
+import { formatNumber as formatNumberIntl } from "@rbx/www-common/intl/number";
 import { sendEvent } from "@rbx/core-scripts/event-stream";
 import { Tooltip } from "react-style-guide";
 import { isAuthenticated, userId } from "@rbx/core-scripts/meta/user";
 import International from "@rbx/core-scripts/intl";
-import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/marketplace-common/timed-option-purchases";
 import sendAXTracking from "../../analytics/sendAXTracking";
 import AXAnalyticsConstants from "../../analytics/AXAnalyticsConstants";
 import { AXSendTrackingActionType } from "../../analytics/types";
@@ -43,7 +43,7 @@ import { ResaleRestriction } from "../constants/resaleRestrictionConstants";
 import { trackPurchaseButtonClick, TPurchaseSource } from "../../analytics/axTrackingEvents";
 
 const [ItemPurchase, itemPurchaseService] = itemPurchase.createItemPurchase();
-const formatNumber = numberFormat.getNumberFormat;
+const formatNumber = formatNumberIntl;
 
 function ItemPrice({
   expectedPrice,

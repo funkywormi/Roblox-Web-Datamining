@@ -115,6 +115,7 @@ interface UpsellItemDetail {
   thumbnail?: React.ReactNode;
   priceSuffix?: string;
   discountInformation?: DiscountInformation | null;
+  surface?: PurchaseSurface;
 }
 
 // The service's types describe the .NET DOM datasets (strings); ItemPurchase passes React props.
@@ -537,6 +538,7 @@ export default function createItemPurchase({
           thumbnail,
           priceSuffix,
           discountInformation,
+          surface,
         },
         startOriginalFlowCallback: insufficientFundsModalServiceWrapper(
           shortfallPrice,

@@ -2,6 +2,8 @@ import * as json from "@rbx/core-lib/json";
 import { parseFloat, parseInt } from "@rbx/core-lib/number";
 import { stringToBase64 } from "@rbx/core-lib/string";
 import { UrlSearchParams } from "@rbx/core-lib/url";
+import { isIos13Ipad } from "@rbx/www-common/device/client";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 import {
   buildDeepLinkLaunchGameEvent,
   buildResolveLinkEvent,
@@ -283,7 +285,30 @@ const deepLinkNavigate = (host: DeepLinkHost, target: DeepLink): Promise<boolean
             // The page is public, so a non-valid link still opens it. The share code is only
             // attached for a valid link, which is the open that stays attributed.
             const referrer = response.data.status === "Valid" ? `?referrerCode=${code}` : "";
-            window.location.href = `${UrlPart.Spotlight}/${encodeURIComponent(slug)}${referrer}`;
+            const spotlightPath = `${UrlPart.Spotlight}/${encodeURIComponent(slug)}${referrer}`;
+            const deviceMeta = host.getDeviceMeta();
+            const isMobileAuthenticated =
+              deviceMeta != null &&
+              (!deviceMeta.isDesktop || isIos13Ipad()) &&
+              getCurrentUser() != null;
+            if (isMobileAuthenticated) {
+              // `code` from parseDeepLink is already URL-encoded (matching spotlightPath).
+              const deepLinkReferrer =
+                response.data.status === "Valid" ? `&referrerCode=${code}` : "";
+              const deepLink = `roblox://navigation/takeover?page=${encodeURIComponent(slug)}${deepLinkReferrer}`;
+              const skipRedirectParam = referrer ? "&skipAppRedirect=1" : "?skipAppRedirect=1";
+              const webFallback = `${window.location.origin}${spotlightPath}${skipRedirectParam}`;
+              const afParams = UrlSearchParams.new([
+                ["pid", "sharelinkv2"],
+                ["is_retargeting", "false"],
+                ["af_dp", deepLink],
+                ["af_web_dp", webFallback],
+                ["af_force_deeplink", "true"],
+              ]);
+              window.location.href = `https://ro.blox.com/Ebh5?${afParams.toString()}`;
+            } else {
+              window.location.href = spotlightPath;
+            }
             return true;
           }
           if (response.data.status === "Invalid") {

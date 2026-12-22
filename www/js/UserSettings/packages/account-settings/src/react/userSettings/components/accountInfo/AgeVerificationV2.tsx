@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo } from "react";
 import { useTranslation } from "react-utilities";
-import { Button } from "@rbx/foundation-ui";
 import { useSettingsModal, UserSetting } from "@rbx/user-settings";
 import accountInfoTranslationConstants from "../../constants/contentConstants/accountInfoTranslationConstants";
 import commonTranslationConstants from "../../constants/contentConstants/commonTranslationConstants";
@@ -11,6 +10,9 @@ import { ParentConsentType } from "../../../../types/parentConsentsTypes";
 import useCancelConsentRequestModalV2 from "../../../common/hooks/modals/useCancelConsentRequestModalV2";
 import { useGetAgeGroupQuery } from "../../../apis/accountInsightsApi";
 import { eventConstants } from "../../constants/eventConstants";
+import SettingsUpsellCard, {
+  type SettingsUpsellCardAction,
+} from "../../../common/components/SettingsUpsellCard";
 
 const AgeVerificationV2 = (): React.JSX.Element | null => {
   const { translate } = useTranslation();
@@ -249,71 +251,54 @@ const AgeVerificationV2 = (): React.JSX.Element | null => {
     ? accountInfoTranslationConstants.ageVerificationV2.faeButton
     : accountInfoTranslationConstants.ageVerificationV2.continueAction;
 
+  // The card leads with Emphasis on the first action, as before: Accept now, the age estimate,
+  // or ID when it's the only way to check.
+  const actions: SettingsUpsellCardAction[] = [];
+  if (canAcceptDownage) {
+    actions.push({
+      label: acceptDownageButtonText,
+      variant: "Emphasis",
+      isDisabled: isAcceptingDownage,
+      onClick: handleAcceptDownageButtonClick,
+    });
+  }
+  if (!acceptDownageAvailable && showFAEButton) {
+    actions.push({
+      label: translate(faeButtonTextKey),
+      variant: "Emphasis",
+      onClick: handleAgeVerificationClick,
+    });
+  }
+  if (showIDVButton) {
+    actions.push({
+      label: translate(idvButtonTextKey),
+      variant: canAcceptDownage || showFAEButton ? "Standard" : "Emphasis",
+      onClick: handleIDVClick,
+    });
+  }
+  if (!acceptDownageAvailable && eligibleForAgeVerificationUndo && undoAgeVerificationAvailable) {
+    actions.push({
+      label: translate(
+        accountInfoTranslationConstants.ageVerificationV2.resetAgeVerificationAction,
+      ),
+      onClick: handleResetButtonClick,
+    });
+  }
+
   return (
     <React.Fragment>
-      <div className="age-verification-upsell-banner">
-        <div className="age-verification-content">
-          <div className="age-verification-text">
-            {getHeading && <h3 className="text-title-large">{getHeading}</h3>}
-            {getDescription && <div className="text-body-medium">{getDescription}</div>}
-          </div>
-          <div className="age-verification-buttons">
-            <div className="age-verification-button-row">
-              {canAcceptDownage && (
-                <Button
-                  variant="Emphasis"
-                  size="Medium"
-                  isDisabled={isAcceptingDownage}
-                  onClick={handleAcceptDownageButtonClick}
-                  className="age-verification-button"
-                >
-                  {acceptDownageButtonText}
-                </Button>
-              )}
-              {!acceptDownageAvailable && showFAEButton && (
-                <Button
-                  variant="Emphasis"
-                  size="Medium"
-                  onClick={handleAgeVerificationClick}
-                  className="age-verification-button"
-                >
-                  {translate(faeButtonTextKey)}
-                </Button>
-              )}
-              {showIDVButton && (
-                <Button
-                  variant={canAcceptDownage || showFAEButton ? "Standard" : "Emphasis"}
-                  size="Medium"
-                  onClick={handleIDVClick}
-                  className="age-verification-button"
-                >
-                  {translate(idvButtonTextKey)}
-                </Button>
-              )}
-              {!acceptDownageAvailable &&
-                eligibleForAgeVerificationUndo &&
-                undoAgeVerificationAvailable && (
-                  <Button
-                    variant="Standard"
-                    size="Medium"
-                    onClick={handleResetButtonClick}
-                    className="age-verification-button"
-                  >
-                    {translate(
-                      accountInfoTranslationConstants.ageVerificationV2.resetAgeVerificationAction,
-                    )}
-                  </Button>
-                )}
-            </div>
-            <div className="age-verification-disclaimer text-caption-small">
-              {translate(
-                canAcceptDownage
-                  ? accountInfoTranslationConstants.ageVerificationV2.acceptDownageDisclaimer
-                  : accountInfoTranslationConstants.ageVerificationV2.disclaimerPersona,
-              )}
-            </div>
-          </div>
-        </div>
+      {/* Spaced from what follows, as in the design. */}
+      <div className="margin-bottom-medium">
+        <SettingsUpsellCard
+          title={getHeading}
+          description={getDescription}
+          actions={actions}
+          disclaimer={translate(
+            canAcceptDownage
+              ? accountInfoTranslationConstants.ageVerificationV2.acceptDownageDisclaimer
+              : accountInfoTranslationConstants.ageVerificationV2.disclaimerPersona,
+          )}
+        />
       </div>
       {errorModal}
       {cancelConsentRequestModal}

@@ -1,31 +1,31 @@
-import React, { useEffect } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import type { IModalService } from '../../../components/StyleGuide';
-import { useSelector } from 'react-redux';
-import useModal from '../../../hooks/useModal';
-import { Recourse, UpsellStage } from '../../../enums';
+import React, { useEffect } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import type { IModalService } from "../../../components/StyleGuide";
+import { useSelector } from "react-redux";
+import useModal from "../../../hooks/useModal";
+import { Recourse, UpsellStage } from "../../../enums";
 import {
   setVerificationStageRecourse,
   selectFeatureName,
   setStage,
-  selectFeatureAccess
-} from '../../accessManagementSlice';
-import { useAppDispatch } from '../../../store';
-import { PrologueConstants } from '../../constants/viewConstants';
+  selectFeatureAccess,
+} from "../../accessManagementSlice";
+import { useAppDispatch } from "../../../store";
+import { PrologueConstants } from "../../constants/viewConstants";
 import {
   getPrologueTranslatedBodyText,
-  getPrologueTranslatedTitle
-} from '../../constants/prologueSettings';
+  getPrologueTranslatedTitle,
+} from "../../constants/prologueSettings";
 import {
   sendInitialUpsellPageLoadEvent,
-  sendVerifyCancelClickEvent
-} from '../../constants/eventConstants';
+  sendVerifyCancelClickEvent,
+} from "../../constants/eventConstants";
 
 const FaePrologue = ({
   translate,
   onHide,
   recourseParameters,
-  source
+  source,
 }: {
   translate: TranslateFunction;
   onHide: () => void;
@@ -47,11 +47,11 @@ const FaePrologue = ({
     defaultBodyText,
     translate,
     [Recourse.AgeEstimation],
-    recourseParameters
+    recourseParameters,
   );
 
   const body = (
-    <div className='text-description' dangerouslySetInnerHTML={{ __html: translatedBodyText }} />
+    <div className="text-description" dangerouslySetInnerHTML={{ __html: translatedBodyText }} />
   );
 
   const defaultTitle = PrologueConstants.Title.CheckYourAge;
@@ -72,20 +72,38 @@ const FaePrologue = ({
       dispatch(setStage(UpsellStage.Verification));
       requireFaeModalService.close();
     },
-    size: 'sm',
+    size: "sm",
     onHide: () => {
-      sendVerifyCancelClickEvent(featureName, 'Fae', settingName, recourseParameters ?? undefined, source);
+      sendVerifyCancelClickEvent(
+        featureName,
+        "Fae",
+        settingName,
+        recourseParameters ?? undefined,
+        source,
+      );
       onHide();
     },
     onNeutral: () => {
-      sendVerifyCancelClickEvent(featureName, 'Fae', settingName, recourseParameters ?? undefined, source);
+      sendVerifyCancelClickEvent(
+        featureName,
+        "Fae",
+        settingName,
+        recourseParameters ?? undefined,
+        source,
+      );
       onHide();
-    }
+    },
   });
 
   useEffect(() => {
     requireFaeModalService.open();
-    sendInitialUpsellPageLoadEvent(featureName, 'Fae', settingName, recourseParameters ?? undefined, source);
+    sendInitialUpsellPageLoadEvent(
+      featureName,
+      "Fae",
+      settingName,
+      recourseParameters ?? undefined,
+      source,
+    );
   }, []);
 
   return [requireFaeModal, requireFaeModalService];

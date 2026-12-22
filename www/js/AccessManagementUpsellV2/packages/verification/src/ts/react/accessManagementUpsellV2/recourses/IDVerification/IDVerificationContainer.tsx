@@ -1,34 +1,34 @@
-import Persona from 'persona';
-import React, { useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import useTheme from '@rbx/amp-v2-wizard/hooks/useTheme';
-import type { TFeatureSpecificData } from '@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService';
-import { getLocale } from '@rbx/amp-v2-wizard/utils/locale';
-import { getDeviceMeta } from '@rbx/core-scripts/meta/device';
-import openVerificationLink from '../../utils/verificationUtils';
+import Persona from "persona";
+import React, { useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import useTheme from "@rbx/amp-v2-wizard/hooks/useTheme";
+import type { TFeatureSpecificData } from "@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService";
+import { getLocale } from "@rbx/amp-v2-wizard/utils/locale";
+import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
+import openVerificationLink from "../../utils/verificationUtils";
 import {
   fetchFeatureAccess,
   selectAmpFeatureCheckData,
   selectFeatureAccess,
   selectFeatureName,
-  selectNamespace
-} from '../../accessManagement/accessManagementSlice';
-import LoadingPage from '../../accessManagement/components/LoadingPage';
-import { Access, IDVPage, PersonaTemplate, VerificationStatusCode } from '../../enums';
-import { useAppDispatch } from '../../store';
-import VerificationCompletePage from './components/VerificationCompletePage';
-import ChecklistPage from './components/ChecklistPage';
+  selectNamespace,
+} from "../../accessManagement/accessManagementSlice";
+import LoadingPage from "../../accessManagement/components/LoadingPage";
+import { Access, IDVPage, PersonaTemplate, VerificationStatusCode } from "../../enums";
+import { useAppDispatch } from "../../store";
+import VerificationCompletePage from "./components/VerificationCompletePage";
+import ChecklistPage from "./components/ChecklistPage";
 import {
   fetchIDVerificationStatus,
   resetVerificationStore,
   selectIDVState,
   selectLoading,
   setLoading,
-  startIDVerification
-} from './verificationSlice';
+  startIDVerification,
+} from "./verificationSlice";
 
-const DEFAULT_THEME = 'dark';
+const DEFAULT_THEME = "dark";
 const EMBEDDED_FLOW_POLLING_INTERVAL = 5000; // 5 seconds
 const EMBEDDED_FLOW_POLLING_TIMEOUT = 30000; // 30 seconds
 const POLLING_INTERVAL = 10000; // 10 seconds (hosted watchdog)
@@ -39,7 +39,7 @@ function IDVerification({
   onHidecallback,
   ageEstimation,
   template,
-  featureSpecificParams
+  featureSpecificParams,
 }: {
   translate: TranslateFunction;
   onHidecallback: () => void;
@@ -48,7 +48,7 @@ function IDVerification({
   featureSpecificParams?: TFeatureSpecificData;
 }): React.ReactElement {
   const endTime = useRef(Number(new Date()) + POLLING_TIMEOUT);
-  const isParentVerification = featureSpecificParams?.source === 'parent';
+  const isParentVerification = featureSpecificParams?.source === "parent";
 
   const dispatch = useAppDispatch();
   const IDVState = useSelector(selectIDVState);
@@ -86,7 +86,7 @@ function IDVerification({
     dispatch(setLoading(true));
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     dispatch(
-      startIDVerification({ ageEstimation, parentVerification: isParentVerification, template })
+      startIDVerification({ ageEstimation, parentVerification: isParentVerification, template }),
     );
     if (isWebview) {
       endTime.current = Number(new Date()) + POLLING_TIMEOUT;
@@ -225,7 +225,7 @@ function IDVerification({
           // eslint-disable-next-line @typescript-eslint/no-floating-promises
           dispatch(fetchIDVerificationStatus(vendorVerificationData.sessionIdentifier));
           console.error(error);
-        }
+        },
       });
     }
   }, [sessionIdentifier]);

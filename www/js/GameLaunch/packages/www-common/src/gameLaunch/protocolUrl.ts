@@ -15,10 +15,16 @@ export type LaunchMode = "play" | "edit" | "asset" | "plugin";
 export const isStudioLaunchMode = (launchMode: LaunchMode): boolean => launchMode !== "play";
 
 /**
+ * The install dialog's Play on Web action: the function alone, or with `reportImpression`, which
+ * the dialog calls when it offers Play on Web.
+ */
+export type PlayOnWeb = (() => void) | { playOnWeb: () => void; reportImpression: () => void };
+
+/**
  * Returns the Play on Web action for the install dialog to offer if the client doesn't start, or
  * `undefined` when Play on Web isn't available. The dialog calls it at its last read.
  */
-export type GetPlayOnWeb = () => (() => void) | undefined;
+export type GetPlayOnWeb = () => PlayOnWeb | undefined;
 
 export type GameLaunchParams = {
   protocolName: string;

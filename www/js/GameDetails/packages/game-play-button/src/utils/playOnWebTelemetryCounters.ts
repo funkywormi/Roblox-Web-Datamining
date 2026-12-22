@@ -3,7 +3,8 @@ import { createFireTelemetryCounter } from "@rbx/web-telemetry/v2/fire";
 const playButtonCounter = createFireTelemetryCounter("PlayButton");
 
 export type TPlayOnWebSource =
-  | "playOnWebButton"
+  | "playOnWebOneButton"
+  | "playOnWebTwoButton"
   | "playOnWebOverflowMenu"
   | "magicPlayButton"
   | "playOnWebFallbackDialog"

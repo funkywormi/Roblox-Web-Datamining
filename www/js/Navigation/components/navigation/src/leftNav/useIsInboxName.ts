@@ -11,6 +11,9 @@ const localStorageKey = "left-nav-inbox-name";
 // foundation-tailwind's `large` breakpoint, where LeftNavigation shows the rail without the drawer.
 const largeViewportQuery = "(min-width: 1141px)";
 
+type LargeViewportQuery = Pick<MediaQueryList, "matches" | "addListener" | "removeListener"> &
+  Partial<Pick<MediaQueryList, "addEventListener" | "removeEventListener">>;
+
 const readCachedArms = () => getItem(localStorageKey)?.data ?? {};
 
 const useIsLargeViewport = (): boolean => {
@@ -19,14 +22,21 @@ const useIsLargeViewport = (): boolean => {
     if (window?.matchMedia == null) {
       return undefined;
     }
-    const query = window.matchMedia(largeViewportQuery);
+    const query: LargeViewportQuery = window.matchMedia(largeViewportQuery);
     const onChange = () => {
       setIsLarge(query.matches);
     };
     onChange();
-    query.addEventListener("change", onChange);
+    // Safari < 14: MediaQueryList is not an EventTarget.
+    if (query.addEventListener) {
+      query.addEventListener("change", onChange);
+      return () => {
+        query.removeEventListener?.("change", onChange);
+      };
+    }
+    query.addListener(onChange);
     return () => {
-      query.removeEventListener("change", onChange);
+      query.removeListener(onChange);
     };
   }, []);
   return isLarge;

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { Modal } from '../components/StyleGuide';
-import { useSelector } from 'react-redux';
-import type { TFeatureSpecificData } from '@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService';
+import React, { useEffect, useRef, useState } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { Modal } from "../components/StyleGuide";
+import { useSelector } from "react-redux";
+import type { TFeatureSpecificData } from "@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService";
 import {
   resetAccessManagementStore,
   selectAccessManagement,
@@ -17,31 +17,31 @@ import {
   fetchFeatureAccess,
   setAmpFeatureCheckData,
   setPrologueUsed,
-  setNamespace
-} from './accessManagementSlice';
-import { useAppDispatch } from '../store';
-import { ModalEvent, AccessManagementUpsellEventParams } from './constants/viewConstants';
-import EmailVerificationContainer from '../recourses/emailVerification/EmailVerificationContainer';
-import IDVerificationContainer from '../recourses/IDVerification/IDVerificationContainer';
-import FAEContainer from '../recourses/IDVerification/FAEContainer';
-import { Access, UpsellStage, Recourse, PersonaTemplate, WizardIntent } from '../enums';
-import Epilogue from './components/Epilogue';
-import ParentalRequestContainer from '../recourses/parentalRequest/ParentalRequestContainer';
-import Prologue from './components/Prologue';
-import LoadingPage from './components/LoadingPage';
-import useExperiments from '../hooks/useExperiments';
-import vpcUpsellExperimentLayer from './constants/experimentConstants';
-import ExpNewChildModal from '../enums/ExpNewChildModal';
-import UpdateSettingsContainer from '../recourses/settings/UpdateSettingsContainer';
-import UserSetting from '../../legallySensitiveContent/enums/UserSetting';
-import VPCForFAETransformContainer from '../recourses/parentalRequest/VPCForFAETransformContainer';
-import { RecourseResponse, TVpcV2Handoff } from '../types/AmpTypes';
-import { buildVpcPrologueCopy } from './constants/prologueSettings';
-import { getVpcV2Candidate, isVpcRequestTypeExcluded } from './services/vpcV2Eligibility';
+  setNamespace,
+} from "./accessManagementSlice";
+import { useAppDispatch } from "../store";
+import { ModalEvent, AccessManagementUpsellEventParams } from "./constants/viewConstants";
+import EmailVerificationContainer from "../recourses/emailVerification/EmailVerificationContainer";
+import IDVerificationContainer from "../recourses/IDVerification/IDVerificationContainer";
+import FAEContainer from "../recourses/IDVerification/FAEContainer";
+import { Access, UpsellStage, Recourse, PersonaTemplate, WizardIntent } from "../enums";
+import Epilogue from "./components/Epilogue";
+import ParentalRequestContainer from "../recourses/parentalRequest/ParentalRequestContainer";
+import Prologue from "./components/Prologue";
+import LoadingPage from "./components/LoadingPage";
+import useExperiments from "../hooks/useExperiments";
+import vpcUpsellExperimentLayer from "./constants/experimentConstants";
+import ExpNewChildModal from "../enums/ExpNewChildModal";
+import UpdateSettingsContainer from "../recourses/settings/UpdateSettingsContainer";
+import UserSetting from "../../legallySensitiveContent/enums/UserSetting";
+import VPCForFAETransformContainer from "../recourses/parentalRequest/VPCForFAETransformContainer";
+import { RecourseResponse, TVpcV2Handoff } from "../types/AmpTypes";
+import { buildVpcPrologueCopy } from "./constants/prologueSettings";
+import { getVpcV2Candidate, isVpcRequestTypeExcluded } from "./services/vpcV2Eligibility";
 
 function AccessManagementContainer({
   translate,
-  vpcV2Handoff
+  vpcV2Handoff,
 }: {
   translate: TranslateFunction;
   vpcV2Handoff: TVpcV2Handoff;
@@ -57,10 +57,12 @@ function AccessManagementContainer({
   const featureName = useSelector(selectFeatureName);
   const [wizardIntent, setWizardIntent] = useState<WizardIntent | undefined>();
   const [onHidecallback, setOnHideCallback] = useState<(access: Access) => string>(
-    (access: Access) => access
+    (access: Access) => access,
   );
   const [recourseParameters, setRecourseParameters] = useState<Record<string, string> | null>({}); // Parameters passed by the caller of the AMP Upsell
-  const [featureSpecificParams, setFeatureSpecificParams] = useState<TFeatureSpecificData | undefined>();
+  const [featureSpecificParams, setFeatureSpecificParams] = useState<
+    TFeatureSpecificData | undefined
+  >();
 
   const [asyncExit, setAsyncExit] = useState<boolean>(false);
   const [shouldSetStagePrologue, setshouldSetStagePrologue] = useState<boolean>(false);
@@ -69,11 +71,9 @@ function AccessManagementContainer({
   // Request types rolled back to the v1 wizard even when the v2 policy is enabled.
   // Undefined while GUAC is loading, so an excluded request type does not flash the v2 path.
   const [vpcExcludedRequestTypes, setVpcExcludedRequestTypes] = useState<string[] | undefined>(
-    undefined
+    undefined,
   );
-  const [selectedVpcV2Recourse, setSelectedVpcV2Recourse] = useState<RecourseResponse | null>(
-    null
-  );
+  const [selectedVpcV2Recourse, setSelectedVpcV2Recourse] = useState<RecourseResponse | null>(null);
   const vpcV2LaunchStarted = useRef(false);
   const vpcHandoffRequest = useRef<{
     isAsyncCall: boolean;
@@ -86,7 +86,7 @@ function AccessManagementContainer({
     (useExperiments(vpcUpsellExperimentLayer)?.expNewChildModal as ExpNewChildModal) ??
     ExpNewChildModal.control;
   async function onAccessManagementCustomEvent(
-    event: CustomEvent<AccessManagementUpsellEventParams>
+    event: CustomEvent<AccessManagementUpsellEventParams>,
   ) {
     event.preventDefault();
     const {
@@ -100,9 +100,13 @@ function AccessManagementContainer({
       featureSpecificData,
       closeCallback,
       namespace,
-      wizardIntent: wizardIntentArg
+      wizardIntent: wizardIntentArg,
     } = event.detail;
-    setOnHideCallback(() => (access: Access): string => closeCallback(access));
+    setOnHideCallback(
+      () =>
+        (access: Access): string =>
+          closeCallback(access),
+    );
     setVpcV2PolicyEnabled(undefined);
     setVpcExcludedRequestTypes(undefined);
     setSelectedVpcV2Recourse(null);
@@ -147,7 +151,7 @@ function AccessManagementContainer({
       isAsyncCall,
       requestDetails: (ampRecourseData as Record<string, string> | null) ?? {},
       closeCallback,
-      usePrologue
+      usePrologue,
     };
     if (usePrologue) {
       dispatch(setPrologueUsed(true));
@@ -178,7 +182,7 @@ function AccessManagementContainer({
       // here as well would let the caller open its appeal modal a beat early,
       // before the wizard tears down. So we leave the single resolve to teardown.
       if (
-        featureAccess?.data?.featureName !== 'CanCorrectAge' &&
+        featureAccess?.data?.featureName !== "CanCorrectAge" &&
         wizardIntent !== WizardIntent.Appeals
       ) {
         onHidecallback(featureAccess.data.access);
@@ -189,7 +193,7 @@ function AccessManagementContainer({
       const vpcV2Candidate = getVpcV2Candidate(featureAccess.data!.recourses);
       const requestTypeExcludedFromV2 = isVpcRequestTypeExcluded(
         vpcV2Candidate,
-        vpcExcludedRequestTypes
+        vpcExcludedRequestTypes,
       );
 
       if (
@@ -199,7 +203,7 @@ function AccessManagementContainer({
         return;
       }
       if (
-        vpcV2Candidate?.kind === 'SingleVpc' &&
+        vpcV2Candidate?.kind === "SingleVpc" &&
         vpcV2PolicyEnabled === true &&
         !requestTypeExcludedFromV2
       ) {
@@ -214,14 +218,14 @@ function AccessManagementContainer({
     }
 
     if (
-      featureAccess?.data?.featureName === 'CanCorrectAge' &&
+      featureAccess?.data?.featureName === "CanCorrectAge" &&
       featureAccess.data.access === Access.Denied &&
       (featureAccess?.data?.recourses === null || featureAccess?.data?.recourses?.length === 0)
     ) {
       // if child is not eligible for birthdate update due to VPC confirmed birthdate cap, dispatch to set upstage to epilogue
       dispatch(setStage(UpsellStage.Epilogue));
     } else if (
-      featureAccess?.data?.featureName === 'CanCorrectAge' &&
+      featureAccess?.data?.featureName === "CanCorrectAge" &&
       featureAccess?.data?.access === Access.Granted
     ) {
       // if child can correct birthdate, close the modal right away
@@ -249,15 +253,15 @@ function AccessManagementContainer({
   // Excluded request types roll back to v1 even when the v2 policy is on.
   const requestTypeExcludedFromV2 = isVpcRequestTypeExcluded(
     vpcV2Candidate,
-    vpcExcludedRequestTypes
+    vpcExcludedRequestTypes,
   );
   const vpcServedByV2 =
-    vpcV2Candidate?.kind === 'SingleVpc' &&
+    vpcV2Candidate?.kind === "SingleVpc" &&
     vpcV2PolicyEnabled === true &&
     vpcExcludedRequestTypes !== undefined &&
     !requestTypeExcludedFromV2;
   const vpcChoiceServedByV2 =
-    vpcV2Candidate?.kind === 'IdvAndVpc' &&
+    vpcV2Candidate?.kind === "IdvAndVpc" &&
     vpcV2PolicyEnabled === true &&
     vpcExcludedRequestTypes !== undefined &&
     !requestTypeExcludedFromV2;
@@ -306,7 +310,7 @@ function AccessManagementContainer({
       onClose: () => {
         dispatch(resetAccessManagementStore());
         request.closeCallback(accessToReport);
-      }
+      },
     });
   }, [
     dispatch,
@@ -317,7 +321,7 @@ function AccessManagementContainer({
     selectedVpcV2Recourse,
     vpcV2Candidate,
     vpcServedByV2,
-    vpcV2Handoff
+    vpcV2Handoff,
   ]);
 
   function getVerificationContainer() {
@@ -387,7 +391,7 @@ function AccessManagementContainer({
                   onHideFunction();
                   featureSpecificParams?.onHide?.();
                 },
-                ...featureSpecificParams
+                ...featureSpecificParams,
               }}
             />
           );
@@ -446,17 +450,18 @@ function AccessManagementContainer({
 
   return (
     <Modal
-        backdrop='static'
-        keyboard={false}
-        show={showUpsellModal && !holdForVpcV2Policy}
-        onHide={onHide}
-        size='sm'
-        aria-labelledby='access-management-modal-title'
-        className='access-management-upsell-modal'
-        scrollable='true'
-        centered='true'>
-        {displayContainer}
-      </Modal>
+      backdrop="static"
+      keyboard={false}
+      show={showUpsellModal && !holdForVpcV2Policy}
+      onHide={onHide}
+      size="sm"
+      aria-labelledby="access-management-modal-title"
+      className="access-management-upsell-modal"
+      scrollable="true"
+      centered="true"
+    >
+      {displayContainer}
+    </Modal>
   );
 }
 export default AccessManagementContainer;

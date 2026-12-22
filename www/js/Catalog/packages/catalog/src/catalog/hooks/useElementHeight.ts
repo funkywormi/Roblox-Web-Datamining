@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
+import { document } from "@rbx/core-lib/browser";
 
 const useElementHeight = (className: string): number => {
   const [height, setHeight] = useState<number>(0);
 
   useEffect(() => {
-    const element = document.querySelector(`.${className}`);
+    const element = document?.querySelector(`.${className}`);
 
     if (!element) {
       return;

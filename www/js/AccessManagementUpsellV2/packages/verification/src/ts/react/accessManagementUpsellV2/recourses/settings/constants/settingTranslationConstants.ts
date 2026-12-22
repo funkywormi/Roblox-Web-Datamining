@@ -1,3 +1,3 @@
 export default {
-  close: 'Action.Close'
+  close: "Action.Close",
 };

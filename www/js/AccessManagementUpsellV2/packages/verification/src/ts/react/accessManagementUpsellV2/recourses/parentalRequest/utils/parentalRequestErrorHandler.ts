@@ -1,5 +1,5 @@
-import ParentalRequestErrorReason from '../enums/ParentalRequestErrorReason';
-import parentalRequestConstants from '../constants/parentalRequestConstants';
+import ParentalRequestErrorReason from "../enums/ParentalRequestErrorReason";
+import parentalRequestConstants from "../constants/parentalRequestConstants";
 
 export interface ParentalRequestError {
   data: {
@@ -10,8 +10,8 @@ export interface ParentalRequestError {
 
 export const defaultParentalRequestError: ParentalRequestError = {
   data: {
-    code: 'UnknownError'
-  }
+    code: "UnknownError",
+  },
 };
 const { gatherParentEmail } = parentalRequestConstants.translationKeys;
 const parentalRequestInlineErrorHandler = (errorReason: ParentalRequestErrorReason): string => {

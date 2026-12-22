@@ -59,7 +59,7 @@ const NETWORK_ERROR_PATTERN =
  */
 const FIRST_PARTY_DOMAINS = [...defaultUrlOptions.domainAllowlist, ".rbxcdn.com", ".simulpong.com"];
 
-function isFirstPartyHost(hostWithPort: string): boolean {
+export function isFirstPartyHost(hostWithPort: string): boolean {
   const host = hostWithPort.replace(/:\d+$/, "").toLowerCase();
   return FIRST_PARTY_DOMAINS.some(domain =>
     domain.startsWith(".") ? host === domain.slice(1) || host.endsWith(domain) : host === domain,

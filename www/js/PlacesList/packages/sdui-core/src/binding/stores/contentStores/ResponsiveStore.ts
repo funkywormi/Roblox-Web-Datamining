@@ -86,8 +86,10 @@ function readResponsiveData(): ResponsiveData {
  * client `resize`.
  *
  * `deviceType` is separate from the viewport. In the browser it is read once
- * from `<meta name="device-meta">`, which both .NET and Next.js render. It
- * stays empty during SSR. A resized window does not change it.
+ * from `<meta name="device-meta">`, which both .NET and Next.js render, with
+ * iPadOS devices that report as desktop corrected to `"tablet"` (see
+ * `readDeviceType`). It stays empty during SSR. A resized window does not
+ * change it.
  */
 export class ResponsiveStore extends UnkeyedStore<ResponsiveData> {
   constructor() {

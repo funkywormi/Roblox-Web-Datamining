@@ -1,4 +1,5 @@
-import { AxiosPromise, httpService } from "core-utilities";
+import { type AxiosPromise } from "core-utilities";
+import { get, post, patch } from "@rbx/core-scripts/http";
 import complimentaryItemRecommendationsConstants from "../constants/itemDetailsLimitedInventoryConstants";
 import urlConfigs from "../constants/urlConfigs";
 
@@ -113,13 +114,13 @@ export const itemDetailsLimitedInventoryService = {
       numItems: complimentaryItemRecommendationsConstants.numberOfItemsToRecommend,
     };
 
-    return httpService.get(urlConfigs.getRecommendations, params);
+    return get(urlConfigs.getRecommendations, params);
   },
   postItemDetails(itemId: number): AxiosPromise<TDetailResult> {
     const params = {
       items: [{ id: itemId, itemType: "Asset" }],
     };
-    return httpService.post(urlConfigs.postItemDetails, params);
+    return post(urlConfigs.postItemDetails, params);
   },
   getItemOwnership(userId: number, itemType: string, itemTargetId: number): AxiosPromise<boolean> {
     const urlConfig = {
@@ -127,7 +128,7 @@ export const itemDetailsLimitedInventoryService = {
       retryable: true,
       withCredentials: true,
     };
-    return httpService.get(urlConfig);
+    return get(urlConfig);
   },
   getLimited2CopiesOwned(
     userId: number,
@@ -140,7 +141,7 @@ export const itemDetailsLimitedInventoryService = {
       retryable: true,
       withCredentials: true,
     };
-    return httpService.get(urlConfig);
+    return get(urlConfig);
   },
   placeLimited2ItemOnSale(
     userId: number,
@@ -167,7 +168,7 @@ export const itemDetailsLimitedInventoryService = {
       };
     }
 
-    return httpService.patch(urlConfig!, params);
+    return patch(urlConfig!, params);
   },
   getLimited2ResaleParameters(collectibleItemId: string): AxiosPromise<TLimited2ResaleParameters> {
     const params = {};
@@ -177,7 +178,7 @@ export const itemDetailsLimitedInventoryService = {
       withCredentials: true,
     };
 
-    return httpService.get(urlConfig, params);
+    return get(urlConfig, params);
   },
   getLimited1ResaleData(assetId: number): AxiosPromise<TResaleData> {
     const urlConfig = {
@@ -186,7 +187,7 @@ export const itemDetailsLimitedInventoryService = {
       withCredentials: true,
     };
 
-    return httpService.get(urlConfig, {});
+    return get(urlConfig, {});
   },
   getLimited2ResaleData(collectibleItemId: string): AxiosPromise<TResaleData> {
     const urlConfig = {
@@ -195,6 +196,6 @@ export const itemDetailsLimitedInventoryService = {
       withCredentials: true,
     };
 
-    return httpService.get(urlConfig, {});
+    return get(urlConfig, {});
   },
 };

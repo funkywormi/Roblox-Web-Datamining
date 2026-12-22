@@ -7,11 +7,15 @@
 import { parseFloat } from "@rbx/core-lib/number";
 import { reportBindingError, SduiErrorName } from "../../../errors";
 import {
+  SDUI_ASPECT_TYPE_VALUES,
   SDUI_AUTOMATIC_SIZE_VALUES,
+  SDUI_DOMINANT_AXIS_VALUES,
   SDUI_TEXT_X_ALIGNMENT_VALUES,
   SDUI_SCALE_BASIS_VALUES,
   SDUI_SCALE_TYPE_VALUES,
+  type SduiAspectType,
   type SduiAutomaticSize,
+  type SduiDominantAxis,
   type SduiTextXAlignment,
   type BindingContext,
   type SduiDim,
@@ -411,6 +415,58 @@ export function parseTextTruncateProp(
     `text truncate prop expected one of ${Object.keys(SDUI_TEXT_TRUNCATE_TO_TAILWIND_MAP).join(", ")}`,
     {
       parserName: "parseTextTruncateProp",
+      message: typeof value === "string" ? value : typeof value,
+    },
+  );
+  return undefined;
+}
+
+/**
+ * Parses a `DominantAxisProp` proto enum string (e.g. `"DOMINANT_AXIS_HEIGHT"`) into a typed
+ * `SduiDominantAxis` by stripping the `DOMINANT_AXIS_` prefix.
+ */
+export function parseDominantAxisProp(
+  value: unknown,
+  ctx: BindingContext,
+): SduiDominantAxis | undefined {
+  if (value == null) return undefined;
+  const stripped = stripEnumPrefix(value, "DOMINANT_AXIS_");
+  if (isMemberOf(SDUI_DOMINANT_AXIS_VALUES, stripped)) {
+    return stripped;
+  }
+
+  reportBindingError(
+    SduiErrorName.FailedToParseProp,
+    ctx,
+    `dominant axis prop expected one of ${SDUI_DOMINANT_AXIS_VALUES.join(", ")}`,
+    {
+      parserName: "parseDominantAxisProp",
+      message: typeof value === "string" ? value : typeof value,
+    },
+  );
+  return undefined;
+}
+
+/**
+ * Parses an `AspectTypeProp` proto enum string (e.g. `"ASPECT_TYPE_FIT_WITHIN_MAX_SIZE"`) into a
+ * typed `SduiAspectType` by stripping the `ASPECT_TYPE_` prefix.
+ */
+export function parseAspectTypeProp(
+  value: unknown,
+  ctx: BindingContext,
+): SduiAspectType | undefined {
+  if (value == null) return undefined;
+  const stripped = stripEnumPrefix(value, "ASPECT_TYPE_");
+  if (isMemberOf(SDUI_ASPECT_TYPE_VALUES, stripped)) {
+    return stripped;
+  }
+
+  reportBindingError(
+    SduiErrorName.FailedToParseProp,
+    ctx,
+    `aspect type prop expected one of ${SDUI_ASPECT_TYPE_VALUES.join(", ")}`,
+    {
+      parserName: "parseAspectTypeProp",
       message: typeof value === "string" ? value : typeof value,
     },
   );

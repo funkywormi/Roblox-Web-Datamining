@@ -1,12 +1,16 @@
 import type { ClientStatus } from "../gameLaunch/api";
 import type { InstallState, Outcome } from "./codec";
+import type { AppRunningCheckEvent } from "./appRunning";
+import type { LaunchFocus } from "./focusSignal";
 import type { InstallPrediction } from "./prediction";
 
 export type Route = "wasm" | "native";
 
 /**
  * Why a launch got no label, so it changed nothing. `error` is a matchmaking-api failure, and
- * `webPlay` means a Play on Web click unlabeled it.
+ * `webPlay` means a Play on Web click unlabeled it. `handlerPresent` is a launch nothing confirmed
+ * whose page lost focus to the "Open Roblox?" prompt: the app's handler is there. Unlike the
+ * others it writes: `unknown`, whatever the prediction was.
  */
 export type NoLabelReason =
   | "error"
@@ -15,10 +19,14 @@ export type NoLabelReason =
   | "aborted"
   | "closed"
   | "deepLink"
-  | "webPlay";
+  | "webPlay"
+  | "handlerPresent";
 
-/** `appLaunchOutcome`: what the launch observer reports when it labels a launch. */
-export type LaunchOutcomeEvent = {
+/**
+ * `appLaunchOutcome`: what the launch observer reports when it labels a launch, with what the
+ * page's focus did from the launch to its label (`focusSignal` and its timings).
+ */
+export type LaunchOutcomeEvent = LaunchFocus & {
   outcome: Outcome;
   /** Set only when `outcome` is `no-label`. */
   noLabelReason?: NoLabelReason;
@@ -59,12 +67,14 @@ export type FallbackDialogActionEvent = {
 export type InstallStatusTelemetry = {
   onOutcome: (outcome: LaunchOutcomeEvent) => void;
   onClick: (click: InstallClickEvent) => void;
+  onAppRunningCheck: (check: AppRunningCheckEvent) => void;
   onFallbackDialogAction: (event: FallbackDialogActionEvent) => void;
 };
 
 const noop: InstallStatusTelemetry = {
   onOutcome: () => undefined,
   onClick: () => undefined,
+  onAppRunningCheck: () => undefined,
   onFallbackDialogAction: () => undefined,
 };
 
@@ -93,6 +103,9 @@ export const installStatusTelemetry: InstallStatusTelemetry = {
   }),
   onClick: guard((impl, click: InstallClickEvent) => {
     impl.onClick(click);
+  }),
+  onAppRunningCheck: guard((impl, check: AppRunningCheckEvent) => {
+    impl.onAppRunningCheck(check);
   }),
   onFallbackDialogAction: guard((impl, event: FallbackDialogActionEvent) => {
     impl.onFallbackDialogAction(event);

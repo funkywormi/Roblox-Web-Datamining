@@ -1,10 +1,16 @@
 import { generateRandomUuid } from "@rbx/core-lib/uuid";
 import { currentBrowser } from "../currentBrowser";
+import {
+  observeLaunchOutcome,
+  reportLaunchClick,
+  startLaunchGeneration,
+} from "../installStatus/observer";
 import { getAuthTicket, resetClientStatus } from "./api";
 import {
   buildPlaceLauncherUrl,
   buildProtocolUrl,
   GameLaunchParams,
+  GetPlayOnWeb,
   getProtocolNameForEnvironment,
   isStudioLaunchMode,
   LaunchMode,
@@ -111,16 +117,19 @@ export type EditGameInStudioParams = {
 export type GameLauncher = {
   joinMultiplayerGame: (
     params: MultiplayerGameParams,
-    getPlayOnWeb?: () => (() => void) | undefined,
+    getPlayOnWeb?: GetPlayOnWeb,
+    offersDownload?: boolean,
   ) => Promise<void>;
   followPlayerIntoGame: (params: FollowPlayerParams) => Promise<void>;
   joinGameInstance: (
     params: GameInstanceParams,
-    getPlayOnWeb?: () => (() => void) | undefined,
+    getPlayOnWeb?: GetPlayOnWeb,
+    offersDownload?: boolean,
   ) => Promise<void>;
   joinPrivateGame: (
     params: PrivateGameParams,
-    getPlayOnWeb?: () => (() => void) | undefined,
+    getPlayOnWeb?: GetPlayOnWeb,
+    offersDownload?: boolean,
   ) => Promise<void>;
   playTogetherGame: (params: PlayTogetherGameParams) => Promise<void>;
   openStudio: () => Promise<void>;
@@ -135,6 +144,14 @@ export type GameLauncher = {
   beginInstall: (params: GameLaunchParams | Record<string, never>) => void;
   manualDownload: () => void;
 };
+
+type JoinAttempt = { joinAttemptId?: string; surface?: string };
+
+// The join attempt in a join's params, for the install-status observer and click logging.
+const joinAttemptOf = (params: Params): JoinAttempt => ({
+  ...(typeof params.joinAttemptId === "string" ? { joinAttemptId: params.joinAttemptId } : {}),
+  ...(typeof params.joinAttemptOrigin === "string" ? { surface: params.joinAttemptOrigin } : {}),
+});
 
 export const withJoinAttemptId = <T extends Params>(
   params: T,
@@ -175,24 +192,59 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
     params,
   });
 
-  const startGameFlow = async (params: GameLaunchParams) => {
-    try {
-      const studio = isStudioLaunchMode(params.launchMode);
-      const reset = resetClientStatus();
-      let ticket: string | undefined;
-      // Studio signs in on its own, so it never gets a ticket.
-      if (host.isAuthenticated() && !studio) {
-        [ticket] = await Promise.all([getAuthTicket(), reset]);
-      } else {
-        await reset;
+  const launchProtocol = async (params: GameLaunchParams, studio: boolean) => {
+    const reset = resetClientStatus();
+    let ticket: string | undefined;
+    // Studio signs in on its own, so it never gets a ticket.
+    if (host.isAuthenticated() && !studio) {
+      [ticket] = await Promise.all([getAuthTicket(), reset]);
+    } else {
+      await reset;
+    }
+    const studioUrlParams = studio
+      ? {
+          userId: host.isAuthenticated() ? host.getUserId() : null,
+          browser: currentBrowser(),
+        }
+      : undefined;
+    openProtocolUrl(buildProtocolUrl(params, ticket, studioUrlParams));
+  };
+
+  // `hasDialog` is false for a retry from the dialog, which keeps the dialog it has.
+  const startGameFlow = async (
+    params: GameLaunchParams,
+    { hasDialog, joinAttempt }: { hasDialog: boolean; joinAttempt: JoinAttempt },
+  ) => {
+    const studio = isStudioLaunchMode(params.launchMode);
+    // Install status never throws or rejects, so it can't stop or change a launch.
+    const generation = startLaunchGeneration(studio ? "studio" : "startGame");
+    const launched = launchProtocol(params, studio);
+    // Every launch the shared launcher makes is observed, on any platform; its events carry the
+    // device for analysis. A signed-out user has nothing to predict, so their launches are
+    // neither logged nor labeled.
+    if (!studio && host.isAuthenticated()) {
+      const predictionAtClick = reportLaunchClick({
+        launchType: "startGame",
+        generation,
+        ...joinAttempt,
+      });
+      const { browsertrackerid } = params.otherParams;
+      // Without a BTID no status is posted for this browser, so every read would be a false miss.
+      if (typeof browsertrackerid === "string" && browsertrackerid !== "") {
+        // eslint-disable-next-line @rbx/promises/prefer-query-mutation, no-void -- labels the launch in the background
+        void observeLaunchOutcome({
+          generation,
+          launched,
+          hasDialog,
+          predictionAtClick,
+          ...(joinAttempt.joinAttemptId == null
+            ? {}
+            : { joinAttemptId: joinAttempt.joinAttemptId }),
+        });
       }
-      const studioUrlParams = studio
-        ? {
-            userId: host.isAuthenticated() ? host.getUserId() : null,
-            browser: currentBrowser(),
-          }
-        : undefined;
-      openProtocolUrl(buildProtocolUrl(params, ticket, studioUrlParams));
+    }
+    try {
+      await launched;
       host.onLaunchSucceeded();
       host.onEvent("startClientSucceeded", event(params));
       if (installState.get()) {
@@ -207,6 +259,7 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
   const startGame = (
     defaults: Omit<GameLaunchParams, "protocolName" | "launchMode">,
     launchMode: LaunchMode = "play",
+    joinAttempt: JoinAttempt = {},
   ) => {
     const config = host.getConfig();
     const studio = isStudioLaunchMode(launchMode);
@@ -225,14 +278,19 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
     }
 
     host.onEvent("startClientAttempted", event(params));
-    const flow = startGameFlow(params);
-    host.onLaunchStarted(params, () => startGameFlow(params));
+    const flow = startGameFlow(params, { hasDialog: true, joinAttempt });
+    host.onLaunchStarted(params, () => startGameFlow(params, { hasDialog: false, joinAttempt }));
     return flow;
   };
 
   // No auth ticket or success event; the install dialog closes once the client starts.
+  // Deep links aren't observed: they reset nothing and carry no BTID. They void an observation.
   const openDeepLink = (deepLinkUrl: string, params: LaunchDialogParams) => {
     const open = () => {
+      const generation = startLaunchGeneration("deepLink");
+      if (host.isAuthenticated()) {
+        reportLaunchClick({ launchType: "deepLink", generation });
+      }
       openProtocolUrl(deepLinkUrl);
     };
     host.onLaunchStarted(params, () => {
@@ -276,7 +334,7 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
   };
 
   return {
-    joinMultiplayerGame: (params, getPlayOnWeb) =>
+    joinMultiplayerGame: (params, getPlayOnWeb, offersDownload) =>
       restrictGuests(() =>
         joinInApp(
           {
@@ -286,25 +344,34 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
           },
           params,
           () =>
-            startGame({
-              otherParams: { placelauncherurl: placeLauncherUrl("RequestGame", params) },
-              placeId: params.placeId,
-              isPlayTogetherGame: params.isPlayTogetherGame === true,
-              launchData: params.launchData,
-              eventId: params.eventId,
-              getPlayOnWeb,
-            }),
+            startGame(
+              {
+                otherParams: { placelauncherurl: placeLauncherUrl("RequestGame", params) },
+                placeId: params.placeId,
+                isPlayTogetherGame: params.isPlayTogetherGame === true,
+                launchData: params.launchData,
+                eventId: params.eventId,
+                getPlayOnWeb,
+                offersDownload,
+              },
+              "play",
+              joinAttemptOf(params),
+            ),
         ),
       ),
     followPlayerIntoGame: params =>
       restrictGuests(() =>
         joinInApp({ requestType: "RequestFollowUser", userId: String(params.userId) }, params, () =>
-          startGame({
-            otherParams: { placelauncherurl: placeLauncherUrl("RequestFollowUser", params) },
-          }),
+          startGame(
+            {
+              otherParams: { placelauncherurl: placeLauncherUrl("RequestFollowUser", params) },
+            },
+            "play",
+            joinAttemptOf(params),
+          ),
         ),
       ),
-    joinGameInstance: (params, getPlayOnWeb) =>
+    joinGameInstance: (params, getPlayOnWeb, offersDownload) =>
       restrictGuests(() =>
         joinInApp(
           {
@@ -315,16 +382,21 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
           },
           params,
           () =>
-            startGame({
-              otherParams: { placelauncherurl: placeLauncherUrl("RequestGameJob", params) },
-              placeId: params.placeId,
-              isPlayTogetherGame: params.isPlayTogetherGame === true,
-              getPlayOnWeb,
-            }),
+            startGame(
+              {
+                otherParams: { placelauncherurl: placeLauncherUrl("RequestGameJob", params) },
+                placeId: params.placeId,
+                isPlayTogetherGame: params.isPlayTogetherGame === true,
+                getPlayOnWeb,
+                offersDownload,
+              },
+              "play",
+              joinAttemptOf(params),
+            ),
         ),
       ),
     // .NET's app interface drops linkCode; it's passed here so share links can reach a private server.
-    joinPrivateGame: (params, getPlayOnWeb) =>
+    joinPrivateGame: (params, getPlayOnWeb, offersDownload) =>
       joinInApp(
         {
           requestType: "RequestPrivateGame",
@@ -334,11 +406,16 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
         },
         params,
         () =>
-          startGame({
-            otherParams: { placelauncherurl: placeLauncherUrl("RequestPrivateGame", params) },
-            placeId: params.placeId,
-            getPlayOnWeb,
-          }),
+          startGame(
+            {
+              otherParams: { placelauncherurl: placeLauncherUrl("RequestPrivateGame", params) },
+              placeId: params.placeId,
+              getPlayOnWeb,
+              offersDownload,
+            },
+            "play",
+            joinAttemptOf(params),
+          ),
       ),
     // The apps have no play-together mode; .NET sends a simple game with the conversation.
     playTogetherGame: params =>
@@ -351,13 +428,17 @@ export const createGameLauncher = (host: GameLaunchHost): GameLauncher => {
           },
           params,
           () =>
-            startGame({
-              otherParams: {
-                placelauncherurl: placeLauncherUrl("RequestPlayTogetherGame", params),
+            startGame(
+              {
+                otherParams: {
+                  placelauncherurl: placeLauncherUrl("RequestPlayTogetherGame", params),
+                },
+                placeId: params.placeId,
+                conversationId: params.conversationId,
               },
-              placeId: params.placeId,
-              conversationId: params.conversationId,
-            }),
+              "play",
+              joinAttemptOf(params),
+            ),
         ),
       ),
     openStudio: () => startGame({ otherParams: { avatar: "avatar" } }, "edit"),

@@ -6,7 +6,11 @@ import metadataConstants from "../../gameDetails/constants/metadataConstants";
 import gameGuidelinesConstants from "../constants/gameGuidelinesConstants";
 import assetTextFilterSettingsService from "../services/assetTextFilterSettingsService";
 import ContentMaturityLabel from "../components/ContentMaturityLabel";
+import ContentRatingLabel from "../components/ContentRatingLabel";
 import { ExperienceGuidelines } from "../types";
+import useContentRatingForUniverseId, {
+  useIarcAgeRatingPolicy,
+} from "../hooks/useContentRatingForUniverseId";
 
 export type AgeRecommendationTitleProps = {
   isDisplayAgeRecommendationDetails: boolean;
@@ -16,13 +20,18 @@ export type AgeRecommendationTitleProps = {
 export const AgeRecommendationTitle = ({
   isDisplayAgeRecommendationDetails,
   translate,
-}: AgeRecommendationTitleProps): JSX.Element => {
+}: AgeRecommendationTitleProps): JSX.Element | null => {
   const [communicationContainsStrongLanguage, setCommunicationContainsStrongLanguage] =
     useState(false);
   const [isLoadingCommunicationStrongLanguage, setIsLoadingCommunicationStrongLanguage] =
     useState(false);
 
   const { universeId = "" } = metadataConstants.metadataData() || {};
+  const { isIarcAgeRatingEnabled, isLoading: isLoadingIarcPolicy } = useIarcAgeRatingPolicy();
+  const { contentRating, isLoading: isLoadingContentRating } = useContentRatingForUniverseId(
+    universeId,
+    isIarcAgeRatingEnabled,
+  );
 
   const { ageRecommendationData, isLoading: isLoadingAgeRecommendationData } =
     useAgeRecommendationDataForUniverseId(universeId);
@@ -93,6 +102,26 @@ export const AgeRecommendationTitle = ({
   }, [ageRecommendationDetails]);
 
   const isBusy = isLoadingCommunicationStrongLanguage || isLoadingAgeRecommendationData;
+
+  if (isLoadingIarcPolicy || (isIarcAgeRatingEnabled && isLoadingContentRating)) {
+    return null;
+  }
+
+  if (isIarcAgeRatingEnabled && contentRating) {
+    if (isDisplayAgeRecommendationDetails) {
+      return null;
+    }
+
+    return (
+      <ContentRatingLabel
+        title={contentRating.title}
+        description={contentRating.description}
+        iconContentId={contentRating.iconContentId}
+        iconAlt={contentRating.iconAlt}
+        iconAspectRatio={contentRating.iconAspectRatio}
+      />
+    );
+  }
 
   return (
     <div data-testid="content-maturity-label-container">

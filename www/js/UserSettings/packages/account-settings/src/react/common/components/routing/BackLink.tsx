@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Link, useHistory } from "react-router-dom";
 import getDirectoryFromPath from "../../../../core/utils/routingUtils";
 import commonTranslationConstants from "../../../userSettings/constants/contentConstants/commonTranslationConstants";
@@ -8,6 +8,8 @@ import useSettingsModal from "../../hooks/modals/useSettingsModal";
 import parentalControlsTranslationConstants from "../../../userSettings/constants/contentConstants/parentalControlsTranslationConstants";
 import privacyEventService from "../../../userSettings/services/eventServices/privacyEventService";
 import useWrappedTranslation from "../../../userSettings/hooks/useWrappedTranslation";
+import { isAtOrBelowPath } from "../../../userSettings/utils/navigationUtils";
+import SettingsNavigationRootContext from "./SettingsNavigationRootContext";
 
 interface BackLinkProps {
   currentPagePath: string | undefined;
@@ -28,6 +30,10 @@ const BackLink: React.FC<BackLinkProps> = ({
   const displayTitle = rawTitle ?? (titleTranslationKey ? translate(titleTranslationKey) : "");
 
   const pageToLinkTo = currentPagePath ? getDirectoryFromPath(currentPagePath) : basePath;
+
+  const navigationRootPath = useContext(SettingsNavigationRootContext);
+  const isBackNavigationAvailable =
+    navigationRootPath === undefined || isAtOrBelowPath(pageToLinkTo, navigationRootPath);
 
   // Whether to enable a modal interrupting when the user clicks the back link
   // This is used to prevent accidental navigation away from the page if the user has not yet asked for parent permission
@@ -114,6 +120,10 @@ const BackLink: React.FC<BackLinkProps> = ({
       onKeyPress={handleKeyPress}
     />
   );
+
+  if (!isBackNavigationAvailable) {
+    return <h3 className="font-header-2">{displayTitle}</h3>;
+  }
 
   return (
     <React.Fragment>

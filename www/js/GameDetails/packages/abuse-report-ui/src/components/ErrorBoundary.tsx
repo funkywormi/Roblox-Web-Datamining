@@ -12,9 +12,7 @@ interface State {
 
 /**
  * Basic Error Boundary component.
- * In the future we should consider sentry integration, but that is a bit
- * unclear at the moment since this code will run both in /workspace and /WebApps
- * where the setup is different.
+ * In the future we should consider sentry integration.
  */
 export default class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7cb823c0af6d9d400c57254e6a46b26b>>
+ * @generated SignedSource<<8aa946759bc7fb345d135ebec172e97b>>
  * @relayHash 0ab428f066326ed6e1e4ea6c954dfdf9
  * @lightSyntaxTransform
  * @nogrep
@@ -13,9 +13,11 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
+export type SettingsSurfaceKey = "ContentAgeRestrictionPage" | "ContentAgeRestrictionParentPage" | "ManageRecommendationsPage" | "ManageRecommendationsParentPage" | "%future added value";
 export type UpdateUserSettingInput = {
   auditData?: string | null | undefined;
   name: string;
+  surface?: SettingsSurfaceKey | null | undefined;
   value: UserSettingValueInput;
 };
 export type UserSettingValueInput = {

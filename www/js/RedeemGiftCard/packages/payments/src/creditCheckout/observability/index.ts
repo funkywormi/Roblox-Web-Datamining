@@ -1,4 +1,5 @@
 import type { RegistryInput } from "@rbx/observability-framework/schema";
+import type { EmittablePageName } from "@rbx/page-names";
 import type { MakeObservabilityTypes } from "@rbx/observability-framework/types";
 import { createTrackers } from "@rbx/observability-framework/trackers";
 import { createPageLifecycle } from "@rbx/observability-framework/page-lifecycle";
@@ -11,7 +12,7 @@ import { createWithApiMetrics, createWithApiMetricsV2 } from "../../withApiMetri
 export const observabilityRegistry = {
   featureName: "RedeemGiftCard",
   team: "Economy > Payments & Fraud",
-  internalPageName: "RedeemGiftCard",
+  internalPageName: "RedeemGiftCard" satisfies EmittablePageName,
   features: {
     health: {
       apiCalls: ["GetRedemptionStatus"],

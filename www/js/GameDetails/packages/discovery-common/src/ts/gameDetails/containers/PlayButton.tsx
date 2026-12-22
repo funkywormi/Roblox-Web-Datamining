@@ -40,6 +40,7 @@ import OverflowMenu from "../components/OverflowMenu";
 type TPlayButtonProps = {
   attributionId: string;
   overflowMenuContainerPortal: HTMLElement | null;
+  hasShownCompleteIarcRating?: boolean;
 };
 
 const renderInstallInstructions = (download: ResolvedAppDownload): ReactNode => (
@@ -49,6 +50,7 @@ const renderInstallInstructions = (download: ResolvedAppDownload): ReactNode => 
 function PlayButtonContents({
   attributionId,
   overflowMenuContainerPortal,
+  hasShownCompleteIarcRating,
 }: TPlayButtonProps): JSX.Element {
   const { translate } = useTranslation();
   const {
@@ -260,6 +262,7 @@ function PlayButtonContents({
             ? null
             : createPortal(<OverflowMenu {...props} />, overflowMenuContainerPortal)
         }
+        hasShownCompleteIarcRating={hasShownCompleteIarcRating}
       />
       <ContextualMessage
         playabilityStatus={playabilityStatus}

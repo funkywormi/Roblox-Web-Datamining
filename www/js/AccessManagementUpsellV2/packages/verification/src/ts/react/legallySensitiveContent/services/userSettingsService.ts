@@ -1,7 +1,7 @@
-import httpService from '@rbx/amp-v2-wizard/services/requestTransport';
-import { SettingValue } from '../types/settingTypes';
-import urlConstants from '../constants/urlConstants';
-import UserSetting from '../enums/UserSetting';
+import httpService from "@rbx/amp-v2-wizard/services/requestTransport";
+import { SettingValue } from "../types/settingTypes";
+import urlConstants from "../constants/urlConstants";
+import UserSetting from "../enums/UserSetting";
 
 /**
  * Updates a user setting with audit support.
@@ -15,13 +15,13 @@ import UserSetting from '../enums/UserSetting';
 export const updateUserSetting = async (
   settingName: UserSetting,
   settingValue: SettingValue,
-  auditHeaderValue: string
+  auditHeaderValue: string,
 ): Promise<any> => {
   const urlConfig = {
     ...urlConstants.getUserSettingsUrlConfig(),
     headers: {
-      'rbx-audit-data': auditHeaderValue
-    }
+      "rbx-audit-data": auditHeaderValue,
+    },
   };
   return httpService.post(urlConfig, { [settingName]: settingValue });
 };

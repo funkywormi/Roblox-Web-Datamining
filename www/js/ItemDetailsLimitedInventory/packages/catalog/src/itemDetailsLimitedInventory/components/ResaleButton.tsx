@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import React from "react";
-import { withTranslations, WithTranslationsProps } from "react-utilities";
+import { withTranslations, type WithTranslationsProps } from "react-utilities";
 import { ItemCard, ItemCardUtils } from "react-style-guide";
 import { Thumbnail2d, ThumbnailTypes, DefaultThumbnailSize } from "roblox-thumbnails";
 import { authenticatedUser } from "header-scripts";

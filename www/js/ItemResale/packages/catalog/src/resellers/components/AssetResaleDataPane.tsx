@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
-import { numberFormat } from "core-utilities";
-import { WithTranslationsProps, withTranslations } from "react-utilities";
+import { formatNumber as formatNumberIntl } from "@rbx/www-common/intl/number";
+import { type WithTranslationsProps, withTranslations } from "react-utilities";
 import resellersConstants from "../constants/resellersConstants";
 import { TResaleData } from "../constants/types";
 import translationConfig from "../translation.config";
@@ -18,9 +18,7 @@ export const formatNumber = (
   value: number | null | undefined,
   notAvailable: string,
 ): string | number =>
-  value !== null && value !== undefined && value > 0
-    ? numberFormat.getNumberFormat(value)
-    : notAvailable;
+  value !== null && value !== undefined && value > 0 ? formatNumberIntl(value) : notAvailable;
 
 export const formatNumberIncludeZero = (
   value: number | null | undefined,
@@ -30,7 +28,7 @@ export const formatNumberIncludeZero = (
     return notAvailable;
   }
   if (value >= 0) {
-    return numberFormat.getNumberFormat(value);
+    return formatNumberIntl(value);
   }
   return notAvailable;
 };

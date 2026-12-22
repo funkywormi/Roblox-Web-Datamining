@@ -53,6 +53,7 @@ const PlayOnWebButton = ({
       gameInstanceId,
       eventProperties,
       wasmJoinId,
+      source: "playOnWebButton",
       showedMaturityRating: hasShownCompleteIarcRating,
     },
     pageContext,

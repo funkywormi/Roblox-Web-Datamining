@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo } from "react";
 import { useTranslation } from "react-utilities";
-import { Badge } from "@rbx/foundation-ui";
+import {
+  SettingsInfoRow,
+  type SettingsInfoRowBadge,
+} from "@rbx/account-settings-entry-points/settingsComponents";
 import { ParentConsentType, ParentConsentSettingName } from "../../../../types/parentConsentsTypes";
-import SettingsTextField from "../../../common/components/SettingsTextField";
 import { useGetAccountInfoQuery } from "../../../apis/legacyAccountSettingsApi";
 import { useGetBirthdateQuery } from "../../../apis/usersApi";
 import useChangeBirthdateModal from "../../../common/hooks/modals/useChangeBirthdateModal";
@@ -76,40 +78,33 @@ export const InlineBirthday = (): JSX.Element => {
       );
     }
   };
-  const ageVerifiedMetadata = (
-    <Badge
-      icon="icon-filled-circle-check"
-      label={translate(birthdateTranslation.verifiedLabel)}
-      variant="Neutral"
-      className="age-checked-badge"
-    />
-  );
-
   const age = birthdayUtils.calculateAge(birthdate);
   const hasOldEnoughBirthday = age >= minimumValidAge;
   const formattedBirthdate = birthdayUtils.isValidBirthdate(birthdate)
     ? birthdayUtils.formatBirthdate(birthdate)
     : "";
 
-  const birthdateMetadata = useMemo(() => {
+  // The birthday's status: a badge, or for an under-5 birthday, a message with a help link.
+  const { badges, description } = useMemo((): {
+    badges: SettingsInfoRowBadge[];
+    description: React.ReactNode;
+  } => {
     if (pendingBirthdateConsent) {
-      return (
-        <div className="inline-badge">
-          <Badge
-            variant="Neutral"
-            icon="icon-regular-clock"
-            label={translate(birthdateTranslation.pendingUpdateMessage)}
-          />
-        </div>
-      );
+      return {
+        badges: [{ label: translate(birthdateTranslation.pendingUpdateMessage) }],
+        description: null,
+      };
     }
     if (verifiedAge?.isVerified) {
-      return ageVerifiedMetadata;
+      return {
+        badges: [{ label: translate(birthdateTranslation.verifiedLabel) }],
+        description: null,
+      };
     }
 
     if (!hasOldEnoughBirthday) {
-      return (
-        <span className="text-body-medium" data-testid="u5-message">
+      const message = (
+        <span data-testid="u5-message">
           {translate(birthdateTranslation.addBirthdayMessage)}
           &nbsp;
           <a
@@ -122,35 +117,42 @@ export const InlineBirthday = (): JSX.Element => {
           </a>
         </span>
       );
+      return { badges: [], description: message };
     }
     if (uiPolicy?.displayVPCAgeVerifiedMetadata) {
-      return (
-        <Badge
-          icon="icon-filled-circle-check"
-          label={translate(birthdateTranslation.birthdateSetByYourParentDescription)}
-          variant="Neutral"
-          className="age-checked-badge"
-        />
-      );
+      return {
+        badges: [{ label: translate(birthdateTranslation.birthdateSetByYourParentDescription) }],
+        description: null,
+      };
     }
-    return null;
+    return { badges: [], description: null };
   }, [pendingBirthdateConsent, verifiedAge, birthdate, uiPolicy?.displayVPCAgeVerifiedMetadata]);
 
   return (
     <React.Fragment>
       {!isLoading && (
-        <SettingsTextField
-          id="account-field-username"
-          primaryEditLabel={translate(
-            hasOldEnoughBirthday
-              ? birthdateTranslation.changeBirthday
-              : commonTranslationConstants.addAction,
-          )}
+        <SettingsInfoRow
+          idPrefix="account-info-birthday"
           label={translate(birthdateTranslation.label)}
-          valueSet={hasOldEnoughBirthday}
-          lines={[{ value: formattedBirthdate, metadataBody: birthdateMetadata }]}
-          primaryOnEdit={changeBirthday}
-          displayEditButton={!verifiedAge?.isVerified}
+          value={formattedBirthdate}
+          description={description}
+          badges={badges}
+          // A verified age fixes the birthday.
+          actions={
+            verifiedAge?.isVerified
+              ? []
+              : [
+                  {
+                    label: translate(
+                      hasOldEnoughBirthday
+                        ? birthdateTranslation.changeBirthday
+                        : commonTranslationConstants.addAction,
+                    ),
+                    icon: "icon-regular-pencil-square",
+                    onClick: changeBirthday,
+                  },
+                ]
+          }
         />
       )}
       {changeAgeModal}

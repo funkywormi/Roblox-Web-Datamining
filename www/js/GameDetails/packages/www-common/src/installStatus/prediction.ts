@@ -1,4 +1,5 @@
 import environmentUrls from "@rbx/environment-urls";
+import { window } from "@rbx/core-lib/browser";
 import * as cookie from "@rbx/core-lib/cookie";
 import { decode, encode, type InstallState, type Outcome, type StoredPrediction } from "./codec";
 import { getInstallStatusConfig, type InstallStatusConfig } from "./config";
@@ -110,6 +111,29 @@ export const onInstallPredictionWritten = (
   };
 };
 
+const CHANNEL_NAME = "rbx-install-prediction";
+
+const openChannel = (): BroadcastChannel | null => {
+  try {
+    const Channel = window?.BroadcastChannel;
+    return Channel == null ? null : new Channel(CHANNEL_NAME);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Returns a function that cleans up the listener.
+ */
+export const onAnyInstallPredictionWritten = (listener: () => void): (() => void) => {
+  // Its own channel: a channel never receives its own messages, so this hears this copy's writes.
+  const channel = openChannel();
+  channel?.addEventListener("message", listener);
+  return () => {
+    channel?.close();
+  };
+};
+
 const emit = (write: InstallPredictionWrite): void => {
   for (const listener of listeners) {
     try {
@@ -117,6 +141,15 @@ const emit = (write: InstallPredictionWrite): void => {
     } catch {
       // A listener's failure must not reach the launcher that recorded the outcome.
     }
+  }
+  const channel = openChannel();
+  try {
+    // Closing after posting still delivers the message.
+    channel?.postMessage(null);
+  } catch {
+    // A channel that can't post. Listeners run on other channels, so they can't throw here.
+  } finally {
+    channel?.close();
   }
 };
 

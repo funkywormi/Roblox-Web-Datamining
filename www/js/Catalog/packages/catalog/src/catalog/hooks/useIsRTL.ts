@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { document } from "@rbx/core-lib/browser";
 
 function isRTL() {
-  const element = document.querySelector("[dir]") as HTMLElement;
+  const element = document?.querySelector("[dir]") as HTMLElement;
   return element ? element.dir === "rtl" : false;
 }
 

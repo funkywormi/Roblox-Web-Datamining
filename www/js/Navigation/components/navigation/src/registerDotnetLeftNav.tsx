@@ -3,8 +3,8 @@ import * as http from "@rbx/core-scripts/http";
 import realTime from "@rbx/core-scripts/realtime";
 import { UncheckedBadge, showUncheckedBadge } from "@rbx/identity-badges";
 import { Thumbnail2d, ThumbnailTypes } from "@rbx/thumbnails";
+import { useIsPlusSubscriber } from "@rbx/subscriptions-common";
 import { useLiveUserNameForDisplay } from "./hooks/useLiveUserNameForDisplay";
-import { usePlusNavEntries } from "./leftNav/PlusNavEntries";
 import { useCommunitiesEntrypointTelemetry } from "./leftNav/useCommunitiesEntrypointTelemetry";
 import { trackOpenToVisible, withApiMetrics } from "./leftNav/observability";
 import { logLeftNavExposure } from "./util/leftNavIxpUtil";
@@ -56,7 +56,8 @@ registerNavCapabilities({
   UncheckedBadge,
   shouldShowUncheckedBadge: showUncheckedBadge,
   useCommunitiesEntrypointTelemetry,
-  usePlusNavEntries,
+  // Not `isBlackbirdUser`: the page-load meta tag still says no on the screen after a purchase.
+  useIsPlusSubscriber,
   logLeftNavExposure,
   trackOpenToVisible,
 });

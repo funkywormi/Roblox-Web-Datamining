@@ -1,3 +1,5 @@
+import { window } from "@rbx/core-lib/browser";
+
 const DEEP_LINK_VALUE_PARAM = "deep_link_value";
 
 /**
@@ -6,5 +8,5 @@ const DEEP_LINK_VALUE_PARAM = "deep_link_value";
  * along and marketplace-sales-api decides which ones are attributable.
  */
 export default function getDeepLinkId(): string | null {
-  return new URLSearchParams(window.location.search).get(DEEP_LINK_VALUE_PARAM) || null;
+  return new URLSearchParams(window?.location.search).get(DEEP_LINK_VALUE_PARAM) || null;
 }

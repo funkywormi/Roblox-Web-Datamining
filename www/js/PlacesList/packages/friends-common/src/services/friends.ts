@@ -20,6 +20,7 @@ const getFriendsCount = async (userId: number): Promise<TGetFriendsCountResponse
     retryable: true,
     withCredentials: true,
   };
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.get<TGetFriendsCountResponse>(urlConfig);
   return data;
 };
@@ -31,6 +32,7 @@ const getAllOnlineFriends = async (userId: number): Promise<TGetAllOnlineFriends
     withCredentials: true,
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.get<TGetAllOnlineFriendsResponse>(urlConfig);
   return data;
 };
@@ -46,6 +48,7 @@ const getPaginatedFriends = async (
     withCredentials: true,
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.get<TFindFriendsResponse>(urlConfig);
   return data;
 };
@@ -62,6 +65,7 @@ const getProfiles = async (userIds: number[]): Promise<TGetProfilesResponse> => 
     fields: ["names.combinedName", "isVerified", "hasRobloxSubscription"],
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.post<TGetProfilesResponse>(urlConfig, requestData);
   return data;
 };
@@ -160,6 +164,7 @@ const getNewFriendRequestsCount = async (): Promise<number> => {
     withCredentials: true,
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/core-lib/http
   const { data } = await http.get<TGetNewFriendRequestsCountResponse>(urlConfig);
   return data.count;
 };

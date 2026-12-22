@@ -1,4 +1,5 @@
-import { getCurrentUser, userIdToNumber } from "@rbx/www-common/user";
+import { userIdToNumber } from "@rbx/www-common/user";
+import { getCurrentUser } from "@rbx/www-common/user/client";
 
 export const getCurrentUserId = (): number | null => {
   const user = getCurrentUser();

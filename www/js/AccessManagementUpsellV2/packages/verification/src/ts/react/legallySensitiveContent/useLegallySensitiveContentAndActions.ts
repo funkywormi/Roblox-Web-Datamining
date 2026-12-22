@@ -1,17 +1,17 @@
-import { useTranslatedLegallySensitiveContentAndActions } from './services/legallySensitiveContentService';
-import { useLegallySensitiveContentTranslate } from '../accessManagementUpsellV2/hooks/useAmpTranslate';
-import ConsentName from './enums/ConsentName';
+import { useTranslatedLegallySensitiveContentAndActions } from "./services/legallySensitiveContentService";
+import { useLegallySensitiveContentTranslate } from "../accessManagementUpsellV2/hooks/useAmpTranslate";
+import ConsentName from "./enums/ConsentName";
 
 const useLegallySensitiveContentAndActions = (
   consentName: ConsentName | string,
   surface: string,
-  translationArgs?: Record<string, unknown>
+  translationArgs?: Record<string, unknown>,
 ): ReturnType<typeof useTranslatedLegallySensitiveContentAndActions> =>
   useTranslatedLegallySensitiveContentAndActions(
     useLegallySensitiveContentTranslate(),
     consentName as ConsentName,
     surface,
-    translationArgs
+    translationArgs,
   );
 
 export default useLegallySensitiveContentAndActions;

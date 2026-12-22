@@ -1,8 +1,8 @@
-import UserSetting from '../../../../legallySensitiveContent/enums/UserSetting';
-import ConsentName from '../../../../legallySensitiveContent/enums/ConsentName';
+import UserSetting from "../../../../legallySensitiveContent/enums/UserSetting";
+import ConsentName from "../../../../legallySensitiveContent/enums/ConsentName";
 
 const settingNameToConsentName: Record<string, ConsentName> = {
-  phoneNumberDiscoverabilityV2: ConsentName.phoneNumberDiscoverabilityUpsell
+  phoneNumberDiscoverabilityV2: ConsentName.phoneNumberDiscoverabilityUpsell,
 };
 
 export const getConsentNameForSetting = (settingName: string): ConsentName | undefined => {

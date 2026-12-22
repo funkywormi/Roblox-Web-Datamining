@@ -1,7 +1,7 @@
 /* eslint-disable no-nested-ternary */
 import type { AxiosResponse } from "axios";
 import { ExperimentationService } from "Roblox";
-import { httpService } from "core-utilities";
+import { post, get } from "@rbx/core-scripts/http";
 import {
   paymentFlowAnalyticsService,
   type PurchaseStatus,
@@ -75,7 +75,7 @@ export const getNextPurchasableMetadata = async (
   const requestBody = {
     address,
   };
-  return httpService.post<TNextPurchasableMetadata>(urlConfig, requestBody);
+  return post<TNextPurchasableMetadata>(urlConfig, requestBody);
 };
 
 export const processPayment = async (
@@ -91,12 +91,12 @@ export const processPayment = async (
   };
 
   const urlConfig = processPaymentUrlConfig();
-  return httpService.post<TProcessPayment>(urlConfig, params);
+  return post<TProcessPayment>(urlConfig, params);
 };
 
 export const getConversionMetadata = async (): Promise<AxiosResponse<TGetConversionMetadata>> => {
   const urlConfig = getConversionMetadataUrlConfig();
-  return httpService.get<TGetConversionMetadata>(urlConfig);
+  return get<TGetConversionMetadata>(urlConfig);
 };
 
 export const preparePaymentForCreditConversion = async (
@@ -110,7 +110,7 @@ export const preparePaymentForCreditConversion = async (
     address,
   };
 
-  return httpService.post<PreparePaymentForCreditConversionResponse>(urlConfig, requestBody);
+  return post<PreparePaymentForCreditConversionResponse>(urlConfig, requestBody);
 };
 
 export const sendPreparePaymentStatusEvent = (
@@ -216,7 +216,7 @@ export const sendProcessPaymentStatusEvent = (
 
 export const getRedeemMetadata = () => {
   const urlConfig = getRedeemGiftCardMetadataUrlConfig();
-  return httpService.get(urlConfig);
+  return get(urlConfig);
 };
 
 export const getTwentyPercentMoreRobuxStatus = async (): Promise<boolean> => {
@@ -250,5 +250,5 @@ export const redeemPaymentsGateway = (
     continueWithCreditConversion,
   };
 
-  return httpService.post(urlConfig, body);
+  return post(urlConfig, body);
 };

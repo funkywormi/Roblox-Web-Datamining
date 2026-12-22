@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import ReactDOM from 'react-dom';
-import { Thumbnail2d, ThumbnailTypes, DefaultThumbnailSize } from 'roblox-thumbnails';
-import { Button, Icon, Chip, Divider, Snackbar } from '@rbx/foundation-ui';
-import { Subscription } from '../../../core/types/serviceTypes';
-import { FeatureSubscriptions } from '../../../core/constants/translationConstants';
-import { isRobuxSubscription } from '../utils/gameSubscriptionUtils';
-import '../../../../css/gameSubscriptions/subscriptionDetailDrawer.scss';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import ReactDOM from "react-dom";
+import { Thumbnail2d, ThumbnailTypes, DefaultThumbnailSize } from "roblox-thumbnails";
+import { Button, Icon, Chip, Divider, Snackbar } from "@rbx/foundation-ui";
+import { Subscription } from "../../../core/types/serviceTypes";
+import { FeatureSubscriptions } from "../../../core/constants/translationConstants";
+import { isRobuxSubscription } from "../utils/gameSubscriptionUtils";
+import "../../../../css/gameSubscriptions/subscriptionDetailDrawer.scss";
 
 type TSubscriptionDetailDrawerProps = {
   show: boolean;
@@ -22,16 +22,10 @@ const SubscriptionDetailDrawer = ({
   onClose,
   onSubscribe,
   onReport,
-  translate
+  translate,
 }: TSubscriptionDetailDrawerProps): JSX.Element | null => {
-  const {
-    name,
-    subscriptionProviderName,
-    description,
-    displayPrice,
-    iconImageAssetId,
-    isForSale
-  } = subscription;
+  const { name, subscriptionProviderName, description, displayPrice, iconImageAssetId, isForSale } =
+    subscription;
 
   const isRobux = isRobuxSubscription(subscription);
   const [showSnackbar, setShowSnackbar] = useState(false);
@@ -47,24 +41,24 @@ const SubscriptionDetailDrawer = ({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         onClose();
       }
     },
-    [onClose]
+    [onClose],
   );
 
   useEffect(() => {
     if (show) {
-      document.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
+      document.addEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "hidden";
       requestAnimationFrame(checkScrollBottom);
     } else {
       setIsAtBottom(false);
     }
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
     };
   }, [show, handleKeyDown, checkScrollBottom]);
 
@@ -72,7 +66,7 @@ const SubscriptionDetailDrawer = ({
     try {
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const shareUrl = `${baseUrl}#!/store?subscription=${encodeURIComponent(
-        subscription.subscriptionTargetKey
+        subscription.subscriptionTargetKey,
       )}`;
       await navigator.clipboard.writeText(shareUrl);
       setShowSnackbar(true);
@@ -87,86 +81,87 @@ const SubscriptionDetailDrawer = ({
         onClose();
       }
     },
-    [onClose]
+    [onClose],
   );
 
   const drawerContent = (
     <React.Fragment>
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
-        className={`subscription-drawer-overlay${show ? ' open' : ''}`}
+        className={`subscription-drawer-overlay${show ? " open" : ""}`}
         onClick={handleOverlayClick}
       />
-      <div className={`subscription-drawer${show ? ' open' : ''}`}>
-        <div className='subscription-drawer-header'>
-          <Icon name='icon-filled-x' size='Large' onClick={onClose} />
+      <div className={`subscription-drawer${show ? " open" : ""}`}>
+        <div className="subscription-drawer-header">
+          <Icon name="icon-filled-x" size="Large" onClick={onClose} />
         </div>
 
-        <div className='subscription-drawer-body' ref={scrollBodyRef} onScroll={checkScrollBottom}>
-          <div className='drawer-thumbnail-container-wrapper'>
-            <div className='drawer-thumbnail-container'>
+        <div className="subscription-drawer-body" ref={scrollBodyRef} onScroll={checkScrollBottom}>
+          <div className="drawer-thumbnail-container-wrapper">
+            <div className="drawer-thumbnail-container">
               <Thumbnail2d
                 type={ThumbnailTypes.assetThumbnail}
                 size={DefaultThumbnailSize}
                 targetId={iconImageAssetId}
                 altName={name}
-                imgClassName='subscription-thumbnail'
-                containerClass='subscription-thumbnail'
+                imgClassName="subscription-thumbnail"
+                containerClass="subscription-thumbnail"
               />
             </div>
           </div>
 
-          <span className='text-heading-small content-emphasis drawer-sub-name'>{name}</span>
-          <p className='text-body-large content-default drawer-provider-name'>
+          <span className="text-heading-small content-emphasis drawer-sub-name">{name}</span>
+          <p className="text-body-large content-default drawer-provider-name">
             {subscriptionProviderName}
           </p>
 
           {isForSale && (
-            <div className='drawer-price-row'>
+            <div className="drawer-price-row">
               {isRobux ? (
                 <React.Fragment>
-                  <Icon name='icon-filled-robux' size='Small' className='content-emphasis' />
-                  <span className='text-title-large content-emphasis'>{displayPrice}</span>
+                  <Icon name="icon-filled-robux" size="Small" className="content-emphasis" />
+                  <span className="text-title-large content-emphasis">{displayPrice}</span>
                 </React.Fragment>
               ) : (
-                <span className='text-title-large content-emphasis'>{displayPrice}</span>
+                <span className="text-title-large content-emphasis">{displayPrice}</span>
               )}
-              <span className='text-title-large content-emphasis drawer-price-cadence'>
+              <span className="text-title-large content-emphasis drawer-price-cadence">
                 {translate(FeatureSubscriptions.LabelPerMonth)}
               </span>
             </div>
           )}
 
-          <div className='drawer-chips-row'>
+          <div className="drawer-chips-row">
             <Chip
-              size='Medium'
+              size="Medium"
               text={translate(FeatureSubscriptions.ActionShare)}
-              variant='Standard'
+              variant="Standard"
               isChecked={false}
-              leading='icon-regular-arrow-thick-to-right'
+              leadingIconName="icon-regular-arrow-thick-to-right"
               onCheckedChange={handleShare}
             />
             <Chip
-              size='Medium'
+              size="Medium"
               text={translate(FeatureSubscriptions.ActionReport)}
-              variant='Standard'
+              variant="Standard"
               isChecked={false}
-              leading='icon-regular-flag'
+              leadingIconName="icon-regular-flag"
               onCheckedChange={onReport}
             />
           </div>
 
-          <div className='font-body drawer-description'>{description}</div>
+          <div className="font-body drawer-description">{description}</div>
         </div>
 
-        <div className='subscription-drawer-footer'>
-          {!isAtBottom && <Divider orientation='horizontal' variant='Standard' />}
+        <div className="subscription-drawer-footer">
+          {!isAtBottom && <Divider orientation="horizontal" variant="Standard" />}
           <Button
-            as='button'
-            size='Large'
-            variant='Emphasis'
+            as="button"
+            size="Large"
+            variant="Emphasis"
             isDisabled={!isForSale}
-            onClick={onSubscribe}>
+            onClick={onSubscribe}
+          >
             {isForSale
               ? translate(FeatureSubscriptions.ActionSubscribe)
               : translate(FeatureSubscriptions.LabelSubscribed)}
@@ -174,7 +169,7 @@ const SubscriptionDetailDrawer = ({
         </div>
       </div>
       {showSnackbar && (
-        <div className='subscription-drawer-snackbar'>
+        <div className="subscription-drawer-snackbar">
           <Snackbar
             title={translate(FeatureSubscriptions.MessageLinkCopied)}
             shouldAutoDismiss

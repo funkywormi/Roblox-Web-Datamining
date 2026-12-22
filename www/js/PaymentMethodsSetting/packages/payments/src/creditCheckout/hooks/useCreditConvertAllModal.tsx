@@ -2,7 +2,7 @@
 import type { TranslateFunction } from "react-utilities";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button, createModal, IModalService, TSystemFeedbackService } from "react-style-guide";
-import { urlService } from "core-utilities";
+import { getAbsoluteUrl } from "@rbx/core-scripts/endpoints";
 import { paymentFlowAnalyticsService } from "@rbx/payments/payments-flow-analytics";
 import { usePaymentSession } from "@rbx/payments/services/paymentSession";
 import { BillingInfoForm, type Address } from "@rbx/payments/billingAddress";
@@ -230,7 +230,7 @@ const createCreditConvertAllModal = (): [
         );
         modalService.close();
         if (redirect && window) {
-          window.location.href = urlService.getAbsoluteUrl("/upgrades/robux");
+          window.location.href = getAbsoluteUrl("/upgrades/robux");
         }
       },
       [systemFeedbackService],

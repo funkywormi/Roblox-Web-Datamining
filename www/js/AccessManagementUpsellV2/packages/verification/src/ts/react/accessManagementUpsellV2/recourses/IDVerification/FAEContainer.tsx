@@ -1,41 +1,41 @@
-import Persona from 'persona';
-import React, { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import useTheme from '@rbx/amp-v2-wizard/hooks/useTheme';
-import type { TFeatureSpecificData } from '@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService';
-import ExperimentationService from '@rbx/experimentation';
-import { navigateToInAppDeepLink } from '@rbx/amp-v2-wizard/services/inAppDeepLink';
-import { getLocale } from '@rbx/amp-v2-wizard/utils/locale';
-import { callBehaviour } from '@rbx/core-scripts/guac';
-import { getDeviceMeta } from '@rbx/core-scripts/meta/device';
-import { userId } from '@rbx/core-scripts/meta/user';
-import { QRDeepLinkDialog } from '@rbx/identity-verification';
-import openVerificationLink from '../../utils/verificationUtils';
-import VerificationCompletePage from './components/VerificationCompletePage';
-import FAEQRCodeContainer from './FAEQRCodeContainer';
-import useExperiments from '../../hooks/useExperiments';
-import { faeQrCodeExperimentLayer } from '../../accessManagement/constants/experimentConstants';
-import { ModalEvent } from '../../accessManagement/constants/viewConstants';
+import Persona from "persona";
+import React, { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import useTheme from "@rbx/amp-v2-wizard/hooks/useTheme";
+import type { TFeatureSpecificData } from "@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService";
+import ExperimentationService from "@rbx/experimentation";
+import { navigateToInAppDeepLink } from "@rbx/amp-v2-wizard/services/inAppDeepLink";
+import { getLocale } from "@rbx/amp-v2-wizard/utils/locale";
+import { callBehaviour } from "@rbx/core-scripts/guac";
+import { getDeviceMeta } from "@rbx/core-scripts/meta/device";
+import { userId } from "@rbx/core-scripts/meta/user";
+import { QRDeepLinkDialog } from "@rbx/identity-verification";
+import openVerificationLink from "../../utils/verificationUtils";
+import VerificationCompletePage from "./components/VerificationCompletePage";
+import FAEQRCodeContainer from "./FAEQRCodeContainer";
+import useExperiments from "../../hooks/useExperiments";
+import { faeQrCodeExperimentLayer } from "../../accessManagement/constants/experimentConstants";
+import { ModalEvent } from "../../accessManagement/constants/viewConstants";
 import {
   fetchFeatureAccess,
   selectAmpFeatureCheckData,
   selectFeatureAccess,
   selectFeatureName,
-  selectNamespace
-} from '../../accessManagement/accessManagementSlice';
-import LoadingPage from '../../accessManagement/components/LoadingPage';
-import { VerificationStatusCode, FlowType, Access } from '../../enums';
-import { useAppDispatch } from '../../store';
-import FAEEventConstants from './constants/eventConstants';
-import { HeadingConstants, LabelConstants } from './constants/textConstants';
+  selectNamespace,
+} from "../../accessManagement/accessManagementSlice";
+import LoadingPage from "../../accessManagement/components/LoadingPage";
+import { VerificationStatusCode, FlowType, Access } from "../../enums";
+import { useAppDispatch } from "../../store";
+import FAEEventConstants from "./constants/eventConstants";
+import { HeadingConstants, LabelConstants } from "./constants/textConstants";
 import {
   sendFAEModalShownEvent,
   sendFAEButtonClickEvent,
   sendFAEFormInteractionEvent,
   sendFAEMessageShownEvent,
-  sendFAEPageLoadEvent
-} from './services/FaeEventService';
+  sendFAEPageLoadEvent,
+} from "./services/FaeEventService";
 import {
   fetchIDVerificationStatus,
   resetVerificationStore,
@@ -43,8 +43,8 @@ import {
   selectLoading,
   setLoading,
   startIDVerification,
-  VerificationStatus
-} from './verificationSlice';
+  VerificationStatus,
+} from "./verificationSlice";
 
 type TAmpWizardPolicy = {
   faeMobileWebDeeplinkEnabled: boolean;
@@ -52,22 +52,22 @@ type TAmpWizardPolicy = {
 };
 
 // Constants
-const DEFAULT_THEME = 'dark';
+const DEFAULT_THEME = "dark";
 const EMBEDDED_FLOW_POLLING_INTERVAL = 200; // .2 seconds
 const EMBEDDED_FLOW_POLLING_TIMEOUT = 30000; // 30 seconds
 const POLLING_INTERVAL = 10000; // 10 seconds
 const POLLING_TIMEOUT = 1800000; // 30 minutes
-const FAERecourse = 'AgeEstimation';
+const FAERecourse = "AgeEstimation";
 const FEATURE_ACCESS_POLLING_INTERVAL = 1000; // 1 seconds
 const FEATURE_ACCESS_POLLING_TIMEOUT = 10000; // 10 seconds
 const QR_DEEPLINK_POLLING_INTERVAL = 5000; // 5 seconds
-const APPSFLYER_BASE_URL = 'https://ro.blox.com/Ebh5';
+const APPSFLYER_BASE_URL = "https://ro.blox.com/Ebh5";
 
 function FAEPersonaFlow({
   translate,
   onHidecallback,
   ageEstimation,
-  featureSpecificParams
+  featureSpecificParams,
 }: {
   translate: TranslateFunction;
   onHidecallback: () => void;
@@ -88,10 +88,10 @@ function FAEPersonaFlow({
     vendorVerificationData,
     status: FAEStatus,
     error: verificationError,
-    completionPageState
+    completionPageState,
   } = IDVState;
-  const { context = 'defaultContext' } = featureSpecificParams || {};
-  const isParentVerification = featureSpecificParams?.source === 'parent';
+  const { context = "defaultContext" } = featureSpecificParams || {};
+  const isParentVerification = featureSpecificParams?.source === "parent";
 
   // ===============================
   // Refs & Derived State
@@ -110,7 +110,7 @@ function FAEPersonaFlow({
   const personaClientRef = useRef<typeof Persona.Client.prototype | null>(null);
   const { sessionIdentifier, verificationLink } = vendorVerificationData;
   const theme = useTheme();
-  const isWebview = (getDeviceMeta()?.isInApp) ?? false;
+  const isWebview = getDeviceMeta()?.isInApp ?? false;
   const flowType = isWebview ? FlowType.Hosted : FlowType.Embedded;
 
   // ===============================
@@ -166,7 +166,7 @@ function FAEPersonaFlow({
       context,
       sessionIdentifier,
       FAEEventConstants.field.webFaeStatus,
-      VerificationStatusCode[FAEStatus.sessionStatus]
+      VerificationStatusCode[FAEStatus.sessionStatus],
     );
 
     const doFetch = () => {
@@ -176,8 +176,8 @@ function FAEPersonaFlow({
           featureName,
           ampFeatureCheckData,
           namespace,
-          successfulAction: FAERecourse
-        })
+          successfulAction: FAERecourse,
+        }),
       );
     };
 
@@ -189,7 +189,7 @@ function FAEPersonaFlow({
       const { current } = featureAccessRef;
       const isActionable = current?.data?.access === Access.Actionable;
       const faeInRecourse = current?.data?.recourses?.find(
-        recourse => recourse.action === FAERecourse
+        recourse => recourse.action === FAERecourse,
       );
 
       const timedOut = Number(new Date()) >= featureAccessEndTimeRef.current;
@@ -218,7 +218,7 @@ function FAEPersonaFlow({
     dispatch(startIDVerification({ ageEstimation, parentVerification: isParentVerification }));
     if (flowType === FlowType.Embedded) {
       Persona.Client.preload().catch(error => {
-        console.error('Failed to preload Persona client:', error);
+        console.error("Failed to preload Persona client:", error);
       });
     }
     if (flowType === FlowType.Hosted) {
@@ -261,7 +261,7 @@ function FAEPersonaFlow({
         sendFAEModalShownEvent(
           context,
           sessionIdentifier,
-          FAEEventConstants.field.webEmbededFaeStart
+          FAEEventConstants.field.webEmbededFaeStart,
         );
         dispatch(setLoading(false));
       },
@@ -294,7 +294,7 @@ function FAEPersonaFlow({
           context,
           inquiryId!,
           FAEEventConstants.btn.cancelFae,
-          FAEEventConstants.field.webEmbededFaeCancel
+          FAEEventConstants.field.webEmbededFaeCancel,
         );
         onHide();
       },
@@ -304,10 +304,10 @@ function FAEPersonaFlow({
         sendFAEFormInteractionEvent(
           context,
           sessionIdentifier,
-          FAEEventConstants.field.webEmbededFaeError
+          FAEEventConstants.field.webEmbededFaeError,
         );
         console.error(error);
-      }
+      },
     });
   }
 
@@ -389,7 +389,7 @@ function FAEContainer({
   translate,
   onHidecallback,
   ageEstimation,
-  featureSpecificParams
+  featureSpecificParams,
 }: {
   translate: TranslateFunction;
   onHidecallback: () => void;
@@ -397,7 +397,7 @@ function FAEContainer({
   featureSpecificParams: TFeatureSpecificData;
 }): React.ReactElement {
   const dispatch = useAppDispatch();
-  const isWebview = (getDeviceMeta()?.isInApp) ?? false;
+  const isWebview = getDeviceMeta()?.isInApp ?? false;
   const featureName = useSelector(selectFeatureName)!;
   const namespace = useSelector(selectNamespace)!;
   const ampFeatureCheckData = useSelector(selectAmpFeatureCheckData);
@@ -406,12 +406,12 @@ function FAEContainer({
   const isExperimentLoaded = ixpValues !== null;
   // TODO: remove FAE QR code experiemnt code since the new ixp is controled via guac.
   const isFaeQrCodeEnabled = Boolean(ixpValues?.isFaeQrCodeEnabled);
-  const isFromAccountInfo = featureSpecificParams?.source === 'accountInfo';
+  const isFromAccountInfo = featureSpecificParams?.source === "accountInfo";
 
   const showQrCodeFlow = !isWebview && isFaeQrCodeEnabled && isFromAccountInfo;
   const [appsFlyerLink, setAppsFlyerLink] = useState<string | null>(null);
 
-  const { context = 'defaultContext' } = featureSpecificParams || {};
+  const { context = "defaultContext" } = featureSpecificParams || {};
 
   // Read latest featureAccess inside the polling closure without resubscribing.
   const featureAccessRef = useRef(featureAccess);
@@ -428,17 +428,17 @@ function FAEContainer({
 
   useEffect(() => {
     async function checkDeeplinkPolicy() {
-      if (featureSpecificParams?.source === 'parent') return;
+      if (featureSpecificParams?.source === "parent") return;
 
       try {
-        const policy = await callBehaviour<TAmpWizardPolicy>('amp-wizard');
+        const policy = await callBehaviour<TAmpWizardPolicy>("amp-wizard");
         const deviceMeta = getDeviceMeta();
         const isMobile = deviceMeta && (deviceMeta.isPhone || deviceMeta.isTablet);
         const isDesktopOrConsole = deviceMeta && (deviceMeta.isDesktop || deviceMeta.isConsole);
         const isAmazon = deviceMeta?.isAmazonApp ?? false;
 
         if (isMobile && !isAmazon && policy?.faeMobileWebDeeplinkEnabled) {
-          const namespaceParam = namespace ? `&namespace=${namespace}` : '';
+          const namespaceParam = namespace ? `&namespace=${namespace}` : "";
           const deepLink = `roblox://navigation/amp_wizard?feature_name=${featureName}${namespaceParam}&entry_point=web`;
           await navigateToInAppDeepLink(deepLink);
           window.dispatchEvent(new Event(ModalEvent.ShowDownloadAppModal));
@@ -449,20 +449,20 @@ function FAEContainer({
         if ((isDesktopOrConsole || isAmazon) && policy?.faeDesktopDeeplinkEnabled) {
           const deepLinkParams = new URLSearchParams({
             feature_name: featureName,
-            entry_point: 'web',
-            user_id: String(userId())
+            entry_point: "web",
+            user_id: String(userId()),
           });
           if (namespace) {
-            deepLinkParams.set('namespace', namespace);
+            deepLinkParams.set("namespace", namespace);
           }
           const deepLink = `roblox://navigation/amp_wizard?${deepLinkParams.toString()}`;
 
           const oneLinkParams = new URLSearchParams({
-            pid: 'QR_code',
-            c: 'fae_onelink',
-            is_retargeting: 'false',
+            pid: "QR_code",
+            c: "fae_onelink",
+            is_retargeting: "false",
             af_dp: deepLink,
-            deep_link_value: deepLink
+            deep_link_value: deepLink,
           });
           setAppsFlyerLink(`${APPSFLYER_BASE_URL}?${oneLinkParams.toString()}`);
         }
@@ -490,7 +490,7 @@ function FAEContainer({
       return undefined;
     }
 
-    sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeStart);
+    sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeStart);
     deeplinkPollingEndTime.current = Date.now() + POLLING_TIMEOUT;
 
     const doFetch = () => {
@@ -500,8 +500,8 @@ function FAEContainer({
           featureName,
           ampFeatureCheckData,
           namespace,
-          successfulAction: FAERecourse
-        })
+          successfulAction: FAERecourse,
+        }),
       );
     };
 
@@ -510,7 +510,7 @@ function FAEContainer({
     deeplinkPollingRef.current = setInterval(() => {
       if (Date.now() >= deeplinkPollingEndTime.current) {
         clearDeeplinkPolling();
-        sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeTimeout);
+        sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeTimeout);
         onHidecallback();
         return;
       }
@@ -518,12 +518,12 @@ function FAEContainer({
       const { current } = featureAccessRef;
       const isActionable = current?.data?.access === Access.Actionable;
       const faeInRecourse = current?.data?.recourses?.find(
-        recourse => recourse.action === FAERecourse
+        recourse => recourse.action === FAERecourse,
       );
 
       if (!faeInRecourse || !isActionable) {
         clearDeeplinkPolling();
-        sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeComplete);
+        sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeComplete);
         onHidecallback();
       } else {
         doFetch();
@@ -540,7 +540,7 @@ function FAEContainer({
         onOpenChange={isOpen => {
           if (!isOpen) {
             clearDeeplinkPolling();
-            sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeClose);
+            sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeClose);
             onHidecallback();
           }
         }}
@@ -551,13 +551,13 @@ function FAEContainer({
         }
         description={
           translate(LabelConstants.ScanQRCodeToAgeCheck) ||
-          'Scan this QR code with your phone or tablet camera to complete an age check'
+          "Scan this QR code with your phone or tablet camera to complete an age check"
         }
         footer={
           translate(LabelConstants.DownloadAppFallback) ||
-          'Download the Roblox app on your mobile device and go to Settings > Account Info'
+          "Download the Roblox app on your mobile device and go to Settings > Account Info"
         }
-        closeAffordance={translate('Action.Close') || 'Close'}
+        closeAffordance={translate("Action.Close") || "Close"}
       />
     );
   }

@@ -1,10 +1,10 @@
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Access, ReportEvent, UpsellStage } from '../enums';
-import reportEvent from '../services/reportEventService';
-import { RootState } from '../store';
-import { ExtraParameter, RecourseResponse } from '../types/AmpTypes';
-import fetchFeatureCheckResponse from './accessManagementAPI';
-import AmpResponse from './AmpResponse';
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { Access, ReportEvent, UpsellStage } from "../enums";
+import reportEvent from "../services/reportEventService";
+import { RootState } from "../store";
+import { ExtraParameter, RecourseResponse } from "../types/AmpTypes";
+import fetchFeatureCheckResponse from "./accessManagementAPI";
+import AmpResponse from "./AmpResponse";
 
 export interface AccessState {
   loading: boolean;
@@ -15,7 +15,7 @@ export interface AccessState {
 const initialAccessState: AccessState = {
   loading: false,
   data: null,
-  error: null
+  error: null,
 };
 
 export interface UpsellState {
@@ -41,11 +41,11 @@ const initialState: UpsellState = {
   redirectLink: null,
   loading: false,
   prologueUsed: false,
-  namespace: null
+  namespace: null,
 };
 
 export const fetchFeatureAccess = createAsyncThunk(
-  'accessManagement/fetchFeatureAccess',
+  "accessManagement/fetchFeatureAccess",
   async (
     arg: {
       featureName: string;
@@ -53,7 +53,7 @@ export const fetchFeatureAccess = createAsyncThunk(
       successfulAction?: string;
       namespace?: string;
     },
-    thunkAPI
+    thunkAPI,
   ) => {
     try {
       const { featureName, ampFeatureCheckData, successfulAction, namespace } = arg;
@@ -61,20 +61,20 @@ export const fetchFeatureAccess = createAsyncThunk(
         featureName,
         ampFeatureCheckData,
         successfulAction,
-        namespace
+        namespace,
       );
       return response;
     } catch (error) {
       reportEvent(ReportEvent.AMPCheckFailed, null, {
-        error: JSON.stringify(error)
+        error: JSON.stringify(error),
       });
-      return thunkAPI.rejectWithValue('Failed to fetch AMP response');
+      return thunkAPI.rejectWithValue("Failed to fetch AMP response");
     }
-  }
+  },
 );
 
 export const accessManagementSlice = createSlice({
-  name: 'accessManagement',
+  name: "accessManagement",
   initialState,
   // The `reducers` field lets us define reducers and generate associated actions
   reducers: {
@@ -108,7 +108,7 @@ export const accessManagementSlice = createSlice({
     },
     setNamespace: (state, action: PayloadAction<string>) => {
       state.namespace = action.payload;
-    }
+    },
   },
   extraReducers: builder => {
     builder
@@ -120,7 +120,7 @@ export const accessManagementSlice = createSlice({
         state.featureAccess = {
           ...state.featureAccess,
           loading: false,
-          data: ampResponse
+          data: ampResponse,
         };
         state.featureName = ampResponse.featureName;
         if (ampResponse.access !== Access.Granted) {
@@ -137,10 +137,10 @@ export const accessManagementSlice = createSlice({
         state.featureAccess = {
           ...state.featureAccess,
           loading: false,
-          error: action.error.message || 'Something went wrong'
+          error: action.error.message || "Something went wrong",
         };
       });
-  }
+  },
 });
 
 export const {
@@ -153,7 +153,7 @@ export const {
   showUpsell,
   setStage,
   setPrologueUsed,
-  setNamespace
+  setNamespace,
 } = accessManagementSlice.actions;
 
 // The function below is called a selector and allows us to select a value from

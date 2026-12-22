@@ -1,17 +1,16 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-utilities";
 import { UpsellService } from "Roblox";
 import { QueryStatus } from "@reduxjs/toolkit/dist/query";
-import { Badge } from "@rbx/foundation-ui";
 import { useSnackbar } from "@rbx/user-settings";
-import SettingsTextField from "../../../common/components/SettingsTextField";
+import { SettingsInfoRow } from "@rbx/account-settings-entry-points/settingsComponents";
 import accountInfoTranslationConstants from "../../constants/contentConstants/accountInfoTranslationConstants";
 import commonTranslationConstants from "../../constants/contentConstants/commonTranslationConstants";
-import { accountSettingsPageOrigin, phoneRootElementId } from "../../constants/phoneConstants";
+import { accountSettingsPageOrigin } from "../../constants/phoneConstants";
 import { useGetPhoneQuery } from "../../../apis/accountInformationApi";
 import { useGetUserSettingsAndOptionsQuery } from "../../../apis/userSettingsApi";
 
-export const PhoneNumberSetting = (): JSX.Element => {
+export const PhoneNumberSetting = (): JSX.Element | null => {
   const {
     data: phoneInfo,
     refetch: refetchPhoneInfo,
@@ -43,48 +42,25 @@ export const PhoneNumberSetting = (): JSX.Element => {
     });
   };
 
-  const verifiedMetadata = (
-    <div className="inline-badge">
-      <Badge
-        variant="Neutral"
-        icon="icon-filled-circle-check"
-        label={translate(accountInfoTranslationConstants.changePhone.verifiedPhoneLabel)}
-      />
-    </div>
-  );
+  const { changePhone } = accountInfoTranslationConstants;
+  const isVerified = phoneInfo?.isVerified ?? false;
 
-  const noneMetadata = (
-    <span className="text-body-medium">
-      {translate(accountInfoTranslationConstants.changePhone.noneLabel)}
-    </span>
-  );
-
-  return (
-    <React.Fragment>
-      <div id={phoneRootElementId} />
-      {!isLoading && (
-        <SettingsTextField
-          id="account-field-phone"
-          label={translate(accountInfoTranslationConstants.changePhone.phoneLabel)}
-          valueSet={phoneInfo?.isVerified ?? false}
-          lines={[
-            {
-              value: phoneInfo?.phone ?? "",
-              metadataBody: phoneInfo?.isVerified ? verifiedMetadata : noneMetadata,
-            },
-          ]}
-          primaryEditLabel={
-            phoneInfo?.isVerified
-              ? translate(accountInfoTranslationConstants.changePhone.updatePhoneLabel)
-              : translate(accountInfoTranslationConstants.changePhone.addPhoneLabel)
-          }
-          primaryOnEdit={onEditPhoneNumber}
-          primaryActionId={
-            phoneInfo?.isVerified ? "account-change-phone" : "account-field-phone-add-phone"
-          }
-        />
-      )}
-    </React.Fragment>
+  // The phone upsell mounts into `phoneRootElementId`, which `AccountInfo` renders outside its
+  // list.
+  return isLoading ? null : (
+    <SettingsInfoRow
+      idPrefix="account-info-phone"
+      label={translate(changePhone.phoneLabel)}
+      value={isVerified && phoneInfo?.phone ? phoneInfo.phone : translate(changePhone.noneLabel)}
+      badges={isVerified ? [{ label: translate(changePhone.verifiedPhoneLabel) }] : []}
+      actions={[
+        {
+          label: translate(isVerified ? changePhone.updatePhoneLabel : changePhone.addPhoneLabel),
+          icon: "icon-regular-pencil-square",
+          onClick: onEditPhoneNumber,
+        },
+      ]}
+    />
   );
 };
 

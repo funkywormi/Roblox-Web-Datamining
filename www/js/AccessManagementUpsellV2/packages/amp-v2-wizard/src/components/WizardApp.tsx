@@ -79,6 +79,8 @@ export function WizardApp(): JSX.Element | null {
 
   useEffect(() => {
     const handler = (evt: WindowEventMap["AmpV2Wizard.StartWizard"]): void => {
+      // Claims the launch, which lets the dispatcher tell a mounted host from none.
+      evt.preventDefault();
       const { detail } = evt;
 
       trackCounter(WizardCounter.EntryRequested);

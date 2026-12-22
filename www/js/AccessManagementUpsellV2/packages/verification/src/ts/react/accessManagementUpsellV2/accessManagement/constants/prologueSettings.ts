@@ -1,8 +1,8 @@
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { PrologueConstants } from './viewConstants';
-import ExpNewChildModal from '../../enums/ExpNewChildModal';
-import { Recourse } from '../../enums';
-import featureConstants from './featureConstants';
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { PrologueConstants } from "./viewConstants";
+import ExpNewChildModal from "../../enums/ExpNewChildModal";
+import { Recourse } from "../../enums";
+import featureConstants from "./featureConstants";
 
 const titleDictionary: prologueSettingDictionary = {
   // Example
@@ -20,7 +20,7 @@ export type prologueSettingDictionary = {
 export function getPrologueTranslatedTitle(
   featureName: string,
   defaultTitle: string,
-  translate: TranslateFunction
+  translate: TranslateFunction,
 ): string {
   const featureTitle = getPrologueTitle(featureName);
   const translatedTitle = featureTitle || defaultTitle;
@@ -29,7 +29,7 @@ export function getPrologueTranslatedTitle(
 
 /** v2 TextScreenNode renders plain text; web prologue copy may include `<br />` markup. */
 export function prologueDescriptionForTextScreen(html: string): string {
-  return html.replace(/<br\s*\/?>/gi, '\n\n');
+  return html.replace(/<br\s*\/?>/gi, "\n\n");
 }
 
 export function getPrologueTranslatedBodyText(
@@ -38,7 +38,7 @@ export function getPrologueTranslatedBodyText(
   translate: TranslateFunction,
   recourses: Recourse[],
   recourseParameters?: Record<string, string> | null,
-  expChildModalType?: string
+  expChildModalType?: string,
 ): string {
   let prologueReasonText: string = translate(defaultText);
 
@@ -65,14 +65,14 @@ export function getPrologueTranslatedBodyText(
       case recourseParameters?.enablePurchases !== undefined:
         prologueReasonText = translate(PrologueConstants.Description.VpcEnablePurchase);
         break;
-      case recourseParameters?.friendManagementAction === 'Unblock':
+      case recourseParameters?.friendManagementAction === "Unblock":
         prologueReasonText = translate(PrologueConstants.Description.VpcUnblockUser, {
-          displayName: recourseParameters.displayName
+          displayName: recourseParameters.displayName,
         });
         break;
-      case recourseParameters?.experienceManagementAction === 'Unblock':
+      case recourseParameters?.experienceManagementAction === "Unblock":
         prologueReasonText = translate(PrologueConstants.Description.VpcUnblockExperience, {
-          experienceName: recourseParameters.experienceName
+          experienceName: recourseParameters.experienceName,
         });
         break;
       case recourseParameters?.allowFacialAgeEstimation !== undefined:
@@ -83,7 +83,7 @@ export function getPrologueTranslatedBodyText(
         break;
       case recourseParameters?.whoCanWhisperChatWithMeInExperiences !== undefined:
         prologueReasonText = translate(
-          PrologueConstants.Description.VpcWhisperChatWithMeInExperiences
+          PrologueConstants.Description.VpcWhisperChatWithMeInExperiences,
         );
         break;
       case recourseParameters?.whoCanChatWithMeInExperiences !== undefined:
@@ -102,7 +102,7 @@ export function getPrologueTranslatedBodyText(
       expChildModalType === ExpNewChildModal.newPrologueVisual
     ) {
       return `${prologueReasonText}<br /><br />${translate(
-        PrologueConstants.Description.PrologueFetchParentExperiment
+        PrologueConstants.Description.PrologueFetchParentExperiment,
       )}`;
     }
   }
@@ -131,10 +131,14 @@ export function buildVpcPrologueCopy(
   featureName: string,
   translate: TranslateFunction,
   recourseParameters: Record<string, string> | null | undefined,
-  expChildModalType?: string
+  expChildModalType?: string,
 ): { title: string; description: string; confirmLabel: string } {
   return {
-    title: getPrologueTranslatedTitle(featureName, PrologueConstants.Title.AskYourParent, translate),
+    title: getPrologueTranslatedTitle(
+      featureName,
+      PrologueConstants.Title.AskYourParent,
+      translate,
+    ),
     description: prologueDescriptionForTextScreen(
       getPrologueTranslatedBodyText(
         featureName,
@@ -142,9 +146,9 @@ export function buildVpcPrologueCopy(
         translate,
         [Recourse.ParentConsentRequest],
         recourseParameters,
-        expChildModalType
-      )
+        expChildModalType,
+      ),
     ),
-    confirmLabel: translate(PrologueConstants.Action.AskNow)
+    confirmLabel: translate(PrologueConstants.Action.AskNow),
   };
 }

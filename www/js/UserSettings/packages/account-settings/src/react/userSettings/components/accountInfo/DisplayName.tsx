@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-utilities";
-import SettingsTextField from "../../../common/components/SettingsTextField";
+import { SettingsInfoRow } from "@rbx/account-settings-entry-points/settingsComponents";
 import accountInfoTranslationConstants from "../../constants/contentConstants/accountInfoTranslationConstants";
 import useChangeDisplayNameModal from "../../../common/hooks/modals/useChangeDisplayNameModal";
 import { useGetAccountInfoQuery } from "../../../apis/legacyAccountSettingsApi";
@@ -23,20 +23,23 @@ export const DisplayName = (): JSX.Element => {
   return (
     <React.Fragment>
       {displayNameModal}
-      <SettingsTextField
-        primaryEditLabel={
-          displayAgedUpDisplayName
-            ? translate(displayName.agedUp.modalTitle)
-            : translate(displayName.modalTitle)
-        }
+      <SettingsInfoRow
+        idPrefix="account-info-display-name"
         label={
           displayAgedUpDisplayName
             ? translate(displayName.agedUp.label)
             : translate(displayName.label)
         }
-        valueSet
-        lines={[{ value: accountInfo?.DisplayName ?? "" }]}
-        primaryOnEdit={displayNameModalService.open}
+        value={accountInfo?.DisplayName ?? ""}
+        actions={[
+          {
+            label: displayAgedUpDisplayName
+              ? translate(displayName.agedUp.modalTitle)
+              : translate(displayName.modalTitle),
+            icon: "icon-regular-pencil-square",
+            onClick: displayNameModalService.open,
+          },
+        ]}
       />
     </React.Fragment>
   );

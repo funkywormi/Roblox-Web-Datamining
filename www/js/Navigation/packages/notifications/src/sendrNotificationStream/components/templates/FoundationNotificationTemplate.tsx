@@ -15,6 +15,8 @@ import FoundationSendrKebab from "../FoundationSendrKebab";
 import isVisualItemAbuseReport from "../../utils/isVisualItemAbuseReport";
 import { formatText } from "../../utils/labelUtils";
 import { openNotificationStreamAbuseReport } from "../../utils/notificationStreamWindowHost";
+import { getStreamCtaVariant } from "../../utils/streamCtaVariant";
+import { useStreamCtaTreatment } from "../../utils/useStreamCtaExperiment";
 import eventConstants from "../../constants/eventConstants";
 import type { JSX } from "react";
 
@@ -45,7 +47,13 @@ export const FoundationNotificationTemplate = ({
     : undefined;
 
   const showKebab = metaActions.length > 0 && !isReadOnly;
-  const showButtons = buttons.length > 0 && !isReadOnly;
+  // The card has two action slots; only rendered buttons can trigger assignment.
+  const [firstButton, secondButton] = isReadOnly ? [] : buttons;
+  const ctaTreatment = useStreamCtaTreatment(
+    [firstButton, secondButton].some(
+      button => getStreamCtaVariant(button?.buttonVariant, true) !== undefined,
+    ),
+  );
   const cardClickable = Boolean(textBody?.actions?.length) && !isReadOnly && Boolean(handleActions);
 
   const onMetaSelect = (action: VisualItemMetaAction): void => {
@@ -100,22 +108,35 @@ export const FoundationNotificationTemplate = ({
     />
   ) : null;
 
-  const actionButton = (button: VisualItemButton): JSX.Element => (
-    <Button
-      className={`fill basis-0 sendr-notification-button ${buttonStyleClass[button.buttonStyle]}`}
-      variant="Standard"
-      size="Small"
-      onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-        event.stopPropagation();
-        handleActions?.(button);
-      }}
-    >
-      {button.label.text}
-    </Button>
-  );
+  const actionButton = (button: VisualItemButton): JSX.Element => {
+    const ctaVariant = getStreamCtaVariant(button.buttonVariant, ctaTreatment === true);
+    const legacyStyle =
+      ctaVariant === "Alert"
+        ? buttonStyleClass[ButtonStyle.Alert]
+        : ctaVariant === undefined
+          ? buttonStyleClass[button.buttonStyle]
+          : "";
+    return (
+      <Button
+        className={`fill basis-0 sendr-notification-button ${legacyStyle}`}
+        variant={ctaVariant === "SoftEmphasis" ? ctaVariant : "Standard"}
+        size="Small"
+        onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+          event.stopPropagation();
+          handleActions?.(button);
+        }}
+      >
+        {button.label.text}
+      </Button>
+    );
+  };
 
-  // The card carries two action slots, so a payload with a third button would drop it.
-  const [firstButton, secondButton] = showButtons ? buttons : [];
+  const primaryAction =
+    ctaTreatment === undefined ? (
+      <span aria-hidden="true" className="sendr-notification-button-placeholder" />
+    ) : firstButton ? (
+      actionButton(firstButton)
+    ) : undefined;
 
   return (
     <Notification
@@ -127,8 +148,10 @@ export const FoundationNotificationTemplate = ({
       }
       description={textBody?.label ? formatText(textBody.label) : undefined}
       trailingAction={kebab}
-      primaryAction={firstButton ? actionButton(firstButton) : undefined}
-      secondaryAction={secondButton ? actionButton(secondButton) : undefined}
+      primaryAction={primaryAction}
+      secondaryAction={
+        ctaTreatment !== undefined && secondButton ? actionButton(secondButton) : undefined
+      }
       timestamp={eventTimeString}
       onClick={cardClickable && textBody ? () => handleActions?.(textBody) : undefined}
     />

@@ -1,14 +1,14 @@
-import httpService, { parseErrorCode } from '@rbx/amp-v2-wizard/services/requestTransport';
+import httpService, { parseErrorCode } from "@rbx/amp-v2-wizard/services/requestTransport";
 import {
   startPersonaIdVerificationUrlConfig,
-  getPersonaVerificationStatusUrlConfig
-} from '../constants/urlConstants';
-import { PersonaTemplate, VerificationErrorCode } from '../../../enums';
+  getPersonaVerificationStatusUrlConfig,
+} from "../constants/urlConstants";
+import { PersonaTemplate, VerificationErrorCode } from "../../../enums";
 
 export const startPersonaIdVerification = (
   ageEstimation: boolean,
   parentVerification: boolean,
-  template?: PersonaTemplate
+  template?: PersonaTemplate,
 ) => {
   const urlConfig = startPersonaIdVerificationUrlConfig();
   const params = {
@@ -17,7 +17,7 @@ export const startPersonaIdVerification = (
     parentVerification,
     // Only appeals (and other feature-specific) recourses send a template; the
     // default IDV/FAE paths leave it unset so the backend picks its default.
-    ...(template && { template })
+    ...(template && { template }),
   };
   return httpService
     .post(urlConfig, params)
@@ -26,7 +26,7 @@ export const startPersonaIdVerification = (
     })
     .catch(err => {
       const errorCode = parseErrorCode(err) as VerificationErrorCode;
-      throw new Error(`Error to start ID verification: ${errorCode || 'unknown'}`);
+      throw new Error(`Error to start ID verification: ${errorCode || "unknown"}`);
     });
 };
 
@@ -40,6 +40,6 @@ export const getPersonaVerificationStatus = (token: string) => {
     })
     .catch(err => {
       const errorCode = parseErrorCode(err) as VerificationErrorCode;
-      throw new Error(`Error to get ID verification status: ${errorCode || 'unknown'}`);
+      throw new Error(`Error to get ID verification status: ${errorCode || "unknown"}`);
     });
 };

@@ -1,6 +1,6 @@
-import * as eventStreamService from '@rbx/core-scripts/event-stream';
-import { getPhoneDiscoverabilityConsentEventParams, EventType } from '../constants/eventConstants';
-import UserSetting from '../../../../legallySensitiveContent/enums/UserSetting';
+import * as eventStreamService from "@rbx/core-scripts/event-stream";
+import { getPhoneDiscoverabilityConsentEventParams, EventType } from "../constants/eventConstants";
+import UserSetting from "../../../../legallySensitiveContent/enums/UserSetting";
 
 const wrapEventServiceWithTryCatch = <T extends (...args: any[]) => void>(fn: T): T => {
   return ((...args: Parameters<T>) => {
@@ -37,14 +37,14 @@ const settingUpsellEventHandlers = {
     [EventType.ModalShown]: sendDiscoverabilityModalShownEvent,
     [EventType.Confirm]: sendConfirmDiscoverabilityEvent,
     [EventType.Cancel]: sendCancelDiscoverabilityEvent,
-    [EventType.CloseModal]: sendCloseDiscoverabilityModalEvent
-  }
+    [EventType.CloseModal]: sendCloseDiscoverabilityModalEvent,
+  },
 } as const;
 
 const dispatchEvent = (
-  eventType: keyof typeof settingUpsellEventHandlers[UserSetting.phoneNumberDiscoverabilityV2],
+  eventType: keyof (typeof settingUpsellEventHandlers)[UserSetting.phoneNumberDiscoverabilityV2],
   settingName: string,
-  context: string
+  context: string,
 ): null => {
   const handlers =
     settingUpsellEventHandlers[settingName as keyof typeof settingUpsellEventHandlers];

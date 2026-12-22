@@ -1,6 +1,6 @@
 /**
- * Surface keys passed to `openAccountSettings`. Web, Lua, and SDUI share these values, and they
- * have no platform prefix. Source: the VLOP In-context Release Tracker.
+ * Surface keys passed to `openAccountSettings`. Web, Lua, and SDUI share these values. Source: the
+ * VLOP In-context Release Tracker.
  */
 export const PERSONALIZED_RECOMMENDATIONS_SURFACE_KEYS = {
   /** 3C / 4A Marketplace home. */
@@ -11,8 +11,8 @@ export const PERSONALIZED_RECOMMENDATIONS_SURFACE_KEYS = {
   itemDetails: "Marketplace_ItemDetails",
   /** 3K Inventory recommendations. The tracker spells it this way; keep it in sync with the tracker. */
   inventory: "Avartar_Inventory",
-  /** 3J / 4C Avatar Editor. */
-  avatar: "Avatar_Editor",
+  /** 3J Avatar Editor. */
+  avatar: "Client_Avatar_Customize",
 } as const;
 
 export type PersonalizedRecommendationsSurface =

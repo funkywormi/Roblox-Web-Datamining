@@ -1,7 +1,7 @@
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import reportEvent from '../../services/reportEventService';
-import { RootState } from '../../store';
-import { getPageStateConstants } from './constants/textConstants';
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import reportEvent from "../../services/reportEventService";
+import { RootState } from "../../store";
+import { getPageStateConstants } from "./constants/textConstants";
 
 import {
   IDVPage,
@@ -10,12 +10,12 @@ import {
   ReportEvent,
   VerificationErrorCode,
   VerificationStatusCode,
-  VerificationViewState
-} from '../../enums';
+  VerificationViewState,
+} from "../../enums";
 import {
   getPersonaVerificationStatus,
-  startPersonaIdVerification
-} from './services/IDverificationAPI';
+  startPersonaIdVerification,
+} from "./services/IDverificationAPI";
 
 export interface VerificationStatus {
   sessionStatus: VerificationStatusCode;
@@ -38,7 +38,7 @@ const VendorVerificationDataInitialState = {
   sessionToken: null,
   verificationLink: null,
   qrCode: null,
-  loading: false
+  loading: false,
 } as unknown as VendorVerificationData;
 
 export interface PageText {
@@ -66,7 +66,7 @@ const IDVinitialState = {
   status: null,
   completionPageState: null,
   error: null,
-  isAgeEstimation: false
+  isAgeEstimation: false,
 } as unknown as IDVerificationState;
 
 export interface VerificationState {
@@ -78,41 +78,41 @@ export interface VerificationState {
 const initialState = {
   verified: null,
   IDVerificationState: IDVinitialState,
-  loading: null
+  loading: null,
 } as unknown as VerificationState;
 
 export const selectIDVState = (state: RootState) => state.verification.IDVerificationState;
 export const selectLoading = (state: RootState) => state.verification.loading;
 
 export const startIDVerification = createAsyncThunk(
-  'verification/startIDVerification',
+  "verification/startIDVerification",
   async (
     {
       ageEstimation,
       parentVerification = false,
-      template
+      template,
     }: { ageEstimation: boolean; parentVerification?: boolean; template?: PersonaTemplate },
-    thunkAPI
+    thunkAPI,
   ) => {
     try {
       const response = (await startPersonaIdVerification(
         ageEstimation,
         parentVerification,
-        template
+        template,
       )) as VendorVerificationData;
       return response;
     } catch (error) {
       const recourseToReport = ageEstimation ? Recourse.AgeEstimation : Recourse.GovernmentId;
       reportEvent(ReportEvent.VerificationFailed, recourseToReport, {
-        error: JSON.stringify(error)
+        error: JSON.stringify(error),
       });
-      return thunkAPI.rejectWithValue('Failed to start ID Verification');
+      return thunkAPI.rejectWithValue("Failed to start ID Verification");
     }
-  }
+  },
 );
 
 export const fetchIDVerificationStatus = createAsyncThunk(
-  'verification/fetchIDVerificationStatus',
+  "verification/fetchIDVerificationStatus",
   async (token: string, thunkAPI) => {
     try {
       const response = await getPersonaVerificationStatus(token);
@@ -122,15 +122,15 @@ export const fetchIDVerificationStatus = createAsyncThunk(
       const { isAgeEstimation } = state.verification.IDVerificationState;
       const recourseToReport = isAgeEstimation ? Recourse.AgeEstimation : Recourse.GovernmentId;
       reportEvent(ReportEvent.VerificationFailed, recourseToReport, {
-        error: JSON.stringify(error)
+        error: JSON.stringify(error),
       });
-      return thunkAPI.rejectWithValue('Failed to fetch ID Verification status');
+      return thunkAPI.rejectWithValue("Failed to fetch ID Verification status");
     }
-  }
+  },
 );
 
 export const verificationSlice = createSlice({
-  name: 'verification',
+  name: "verification",
   initialState,
   reducers: {
     resetVerificationStore: () => initialState,
@@ -145,7 +145,7 @@ export const verificationSlice = createSlice({
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;
-    }
+    },
   },
   extraReducers: builder => {
     builder
@@ -155,7 +155,7 @@ export const verificationSlice = createSlice({
         state.IDVerificationState = {
           ...state.IDVerificationState,
           vendorVerificationData,
-          loading: true
+          loading: true,
         };
         state.loading = true;
       })
@@ -184,7 +184,7 @@ export const verificationSlice = createSlice({
           completionPageState: completionPageState as PageText,
           page,
           loading: false,
-          isAgeEstimation: ageEstimation
+          isAgeEstimation: ageEstimation,
         };
       })
       .addCase(startIDVerification.rejected, (state, action) => {
@@ -195,14 +195,14 @@ export const verificationSlice = createSlice({
           vendorVerificationData,
           completionPageState: getPageStateConstants(VerificationViewState.ERROR),
           loading: false,
-          error: action.error.message || 'Something went wrong'
+          error: action.error.message || "Something went wrong",
         };
         state.loading = false;
       })
       .addCase(fetchIDVerificationStatus.pending, state => {
         state.IDVerificationState = {
           ...state.IDVerificationState,
-          loading: true
+          loading: true,
         };
       })
       .addCase(fetchIDVerificationStatus.fulfilled, (state, action) => {
@@ -213,7 +213,7 @@ export const verificationSlice = createSlice({
           state.IDVerificationState = {
             ...state.IDVerificationState,
             loading: false,
-            status: vendorData
+            status: vendorData,
           };
         } else {
           // tHis is the regular IDV flow
@@ -228,18 +228,18 @@ export const verificationSlice = createSlice({
                 case VerificationErrorCode.InvalidDocument:
                 case VerificationErrorCode.BelowMinimumAge:
                   completionPageState = getPageStateConstants(VerificationViewState.FAILURE, [
-                    'Label.FailedVerificationInvalidDocument'
+                    "Label.FailedVerificationInvalidDocument",
                   ]);
                   break;
                 case VerificationErrorCode.LowQualityMedia:
                 case VerificationErrorCode.InvalidSelfie:
                   completionPageState = getPageStateConstants(VerificationViewState.FAILURE, [
-                    'Label.FailedVerificationLowQuality'
+                    "Label.FailedVerificationLowQuality",
                   ]);
                   break;
                 case VerificationErrorCode.DocumentUnsupported:
                   completionPageState = getPageStateConstants(VerificationViewState.FAILURE, [
-                    'Label.FailedVerificationUnsupportedDocument'
+                    "Label.FailedVerificationUnsupportedDocument",
                   ]);
                   break;
                 default:
@@ -259,12 +259,12 @@ export const verificationSlice = createSlice({
             case VerificationStatusCode.Started:
               page = IDVPage.Checklist;
               reportEvent(ReportEvent.VerificationStarted, Recourse.GovernmentId, {
-                session: state.IDVerificationState.vendorVerificationData.sessionIdentifier
+                session: state.IDVerificationState.vendorVerificationData.sessionIdentifier,
               });
               break;
             case VerificationStatusCode.Submitted:
               reportEvent(ReportEvent.verificationInProgress, Recourse.GovernmentId, {
-                session: state.IDVerificationState.vendorVerificationData.sessionIdentifier
+                session: state.IDVerificationState.vendorVerificationData.sessionIdentifier,
               });
               break;
             default:
@@ -274,7 +274,7 @@ export const verificationSlice = createSlice({
             loading: false,
             status: vendorData,
             completionPageState: completionPageState as PageText,
-            page
+            page,
           };
         }
       })
@@ -282,10 +282,10 @@ export const verificationSlice = createSlice({
         state.IDVerificationState = {
           ...state.IDVerificationState,
           loading: false,
-          error: action.error.message || 'Something went wrong'
+          error: action.error.message || "Something went wrong",
         };
       });
-  }
+  },
 });
 
 export const {
@@ -293,7 +293,7 @@ export const {
   setVerified,
   setIDVerificationState,
   setIDVPage,
-  setLoading
+  setLoading,
 } = verificationSlice.actions;
 
 export default verificationSlice.reducer;

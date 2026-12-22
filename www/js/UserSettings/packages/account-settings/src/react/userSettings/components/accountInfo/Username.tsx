@@ -3,7 +3,7 @@ import { useTranslation } from "react-utilities";
 import { QueryStatus } from "@reduxjs/toolkit/query";
 import { urlService } from "core-utilities";
 import { useSnackbar } from "@rbx/user-settings";
-import SettingsTextField from "../../../common/components/SettingsTextField";
+import { SettingsInfoRow } from "@rbx/account-settings-entry-points/settingsComponents";
 import accountInfoTranslationConstants from "../../constants/contentConstants/accountInfoTranslationConstants";
 import useChangeUsernameModal from "../../../common/hooks/modals/useChangeUsernameModal";
 import useVerifyEmailModal from "../../../common/hooks/modals/useVerifyEmailModal";
@@ -156,17 +156,31 @@ export const Username = (): JSX.Element => {
   return (
     <React.Fragment>
       {!isLoading && (
-        <SettingsTextField
-          id="account-field-username"
-          primaryEditLabel={translate(accountInfoTranslationConstants.changeUsername.editLabel)}
+        <SettingsInfoRow
+          idPrefix="account-info-username"
           label={translate(accountInfoTranslationConstants.changeUsername.label)}
-          valueSet
-          lines={[{ value: accountInfo?.Name ?? "" }]}
-          primaryOnEdit={changeUsername}
-          // A queued request is waiting on the price, so reflect that on the control the
-          // user just pressed rather than leaving it looking unresponsive.
-          primaryEditDisabled={isChangeUsernameRequested && !isPriceSettled}
-          displayEditButton={Boolean(uiPolicy?.displayChangeUsername)}
+          value={accountInfo?.Name ?? ""}
+          description={
+            accountInfo?.PreviousUserNames
+              ? `${translate(accountInfoTranslationConstants.previousUsernames.label)} ${
+                  accountInfo.PreviousUserNames
+                }`
+              : null
+          }
+          actions={
+            uiPolicy?.displayChangeUsername
+              ? [
+                  {
+                    label: translate(accountInfoTranslationConstants.changeUsername.editLabel),
+                    icon: "icon-regular-pencil-square",
+                    onClick: changeUsername,
+                    // A queued request is waiting on the price, so reflect that on the control
+                    // the user just pressed rather than leaving it looking unresponsive.
+                    isDisabled: isChangeUsernameRequested && !isPriceSettled,
+                  },
+                ]
+              : []
+          }
         />
       )}
       {changeUsernameModal}

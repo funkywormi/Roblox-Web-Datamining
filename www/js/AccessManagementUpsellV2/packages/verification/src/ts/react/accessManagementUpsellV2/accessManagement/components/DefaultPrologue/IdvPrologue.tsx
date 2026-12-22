@@ -1,30 +1,30 @@
-import React, { useEffect } from 'react';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import type { IModalService } from '../../../components/StyleGuide';
-import { useSelector } from 'react-redux';
-import useModal from '../../../hooks/useModal';
-import { Recourse, UpsellStage } from '../../../enums';
+import React, { useEffect } from "react";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import type { IModalService } from "../../../components/StyleGuide";
+import { useSelector } from "react-redux";
+import useModal from "../../../hooks/useModal";
+import { Recourse, UpsellStage } from "../../../enums";
 import {
   setVerificationStageRecourse,
   selectFeatureName,
   setStage,
-  selectFeatureAccess
-} from '../../accessManagementSlice';
-import { useAppDispatch } from '../../../store';
-import { PrologueConstants } from '../../constants/viewConstants';
+  selectFeatureAccess,
+} from "../../accessManagementSlice";
+import { useAppDispatch } from "../../../store";
+import { PrologueConstants } from "../../constants/viewConstants";
 import {
   getPrologueTranslatedBodyText,
-  getPrologueTranslatedTitle
-} from '../../constants/prologueSettings';
+  getPrologueTranslatedTitle,
+} from "../../constants/prologueSettings";
 import {
   sendInitialUpsellPageLoadEvent,
   sendVerifyCancelClickEvent,
-  sendVerifyIdClickEvent
-} from '../../constants/eventConstants';
+  sendVerifyIdClickEvent,
+} from "../../constants/eventConstants";
 
 const IdvPrologue = ({
   translate,
-  onHide
+  onHide,
 }: {
   translate: TranslateFunction;
   onHide: () => void;
@@ -40,12 +40,12 @@ const IdvPrologue = ({
     featureName,
     defaultBodyText,
     translate,
-    [Recourse.GovernmentId]
+    [Recourse.GovernmentId],
   );
 
   const changeAgeBody = (
     <div>
-      <div className='text-description'> {translatedBodyText} </div>
+      <div className="text-description"> {translatedBodyText} </div>
     </div>
   );
 
@@ -67,20 +67,20 @@ const IdvPrologue = ({
       dispatch(setStage(UpsellStage.Verification));
       requireIdvModalService.close();
     },
-    size: 'sm',
+    size: "sm",
     onHide: () => {
-      sendVerifyCancelClickEvent(featureName, 'Idv');
+      sendVerifyCancelClickEvent(featureName, "Idv");
       onHide();
     },
     onNeutral: () => {
-      sendVerifyCancelClickEvent(featureName, 'Idv');
+      sendVerifyCancelClickEvent(featureName, "Idv");
       onHide();
-    }
+    },
   });
 
   useEffect(() => {
     requireIdvModalService.open();
-    sendInitialUpsellPageLoadEvent(featureName, 'Idv');
+    sendInitialUpsellPageLoadEvent(featureName, "Idv");
   }, []);
 
   return [requireIdvModal, requireIdvModalService];

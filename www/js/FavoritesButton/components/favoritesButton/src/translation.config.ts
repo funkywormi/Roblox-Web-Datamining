@@ -4,7 +4,7 @@ type TConfig = {
 };
 
 export const translationConfig: TConfig = {
-  common: [],
+  common: ["Feature.UserLibrary"],
   feature: "Feature.Favorites",
 };
 

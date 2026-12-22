@@ -14,6 +14,7 @@ const isPlusBadgePolicy = (value: unknown): value is PlusBadgePolicy =>
 export const useIsPlusBadgeEnabled = (): boolean => {
   const { data } = useQuery({
     queryKey: [`guac/${PLUS_BADGE_GUAC_BEHAVIOUR}`],
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- move to @rbx/www-common/guac
     queryFn: () => callBehaviour<unknown>(PLUS_BADGE_GUAC_BEHAVIOUR),
     staleTime: Infinity,
   });

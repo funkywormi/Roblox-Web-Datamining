@@ -1,8 +1,8 @@
-import { Recourse } from '../../enums';
-import { RecourseResponse } from '../../types/AmpTypes';
+import { Recourse } from "../../enums";
+import { RecourseResponse } from "../../types/AmpTypes";
 
 export type TVpcV2Candidate = {
-  kind: 'SingleVpc' | 'IdvAndVpc';
+  kind: "SingleVpc" | "IdvAndVpc";
   vpcRecourse: RecourseResponse;
 };
 
@@ -16,11 +16,11 @@ function isVpcRecourse(recourse: RecourseResponse): boolean {
 // The v2 handoff only owns the established single-VPC path and the explicit
 // IDV-or-VPC chooser. Other mixed recourse sets remain on the v1 wizard.
 export function getVpcV2Candidate(
-  recourses?: RecourseResponse[] | null
+  recourses?: RecourseResponse[] | null,
 ): TVpcV2Candidate | undefined {
   const onlyRecourse = recourses?.length === 1 ? recourses[0] : undefined;
   if (onlyRecourse && isVpcRecourse(onlyRecourse)) {
-    return { kind: 'SingleVpc', vpcRecourse: onlyRecourse };
+    return { kind: "SingleVpc", vpcRecourse: onlyRecourse };
   }
 
   if (
@@ -29,7 +29,7 @@ export function getVpcV2Candidate(
   ) {
     const vpcRecourse = recourses.find(isVpcRecourse);
     if (vpcRecourse) {
-      return { kind: 'IdvAndVpc', vpcRecourse };
+      return { kind: "IdvAndVpc", vpcRecourse };
     }
   }
 
@@ -38,7 +38,7 @@ export function getVpcV2Candidate(
 
 export function isVpcRequestTypeExcluded(
   candidate: TVpcV2Candidate | undefined,
-  excludedRequestTypes: string[] | undefined
+  excludedRequestTypes: string[] | undefined,
 ): boolean {
   const requestType = candidate?.vpcRecourse.parentConsentTypes?.[0];
   return (

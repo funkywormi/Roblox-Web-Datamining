@@ -17,6 +17,9 @@ export type TDataRequestUserRequest = {
   bundles?: string[];
 };
 
+// The server's max page: one page then holds any user's 6 months of requests.
+const accessRequestsPageSize = 100;
+
 const getAccessRequestsCacheTag = (userId: number): FullTagDescription<ApiCacheTag> => ({
   type: ApiCacheTag.AccessRequests,
   id: userId,
@@ -47,7 +50,7 @@ export const privacyApi = baseApi.injectEndpoints({
       query: ({ userId, pageSize, pageToken }: TGetAccessRequestsRequest): TBaseQueryArgs => ({
         url: getAccessRequestsUrl(userId),
         queryParams: {
-          ...(pageSize != null ? { page_size: pageSize } : {}),
+          page_size: pageSize ?? accessRequestsPageSize,
           ...(pageToken ? { page_token: pageToken } : {}),
         },
       }),

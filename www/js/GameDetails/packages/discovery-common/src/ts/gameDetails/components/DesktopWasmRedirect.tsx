@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { JoinDataProperties } from "@rbx/core-scripts/game";
+import type { PlayOnWeb } from "@rbx/www-common/game-launch";
 import { launchGame } from "@rbx/game-play-button";
 import { EventStreamMetadata } from "../../common/constants/eventStreamConstants";
 import { PageContext } from "../../common/types/pageContext";
@@ -12,6 +13,7 @@ type TDesktopWasmRedirectProps = {
   gameInstanceId: string;
   joinData: JoinDataProperties;
   playOnWeb: (() => void) | undefined;
+  onPlayOnWebImpression: () => void;
 };
 
 /**
@@ -26,11 +28,12 @@ const DesktopWasmRedirect = ({
   gameInstanceId,
   joinData,
   playOnWeb,
+  onPlayOnWebImpression,
 }: TDesktopWasmRedirectProps): null => {
-  const playOnWebRef = useRef(playOnWeb);
+  const playOnWebRef = useRef<PlayOnWeb | undefined>(undefined);
   useEffect(() => {
-    playOnWebRef.current = playOnWeb;
-  }, [playOnWeb]);
+    playOnWebRef.current = playOnWeb && { playOnWeb, reportImpression: onPlayOnWebImpression };
+  }, [playOnWeb, onPlayOnWebImpression]);
 
   const hasLaunched = useRef(false);
   useEffect(() => {

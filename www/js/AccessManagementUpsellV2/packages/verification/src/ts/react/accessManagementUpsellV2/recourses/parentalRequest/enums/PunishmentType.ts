@@ -1,4 +1,4 @@
 enum PunishmentType {
-  Chargeback = 'Chargeback'
+  Chargeback = "Chargeback",
 }
 export default PunishmentType;

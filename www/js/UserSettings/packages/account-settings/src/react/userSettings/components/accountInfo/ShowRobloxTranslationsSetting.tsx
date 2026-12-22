@@ -1,22 +1,17 @@
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-utilities";
 import { QueryStatus } from "@reduxjs/toolkit/dist/query";
-import { Dropdown, Menu, MenuItem, MenuSection } from "@rbx/foundation-ui";
 import { useSnackbar } from "@rbx/user-settings";
-import CollapsibleUserInput from "../../../common/components/CollapsibleUserInput";
+import {
+  SettingsList,
+  SettingsToggleRow,
+} from "@rbx/account-settings-entry-points/settingsComponents";
 import {
   useGetUserLocalizationLocusQuery,
   useSetShowRobloxTranslationsMutation,
 } from "../../../apis/localeApi";
 import commonTranslationConstants from "../../constants/contentConstants/commonTranslationConstants";
 
-import { translateDropdownOptions } from "../../../../core/utils/translationUtils";
-import {
-  ExperienceTranslationsOptions,
-  experienceTranslationMappings,
-  experienceTranslationsOptions,
-  experienceTranslationsPlaceholder,
-} from "../../constants/translations/translationSettingsConstants";
 import { translationsMoreInfo } from "../../constants/urlConstants";
 
 export const ShowRobloxTranslationsSetting = (): JSX.Element => {
@@ -24,7 +19,8 @@ export const ShowRobloxTranslationsSetting = (): JSX.Element => {
   const { snackbarService } = useSnackbar();
   const { data: userLocalizationLocus, status: getUserLocalizationLocusStatus } =
     useGetUserLocalizationLocusQuery();
-  const [localeApiSetShowRobloxTranslations] = useSetShowRobloxTranslationsMutation();
+  const [localeApiSetShowRobloxTranslations, { isLoading: isSaving }] =
+    useSetShowRobloxTranslationsMutation();
   useEffect(() => {
     if (getUserLocalizationLocusStatus === QueryStatus.rejected) {
       snackbarService.warning(translate(commonTranslationConstants.unknownError));
@@ -35,10 +31,9 @@ export const ShowRobloxTranslationsSetting = (): JSX.Element => {
     return userLocalizationLocus?.showRobloxTranslations ?? false;
   }, [userLocalizationLocus]);
 
-  const updateShowRobloxTranslations = async (newOption: ExperienceTranslationsOptions) => {
-    const updatedSetting = experienceTranslationMappings[newOption];
-    // only try and update if the new option is different from the current setting
-    if (isShowRobloxTranslationsOn !== updatedSetting) {
+  const updateShowRobloxTranslations = async (updatedSetting: boolean) => {
+    // Ignore a switch while a save is in flight, rather than disable the toggle and lose focus.
+    if (!isSaving && isShowRobloxTranslationsOn !== updatedSetting) {
       try {
         await localeApiSetShowRobloxTranslations({
           showRobloxTranslations: updatedSetting,
@@ -50,13 +45,8 @@ export const ShowRobloxTranslationsSetting = (): JSX.Element => {
     }
   };
 
-  const selectionOptions = useMemo(() => {
-    return translateDropdownOptions(translate, experienceTranslationsOptions);
-  }, [translate]);
-
   const description = (
     <span
-      className="small text"
       // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{
         __html: translate("Description.TranslationDisclaimer", {
@@ -68,34 +58,20 @@ export const ShowRobloxTranslationsSetting = (): JSX.Element => {
   );
 
   return (
-    <CollapsibleUserInput
-      mobileLabel={translate("Title.EnableExperienceTranslations")}
-      desktopLabel={translate("Title.EnableExperienceTranslations")}
-      inputId="experience-translation-dropdown"
-    >
-      <Dropdown
-        value={
-          isShowRobloxTranslationsOn
-            ? ExperienceTranslationsOptions.On
-            : ExperienceTranslationsOptions.Off
-        }
-        className="form-group"
-        onValueChange={async (selectedValue: string) => {
-          await updateShowRobloxTranslations(selectedValue as ExperienceTranslationsOptions);
-        }}
-        size="Medium"
-        placeholder={experienceTranslationsPlaceholder}
-      >
-        <Menu>
-          <MenuSection>
-            {selectionOptions.map(({ label, value }) => (
-              <MenuItem key={value as string} title={label} value={value as string} />
-            ))}
-          </MenuSection>
-        </Menu>
-      </Dropdown>
-      {description}
-    </CollapsibleUserInput>
+    // Spaced from the next section, as in the design.
+    <div className="margin-bottom-small">
+      <SettingsList>
+        <SettingsToggleRow
+          idPrefix="experience-translations-toggle"
+          label={translate("Title.EnableExperienceTranslations")}
+          description={description}
+          isChecked={isShowRobloxTranslationsOn}
+          onCheckedChange={async isChecked => {
+            await updateShowRobloxTranslations(isChecked);
+          }}
+        />
+      </SettingsList>
+    </div>
   );
 };
 

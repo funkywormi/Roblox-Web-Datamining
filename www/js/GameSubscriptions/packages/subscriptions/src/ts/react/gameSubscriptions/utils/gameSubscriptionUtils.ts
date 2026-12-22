@@ -1,22 +1,22 @@
-import { buildCreditCheckoutUrl } from '../../../core/constants/websiteConstants';
+import { buildCreditCheckoutUrl } from "../../../core/constants/websiteConstants";
 import {
   HttpServiceError,
   Subscription,
   StripeProviderPayload,
   DevSubscriptionEconomicRestrictionResponse,
-  PurchaseWithRobuxResponse
-} from '../../../core/types/serviceTypes';
+  PurchaseWithRobuxResponse,
+} from "../../../core/types/serviceTypes";
 import {
   purchaseSubscription,
-  purchaseWithRobux
-} from '../../../core/services/subscriptionServices';
+  purchaseWithRobux,
+} from "../../../core/services/subscriptionServices";
 import trackerClient, {
   SubscriptionPurchaseEventType,
   SubscriptionViewName,
-  SubscriptionInputType
-} from './logging';
-import { PaymentProvider } from '../../../core/types/subscriptionEnums';
-import { ViolationLabel } from './ErrorMessaging';
+  SubscriptionInputType,
+} from "./logging";
+import { PaymentProvider } from "../../../core/types/subscriptionEnums";
+import { ViolationLabel } from "./ErrorMessaging";
 
 export const isRobuxSubscription = (subscription: Subscription): boolean =>
   subscription.priceInRobux != null && subscription.priceInRobux > 0;
@@ -29,26 +29,23 @@ export const purchaseWebSubscription = async (
   subscription: Subscription,
   purchaseFlowUuid: string,
   pathName: string,
-  paymentProvider: string
+  paymentProvider: string,
 ): Promise<void> => {
   try {
     const response = await purchaseSubscription({
       targetKey: subscription.subscriptionTargetKey,
       stripeCancelUrlPathName: pathName,
-      paymentProvider
+      paymentProvider,
     });
 
     if (response.invalidReason !== undefined && response.invalidReason !== null) {
       const { invalidReason } = response;
       // Expected format: "EconomicRestrictions/{failureReason}/{expirationTimeInMinutes}"
-      const [
-        invalidReasonNamespace,
-        extractedFailureReason,
-        expirationTimeInMinutesString
-      ] = invalidReason.split('/');
+      const [invalidReasonNamespace, extractedFailureReason, expirationTimeInMinutesString] =
+        invalidReason.split("/");
 
       if (
-        invalidReasonNamespace !== 'EconomicRestrictions' ||
+        invalidReasonNamespace !== "EconomicRestrictions" ||
         !Object.values(ViolationLabel).includes(extractedFailureReason as ViolationLabel) ||
         expirationTimeInMinutesString === undefined
       ) {
@@ -59,14 +56,14 @@ export const purchaseWebSubscription = async (
 
       economicRestrictionCallback({
         failureReason,
-        expirationTimeInMinutes
+        expirationTimeInMinutes,
       });
       return;
     }
 
     if (paymentProvider === PaymentProvider.STRIPE && response.providerPayload) {
       const payload: StripeProviderPayload = JSON.parse(
-        response.providerPayload
+        response.providerPayload,
       ) as StripeProviderPayload;
 
       if (payload.CheckoutUrl) {
@@ -75,7 +72,7 @@ export const purchaseWebSubscription = async (
           SubscriptionPurchaseEventType.VIEW_SHOWN,
           SubscriptionViewName.STRIPE_CHECKOUT,
           subscription,
-          SubscriptionInputType.SUBSCRIBE
+          SubscriptionInputType.SUBSCRIBE,
         );
         onRedirectAction();
         window.location.href = payload.CheckoutUrl;
@@ -86,7 +83,7 @@ export const purchaseWebSubscription = async (
         SubscriptionPurchaseEventType.VIEW_SHOWN,
         SubscriptionViewName.CREDIT_BALANCE_CHECKOUT,
         subscription,
-        SubscriptionInputType.SUBSCRIBE
+        SubscriptionInputType.SUBSCRIBE,
       );
       onRedirectAction();
       window.location.href = buildCreditCheckoutUrl(subscription.subscriptionTargetKey);
@@ -107,12 +104,12 @@ export const purchaseRobuxWebSubscription = async (
   generalErrorCallback: (errorMessage: string) => void,
   failureCallback: (serviceError: HttpServiceError) => void,
   subscription: Subscription,
-  purchaseFlowUuid: string
+  purchaseFlowUuid: string,
 ): Promise<void> => {
   try {
     const response: PurchaseWithRobuxResponse = await purchaseWithRobux({
       subscriptionProductTargetKey: subscription.subscriptionTargetKey,
-      priceInRobux: subscription.priceInRobux ?? 0
+      priceInRobux: subscription.priceInRobux ?? 0,
     });
 
     if (response.isSuccess) {
@@ -121,7 +118,7 @@ export const purchaseRobuxWebSubscription = async (
         SubscriptionPurchaseEventType.VIEW_SHOWN,
         SubscriptionViewName.PURCHASE_MODAL,
         subscription,
-        SubscriptionInputType.SUBSCRIBE
+        SubscriptionInputType.SUBSCRIBE,
       );
       successCallback();
     } else {
@@ -130,7 +127,7 @@ export const purchaseRobuxWebSubscription = async (
   } catch (error) {
     const serviceError = error as HttpServiceError;
     if (serviceError.status === 500) {
-      generalErrorCallback('');
+      generalErrorCallback("");
     }
     failureCallback(serviceError);
   }

@@ -1,5 +1,6 @@
-import { type AxiosPromise, httpService } from "core-utilities";
-import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/www-common/timed-option-purchases";
+import { type AxiosPromise } from "core-utilities";
+import { post } from "@rbx/core-scripts/http";
+import { TIMED_OPTION_PURCHASES_ENABLED } from "@rbx/marketplace-common/timed-option-purchases";
 import urlConfigs from "../constants/urlConfigs";
 import {
   TItemDetailRequestEntry,
@@ -30,7 +31,7 @@ export const postItemDetails = (
   const params = {
     items,
   };
-  return httpService.post(urlConfigs.postItemDetails, params);
+  return post(urlConfigs.postItemDetails, params);
 };
 
 export const postCollectibleItemDetails = (
@@ -39,7 +40,7 @@ export const postCollectibleItemDetails = (
   const requestBody = {
     itemIds,
   };
-  return httpService.post(urlConfigs.postCollectibleItemDetails, requestBody);
+  return post(urlConfigs.postCollectibleItemDetails, requestBody);
 };
 
 export const postItemDetailsWithRetries = async (

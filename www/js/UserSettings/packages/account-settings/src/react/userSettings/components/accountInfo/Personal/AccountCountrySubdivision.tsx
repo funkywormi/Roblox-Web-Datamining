@@ -1,7 +1,6 @@
-import React from "react";
 import { useTranslation } from "react-utilities";
 import { useGetAccountCountryQuery } from "../../../../apis/accountSettingsApi";
-import SettingsTextField from "../../../../common/components/SettingsTextField";
+import { SettingsInfoRow } from "@rbx/account-settings-entry-points/settingsComponents";
 import accountInfoTranslationConstants from "../../../constants/contentConstants/accountInfoTranslationConstants";
 
 const accountCountryTranslationConstants = accountInfoTranslationConstants.accountCountry;
@@ -16,17 +15,12 @@ const AccountCountrySubdivision = (): JSX.Element => {
     accountCountry?.value?.localizedName ??
     translate(accountCountryTranslationConstants.unknownLocation);
 
+  // Read-only: the account location can't be changed here.
   return (
-    <SettingsTextField
-      id="account-country-id"
+    <SettingsInfoRow
+      idPrefix="account-info-location"
       label={translate(accountCountryTranslationConstants.accountLocationTitle)}
-      lines={[{ value: accountCountryValue }]}
-      valueSet={Boolean(accountCountry)}
-      primaryEditLabel="" // there is no edit button for this setting
-      primaryOnEdit={() => {
-        // There is no edit functionality for this setting
-      }}
-      displayEditButton={false}
+      value={accountCountryValue}
     />
   );
 };

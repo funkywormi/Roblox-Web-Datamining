@@ -1,5 +1,5 @@
 import type { AxiosResponse } from "axios";
-import { httpService } from "core-utilities";
+import { get, patch } from "@rbx/core-scripts/http";
 import { EnvironmentUrls } from "@rbx/environment-urls";
 import { Address } from "../constants/TypeDefinitions";
 
@@ -42,7 +42,7 @@ export const getApproximateUserLocation = async (): Promise<
 > => {
   const urlConfig = getApproximateUserLocationConfig();
   const requestBody = {};
-  return httpService.get(urlConfig, requestBody);
+  return get(urlConfig, requestBody);
 };
 
 export const getUserSettingsAddress = async (): Promise<
@@ -50,7 +50,7 @@ export const getUserSettingsAddress = async (): Promise<
 > => {
   const urlConfig = getUserSettingsAddressConfig();
   const requestBody = {};
-  return httpService.get(urlConfig, requestBody);
+  return get(urlConfig, requestBody);
 };
 
 export const upsertUserSettingsAddress = async (
@@ -58,5 +58,5 @@ export const upsertUserSettingsAddress = async (
 ): Promise<AxiosResponse<UpsertUserSettingsAddressResponse>> => {
   const urlConfig = UpsertUserSettingsAddressConfig();
   const requestBody = { address };
-  return httpService.patch(urlConfig, requestBody);
+  return patch(urlConfig, requestBody);
 };

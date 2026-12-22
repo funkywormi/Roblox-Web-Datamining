@@ -1,32 +1,32 @@
 // deprecated since a new common component is used for QR code generation
-import { toDataURL } from 'qrcode';
-import React, { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import type { TFeatureSpecificData } from '@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService';
+import { toDataURL } from "qrcode";
+import React, { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import type { TFeatureSpecificData } from "@rbx/legacy-webapp-types/Roblox/accessManagementUpsellService";
 import {
   fetchFeatureAccess,
   selectAmpFeatureCheckData,
   selectFeatureAccess,
   selectFeatureName,
-  selectNamespace
-} from '../../accessManagement/accessManagementSlice';
-import LoadingPage from '../../accessManagement/components/LoadingPage';
-import { Access } from '../../enums';
-import { useAppDispatch } from '../../store';
-import FAEEventConstants from './constants/eventConstants';
-import { sendFAEPageLoadEvent } from './services/FaeEventService';
-import FAEQRCodePage from './components/FAEQRCodePage';
+  selectNamespace,
+} from "../../accessManagement/accessManagementSlice";
+import LoadingPage from "../../accessManagement/components/LoadingPage";
+import { Access } from "../../enums";
+import { useAppDispatch } from "../../store";
+import FAEEventConstants from "./constants/eventConstants";
+import { sendFAEPageLoadEvent } from "./services/FaeEventService";
+import FAEQRCodePage from "./components/FAEQRCodePage";
 
-const QR_CODE_URL = 'https://ro.blox.com/Ebh5/fae';
+const QR_CODE_URL = "https://ro.blox.com/Ebh5/fae";
 const POLLING_INTERVAL = 5000; // 5 seconds
 const POLLING_TIMEOUT = 1800000; // 30 minutes
-const FAERecourse = 'AgeEstimation';
+const FAERecourse = "AgeEstimation";
 
 function FAEQRCodeContainer({
   translate,
   onHidecallback,
-  featureSpecificParams
+  featureSpecificParams,
 }: {
   translate: TranslateFunction;
   onHidecallback: () => void;
@@ -46,7 +46,7 @@ function FAEQRCodeContainer({
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
-  const { context = 'defaultContext' } = featureSpecificParams || {};
+  const { context = "defaultContext" } = featureSpecificParams || {};
 
   const clearPolling = () => {
     if (pollingIntervalRef.current) {
@@ -59,15 +59,15 @@ function FAEQRCodeContainer({
     async function generateQRCode() {
       try {
         const dataUrl = await toDataURL(QR_CODE_URL, {
-          errorCorrectionLevel: 'H',
+          errorCorrectionLevel: "H",
           margin: 1,
-          width: 268
+          width: 268,
         });
         setQrDataUrl(dataUrl);
 
-        sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeStart);
+        sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeStart);
       } catch (e) {
-        console.error('Failed to generate FAE QR code:', e);
+        console.error("Failed to generate FAE QR code:", e);
         setError(true);
       }
     }
@@ -92,8 +92,8 @@ function FAEQRCodeContainer({
           featureName,
           ampFeatureCheckData,
           namespace,
-          successfulAction: FAERecourse
-        })
+          successfulAction: FAERecourse,
+        }),
       );
     };
 
@@ -102,7 +102,7 @@ function FAEQRCodeContainer({
     pollingIntervalRef.current = setInterval(() => {
       if (Date.now() >= pollingEndTime.current) {
         clearPolling();
-        sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeTimeout);
+        sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeTimeout);
         onHidecallback();
         return;
       }
@@ -110,12 +110,12 @@ function FAEQRCodeContainer({
       const { current } = featureAccessRef;
       const isActionable = current?.data?.access === Access.Actionable;
       const faeInRecourse = current?.data?.recourses?.find(
-        recourse => recourse.action === FAERecourse
+        recourse => recourse.action === FAERecourse,
       );
 
       if (!faeInRecourse || !isActionable) {
         clearPolling();
-        sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeComplete);
+        sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeComplete);
         onHidecallback();
       } else {
         doFetch();
@@ -139,7 +139,7 @@ function FAEQRCodeContainer({
 
   const handleUserClose = () => {
     clearPolling();
-    sendFAEPageLoadEvent(context, '', FAEEventConstants.field.webQrCodeFaeClose);
+    sendFAEPageLoadEvent(context, "", FAEEventConstants.field.webQrCodeFaeClose);
     onHidecallback();
   };
 

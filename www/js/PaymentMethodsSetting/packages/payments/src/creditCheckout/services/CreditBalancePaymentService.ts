@@ -1,5 +1,5 @@
 import type { AxiosResponse } from "axios";
-import { httpService } from "core-utilities";
+import { get, post } from "@rbx/core-scripts/http";
 import { upsellUtil } from "core-roblox-utilities";
 import {
   paymentFlowAnalyticsService,
@@ -121,7 +121,7 @@ export const getDefaultPaymentAccountEmail = (): Promise<
   AxiosResponse<GetDefaultPaymentAccountEmailResponse>
 > => {
   const urlConfig = getDefaultPaymentAccountEmailUrlConfig();
-  return httpService.get(urlConfig);
+  return get(urlConfig);
 };
 
 export const preparePayment = async (
@@ -140,7 +140,7 @@ export const preparePayment = async (
     address,
   };
 
-  return httpService.post(urlConfig, requestBody);
+  return post(urlConfig, requestBody);
 };
 
 export const updateAddressForCheckoutSession = async (
@@ -153,7 +153,7 @@ export const updateAddressForCheckoutSession = async (
     address,
   };
 
-  return httpService.post(urlConfig, requestBody);
+  return post(urlConfig, requestBody);
 };
 
 export const processPayment = (
@@ -187,12 +187,12 @@ export const processPayment = (
   };
 
   const urlConfig = processPaymentUrlConfig();
-  return httpService.post(urlConfig, body);
+  return post(urlConfig, body);
 };
 
 export const getConversionMetadata = async (): Promise<AxiosResponse<GetConversionMetadata>> => {
   const urlConfig = getConversionMetadataUrlConfig();
-  return httpService.get<GetConversionMetadata>(urlConfig);
+  return get<GetConversionMetadata>(urlConfig);
 };
 
 export const sendPreparePaymentStatusEvent = (

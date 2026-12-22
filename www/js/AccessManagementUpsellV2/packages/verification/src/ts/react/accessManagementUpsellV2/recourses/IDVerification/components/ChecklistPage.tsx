@@ -1,20 +1,20 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
-import React from 'react';
-import { Button, Modal } from '../../../components/StyleGuide';
-import { useSelector } from 'react-redux';
-import type { TranslateFunction } from '@rbx/core-scripts/react';
-import { selectIDVState } from '../verificationSlice';
-import { ReportEvent, Recourse, VerificationStatusCode } from '../../../enums';
-import reportEvent from '../../../services/reportEventService';
+import React from "react";
+import { Button, Modal } from "../../../components/StyleGuide";
+import { useSelector } from "react-redux";
+import type { TranslateFunction } from "@rbx/core-scripts/react";
+import { selectIDVState } from "../verificationSlice";
+import { ReportEvent, Recourse, VerificationStatusCode } from "../../../enums";
+import reportEvent from "../../../services/reportEventService";
 import {
   ActionConstants,
   LabelConstants,
-  VerificationChecklistStep
-} from '../constants/textConstants';
+  VerificationChecklistStep,
+} from "../constants/textConstants";
 
 function ChecklistPage({
   translate,
-  onHide
+  onHide,
 }: {
   translate: TranslateFunction;
   onHide: () => void;
@@ -25,62 +25,63 @@ function ChecklistPage({
 
   const linkClicked = () => {
     reportEvent(ReportEvent.VerificationStarted, Recourse.GovernmentId, {
-      session: vendorVerificationData.sessionIdentifier
+      session: vendorVerificationData.sessionIdentifier,
     });
   };
   const currentStatusIndex = VerificationChecklistStep.findIndex(step =>
-    step.statusCode.includes(sessionStatus)
+    step.statusCode.includes(sessionStatus),
   );
 
   return (
     <React.Fragment>
       <Modal.Header useBaseBootstrapComponent>
-        <div className='email-upsell-title-container'>
-          <button type='button' className='email-upsell-title-button' onClick={onHide}>
-            <span className='close icon-close' />
+        <div className="email-upsell-title-container">
+          <button type="button" className="email-upsell-title-button" onClick={onHide}>
+            <span className="close icon-close" />
           </button>
-          <Modal.Title id='contained-modal-title-vcenter'>
-            {translate('Heading.IdentityVerification')}
+          <Modal.Title id="contained-modal-title-vcenter">
+            {translate("Heading.IdentityVerification")}
           </Modal.Title>
         </div>
       </Modal.Header>
-      <Modal.Body className='verification-checklist-page-content'>
-        <div className='cta'>
+      <Modal.Body className="verification-checklist-page-content">
+        <div className="cta">
           {translate(
             sessionStatus === VerificationStatusCode.Success ||
               sessionStatus === VerificationStatusCode.Stored ||
               sessionStatus === VerificationStatusCode.Submitted
               ? LabelConstants.VerificationDataSubmitted
-              : LabelConstants.VerifyInBrowser
+              : LabelConstants.VerifyInBrowser,
           )}
         </div>
-        <ul className='checklist-wrapper'>
+        <ul className="checklist-wrapper">
           {VerificationChecklistStep.map((step, index) =>
             index <= currentStatusIndex ? (
-              <li className='checklist-item'>
-                <span className='check-wrapper'>
+              <li className="checklist-item">
+                <span className="check-wrapper">
                   <span
                     className={
-                      index === currentStatusIndex ? 'spinner spinner-sm' : 'icon-checkmark'
+                      index === currentStatusIndex ? "spinner spinner-sm" : "icon-checkmark"
                     }
                   />
                 </span>
-                <span className='checklist-text'>{translate(step.label)}</span>
+                <span className="checklist-text">{translate(step.label)}</span>
               </li>
-            ) : null
+            ) : null,
           )}
         </ul>
-        <a href={vendorVerificationData.verificationLink} target='_blank' rel='noreferrer'>
+        <a href={vendorVerificationData.verificationLink} target="_blank" rel="noreferrer">
           <Button
             onClick={linkClicked}
-            className='primary-link'
+            className="primary-link"
             variant={Button.variants.primary}
             size={Button.sizes.medium}
-            width={Button.widths.full}>
+            width={Button.widths.full}
+          >
             {translate(ActionConstants.RestartSession)}
           </Button>
         </a>
-        <div className='footer-text'>{translate(LabelConstants.PleaseDoNotClose)}</div>
+        <div className="footer-text">{translate(LabelConstants.PleaseDoNotClose)}</div>
       </Modal.Body>
     </React.Fragment>
   );

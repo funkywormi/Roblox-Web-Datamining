@@ -8,7 +8,7 @@ import {
   tryGetIndexedDBConnectionWithDefaults,
 } from "@rbx/buffered-telemetry";
 import { getDeviceMeta } from "../device/getDeviceClient";
-import { hbaMeta as readHbaMeta } from "./hba";
+import { hbaMetaOrDefaults as readHbaMeta } from "./hba";
 import { generateSigningKeyPairUnextractable, exportPublicKeyAsSpki, sign } from "./crypto";
 import { getServerNonce } from "./internal/hbaService";
 import { deleteCryptoDB } from "./internal/indexedDB";

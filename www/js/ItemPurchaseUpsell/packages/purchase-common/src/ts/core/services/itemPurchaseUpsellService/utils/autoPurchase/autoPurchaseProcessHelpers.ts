@@ -1,6 +1,7 @@
 import { escapeHtml } from "@rbx/core-scripts/format/string";
 import * as upsellUtil from "@rbx/core-scripts/util/upsell";
 import { PageNameProvider } from "@rbx/core-scripts/util/page-name";
+import * as PageNames from "@rbx/page-names/names";
 import { redirectToCatalogShop, redirectToItemPath } from "../common/redirectionHelpers";
 import {
   ItemDetailElementDataset,
@@ -23,6 +24,7 @@ import { invalidateCurrentAutoPurchaseFlow } from "../common/invalidationHelpers
 import getThumbnailUrl from "../../api/getThumbnailUrl";
 import sendEvent from "../common/sendEvent";
 import { readUpsellOfferIds, clearUpsellOfferIds } from "../common/upsellOffersStore";
+import { takeUpsellSurface } from "../common/upsellSurfaceStore";
 
 function stopAndRedirectDueToSuspiciousBehavior(itemPath: string) {
   invalidateCurrentAutoPurchaseFlow();
@@ -187,7 +189,7 @@ export async function preProcessData(
   ); // Get data from elements
   const expPromoId = itemDetail.placeproductpromotionId;
   const context = PageNameProvider.getInternalPageName() || "";
-  const isLibrary = context === "LibraryItem";
+  const isLibrary = context === PageNames.LibraryItem;
   const userBalance = parseInt(itemPurchaseAjaxData.userBalanceRobux, 10);
   const expCurrency = parseInt(itemDetail.expectedCurrency, 10);
   const expPrice = parseInt(itemDetail.expectedPrice, 10);
@@ -226,6 +228,10 @@ export async function preProcessData(
     item.offerIds = offerIds;
   }
   clearUpsellOfferIds(upsellUuid);
+  const surface = takeUpsellSurface(upsellUuid);
+  if (surface) {
+    item.surface = surface;
+  }
 
   return item;
 }

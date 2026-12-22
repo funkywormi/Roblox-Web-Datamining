@@ -1,10 +1,10 @@
-import React, { useRef, useCallback } from 'react';
-import { Loading } from 'react-style-guide';
-import { useTranslation } from 'react-utilities';
-import { FeatureSubscriptions } from '../../../core/constants/translationConstants';
-import SubscriptionCard from './SubscriptionCard';
-import { Subscription } from '../../../core/types/serviceTypes';
-import '../../../../css/gameSubscriptions/subscriptionsList.scss';
+import React, { useRef, useCallback } from "react";
+import { Loading } from "react-style-guide";
+import { useTranslation } from "react-utilities";
+import { FeatureSubscriptions } from "../../../core/constants/translationConstants";
+import SubscriptionCard from "./SubscriptionCard";
+import { Subscription } from "../../../core/types/serviceTypes";
+import "../../../../css/gameSubscriptions/subscriptionsList.scss";
 
 type TSubscriptionsListProps = {
   subscriptions: Subscription[] | undefined;
@@ -22,8 +22,8 @@ export const SubscriptionsList = ({ subscriptions }: TSubscriptionsListProps): J
     isDragging.current = true;
     startX.current = e.pageX - scrollRef.current.offsetLeft;
     scrollLeft.current = scrollRef.current.scrollLeft;
-    ((scrollRef.current.style as unknown) as Record<string, string>).scrollSnapType = 'none';
-    scrollRef.current.style.cursor = 'grabbing';
+    (scrollRef.current.style as unknown as Record<string, string>).scrollSnapType = "none";
+    scrollRef.current.style.cursor = "grabbing";
   }, []);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
@@ -37,8 +37,8 @@ export const SubscriptionsList = ({ subscriptions }: TSubscriptionsListProps): J
   const handleMouseUp = useCallback(() => {
     if (!scrollRef.current) return;
     isDragging.current = false;
-    ((scrollRef.current.style as unknown) as Record<string, string>).scrollSnapType = 'x mandatory';
-    scrollRef.current.style.cursor = '';
+    (scrollRef.current.style as unknown as Record<string, string>).scrollSnapType = "x mandatory";
+    scrollRef.current.style.cursor = "";
   }, []);
 
   if (!subscriptions) {
@@ -47,7 +47,7 @@ export const SubscriptionsList = ({ subscriptions }: TSubscriptionsListProps): J
 
   if (subscriptions.length === 0) {
     return (
-      <p className='section-content-off'>
+      <p className="section-content-off">
         {translate(FeatureSubscriptions.MessageNoSubscriptionsAvailable)}
       </p>
     );
@@ -59,12 +59,13 @@ export const SubscriptionsList = ({ subscriptions }: TSubscriptionsListProps): J
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={scrollRef}
-      className={`subscriptions-scroll-container${hasPeek ? ' has-peek' : ''}`}
+      className={`subscriptions-scroll-container${hasPeek ? " has-peek" : ""}`}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
-      role='list'>
+      role="list"
+    >
       {subscriptions.map(sub => (
         <SubscriptionCard key={sub.name} subscription={sub} />
       ))}

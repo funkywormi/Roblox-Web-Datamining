@@ -1,6 +1,6 @@
 import { window } from "@rbx/core-lib/browser";
 import type { GameLauncher } from "./launcher";
-import type { ParamValue } from "./protocolUrl";
+import type { GetPlayOnWeb, ParamValue } from "./protocolUrl";
 import { getGameLauncher } from "./registry";
 
 // The launches both pages support. Next.js registers the www-common launcher; .NET pages only have
@@ -15,7 +15,6 @@ export type PageGameLauncher = Pick<
 >;
 
 type Id = string | number;
-type GetPlayOnWeb = () => (() => void) | undefined;
 
 // components/gameLaunch/src/js/gameLauncher.js. It checks guests and adds join attempt ids itself,
 // then hands the params to the page's launch interface (protocol handler or the app's bridge).
@@ -27,7 +26,12 @@ type DotNetGameLauncher = {
     isPlayTogetherGame: boolean,
     joinAttemptId?: string,
     joinAttemptOrigin?: string,
-    joinData?: { launchData?: string; eventId?: string; getPlayOnWeb?: GetPlayOnWeb },
+    joinData?: {
+      launchData?: string;
+      eventId?: string;
+      getPlayOnWeb?: GetPlayOnWeb;
+      offersDownload?: boolean;
+    },
     referredByPlayerId?: Id,
     isEarlyTesting?: boolean,
     showedMaturityRating?: boolean,
@@ -41,6 +45,7 @@ type DotNetGameLauncher = {
     joinAttemptOrigin?: string,
     referredByPlayerId?: Id,
     getPlayOnWeb?: GetPlayOnWeb,
+    offersDownload?: boolean,
   ) => PromiseLike<void> | void;
   followPlayerIntoGame: (
     userId: Id,
@@ -54,6 +59,7 @@ type DotNetGameLauncher = {
     joinAttemptId?: string,
     joinAttemptOrigin?: string,
     getPlayOnWeb?: GetPlayOnWeb,
+    offersDownload?: boolean,
   ) => PromiseLike<void> | void;
   editGameInStudio: (
     placeId: Id,
@@ -82,7 +88,7 @@ const toDotNet = (legacy: DotNetGameLauncher): PageGameLauncher => ({
       text(params.joinAttemptOrigin),
     );
   },
-  joinGameInstance: async (params, getPlayOnWeb) => {
+  joinGameInstance: async (params, getPlayOnWeb, offersDownload) => {
     await legacy.joinGameInstance(
       requiredId(params.placeId),
       requiredId(params.gameId),
@@ -92,9 +98,10 @@ const toDotNet = (legacy: DotNetGameLauncher): PageGameLauncher => ({
       text(params.joinAttemptOrigin),
       id(params.referredByPlayerId),
       getPlayOnWeb,
+      offersDownload,
     );
   },
-  joinPrivateGame: async (params, getPlayOnWeb) => {
+  joinPrivateGame: async (params, getPlayOnWeb, offersDownload) => {
     await legacy.joinPrivateGame(
       requiredId(params.placeId),
       id(params.accessCode),
@@ -102,16 +109,22 @@ const toDotNet = (legacy: DotNetGameLauncher): PageGameLauncher => ({
       text(params.joinAttemptId),
       text(params.joinAttemptOrigin),
       getPlayOnWeb,
+      offersDownload,
     );
   },
-  joinMultiplayerGame: async (params, getPlayOnWeb) => {
+  joinMultiplayerGame: async (params, getPlayOnWeb, offersDownload) => {
     await legacy.joinMultiplayerGame(
       requiredId(params.placeId),
       true,
       params.isPlayTogetherGame === true,
       text(params.joinAttemptId),
       text(params.joinAttemptOrigin),
-      { launchData: text(params.launchData), eventId: text(params.eventId), getPlayOnWeb },
+      {
+        launchData: text(params.launchData),
+        eventId: text(params.eventId),
+        getPlayOnWeb,
+        offersDownload,
+      },
       id(params.referredByPlayerId),
       params.isEarlyTesting === "true" || params.isEarlyTesting === true,
       params.showedMaturityRating === "true" || params.showedMaturityRating === true,
